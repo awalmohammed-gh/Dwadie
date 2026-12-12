@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Dwadie brand font tokens.
+ * The values are CSS variables created by next/font in app/layout.tsx.
+ * font-sans (Inter) is the default for all text. font-heading is Plus Jakarta Sans.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-plus-jakarta-sans);
 }
 
-@media (prefers-color-scheme: dark) {
+/*
+ * Dwadie brand colour tokens.
+ * Each token creates Tailwind classes such as bg-primary, text-primary and border-primary,
+ * and a CSS variable such as var(--color-primary) for custom CSS.
+ */
+@theme {
+  /* Remove Tailwind's default palette, so only the brand colours exist. */
+  --color-*: initial;
+
+  /* Brand */
+  --color-primary: #113f36;
+  --color-primary-hover: #0b3029;
+  --color-accent: #d6f36b;
+
+  /* Neutrals */
+  --color-background: #f7f8f2;
+  --color-surface: #ffffff;
+  --color-foreground: #17221e;
+  --color-muted-foreground: #64756c;
+  --color-muted: #eef2ed;
+  --color-border: #e2e8e3;
+
+  /* Status */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-error: #dc2626;
+  --color-info: #2563eb;
+
+  /* Third-party brand */
+  --color-whatsapp: #25d366;
+}
+
+/* Default page styles. Inside the base layer, so utility classes can override them. */
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: --theme(--font-heading);
+    text-wrap: balance;
+  }
+
+  /* Keyboard focus ring. On primary backgrounds, components add focus-visible:outline-accent. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  /*
+   * Reduced motion safety net. The only rule here that utility classes cannot override:
+   * !important inside the base layer beats !important in later layers.
+   * 0.01ms instead of 0 so that transitionend and animationend events still fire.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
