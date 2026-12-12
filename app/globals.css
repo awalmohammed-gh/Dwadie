@@ -11,9 +11,10 @@
 }
 
 /*
- * Dwadie brand colour tokens.
- * Each token creates Tailwind classes such as bg-primary, text-primary and border-primary,
+ * Dwadie brand colour and radius tokens.
+ * Each colour token creates Tailwind classes such as bg-primary, text-primary and border-primary,
  * and a CSS variable such as var(--color-primary) for custom CSS.
+ * Each radius token creates a class such as rounded-control.
  */
 @theme {
   /* Remove Tailwind's default palette, so only the brand colours exist. */
@@ -23,6 +24,7 @@
   --color-primary: #113f36;
   --color-primary-hover: #0b3029;
   --color-accent: #d6f36b;
+  --color-accent-hover: #c5e356;
 
   /* Neutrals */
   --color-background: #f7f8f2;
@@ -31,15 +33,21 @@
   --color-muted-foreground: #64756c;
   --color-muted: #eef2ed;
   --color-border: #e2e8e3;
+  /* Form field edge: at least 3:1 against white and the page background (decision IN1). */
+  --color-input: #829189;
 
   /* Status */
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-error: #dc2626;
+  --color-error-hover: #b91c1c;
   --color-info: #2563eb;
 
   /* Third-party brand */
   --color-whatsapp: #25d366;
+
+  /* Radius */
+  --radius-control: 0.625rem;
 }
 
 /* Default page styles. Inside the base layer, so utility classes can override them. */

@@ -51,6 +51,7 @@ The underscore in `_components/` makes it a private folder: Next.js leaves it ou
 5. **Imports between folders use the `@/` alias**, which points to the project root: `@/components/ui/Button`, not `../../components/ui/Button`.
    Use a relative `./` import only for a file in the same folder.
 6. **No barrel files.** Do not create `index.ts` files that re-export a folder. Import each file directly from its own path.
+7. **Only shared types live in `lib/types.ts`.** A type used by more than one file is exported from `lib/types.ts` and imported with `import type`, for example `import type { ButtonVariant } from "@/lib/types"`. A type used by only one file (such as a component's props) stays, unexported, at the top of that file. When a second file needs it, move it to `lib/types.ts`.
 
 ## Not decided yet
 
