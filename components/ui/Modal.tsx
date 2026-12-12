@@ -1,0 +1,188 @@
+"use client";
+
+// Client Component (MOT1): it opens and closes from the page's state.
+// Built on the browser's own <dialog>, opened with showModal(), which already provides:
+//   - the top layer (drawn above everything)
+//   - an inert page behind: it can't be clicked, focused or read by screen readers
+//   - closing on Esc
+//   - moving focus inside on opening, and back to the opening button on closing
+
+import {
+  useEffect,
+  useId,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { X } from "lucide-react";
+import { IconButton } from "@/components/ui/IconButton";
+
+type ModalProps = {
+  /** Whether the modal is shown. The page owns this state. */
+  open: boolean;
+  /** Called whenever the modal closes or asks to close: ✕, Esc, an overlay click,
+      and also after the page itself sets `open` to false. Use it only to set
+      `open` to false. Don't treat it as "the user cancelled". */
+  onClose: () => void;
+  /** Required heading; also the dialog's name for screen readers (MO3). */
+  title: string;
+  /** Optional grey line under the title; read after the title. */
+  description?: string;
+  /** The body. Only this part scrolls when the modal is too tall (MO1). */
+  children?: ReactNode;
+  /** The buttons. Put the main action LAST: it ends up on the right,
+      and on top on phones (MO4). */
+  footer?: ReactNode;
+  /** Set false for forms, so a stray click doesn't lose typing (MO6). Defaults to true. */
+  closeOnOverlayClick?: boolean;
+};
+
+// ── Styles ───────────────────────────────────────────────────
+
+// White box, 16px corners, soft shadow (MO1).
+// 440px wide at most, and 16px from each screen edge on phones.
+// p-0: the panel inside holds the padding, so every click on the <dialog>
+// itself is a click on the overlay (MOT5).
+const dialogBox =
+  "m-auto w-[calc(100%-2rem)] max-w-110 max-h-none rounded-2xl border-0 bg-surface p-0 " +
+  "text-foreground shadow-[0_16px_48px_rgb(23_34_30/0.2)]";
+
+// Dark overlay: #17221E at 50% (MO2).
+const overlayColour = "backdrop:bg-foreground/50";
+
+// 150ms fade and slight grow when opening, and the reverse when closing.
+// starting:open: is the look at the moment it opens.
+// transition-discrete lets the fade finish before the dialog is hidden.
+// The reduced-motion safety net in globals.css makes it instant.
+const panelFade =
+  "opacity-0 scale-95 open:opacity-100 open:scale-100 " +
+  "starting:open:opacity-0 starting:open:scale-95 " +
+  "transition-[opacity,scale,display,overlay] duration-150 transition-discrete";
+
+// The overlay fades in and out the same way.
+const overlayFade =
+  "backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
+  "backdrop:transition-[opacity,display,overlay] backdrop:duration-150 " +
+  "backdrop:transition-discrete";
+
+// 24px padding, a column of title, description, body and footer.
+// Never taller than the visible screen minus 32px (dvh follows phone address bars).
+const panelLayout = "relative flex max-h-[calc(100dvh-2rem)] flex-col p-6";
+
+// 20px heading. pr-10 keeps a long title clear of the ✕ button.
+const titleStyles =
+  "pr-10 font-heading text-xl font-semibold text-foreground";
+
+const descriptionStyles = "mt-1 text-sm text-muted-foreground";
+
+// Only the body scrolls (MO1). min-h-0 lets it shrink inside the column.
+const bodyStyles = "mt-4 min-h-0 flex-1 overflow-y-auto";
+
+// Footer (MO4):
+//   phones   → stacked, full width; flex-col-reverse puts the LAST button (main action) on top
+//   ≥ 640px  → one row, right-aligned, main action on the right
+const footerStyles =
+  "mt-6 flex flex-col-reverse gap-3 [&>*]:w-full " +
+  "sm:flex-row sm:justify-end sm:[&>*]:w-auto";
+
+// ✕ in the top-right corner, lined up with the 24px padding.
+const closeButtonPosition = "absolute top-3 right-3";
+
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  closeOnOverlayClick = true,
+}: ModalProps) {
+  const id = useId();
+  const titleId = `${id}-title`;
+  const descriptionId = `${id}-description`;
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // Whether the current click started on the overlay (MOT5).
+  const pressStartedOnOverlay = useRef(false);
+
+  // Keep the dialog in step with the page's `open` state (MOT2).
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog === null) {
+      return;
+    }
+    if (open && !dialog.open) {
+      dialog.showModal();
+    }
+    if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  // A press on the <dialog> element itself is a press on the overlay,
+  // because the panel inside covers the whole box.
+  function handlePointerDown(event: PointerEvent<HTMLDialogElement>) {
+    pressStartedOnOverlay.current = event.target === event.currentTarget;
+  }
+
+  // Close only if both the press and the release were on the overlay.
+  // Without the press check, selecting text inside and releasing outside
+  // would close the modal by accident.
+  function handleClick(event: MouseEvent<HTMLDialogElement>) {
+    const releasedOnOverlay = event.target === event.currentTarget;
+    if (
+      closeOnOverlayClick &&
+      pressStartedOnOverlay.current &&
+      releasedOnOverlay
+    ) {
+      onClose();
+    }
+    pressStartedOnOverlay.current = false;
+  }
+
+  const dialogClasses = [dialogBox, overlayColour, panelFade, overlayFade].join(
+    " ",
+  );
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
+      // The dialog's own close event (Esc, or close() from the effect)
+      // tells the page, so its state always follows (MOT2).
+      onClose={onClose}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
+      className={dialogClasses}
+    >
+      <div className={panelLayout}>
+        <h2 id={titleId} className={titleStyles}>
+          {title}
+        </h2>
+
+        {description && (
+          <p id={descriptionId} className={descriptionStyles}>
+            {description}
+          </p>
+        )}
+
+        <div className={bodyStyles}>{children}</div>
+
+        {footer && <div className={footerStyles}>{footer}</div>}
+
+        {/* Last in the code but shown top-right (MOT4): showModal() focuses the
+            first control, so focus starts on the first input or the safe footer
+            button, not on ✕. Tab still reaches ✕, as the last stop. */}
+        <IconButton
+          label="Close"
+          icon={<X />}
+          onClick={onClose}
+          className={closeButtonPosition}
+        />
+      </div>
+    </dialog>
+  );
+}

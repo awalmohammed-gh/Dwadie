@@ -43,6 +43,15 @@
   --color-error-hover: #b91c1c;
   --color-info: #2563eb;
 
+  /* Badge colours (decision BA3): soft backgrounds and darker text, at least 5.3:1. */
+  --color-success-soft: #dcfce7;
+  --color-success-strong: #166534;
+  --color-warning-soft: #fef3c7;
+  --color-warning-strong: #92400e;
+  --color-error-soft: #fee2e2;
+  --color-info-soft: #dbeafe;
+  --color-info-strong: #1d4ed8;
+
   /* Third-party brand */
   --color-whatsapp: #25d366;
 
@@ -87,10 +96,17 @@
     color: var(--color-surface);
   }
 
+  /* Modal (2.14, decision MOT6): the page behind an open modal doesn't scroll.
+     dialog:modal only matches a dialog opened with showModal(). */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   /*
    * Reduced motion safety net. The only rule here that utility classes cannot override:
    * !important inside the base layer beats !important in later layers.
    * 0.01ms instead of 0 so that transitionend and animationend events still fire.
+   * One exception, at the end of the block: the Spinner keeps turning slowly (SP5).
    */
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -100,6 +116,13 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    /* Spinner (decision SP5): keeps turning, slowly, so it doesn't look frozen.
+       [data-spinner] is more specific than *, so this wins over the rule above. */
+    [data-spinner] {
+      animation-duration: 2s !important;
+      animation-iteration-count: infinite !important;
     }
   }
 }

@@ -47,26 +47,27 @@ Each numbered item is a separate task. For each component, the specification exp
 
 | # | Component | Status | Files | Roadmap brief |
 |---|---|---|---|---|
-| 2.0 | Component preview page | Implemented | `app/dev/components/page.tsx` | Development-only page at `/dev/components` showing every component and state built so far. Added by decision B6 |
+| 2.0 | Component preview page | Approved by project owner | `app/dev/components/page.tsx` | Development-only page at `/dev/components` showing every component and state built so far. Added by decision B6 |
 | 2.1 | Button | Approved by project owner | `components/ui/Button.tsx`, `app/globals.css` | 48px height, 10px radius, 14px semibold text, 20px horizontal padding. Variants: primary, secondary, outline, ghost, destructive |
 | 2.1b | ButtonLink | Approved by project owner | `components/ui/ButtonLink.tsx`, `app/dev/components/page.tsx` | Button styles on a Next.js `<Link>`, for navigation. Added by decision B4 |
 | 2.2 | IconButton | Approved by project owner | `components/ui/IconButton.tsx`, `app/dev/components/page.tsx`, `package.json`, `package-lock.json` | 44 × 44px touch area, 20px icon, accessible label, subtle hover background |
-| 2.3 | Input | Implemented | `components/ui/Input.tsx`, `app/globals.css`, `app/dev/components/page.tsx` | 48px height, white surface, neutral 1px border, green focus ring, label and optional helper text |
+| 2.3 | Input | Approved by project owner | `components/ui/Input.tsx`, `app/globals.css`, `app/dev/components/page.tsx` | 48px height, white surface, neutral 1px border, green focus ring, label and optional helper text |
 | 2.4 | Textarea | Approved by project owner | `components/ui/Textarea.tsx`, `app/dev/components/page.tsx` | Minimum 120px height, adjustable height, character count when necessary, same styling as Input |
 | 2.5 | Select | Approved by project owner | `components/ui/Select.tsx`, `app/dev/components/page.tsx` | 48px height, right-aligned chevron, visible selected value, keyboard support |
 | 2.6 | Checkbox | Approved by project owner | `components/ui/Checkbox.tsx`, `app/dev/components/page.tsx` | 18–20px indicator, green checked state, readable label, enlarged touch area |
 | 2.7 | Radio | Approved by project owner | `components/ui/RadioGroup.tsx`, `app/dev/components/page.tsx` | Circular 20px control, green selected indicator, clear label |
-| 2.8 | Switch | Implemented | `components/ui/Switch.tsx`, `app/dev/components/page.tsx` | 44 × 24px track, white thumb, green enabled state, muted disabled state |
-| 2.9 | Badge | Not started | | 24px height, 12px medium text, pill-shaped, semantic background and text colours (for example Active, Pending, Expired) |
-| 2.10 | Avatar | Not started | | 32, 40, 48 and 64px; circular image with initials fallback |
-| 2.11 | Spinner | Not started | | Circular 16, 24 or 32px indicator with accessible loading text |
-| 2.12 | Skeleton | Not started | | Neutral placeholder matching the content's size, subtle animation |
-| 2.13 | Dropdown | Not started | | White panel, 12px radius, minimum 180px width, 40px menu rows, keyboard interaction |
-| 2.14 | Modal | Not started | | 440px maximum width, white background, 16px radius, 24px padding, dark translucent overlay |
-| 2.15 | EmptyState | Not started | | 48px icon, 18px heading, 14px description, optional action |
-| 2.16 | Pagination | Not started | | 36–40px page controls, primary green active state, simplified on mobile |
-| 2.17 | Breadcrumbs | Not started | | 13px text, muted parent links, chevron separators, darker current-page label |
-| 2.18 | SectionHeading | Not started | | 28–36px heading, 14–16px description, optional right-aligned action |
+| 2.8 | Switch | Approved by project owner | `components/ui/Switch.tsx`, `app/dev/components/page.tsx` | 44 × 24px track, white thumb, green enabled state, muted disabled state |
+| 2.9 | Badge | Approved by project owner | `components/ui/Badge.tsx`, `lib/types.ts`, `app/globals.css`, `app/dev/components/page.tsx` | 24px height, 12px medium text, pill-shaped, semantic background and text colours (for example Active, Pending, Expired) |
+| 2.10 | Avatar | Approved by project owner | `components/ui/Avatar.tsx`, `public/placeholders/avatar-sample.svg`, `lib/types.ts`, `app/dev/components/page.tsx` | 32, 40, 48 and 64px; circular image with initials fallback |
+| 2.11 | Spinner | Approved by project owner | `components/ui/Spinner.tsx`, `lib/types.ts`, `app/globals.css`, `app/dev/components/page.tsx` | Circular 16, 24 or 32px indicator with accessible loading text |
+| 2.12 | Skeleton | Approved by project owner | `components/ui/Skeleton.tsx`, `app/dev/components/page.tsx` | Neutral placeholder matching the content's size, subtle animation |
+| 2.13a | Dropdown, stage a: panel, rows, opening and closing | Approved by project owner | `components/ui/Dropdown.tsx`, `app/dev/components/DropdownPreview.tsx`, `app/dev/components/page.tsx` | White panel, 12px radius, minimum 180px width, 40px menu rows, keyboard interaction |
+| 2.13b | Dropdown, stage b: arrow keys, Home/End, type to jump | Approved by project owner | `components/ui/Dropdown.tsx`, `app/dev/components/page.tsx` | Split from 2.13 by decision DD8 |
+| 2.14 | Modal | Approved by project owner | `components/ui/Modal.tsx`, `app/dev/components/ModalPreview.tsx`, `app/globals.css`, `app/dev/components/page.tsx` | 440px maximum width, white background, 16px radius, 24px padding, dark translucent overlay |
+| 2.15 | EmptyState | Approved by project owner | `components/ui/EmptyState.tsx`, `app/dev/components/page.tsx` | 48px icon, 18px heading, 14px description, optional action |
+| 2.16 | Pagination | Approved by project owner | `components/ui/Pagination.tsx`, `app/dev/components/page.tsx` | 36–40px page controls, primary green active state, simplified on mobile |
+| 2.17 | Breadcrumbs | Approved by project owner | `components/ui/Breadcrumbs.tsx`, `app/dev/components/page.tsx` | 13px text, muted parent links, chevron separators, darker current-page label |
+| 2.18 | SectionHeading | Approved by project owner | `components/ui/SectionHeading.tsx`, `app/dev/components/page.tsx` | 28–36px heading, 14–16px description, optional right-aligned action |
 
 ## Later components (not yet scheduled)
 
@@ -217,14 +218,154 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-12 | SWT3: Switch description sits outside the label, linked with `aria-describedby`, kept under the text with `pr-15` | Approved |
 | 2026-12-12 | SWT4: Windows high contrast: transparent 1px track border, thumb drawn in `CanvasText` with `forced-color-adjust-none` | Approved |
 | 2026-12-12 | SWT5: The Switch preview shows off, on with description, long label, disabled (both), settings rows on a white surface (placeholder content) | Approved |
+| 2026-12-12 | BA1: Badge is a non-interactive label: 24px pill, 12px medium text, 10px side padding, never wraps | Approved |
+| 2026-12-12 | BA2: Six badge variants: `neutral` (default), `success`, `warning`, `error`, `info`, `brand` | Approved |
+| 2026-12-12 | BA3: Badge text uses darker shades (at least 5.30:1); 7 colour tokens added to `globals.css` | Approved |
+| 2026-12-12 | BA4: Badge meaning comes from the words, no dot or icon; a transparent border shows as an outline in high contrast | Approved |
+| 2026-12-12 | BA5: Badge labels are short (1–3 words); text does not wrap and is not cut off | Approved |
+| 2026-12-12 | BA6: Badge dots or icons, removable or clickable badges, counts, sizes and a solid style are out of scope | Approved |
+| 2026-12-12 | BAT1: Badge is a Server Component rendering a `<span>`, no hooks and no client code | Approved |
+| 2026-12-12 | BAT2: Badge props are `variant` (default `neutral`), `children: string` and `className` (layout only) | Approved |
+| 2026-12-12 | BAT3: `BadgeVariant` lives in `lib/types.ts` (used by Badge and the preview page, TY5) | Approved |
+| 2026-12-12 | BAT4: Badge colour tokens in `globals.css`; variant classes come from a `Record<BadgeVariant, string>` lookup | Approved |
+| 2026-12-12 | BAT5: The Badge preview shows all six variants, an order list and a white surface (placeholder content) | Approved |
+| 2026-12-12 | AV1: Four avatar sizes: `sm` 32, `md` 40 (default), `lg` 48, `xl` 64px; always a circle | Approved |
+| 2026-12-12 | AV2: Avatar photos are cropped to the centre; every avatar has a 1px #E2E8E3 ring | Approved |
+| 2026-12-12 | AV3: Avatar fallback: #113F36 initials on #EEF2ED, Plus Jakarta Sans semibold, 12/14/16/24px | Approved |
+| 2026-12-12 | AV4: Initials from the first and last words (one letter for one word); a person icon for an empty name | Approved |
+| 2026-12-12 | AV5: Initials show while the photo loads and stay if it fails | Approved |
+| 2026-12-12 | AV6: An avatar announces the name when alone and is marked decorative when the name is printed beside it | Approved |
+| 2026-12-12 | AV7: Status dot, avatar groups, square shape, photo upload, per-person colours and built-in click behaviour are out of scope | Approved |
+| 2026-12-12 | AVT1: Avatar is a Client Component and shows photos with `next/image` | Approved |
+| 2026-12-12 | AVT2: Avatar props are `name` (required), `src`, `size` (default `md`), `decorative`, `className`; `AvatarSize` lives in `lib/types.ts` | Approved |
+| 2026-12-12 | AVT3: Avatar stores which photo address loaded and which failed, so a new address is tried automatically | Approved |
+| 2026-12-12 | AVT4: Avatar wrapper is `role="img"` with the name ("User" if blank) or `aria-hidden` when decorative; photo `alt=""`, initials hidden from screen readers | Approved |
+| 2026-12-12 | AVT5: Placeholder SVG (not a real person) in `public/placeholders/`; remote photo domains are configured later with the backend | Approved |
+| 2026-12-12 | AVT6: The Avatar preview shows four sizes with photo and initials, fallbacks, an avatar beside a name, and a white surface (placeholder content) | Approved |
+| 2026-12-12 | SP1: Three spinner sizes: `sm` 16 (2px line), `md` 24 (default, 2.5px), `lg` 32px (3px); a quarter arc over a faint full circle | Approved |
+| 2026-12-12 | SP2: Spinner colour follows the text: green #113F36 by default, white inside a green button; track at 20% | Approved |
+| 2026-12-12 | SP3: Spinner turns once per second at a steady speed | Approved |
+| 2026-12-12 | SP4: Spinner announces a label (default "Loading") in a polite status area; optional visible label; hidden when a parent announces loading | Approved |
+| 2026-12-12 | SP5: Under reduced motion the spinner turns slowly (once every 2s) instead of stopping | Approved |
+| 2026-12-12 | SP6: Percentage progress, full-page overlays, a show delay and the Button loading state are out of scope | Approved |
+| 2026-12-12 | SPT1: Spinner is a Server Component: an SVG (track and quarter arc, `currentColor`) rotated by `animate-spin` | Approved |
+| 2026-12-12 | SPT2: Spinner props are `size` (default `md`), `label`, `showLabel`, `inheritColour`, `decorative`, `className`; `SpinnerSize` lives in `lib/types.ts` | Approved |
+| 2026-12-12 | SPT3: Spinner is green unless `inheritColour`; the track is 20% in both cases (white arc on 20% white track over green: 6.47:1) | Approved |
+| 2026-12-12 | SPT4: Spinner is a `role="status"` wrapper with the label once (hidden or visible); `decorative` hides it and draws no label | Approved |
+| 2026-12-12 | SPT5: A `[data-spinner]` rule in the reduced-motion block of `globals.css` (base layer) keeps it turning every 2s | Approved |
+| 2026-12-12 | SPT6: The Spinner preview shows three sizes, a visible label, white inside a green panel, and a white card (placeholder content) | Approved |
+| 2026-12-12 | SK1: Three skeleton shapes: `text` (16px bars, 8px apart, last of several at 60%), `rect` (12px corners) and `circle`; the page sets sizes | Approved |
+| 2026-12-12 | SK2: Skeleton colour is `border` #E2E8E3 (`muted` almost disappears on the page) | Approved |
+| 2026-12-12 | SK3: Skeletons pulse gently (half strength and back every 2s) | Approved |
+| 2026-12-12 | SK4: Skeletons are hidden from screen readers; the page announces loading once per area and marks it `aria-busy` | Approved |
+| 2026-12-12 | SK5: Under reduced motion the pulse stops (site-wide default); a transparent edge keeps shapes visible in high contrast | Approved |
+| 2026-12-12 | SK6: Ready-made skeleton layouts, shimmer and a show delay are out of scope | Approved |
+| 2026-12-12 | SKT1: Skeleton is a Server Component rendering block `<span>` elements, always `aria-hidden` | Approved |
+| 2026-12-12 | SKT2: Skeleton props are `shape` (default `text`), `lines` (text only, whole number of at least 1) and `className`; two object types reject `lines` on rect or circle | Approved |
+| 2026-12-12 | SKT3: Rect and circle skeleton sizes come only from `className`, with no built-in default | Approved |
+| 2026-12-12 | SKT4: Skeleton styles: shared base (`bg-border`, `animate-pulse`, transparent border) and a corners lookup; text lines 8px apart | Approved |
+| 2026-12-12 | SKT5: The Skeleton preview shows text, a list item, a product card and an `aria-busy` loading area (placeholder content) | Approved |
+| 2026-12-12 | DD1: Dropdown is an action menu opened by a button; not for form values or navigation bars | Approved |
+| 2026-12-12 | DD2: Dropdown rows are actions or links, with an optional 16px icon; separators; disabled rows | Approved |
+| 2026-12-12 | DD3: Dropdown panel is white, 1px edge, 12px corners, soft shadow, 180–280px wide; 40px rows (44px on touch screens); grey hover; green focus outline inside the row | Approved |
+| 2026-12-12 | DD4: Destructive dropdown rows use red #B91C1C text and a pale red hover (5.30:1) | Approved |
+| 2026-12-12 | DD5: Dropdown opens below, left-aligned by default or right-aligned; flips above when there isn't room; never wider than the screen | Approved |
+| 2026-12-12 | DD6: Dropdown follows the WAI-ARIA menu-button keyboard pattern | Approved |
+| 2026-12-12 | DD7: Sub-menus, tick-box rows, group headings, search and phone bottom sheets are out of scope | Approved |
+| 2026-12-12 | DD8: Dropdown is built in two stages: 2.13a (panel, rows, opening and closing) and 2.13b (arrow keys, Home/End, type to jump) | Approved |
+| 2026-12-12 | DDT1: Dropdown is a Client Component using the Popover API (top layer, outside-click and Esc closing, focus return) | Approved |
+| 2026-12-12 | DDT2: Dropdown placement uses CSS anchor positioning inside `@supports`; older browsers show the menu centred on screen; no JavaScript positioning | Approved |
+| 2026-12-12 | DDT3: Dropdown props are `label`, `icon`, `items` (action / link / separator), `align`, `className`; the trigger reuses IconButton or Button (`outline`) | Approved |
+| 2026-12-12 | DDT4: Menu-button ARIA; `aria-expanded` follows the popover toggle event; focus goes to the first enabled row; close first, then run the action; in 2.13a rows are in the Tab order and leaving the panel closes it | Approved |
+| 2026-12-12 | DDT5: Dropdown styles: 40px rows (`pointer-coarse:` 44px), inside focus outline, red destructive rows, 100ms fade | Approved |
+| 2026-12-12 | DDT6: Dropdown examples live in the preview-only Client Component `app/dev/components/DropdownPreview.tsx` | Approved |
+| 2026-12-12 | DDT7: This technical spec covers 2.13a only; 2.13b gets its own spec after 2.13a is approved | Approved |
+| 2026-12-12 | DDB1: Dropdown rows leave the Tab order (`tabIndex={-1}`); real focus moves between rows (no `aria-activedescendant`) | Approved |
+| 2026-12-12 | DDB2: Dropdown menu keys: ↓/↑ wrap, Home/End, a single letter jumps (any case, cycles, ignores Ctrl/Alt/Meta), Space opens links, Tab closes the menu and lets the browser move on | Approved |
+| 2026-12-12 | DDB3: Dropdown trigger keys: ↓ opens onto the first row, ↑ onto the last; a `focusOnOpen` ref tells the toggle handler which | Approved |
+| 2026-12-12 | DDB4: `wrapIndex` and `indexOfNextLetter` are pure file-level helpers, tested directly with node | Approved |
+| 2026-12-12 | DDB5: Only the Dropdown preview description changes; the existing three menus cover every key | Approved |
+| 2026-12-12 | MO1: Modal panel: white, 16px corners, 24px padding, soft shadow; 440px max (screen minus 32px on phones); at most the screen height minus 32px, with only the body scrolling | Approved |
+| 2026-12-12 | MO2: Modal overlay #17221E at 50% (panel edge 3.39:1) | Approved |
+| 2026-12-12 | MO3: Modal contents: title (20px, required), ✕ close button, optional description (14px grey), body, footer | Approved |
+| 2026-12-12 | MO4: Modal footer side by side and right-aligned from 640px; stacked full-width with the main action on top on phones | Approved |
+| 2026-12-12 | MO5: Modal focus moves in on opening, stays inside while open, and returns to the opening button after closing; the page behind is unreachable | Approved |
+| 2026-12-12 | MO6: ✕, Esc and footer buttons close the modal; an overlay click closes it unless the page turns that off | Approved |
+| 2026-12-12 | MO7: Out of scope for Modal: several sizes, full-screen phone sheets, side drawers, modals on top of modals, built-in "unsaved changes" warnings | Approved |
+| 2026-12-12 | MOT1: Modal is a Client Component on the native `<dialog>` with `showModal()` (top layer, inert page, Esc, focus in and back) | Approved |
+| 2026-12-12 | MOT2: Modal is controlled by the page: `open` and `onClose`; an effect calls `showModal()` or `close()`; the dialog's `close` event calls `onClose`, so Esc stays in step | Approved |
+| 2026-12-12 | MOT3: Modal props are `open`, `onClose`, `title`, `description`, `children` (body), `footer` (main action last) and `closeOnOverlayClick` (default true); the types stay in `Modal.tsx` | Approved |
+| 2026-12-12 | MOT4: Modal ✕ is last in the code but shown top-right, so focus starts on the first input or the safe footer button | Approved |
+| 2026-12-12 | MOT5: An overlay click closes the modal only if both the press and the release are on the overlay | Approved |
+| 2026-12-12 | MOT6: Modal styles as named constants, plus the scroll-lock rule `html:has(dialog:modal)` in `globals.css` | Approved |
+| 2026-12-12 | MOT7: Modal examples live in the preview-only Client Component `app/dev/components/ModalPreview.tsx` | Approved |
+| 2026-12-12 | ES1: EmptyState icon: 48px #113F36 lucide icon inside an 80px #EEF2ED circle | Approved |
+| 2026-12-12 | ES2: EmptyState text: 18px semibold heading in #17221E; 14px description in #64756C (4.88:1 on white, 4.57:1 on #F7F8F2), at most 360px wide; all centred | Approved |
+| 2026-12-12 | ES3: EmptyState has one optional action, passed in by the page as a ready-made Button or ButtonLink | Approved |
+| 2026-12-12 | ES4: EmptyState has no box of its own; 48px space above and below (64px from 768px) and 24px at the sides | Approved |
+| 2026-12-12 | ES5: EmptyState icon is decorative; the heading is real and the page picks its level (`h2` default, or `h3`); not a live region | Approved |
+| 2026-12-12 | ES6: Out of scope for EmptyState: illustrations, sizes, a separate error/retry version, more than one action | Approved |
+| 2026-12-12 | EST1: EmptyState is a Server Component in `components/ui/EmptyState.tsx`, with no new dependencies | Approved |
+| 2026-12-12 | EST2: EmptyState props are `icon`, `title`, `description`, `action` (one element), `headingLevel` (2 or 3, default 2) and `className`; the types stay in the file | Approved |
+| 2026-12-12 | EST3: EmptyState styles as named constants, including a 1.5 stroke width (3px lines at 48px) and wrapping for very long words | Approved |
+| 2026-12-12 | EST4: EmptyState: decorative icon, a real heading, no live region; high contrast handled by `currentColor` | Approved |
+| 2026-12-12 | EST5: EmptyState examples sit directly in `page.tsx`, with no helper file; "Clear search" does nothing | Approved |
+| 2026-12-12 | EST6: EmptyState files and checks as in the technical specification | Approved |
+| 2026-12-12 | PG1: Pagination controls are real links (`?page=3`), so back, new tab, sharing and search engines all work | Approved |
+| 2026-12-12 | PG2: Pagination controls 40px (44px on touch screens), at least 40px wide, 10px corners, 4px gaps, 14px semibold, equal-width digits | Approved |
+| 2026-12-12 | PG3: Pagination current page #113F36 with white text, not a link; others #17221E with a #EEF2ED hover; unavailable Previous/Next #829189, still shown | Approved |
+| 2026-12-12 | PG4: Pagination always uses 7 slots: first, last, the current page and its neighbours, with "…" gaps; all pages when there are 7 or fewer | Approved |
+| 2026-12-12 | PG5: Pagination below 640px: Previous, "Page 3 of 20", Next; the full row from 640px | Approved |
+| 2026-12-12 | PG6: Pagination accessibility: a navigation area named "Pagination"; pages read as "Page 5"; current page marked; "…" hidden; unavailable controls skipped by Tab; border on the current page in high contrast; nothing shown for one page | Approved |
+| 2026-12-12 | PG7: Out of scope for Pagination: results-per-page selector, "go to page" box, "Load more" / endless scrolling, a button-only version | Approved |
+| 2026-12-12 | PGT1: Pagination is a Server Component in `components/ui/Pagination.tsx` using `next/link`, with no new dependencies | Approved |
+| 2026-12-12 | PGT2: Pagination props are `currentPage`, `totalPages`, `getPageHref` (a function), `label` (default "Pagination") and `className`; the types stay in the file | Approved |
+| 2026-12-12 | PGT3: Pagination file-level helpers `getPageSlots` (7 slots) and `toPageNumber` (safe input), tested with Node | Approved |
+| 2026-12-12 | PGT4: Pagination is one list: phone summary and page numbers switched by CSS; hidden "Page" text before numbers; current page is a `span`; unavailable Previous/Next are `<a role="link" aria-disabled="true">` with no `href` | Approved |
+| 2026-12-12 | PGT5: Pagination styles as named constants, including a transparent border on the current page for high contrast | Approved |
+| 2026-12-12 | PGT6: Pagination examples sit directly in `page.tsx`, each with its own `label` | Approved |
+| 2026-12-12 | PGT7: Pagination files and checks as in the technical specification | Approved |
+| 2026-12-12 | BC1: Breadcrumbs text 13px Inter, 20px line height | Approved |
+| 2026-12-12 | BC2: Breadcrumbs parent links #64756C (hover #17221E + underline); current page #17221E medium, not a link | Approved |
+| 2026-12-12 | BC3: Breadcrumbs separators: 14px chevron in #829189, 4px each side, hidden from screen readers | Approved |
+| 2026-12-12 | BC4: Breadcrumbs first item is the word "Home", with no icon | Approved |
+| 2026-12-12 | BC5: Breadcrumbs links are at least 24px tall (WCAG 2.2 AA target size) | Approved |
+| 2026-12-12 | BC6: Breadcrumbs show the full trail at every width and wrap when needed; long names wrap (separator placement corrected by BCT3) | Approved |
+| 2026-12-12 | BC7: Breadcrumbs: a navigation area named "Breadcrumb", an ordered list, the current page marked, separators hidden, nothing for a single item. Out of scope: search engine structured data, collapsing long trails into "…" | Approved |
+| 2026-12-12 | BCT1: Breadcrumbs is a Server Component in `components/ui/Breadcrumbs.tsx` using `next/link`, with no new dependencies | Approved |
+| 2026-12-12 | BCT2: Breadcrumbs props: separate `items` (parents, each with `label` and `href`) and `current` (text), plus `label` (default "Breadcrumb") and `className`; the types stay in the file | Approved |
+| 2026-12-12 | BCT3: Each Breadcrumbs separator sits inside the item after it, so a wrapped line can start with `›` (corrects the BC6 wording, matches the approved sketch) | Approved |
+| 2026-12-12 | BCT4: Breadcrumbs styles as named constants: 13px as `0.8125rem`, 24px-tall links, the chevron lined up with the first line | Approved |
+| 2026-12-12 | BCT5: Breadcrumbs examples sit directly in `page.tsx`, each with its own `label`; the long trail in a 360px box | Approved |
+| 2026-12-12 | BCT6: Breadcrumbs files and checks as in the technical specification | Approved |
+| 2026-12-12 | SH1: SectionHeading heading: Plus Jakarta Sans bold, #17221E, 28px (36px from 1024px), line height 1.25, -0.01em letter spacing | Approved |
+| 2026-12-12 | SH2: SectionHeading description: #64756C, 14px (16px from 768px), 8px below the heading, lines at most 640px | Approved |
+| 2026-12-12 | SH3: SectionHeading has one optional action, passed in by the page as a ready-made Button or ButtonLink | Approved |
+| 2026-12-12 | SH4: SectionHeading is left-aligned, with no box and no outer margin | Approved |
+| 2026-12-12 | SH5: SectionHeading stacked on phones (action below, on the left); from 640px side by side, lined up along the bottom, at least 24px apart, the text giving way before the action | Approved |
+| 2026-12-12 | SH6: SectionHeading is a real heading whose level the page picks (`h1`, `h2` default, or `h3`), the same look at every level; an optional id so a section can be named after it | Approved |
+| 2026-12-12 | SH7: Out of scope for SectionHeading: an eyebrow label, a centred version, a size option, more than one action | Approved |
+| 2026-12-12 | SHT1: SectionHeading is a Server Component in `components/ui/SectionHeading.tsx`, with no new dependencies | Approved |
+| 2026-12-12 | SHT2: SectionHeading props are `title`, `description`, `action` (one element), `headingLevel` (1, 2 or 3; default 2), `headingId` and `className`; the types stay in the file | Approved |
+| 2026-12-12 | SHT3: SectionHeading structure: a text column and an action box; plain `if`s pick the heading tag | Approved |
+| 2026-12-12 | SHT4: SectionHeading styles as named constants, with sizes in rem (1.75rem / 2.25rem) and an explicit 1.25 line height | Approved |
+| 2026-12-12 | SHT5: SectionHeading examples sit directly in `page.tsx`, including a real `h1` example (a second `h1` on the dev-only preview page) | Approved |
+| 2026-12-12 | SHT6: SectionHeading files and checks as in the technical specification | Approved |
 
 ## Open items
 
 - Next.js telemetry is still on. The project owner can turn it off with `npx next telemetry disable`.
-- Phase 1 (tasks 1.1–1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 work happens on the `phase-2-reusable-components` branch.
+- Phase 1 (tasks 1.1–1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 tasks 2.0–2.8 are merged into `master` (commit `e440a4e`), and tasks 2.9–2.18 in the commit after it. Phase 2 work happened on the `phase-2-reusable-components` branch.
 - Search description: waiting for the wording from the project owner (M2).
 - Link previews (Open Graph): need a preview image and the site's domain (M4).
 - `npm install` shows an existing peer warning: `eslint-plugin-import` (inside `eslint-config-next`) lists eslint up to v9, and the project uses eslint 10. Linting works. Not caused by lucide-react.
 - Button loading state: to be added as a later stage once Spinner (2.11) exists.
 - Form field styles are now copied in Input, Textarea and Select (TAT2). A separate task could move them into one shared file.
 - Optional (SET5): rewrite Input and Textarea in the readable, grouped-class style used by Select. No visual change.
+- Real user photos will come from another domain. Avatar needs an `images.remotePatterns` setting in `next.config.ts` when the backend exists (AVT5).
+- `public/placeholders/avatar-sample.svg` is a preview-only placeholder, but files in `public/` are served in production too. Remove it, or keep it, before launch.
+- Spinner status announcements: some screen readers only read a status area that existed before its text appeared. A page that must guarantee an announcement should keep its own status area (SPT4).
+- Dropdown placement needs CSS anchor positioning (Baseline since January 2026). Browsers without it (e.g. some Safari 26 versions) show the menu centred on the screen instead (DDT2).
+- Modal: in Safari, a long modal body may not scroll with the keyboard alone, because the scrolling body isn't focusable. Mouse, touch and trackpad scrolling work.
+- Modal: on desktop browsers with always-visible scrollbars, the page may shift sideways by the scrollbar's width while a modal is open (the scroll lock hides the scrollbar).
+- Breadcrumbs: search engine breadcrumb data (structured data) is left for the later SEO work (BC7).
