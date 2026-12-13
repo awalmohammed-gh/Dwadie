@@ -44,6 +44,7 @@ import { FooterSocialLinks } from "@/components/layout/FooterSocialLinks";
 import { Logo } from "@/components/layout/Logo";
 import { MobileNavbar } from "@/components/layout/MobileNavbar";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { CartIcon } from "@/components/marketplace/CartIcon";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -1501,6 +1502,21 @@ export default function ComponentPreviewPage() {
         description="White panel under the search field, 12px corners, products and businesses in two groups of 48px rows. Arrow keys move the highlight, Enter chooses, Esc closes. Sample data."
       >
         <SearchSuggestionsPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="cart-icon"
+        title="Cart icon"
+        description="24px shopping bag in a 44px tap area, with an 18px dark green count. No count when the cart is empty; 99+ above 99. Links to /cart, which doesn't exist yet."
+      >
+        <div className="mt-6 flex flex-wrap items-start gap-8 rounded-xl border border-border bg-surface p-6">
+          {[0, 1, 3, 12, 150].map((count) => (
+            <div key={count} className="flex flex-col items-center gap-2">
+              <CartIcon count={count} />
+              <span className="text-xs text-muted-foreground">Count {count}</span>
+            </div>
+          ))}
+        </div>
       </PreviewSection>
     </PageContainer>
     </main>

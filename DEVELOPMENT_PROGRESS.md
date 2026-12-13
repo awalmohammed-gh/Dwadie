@@ -144,7 +144,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.1 | LocationSelector | Approved by project owner | `components/marketplace/LocationSelector.tsx`, `lib/locations.ts`, `app/dev/components/page.tsx` | 20px location icon, 12px supporting label, 14px selected location, chevron and white selection panel |
 | 4.2 | MarketplaceSearch | Approved by project owner | `components/marketplace/MarketplaceSearch.tsx`, `app/dev/components/MarketplaceSearchPreview.tsx`, `app/dev/components/page.tsx` | 48px height, muted background, 12px radius, 20px search icon, clear button and responsive width |
 | 4.3 | SearchSuggestions | Approved by project owner | `components/marketplace/SearchSuggestions.tsx`, `components/marketplace/MarketplaceSearch.tsx` (changed, SG8), `lib/search-suggestions.ts`, `lib/types.ts`, `app/dev/components/SearchSuggestionsPreview.tsx`, `app/dev/components/page.tsx` | White dropdown, 12px radius, grouped product and business suggestions, 48px rows |
-| 4.4 | CartIcon | Not started |  | 24px shopping bag icon, 44px touch target and 18px count indicator |
+| 4.4 | CartIcon | Approved by project owner | `components/marketplace/CartIcon.tsx`, `app/dev/components/page.tsx` | 24px shopping bag icon, 44px touch target and 18px count indicator |
 | 4.5 | CustomerAccountButton | Not started |  | 40px avatar or user icon with account menu behaviour |
 | 4.6 | MarketplaceHeader | Not started |  | White background, responsive layout combining approved header components |
 | 4.7 | CategoryPill | Not started |  | 36px height, pill-shaped border, 14px text and green selected background |
@@ -811,6 +811,11 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | SG6: Sample data in `lib/search-suggestions.ts`: 10 invented products (the 3 from the marketplace wireframe, the homepage example store's 4 reused by name, and Shea Butter Cream, Jollof Spice Mix and Woven Basket) and the homepage's 4 invented businesses, reused. No prices, photos or discounts, so nothing new needs confirming | Approved |
 | 2026-12-13 | SG7: Choosing a suggestion puts its name in the field, closes the panel and calls the optional onSuggestionSelect with it. Nothing opens a page yet; 4.27 decides that. Icons instead of photos until photos are confirmed (R10); the typed text is not shown in bold; no suggestions on an empty field | Approved |
 | 2026-12-13 | SG8: The approved MarketplaceSearch (4.2) was changed, with the owner's approval, to run the panel: new optional suggestionSource and onSuggestionSelect props. Without suggestionSource it works exactly as approved in 4.2 (checked: the 4.2 previews have no combobox labels) | Approved |
+| 2026-12-13 | CI1: CartIcon is a 24px shopping bag in dark text colour, centred in a 44px tap area with 10px corners (the IconButton's shape), grey on hover and while pressed, with the global green outline on keyboard focus | Approved |
+| 2026-12-13 | CI2: The count is an 18px dark green circle with white 11px semibold numbers and a 2px white ring, at the bag's top right corner, 2px in from the tap area's edges. Dark green rather than lime, because lime on the white header is about 1.2:1 and easy to miss | Approved |
+| 2026-12-13 | CI3: Two digits stretch the circle into a short pill; above 99 it shows "99+". An empty cart (below 1) shows no count | Approved |
+| 2026-12-13 | CI4: A link, not a button, to `/cart` by default (an `href` prop can change it); that page doesn't exist yet. Named "Cart, empty", "Cart, 1 item" or "Cart, 3 items", always with the real number; the bag and the count are hidden from screen readers | Approved |
+| 2026-12-13 | CI5: Server Component with optional `count` (default 0), `href` and `className`; the count is passed in, keeping the cart comes later. The approved IconButton is not reused (a button with 20px icons and no room for a count); no approved component changes | Approved |
 
 ## Open items
 
