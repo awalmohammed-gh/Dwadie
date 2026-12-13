@@ -200,6 +200,32 @@ Asked for by the project owner after 5.16: a more modern look for the sign in an
 |---|---|---|---|
 | RD | Full photo brand panel, form on white, filled boxes, 36px heading, mode switch | Approved by project owner | `components/auth/AuthBrandPanel.tsx`, `components/auth/AuthFormContainer.tsx`, `components/auth/AuthenticationLayout.tsx`, `components/auth/AuthHeading.tsx`, `components/auth/AuthModeSwitch.tsx` (new), `components/ui/Input.tsx`, `components/auth/PasswordField.tsx`, `components/auth/LoginForm.tsx`, `components/auth/RegistrationForm.tsx`, `components/auth/ForgotPasswordForm.tsx`, `components/auth/ResetPasswordForm.tsx`, `app/dev/components/page.tsx` |
 
+## Phase 6: Vendor onboarding
+
+A new vendor sets up their store in four steps at `/onboarding`: Business, Contact, Branding and Review, then a "Your store is ready" panel. Each numbered item is a separate task. Creating the store stays mocked (`lib/mock-onboarding.ts`): nothing is sent to a server and no picture is uploaded. The components live in `components/onboarding/` and are shown on `/dev/components` under "Phase 6: Vendor onboarding". The brief spells the brand "Dwade"; it is written Dwadie (LG1). Phase 6 work happens on the `phase-6-vendor-onboarding` branch; the project owner merges it.
+
+| # | Component | Status | Files | Roadmap brief |
+|---|---|---|---|---|
+| 6.1 | OnboardingHeader | Approved by project owner | `components/onboarding/OnboardingHeader.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | White 64px header, Dwadie logo, exit action and subtle divider |
+| 6.2 | StepIndicatorItem | Approved by project owner | `components/onboarding/StepIndicatorItem.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | 32px numbered circle, 14px label, green active and completed states |
+| 6.3 | StepProgress | Approved by project owner | `components/onboarding/StepProgress.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Horizontal desktop stepper, compact mobile progress indicator |
+| 6.4 | BusinessNameField | Approved by project owner | `components/onboarding/BusinessNameField.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | 48px input, descriptive label and business name guidance |
+| 6.5 | BusinessCategoryField | Approved by project owner | `components/onboarding/BusinessCategoryField.tsx`, `lib/onboarding.ts`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Approved Select component with realistic business categories |
+| 6.6 | BusinessDescriptionField | Approved by project owner | `components/onboarding/BusinessDescriptionField.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | 140px textarea, character count and helper text |
+| 6.7 | BusinessSlugField | Approved by project owner | `components/onboarding/BusinessSlugField.tsx`, `components/onboarding/FieldGroup.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | URL prefix, editable slug, 13px storefront URL preview |
+| 6.8 | CountryCodeSelector | Approved by project owner | `components/onboarding/CountryCodeSelector.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Compact country code control, Ghana +233 default |
+| 6.9 | WhatsAppNumberField | Approved by project owner | `components/onboarding/WhatsAppNumberField.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Country code and phone input in one aligned field group |
+| 6.10 | RegionSelector | Approved by project owner | `components/onboarding/RegionSelector.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Labeled Ghana region selection control |
+| 6.11 | CityField | Approved by project owner | `components/onboarding/CityField.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | 48px text input with city or town label |
+| 6.12 | LogoUpload | Approved by project owner | `components/onboarding/LogoUpload.tsx`, `components/onboarding/ImageUpload.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | 120px square upload area, dashed border, image preview and remove action |
+| 6.13 | CoverUpload | Approved by project owner | `components/onboarding/CoverUpload.tsx`, `components/onboarding/ImageUpload.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Wide 3:1 upload area, neutral background and cover-image preview |
+| 6.14 | OnboardingNavigation | Approved by project owner | `components/onboarding/OnboardingNavigation.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Back and Continue buttons, responsive alignment and disabled states |
+| 6.15 | ReviewItem | Approved by project owner | `components/onboarding/ReviewItem.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Muted field label, readable value and optional edit action |
+| 6.16 | BusinessReview | Approved by project owner | `components/onboarding/BusinessReview.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | White card containing approved ReviewItem components |
+| 6.17 | CompletionPanel | Approved by project owner | `components/onboarding/CompletionPanel.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Green success icon, congratulatory heading and dashboard action |
+| 6.18 | OnboardingLayout | Approved by project owner | `components/onboarding/OnboardingLayout.tsx`, `app/onboarding/page.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Centered 680px content panel on cream background |
+| 6.19 | OnboardingState | Approved by project owner | `components/onboarding/useOnboardingState.ts`, `components/onboarding/OnboardingFlow.tsx`, `components/onboarding/BusinessDetailsStep.tsx`, `components/onboarding/ContactStep.tsx`, `components/onboarding/BrandingStep.tsx`, `lib/onboarding.ts`, `lib/mock-onboarding.ts`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Manage the approved steps and temporary form values independently |
+
 ## Later components (not yet scheduled)
 
 None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1–3.7.
@@ -1065,6 +1091,91 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | RD6: The heading is 36px from 1024px (28px on phones), the top of the brief's 30 to 36px range. Replaces the 32px of AH1 | Approved |
 | 2026-12-13 | RD7: New AuthModeSwitch above the sign in and sign up headings: a rounded grey track with two 40px halves, "Sign in" and "Create account". The current page's half is white with a soft shadow and marked aria-current="page"; the other half is a link (grey text 4.9:1). It is a nav labelled "Account". The "New to Dwadie? Create an account" and "Already have an account? Sign in" lines stay | Approved |
 | 2026-12-13 | RD8: Every box in the four auth forms uses the filled style, and the dev previews show the forms on a white strip, as on the real page | Approved |
+| 2026-12-13 | OH1: The onboarding header is white, 64px tall, with a light line under it: the green logo on the left and Exit on the right, inside the approved PageContainer. No site menu, so nothing pulls the vendor away | Approved |
+| 2026-12-13 | OH2: Exit is 14px grey text with an X, 44px tall. Screen readers hear "Exit store setup" | Approved |
+| 2026-12-13 | OH3: Exit goes to the homepage. The values are lost (OS3); a "leave without saving?" question can come later | Approved |
+| 2026-12-13 | OH4: A Server Component: two links, no state | Approved |
+| 2026-12-13 | SI1: A step is a 32px circle with its number and a 14px label beside it | Approved |
+| 2026-12-13 | SI2: Done: dark green with a white tick. Current: dark green with a white number and a pale green ring. Still to come: white with a grey edge and a grey number. Labels are dark for done and current (current bold), grey for still to come | Approved |
+| 2026-12-13 | SI3: The circle is hidden from screen readers; they hear "Step 2: Contact, current step" | Approved |
+| 2026-12-13 | SI4: A Server Component | Approved |
+| 2026-12-13 | PS1: From 640px the step progress is a row of the four steps joined by 2px lines that turn green once the step before is done. An ordered list in a nav labelled "Setup progress", the current step marked aria-current="step" | Approved |
+| 2026-12-13 | PS2: Below 640px it is "Step 2 of 4" in 13px grey, the step's name in 14px semibold, and a 6px bar that fills by a quarter per step (hidden from screen readers, since the text says the same) | Approved |
+| 2026-12-13 | PS3: Steps in the progress can't be clicked. Going back is Back or an Edit on the review | Approved |
+| 2026-12-13 | PS4: A Server Component | Approved |
+| 2026-12-13 | BN1: The business name uses the approved Input, labelled "Business name", with the line "The name customers will see on your store." | Approved |
+| 2026-12-13 | BN2: At most 60 characters. Continue asks for at least 2 | Approved |
+| 2026-12-13 | BN3: autoComplete organization, placeholder "Ama's Kitchen" | Approved |
+| 2026-12-13 | BN4: The onboarding fields take a value and report each change; they are used inside the onboarding's Client Component | Approved |
+| 2026-12-13 | CG1: The category list is the marketplace's eight categories plus Other, so a store appears under the names customers browse | Approved |
+| 2026-12-13 | CG2: The category and region lists have no red required star: this page marks the optional boxes "(optional)" instead, and Continue checks the choice | Approved |
+| 2026-12-13 | CG3: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | BD1: The approved Textarea starts at 140px through its style prop (min-height 8.75rem), so the approved Textarea is unchanged | Approved |
+| 2026-12-13 | BD2: At most 300 characters, with the approved count (amber from 270) | Approved |
+| 2026-12-13 | BD3: The description is optional, labelled "Description (optional)" | Approved |
+| 2026-12-13 | BD4: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | SL1: The store link box has "dwadie.co/" fixed at its start on pale grey and the store's own part typed after it, with a 13px line under it: "Your store: dwadie.co/amas-kitchen". dwadie.co is the same placeholder domain as the homepage (R9) | Approved |
+| 2026-12-13 | SL2: The link fills in from the business name ("Ama's Kitchen & Bar" becomes amas-kitchen-and-bar) until the vendor types their own. Clearing the box hands it back to the name | Approved |
+| 2026-12-13 | SL3: What is typed is tidied as it goes: lower case, spaces become hyphens, other characters are dropped, at most 40 characters | Approved |
+| 2026-12-13 | SL4: Continue asks for a link of at least 3 characters that starts and ends with a letter or number and isn't taken. Taken for now: the site's own pages (admin, dashboard, marketplace, onboarding, sign-in, sign-up) and amasfashion, the homepage's example store | Approved |
+| 2026-12-13 | SL5: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | FG1: New FieldGroup helper: a box holding two parts side by side (the link prefix, or the country code), with the approved Input's label, 48px height, corners, edge colours and message | Approved |
+| 2026-12-13 | FG2: One focus ring round the whole box when anything inside it has keyboard focus, on its edge like the approved Input | Approved |
+| 2026-12-13 | FG3: A Server Component: it only frames what it is given | Approved |
+| 2026-12-13 | DC1: Ghana +233 is first and chosen by default | Approved |
+| 2026-12-13 | DC2: Seven codes: GH +233, NG +234, CI +225, TG +228, BF +226, GB +44 and US +1, shown as "GH +233" to stay compact, with the country's full name on hover | Approved |
+| 2026-12-13 | DC3: A native select (phones show their own picker) labelled "Country code" for screen readers. No edge of its own: it sits inside the WhatsApp number box | Approved |
+| 2026-12-13 | DC4: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | WA1: The WhatsApp number box holds the country code and the number, split by a light line, with one focus ring round both | Approved |
+| 2026-12-13 | WA2: A Ghana number needs 9 digits after its first 0 is dropped, so "024 123 4567" and "24 123 4567" both work; other countries need 6 to 12 digits. Spaces, hyphens and brackets are ignored. The review shows "+233 24 123 4567" | Approved |
+| 2026-12-13 | WA3: The placeholder is "24 123 4567" after +233 and "Phone number" otherwise; the line under it says "Customers will send their orders to this number." | Approved |
+| 2026-12-13 | WA4: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | RG1: The region list is Ghana's 16 regions in alphabetical order, starting on "Choose a region" | Approved |
+| 2026-12-13 | RG2: From 640px the region and city sit side by side, region first, as in a Ghana address | Approved |
+| 2026-12-13 | RG3: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | CF1: The city box is the approved Input, labelled "City or town", placeholder Kumasi, at most 60 characters, autoComplete address-level2 | Approved |
+| 2026-12-13 | CF2: Continue asks for a city or town | Approved |
+| 2026-12-13 | CF3: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | IU1: New shared ImageUpload for the logo and cover. The box is a label around a hidden file input, so a click anywhere opens the picker. Empty: a 2px dashed grey edge (green with a pale green fill on hover), an icon and "Upload logo". Chosen: the picture fills the box, its file name shows, and a red Remove clears it. Clicking the box again picks another | Approved |
+| 2026-12-13 | IU2: The logo's details sit beside its box; the cover's sit under it | Approved |
+| 2026-12-13 | IU3: PNG, JPG or WebP only, at most 2 MB for the logo and 5 MB for the cover. A wrong file shows a red message and is not kept | Approved |
+| 2026-12-13 | IU4: The keyboard reaches the box with Tab and opens the picker with Enter or Space; the focus ring goes round the box. After Remove the keyboard goes back to the box | Approved |
+| 2026-12-13 | IU5: A Client Component. The picture is shown from the device (an object URL), freed when replaced or removed; nothing is uploaded. No drag and drop yet | Approved |
+| 2026-12-13 | LU1: The logo box is 120px square on white, up to 2 MB, "A square image works best." | Approved |
+| 2026-12-13 | LU2: The logo is optional | Approved |
+| 2026-12-13 | LU3: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | CU1: The cover box is full width at 3:1 on pale grey, up to 5 MB, "1500 by 500 pixels works best." | Approved |
+| 2026-12-13 | CU2: The cover is optional | Approved |
+| 2026-12-13 | CU3: Used inside the onboarding's Client Component (as BN4) | Approved |
+| 2026-12-13 | ON1: Back and Continue sit under a light line. Phones: full width, one under the other, Continue on top. From 640px: Back (outline) on the left, Continue (primary, at least 160px) on the right, each with an arrow | Approved |
+| 2026-12-13 | ON2: The first step has no Back, and Continue sits on the right | Approved |
+| 2026-12-13 | ON3: While the store is being created, Continue shows a spinner and "Creating your store" and is marked aria-disabled (it keeps the keyboard focus, as SB3), and Back is disabled. An isContinueDisabled option turns Continue off fully | Approved |
+| 2026-12-13 | ON4: Continue sends the step's form, so Enter in a box works too | Approved |
+| 2026-12-13 | RI1: A review label is 13px grey | Approved |
+| 2026-12-13 | RI2: The value is 16px dark and wraps if long. An empty optional detail shows a grey "Not added" | Approved |
+| 2026-12-13 | RI3: The optional Edit is 14px green with a pencil, 44px tall. Screen readers hear "Edit business name" | Approved |
+| 2026-12-13 | RI4: Each review item is a dt and dd, so the review is a description list | Approved |
+| 2026-12-13 | BR1: The business review is a white card with a light edge, 16px corners and light lines between eight rows in step order: business name, store link, category, description, WhatsApp number, location ("Kumasi, Ashanti"), logo and cover image | Approved |
+| 2026-12-13 | BR2: The logo shows as a 56px square and the cover at 3:1 up to 240px wide, named "Your logo" and "Your cover image" for screen readers | Approved |
+| 2026-12-13 | BR3: Each Edit goes back to its step; Continue then walks forward to the review again | Approved |
+| 2026-12-13 | BR4: The review works without Edit buttons when no onEdit is given | Approved |
+| 2026-12-13 | CM1: The completion panel has a 64px pale green circle with a dark green tick, the same look as the email check (VP1) | Approved |
+| 2026-12-13 | CM2: It says "Your store is ready", "Congratulations! Ama's Kitchen is live at dwadie.co/amas-kitchen. Add your first products so customers can start ordering." and has a "Go to your dashboard" button. The button goes to /dashboard, which shows page not found until the dashboard is built | Approved |
+| 2026-12-13 | CM3: When it appears, the keyboard moves to its heading | Approved |
+| 2026-12-13 | CM4: A Server Component that reuses the approved AuthHeading (5.3), centred | Approved |
+| 2026-12-13 | OL1: The onboarding page is cream (#f7f8f2) and at least one screen tall | Approved |
+| 2026-12-13 | OL2: Under the header: 16px side padding on phones (24px from 640px), 24px above and below on phones (48px from 640px) | Approved |
+| 2026-12-13 | OL3: The content panel is white, at most 680px wide and centred, with a light edge, 16px corners and 20px padding on phones (40px from 640px) | Approved |
+| 2026-12-13 | OL4: A Server Component. /onboarding is prerendered; the steps inside it run in the browser | Approved |
+| 2026-12-13 | OS1: Four steps: Business (name, link, category, description), Contact (WhatsApp number, region, city), Branding (logo, cover) and Review, then the completion panel | Approved |
+| 2026-12-13 | OS2: The steps, lists, starting values and checks live in lib/onboarding.ts, each fact once | Approved |
+| 2026-12-13 | OS3: The values are kept only while the page is open. Leaving or reloading starts again. Nothing is sent until Create my store | Approved |
+| 2026-12-13 | OS4: Continue checks the step. Messages show after the first press, then update as things are fixed, and the keyboard moves to the first box with a mistake. Uses the approved hasNoErrors and focusFirstFieldWithError from Phase 5 | Approved |
+| 2026-12-13 | OS5: The useOnboardingState hook keeps the step and the values, apart from the screens; OnboardingFlow only decides what to show | Approved |
+| 2026-12-13 | OS6: Each new step moves the keyboard to its heading (not on first load), so screen readers hear where they are. The step headings reuse the approved AuthHeading (5.3) | Approved |
+| 2026-12-13 | OS7: OnboardingFlow is a Client Component. Creating the store is pretend: it waits 1.5 seconds and succeeds | Approved |
+| 2026-12-13 | OS8: The onboarding boxes are white, not the soft-filled look of the sign in pages (RD3): the approved Select and Textarea have no filled option, and mixing the two would look uneven | Approved |
+| 2026-12-13 | OS9: /onboarding isn't linked from the sign up pages yet. When accounts are real, confirming the email should lead here | Approved |
 
 ## Open items
 

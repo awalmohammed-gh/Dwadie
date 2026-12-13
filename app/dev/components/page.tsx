@@ -18,6 +18,11 @@ import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
 import { AuthFormContainer } from "@/components/auth/AuthFormContainer";
 import { AuthHeading } from "@/components/auth/AuthHeading";
 import { AuthModeSwitch } from "@/components/auth/AuthModeSwitch";
+import { CompletionPanel } from "@/components/onboarding/CompletionPanel";
+import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
+import { OnboardingHeader } from "@/components/onboarding/OnboardingHeader";
+import { StepIndicatorItem } from "@/components/onboarding/StepIndicatorItem";
+import { StepProgress } from "@/components/onboarding/StepProgress";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import { EmailField } from "@/components/auth/EmailField";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
@@ -103,6 +108,18 @@ import { MobileFilterSheetPreview } from "./MobileFilterSheetPreview";
 import { MobileMenuButtonPreview } from "./MobileMenuButtonPreview";
 import { MobileNavPanelPreview } from "./MobileNavPanelPreview";
 import { ModalPreview } from "./ModalPreview";
+import {
+  BusinessReviewPreview,
+  CountryCodePreview,
+  CoverUploadPreview,
+  DescriptionPreview,
+  LogoUploadPreview,
+  NavigationPreview,
+  ReviewItemPreview,
+  SlugPreview,
+  TextFieldsPreview,
+  WhatsAppPreview,
+} from "./OnboardingPreviews";
 import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
 import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
 import { SortingControlPreview } from "./SortingControlPreview";
@@ -416,6 +433,14 @@ const authPreviewPages = [
 // bottom, like the real page. (The fields at most 420px plus that padding
 // use max-w-117.)
 const authPreviewBackdrop = "mt-6 rounded-xl bg-surface px-6 py-8";
+
+// The onboarding's step names (Phase 6), for the step progress previews.
+const onboardingStepLabels = ["Business", "Contact", "Branding", "Review"];
+
+// The onboarding panel as on the real page (6.18): white, at most 680px,
+// a light edge, 16px corners, 40px padding from 640px.
+const onboardingPanelPreview =
+  "mt-6 w-full max-w-170 rounded-2xl border border-border bg-surface p-5 sm:p-10";
 
 function PreviewSection({
   id,
@@ -2338,6 +2363,156 @@ export default function ComponentPreviewPage() {
             </li>
           ))}
         </ul>
+      </PreviewSection>
+      {/* ── Phase 6: Vendor onboarding ──────────────────────── */}
+      <p className="mt-16 border-t-2 border-primary pt-6 text-2xl font-bold text-foreground">
+        Phase 6: Vendor onboarding
+      </p>
+
+      <PreviewSection
+        id="onboarding-header"
+        title="Onboarding header"
+        description="White, 64px, the green logo on the left and Exit on the right, with a light line under it. No site menu. Shown here inside the preview's width."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <OnboardingHeader />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="step-indicator-item"
+        title="Step indicator item"
+        description="A 32px numbered circle and a 14px label: done (green with a tick), current (green with a pale green ring) and still to come (white with a grey edge)."
+      >
+        <div className="mt-6 flex flex-wrap gap-8">
+          <StepIndicatorItem number={1} label="Business" status="completed" />
+          <StepIndicatorItem number={2} label="Contact" status="current" />
+          <StepIndicatorItem number={3} label="Branding" status="upcoming" />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="step-progress"
+        title="Step progress"
+        description="From 640px, every step in a row joined by lines that turn green. Below 640px, Step 2 of 4, the step's name and a bar that fills up: narrow the window to see it. Shown on steps 1, 2 and 4."
+      >
+        <div className={onboardingPanelPreview}>
+          <div className="space-y-8">
+            <StepProgress labels={onboardingStepLabels} currentIndex={0} />
+            <StepProgress labels={onboardingStepLabels} currentIndex={1} />
+            <StepProgress labels={onboardingStepLabels} currentIndex={3} />
+          </div>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="onboarding-text-fields"
+        title="Business name, category, region and city"
+        description="The approved Input and Select set up for the onboarding: business name with its guidance line, the marketplace's categories, Ghana's 16 regions, and city or town. Two are shown with a mistake."
+      >
+        <TextFieldsPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="business-description-field"
+        title="Business description field"
+        description="The approved Textarea, 140px to start, with a 300 character count and a helper line. Optional."
+      >
+        <DescriptionPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="business-slug-field"
+        title="Business slug field"
+        description="dwadie.co/ fixed at the start, the store's own part typed after it (lower case, spaces become hyphens), and a 13px line with the whole link. amasfashion is taken, to show the message."
+      >
+        <SlugPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="country-code-selector"
+        title="Country code selector"
+        description="The compact code control, GH +233 first and chosen by default. It has no edge of its own: in the onboarding it sits inside the WhatsApp number box."
+      >
+        <CountryCodePreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="whatsapp-number-field"
+        title="WhatsApp number field"
+        description="The country code and the number in one 48px box, split by a light line, with one focus ring round both. A Ghana number works with or without its first 0. Shown empty and with a mistake."
+      >
+        <WhatsAppPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="logo-upload"
+        title="Logo upload"
+        description="A 120px square with a dashed edge. Click it (or Tab to it and press Enter) to choose a PNG, JPG or WebP up to 2 MB; the logo shows inside with its file name and Remove beside it. Nothing is uploaded."
+      >
+        <LogoUploadPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="cover-upload"
+        title="Cover upload"
+        description="Full width at 3:1 on pale grey. Choose a picture up to 5 MB; it fills the box, with its file name and Remove under it. Nothing is uploaded."
+      >
+        <CoverUploadPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="onboarding-navigation"
+        title="Onboarding navigation"
+        description="Continue alone (the first step), Back and Continue, the last step while creating the store (spinner, Back unavailable), and Continue turned off. On phones the buttons stack, Continue on top."
+      >
+        <NavigationPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="review-item"
+        title="Review item"
+        description="A 13px grey label, the value in 16px, and an optional Edit. An empty optional detail says Not added. The last row has no Edit."
+      >
+        <ReviewItemPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="business-review"
+        title="Business review"
+        description="A white card of review items in step order. Each Edit goes back to its step. Sample business, with no logo or cover."
+      >
+        <BusinessReviewPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="completion-panel"
+        title="Completion panel"
+        description="After Create my store: a green tick, Your store is ready, the store link and a button to the dashboard (which shows page not found until the dashboard exists)."
+      >
+        <div className={onboardingPanelPreview}>
+          <CompletionPanel businessName="Ama's Kitchen" storeLinkText="dwadie.co/amas-kitchen" />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="onboarding-state"
+        title="Onboarding state"
+        description="The whole store setup, run by the onboarding state: try every step here. The values are kept only while this page is open, and creating the store is pretend."
+      >
+        <div className={onboardingPanelPreview}>
+          <OnboardingFlow />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="onboarding-layout"
+        title="Onboarding layout"
+        description="The header across the top and a 680px white panel centred on the cream page. It fills the whole screen, so it is shown on its own page."
+      >
+        <ButtonLink href="/onboarding" variant="outline" className="mt-6">
+          Open the store setup
+        </ButtonLink>
       </PreviewSection>
     </PageContainer>
     </main>
