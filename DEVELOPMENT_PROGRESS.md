@@ -135,6 +135,40 @@ On 2026-12-13 the 3.33 homepage was replaced in the working copy by a new design
 | 3.51 | Share link section redesign | Approved by project owner | `app/_components/ShareLinkSection.tsx`, `app/_components/ShareAppIcons.tsx` | A proper section header with one sentence on where to share the link; a wider card; the QR code captioned as an example and hidden on phones so the whole link shows; "Works on" before the app icons |
 | 3.52 | Pricing fixes | Approved by project owner | `app/_components/PricingSection.tsx`, `lib/pricing.ts` | A sentence under the heading; Starter reads "GH₵0 forever"; "Everything in..." first in Growth and Business; 20px card padding and even line breaks at tablet width |
 
+## Phase 4: Customer marketplace
+
+The marketplace has a different purpose from the public landing page: it should feel like a shopping app. Each numbered item is a separate task. The components live in `components/marketplace/` and are shown on `/dev/components` under "Phase 4: Marketplace"; the marketplace page itself is assembled in 4.27. Phase 4 work happens on the `phase-4-marketplace` branch; the project owner merges it.
+
+| # | Component | Status | Files | Roadmap brief |
+|---|---|---|---|---|
+| 4.1 | LocationSelector | Approved by project owner | `components/marketplace/LocationSelector.tsx`, `lib/locations.ts`, `app/dev/components/page.tsx` | 20px location icon, 12px supporting label, 14px selected location, chevron and white selection panel |
+| 4.2 | MarketplaceSearch | Not started |  | 48px height, muted background, 12px radius, 20px search icon, clear button and responsive width |
+| 4.3 | SearchSuggestions | Not started |  | White dropdown, 12px radius, grouped product and business suggestions, 48px rows |
+| 4.4 | CartIcon | Not started |  | 24px shopping bag icon, 44px touch target and 18px count indicator |
+| 4.5 | CustomerAccountButton | Not started |  | 40px avatar or user icon with account menu behaviour |
+| 4.6 | MarketplaceHeader | Not started |  | White background, responsive layout combining approved header components |
+| 4.7 | CategoryPill | Not started |  | 36px height, pill-shaped border, 14px text and green selected background |
+| 4.8 | MarketplaceCategories | Not started |  | Horizontally scrollable category pills with 8px gaps |
+| 4.9 | PromotionalBanner | Not started |  | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
+| 4.10 | ProductImage | Not started |  | Square image ratio, optimised loading, image fallback and consistent cropping |
+| 4.11 | DiscountBadge | Not started |  | Compact pill, top-left image position, readable discount text and no fabricated discounts |
+| 4.12 | ProductPrice | Not started |  | 16 to 18px semibold current price, muted crossed-out original price when applicable |
+| 4.13 | ProductAvailability | Not started |  | Compact 12px label using semantic availability colours |
+| 4.14 | AddToCartButton | Not started |  | 36 to 44px button, shopping bag or plus icon, green background and disabled state |
+| 4.15 | ProductCard | Not started |  | White card, 12px radius, subtle border, combines approved image, pricing and availability components |
+| 4.16 | ProductGrid | Not started |  | Four or five columns on desktop, three on tablet, two on mobile, consistent 16px gaps |
+| 4.17 | FilterCheckbox | Not started |  | 18px checkbox, 14px label, optional matching item count |
+| 4.18 | PriceRangeFilter | Not started |  | Clearly labelled minimum and maximum inputs, GHS formatting and validation |
+| 4.19 | FilterSection | Not started |  | 14px semibold heading, collapsible options, 16px vertical padding |
+| 4.20 | FilterSidebar | Not started |  | 256px width, white surface, grouped approved filter controls |
+| 4.21 | SortingControl | Not started |  | 44px height, outlined select, concise sorting options |
+| 4.22 | MobileFilterButton | Not started |  | 44px height, filter icon, optional active-filter count |
+| 4.23 | MobileFilterSheet | Not started |  | White bottom sheet, rounded top corners, scrollable controls and fixed action footer |
+| 4.24 | ResultsSummary | Not started |  | 14px text displaying the actual filtered results count |
+| 4.25 | MobileNavigationItem | Not started |  | 22px icon, 11 to 12px label, green active state and 44px minimum touch target |
+| 4.26 | MobileBottomNavigation | Not started |  | White 68px navigation bar plus safe-area padding, approved navigation items |
+| 4.27 | MarketplaceAssembly | Not started |  | Compose approved components without introducing new functionality |
+
 ## Later components (not yet scheduled)
 
 None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1–3.7.
@@ -753,6 +787,14 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | PRF3: "Everything in Starter" and "Everything in Growth" come first in their plans' lists; no feature wording changes | Approved |
 | 2026-12-13 | PRF4: From 768px to 1023px the cards have 20px padding (24px on phones, 28px from 640px to 767px and from 1024px); descriptions and features use text-balance so wraps are even. Measured: at 820px "Featured in category listings" cannot fit one line, so it wraps evenly instead | Approved |
 | 2026-12-13 | PRF5: The heading, the cards' look, the pill, the Growth outline, the buttons and the mock prices (R5) are unchanged; /dev/components shows the same plan data and now also reads "GH₵0 forever" | Approved |
+| 2026-12-13 | LCS1: LocationSelector's button shows a 20px dark green map pin, "Shopping in" (12px grey) over the chosen location (14px semibold), and a 16px chevron that turns over while the panel is open | Approved |
+| 2026-12-13 | LCS2: The button is at least 44px tall with 8px corners, grey on hover, the global green outline on keyboard focus, at most 220px wide; a long location is cut short with an ellipsis | Approved |
+| 2026-12-13 | LCS3: The panel is white with a 1px border, 12px corners and the Dropdown's shadow, 240px wide; it uses the Popover API and opens 4px below the button at its left edge with CSS anchor positioning, flipping above when there is no room; browsers without anchor positioning centre it | Approved |
+| 2026-12-13 | LCS4: Each location is a 44px row in 14px text; the chosen row is semibold with a dark green tick; choosing a row updates the button and closes the panel | Approved |
+| 2026-12-13 | LCS5: Disclosure pattern, not a menu: the rows are plain buttons reached with Tab; focus moves to the chosen row on opening; Esc, a click outside or tabbing out closes the panel and focus returns to the button. The button's name is "Shopping in [place], change location" (aria-label, starting with the visible words), with aria-expanded; the chosen row has aria-current="true"; the list is named "Locations" | Approved |
+| 2026-12-13 | LCS6: The locations are in `lib/locations.ts`: "All of Ghana" (the default), Accra, Kumasi, Tamale, Takoradi, Cape Coast, Ho, Koforidua and Sunyani. Real cities only | Approved |
+| 2026-12-13 | LCS7: Client Component that remembers the chosen location, with optional `defaultLocation` and `onLocationChange` props; for now the choice filters nothing | Approved |
+| 2026-12-13 | LCS8: No approved component changes; the Dropdown is not reused because its trigger is a fixed Button or IconButton | Approved |
 
 ## Open items
 

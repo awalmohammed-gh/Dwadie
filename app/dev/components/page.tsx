@@ -44,6 +44,7 @@ import { FooterSocialLinks } from "@/components/layout/FooterSocialLinks";
 import { Logo } from "@/components/layout/Logo";
 import { MobileNavbar } from "@/components/layout/MobileNavbar";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -1465,6 +1466,22 @@ export default function ComponentPreviewPage() {
       >
         <div className="mt-6 overflow-hidden rounded-xl border border-border">
           <Footer />
+        </div>
+      </PreviewSection>
+
+      {/* ── Phase 4: Marketplace ─────────────────────────────── */}
+      <p className="mt-16 border-t-2 border-primary pt-6 text-2xl font-bold text-foreground">
+        Phase 4: Marketplace
+      </p>
+
+      <PreviewSection
+        id="location-selector"
+        title="Location selector"
+        description="Map pin, 'Shopping in' and the chosen place, with a chevron. Opens a 240px white panel of 44px rows; the chosen row has a tick. Tab through the rows; Esc closes."
+      >
+        <div className="mt-6 flex flex-wrap items-start gap-8 rounded-xl border border-border bg-surface p-6">
+          <LocationSelector />
+          <LocationSelector defaultLocation="Cape Coast" />
         </div>
       </PreviewSection>
     </PageContainer>
