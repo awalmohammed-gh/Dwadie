@@ -64,6 +64,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
+import { CategoryPillPreview } from "./CategoryPillPreview";
 import { CustomerAccountButtonPreview } from "./CustomerAccountButtonPreview";
 import { DropdownPreview } from "./DropdownPreview";
 import { MarketplaceSearchPreview } from "./MarketplaceSearchPreview";
@@ -1556,6 +1557,14 @@ export default function ComponentPreviewPage() {
           />
           <div className="h-96 rounded-b-xl bg-background" />
         </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="category-pill"
+        title="Category pill"
+        description="36px round-ended button with 14px text: white with a light grey border, or dark green when selected. Taps count within 44px. Announced as pressed or not pressed."
+      >
+        <CategoryPillPreview />
       </PreviewSection>
     </PageContainer>
     </main>

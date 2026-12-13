@@ -147,7 +147,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.4 | CartIcon | Approved by project owner | `components/marketplace/CartIcon.tsx`, `app/dev/components/page.tsx` | 24px shopping bag icon, 44px touch target and 18px count indicator |
 | 4.5 | CustomerAccountButton | Approved by project owner | `components/marketplace/CustomerAccountButton.tsx`, `components/ui/Dropdown.tsx` (changed, CA6), `app/dev/components/CustomerAccountButtonPreview.tsx`, `app/dev/components/page.tsx` | 40px avatar or user icon with account menu behaviour |
 | 4.6 | MarketplaceHeader | Approved by project owner | `components/marketplace/MarketplaceHeader.tsx`, `components/marketplace/LocationSelector.tsx` (changed, MH6), `app/dev/components/page.tsx` | White background, responsive layout combining approved header components |
-| 4.7 | CategoryPill | Not started |  | 36px height, pill-shaped border, 14px text and green selected background |
+| 4.7 | CategoryPill | Approved by project owner | `components/marketplace/CategoryPill.tsx`, `app/dev/components/CategoryPillPreview.tsx`, `app/dev/components/page.tsx` | 36px height, pill-shaped border, 14px text and green selected background |
 | 4.8 | MarketplaceCategories | Not started |  | Horizontally scrollable category pills with 8px gaps |
 | 4.9 | PromotionalBanner | Not started |  | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
 | 4.10 | ProductImage | Not started |  | Square image ratio, optimised loading, image fallback and consistent cropping |
@@ -828,6 +828,11 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | MH4: Not sticky for now: at 124px on phones it would take a lot of the screen, and the bottom navigation (4.26) may also take room. Decided in 4.27 with real page content. The cart and account stay in the header on phones; 4.27 can hide them there if the bottom navigation gets its own | Approved |
 | 2026-12-13 | MH5: Server Component with plain data props only: cartCount, customer, suggestionSource, defaultLocation and className. No actions are connected yet; searching, choosing a suggestion, changing location and signing out do only what each part does on its own | Approved |
 | 2026-12-13 | MH6: The approved LocationSelector (4.1) was changed, with the owner's approval: its panel can also flip sideways (position-try-fallbacks flip-block, flip-inline, both), so on phones, where the header puts the button at the right edge, the panel lines up with the button's right edge instead of running off the screen. Where there is room, as in the 4.1 preview, it opens exactly as before | Approved |
+| 2026-12-13 | CP1: CategoryPill is 36px tall with fully round ends, 16px either side of the text, 14px medium text that never wraps; it keeps its width inside a scrolling row. Keyboard focus shows the global green outline 2px outside the pill | Approved |
+| 2026-12-13 | CP2: Not selected: white, 1px light grey border (#e2e8e3), dark text; on hover a grey background and the form fields' darker grey border (#829189). Selected: dark green (#113f36) with white text (about 12:1), the darker green on hover, like the approved Button. Filled against outlined, so the state isn't shown by colour alone | Approved |
+| 2026-12-13 | CP3: The pill looks 36px tall but taps and clicks count within 44px: an invisible layer reaches 4px above and below it | Approved |
+| 2026-12-13 | CP4: A toggle button with aria-pressed ("Fashion, pressed"), not a link, because the pills filter the product list on the same page. Clicking, Enter or Space calls the optional onSelect | Approved |
+| 2026-12-13 | CP5: No state of its own: selected is passed in, so 4.8 keeps only one category selected. Props: label, selected (default false), onSelect and className. No icons or counts. No "use client" needed, like the approved IconButton | Approved |
 
 ## Open items
 
