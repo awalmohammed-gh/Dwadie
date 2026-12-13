@@ -47,6 +47,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { CartIcon } from "@/components/marketplace/CartIcon";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
+import { PromotionalBanner } from "@/components/marketplace/PromotionalBanner";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -78,6 +79,7 @@ import { sampleCategories } from "@/lib/categories";
 import { sampleFaqs } from "@/lib/faqs";
 import { legalLinks } from "@/lib/footer";
 import { samplePricingPlans } from "@/lib/pricing";
+import { sampleProducts } from "@/lib/sample-store";
 import { sampleSuggestionSource } from "@/lib/search-suggestions";
 import type {
   AvatarSize,
@@ -1574,6 +1576,19 @@ export default function ComponentPreviewPage() {
         description="A row of category pills, 8px apart, All first. One selected at a time. Scrolls sideways when the pills don't fit; edge to edge on phones."
       >
         <MarketplaceCategoriesPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="promotional-banner"
+        title="Promotional banner"
+        description="Dark green banner, 240px from 768px and 180px on phones: heading and one line on the left, a photo on the right. Copy from the wireframe; photo from the homepage (R10). Resize the window to see both heights."
+      >
+        <PromotionalBanner
+          title="Discover something local."
+          description="Shop Ghanaian businesses."
+          imageSrc={sampleProducts.ankaraDress.imageSrc}
+          className="mt-6"
+        />
       </PreviewSection>
     </PageContainer>
     </main>

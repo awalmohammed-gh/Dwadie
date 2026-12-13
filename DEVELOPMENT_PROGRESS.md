@@ -149,7 +149,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.6 | MarketplaceHeader | Approved by project owner | `components/marketplace/MarketplaceHeader.tsx`, `components/marketplace/LocationSelector.tsx` (changed, MH6), `app/dev/components/page.tsx` | White background, responsive layout combining approved header components |
 | 4.7 | CategoryPill | Approved by project owner | `components/marketplace/CategoryPill.tsx`, `app/dev/components/CategoryPillPreview.tsx`, `app/dev/components/page.tsx` | 36px height, pill-shaped border, 14px text and green selected background |
 | 4.8 | MarketplaceCategories | Approved by project owner | `components/marketplace/MarketplaceCategories.tsx`, `app/dev/components/MarketplaceCategoriesPreview.tsx`, `app/dev/components/page.tsx` | Horizontally scrollable category pills with 8px gaps |
-| 4.9 | PromotionalBanner | Not started |  | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
+| 4.9 | PromotionalBanner | Approved by project owner | `components/marketplace/PromotionalBanner.tsx`, `app/dev/components/page.tsx` | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
 | 4.10 | ProductImage | Not started |  | Square image ratio, optimised loading, image fallback and consistent cropping |
 | 4.11 | DiscountBadge | Not started |  | Compact pill, top-left image position, readable discount text and no fabricated discounts |
 | 4.12 | ProductPrice | Not started |  | 16 to 18px semibold current price, muted crossed-out original price when applicable |
@@ -839,6 +839,12 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | MC4: Client Component that remembers the selection: one at a time, "All" by default. The optional onCategoryChange gets the chosen name ("All" means no filter); nothing is filtered yet. Tab moves through every pill (no arrow keys, as in 4.1); the browser scrolls a focused pill into view | Approved |
 | 2026-12-13 | MC5: By default it uses the category names from `lib/categories.ts`, the homepage's sample categories, still to be confirmed (CL6), so the two stay in step. An optional categories prop can pass another list. Props: categories, defaultCategory, onCategoryChange and className | Approved |
 | 2026-12-13 | MC6: A list named "Categories" (role="list", so Safari keeps announcing it as a list); each pill says whether it is pressed | Approved |
+| 2026-12-13 | PB1: PromotionalBanner is dark green (#113f36) with 16px corners, 240px tall from 768px and 180px on phones | Approved |
+| 2026-12-13 | PB2: Text on the left (55% from 768px, 60% on phones; 40px or 20px side padding; centred top to bottom), the photo on the right (45% or 40%), full height, cropped to fill and never stretched. The green fades into the photo over its first 48px | Approved |
+| 2026-12-13 | PB3: Copy from the wireframe: the heading "Discover something local." (30px bold white from 768px, 20px on phones, about 12:1) and the line "Shop Ghanaian businesses." (16px or 14px pale green #e5efe9, about 10:1). No discounts, dates or offers are claimed; both lines are props | Approved |
+| 2026-12-13 | PB4: No button and not a link: the wireframe has none, a 48px button doesn't fit the 180px phone banner with a two-line heading, and there are no pages to go to yet | Approved |
+| 2026-12-13 | PB5: Server Component. Props: title, description, imageSrc, imageAlt, preloadImage and className. The photo uses Next.js Image with fill and sizes, lazy by default; preloadImage sets Next.js 16's preload (which replaced priority) for when the banner is the biggest thing at the top; 4.27 decides | Approved |
+| 2026-12-13 | PB6: The photo is decorative by default (alt ""), because the heading carries the message; the heading is a level 2 heading. The preview uses the homepage's Ankara Dress photo, already listed under R10, so nothing new needs confirming | Approved |
 
 ## Open items
 
