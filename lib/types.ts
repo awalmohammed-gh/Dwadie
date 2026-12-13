@@ -157,6 +157,10 @@ export type MarketplaceProduct = {
   name: string;
   /** The shop selling it, e.g. "Ama's Fashion". */
   businessName?: string;
+  /** Its category, one of the category pill names, e.g. "Fashion" (MA2). */
+  category?: string;
+  /** The shop's town, one of the location choices, e.g. "Accra" (MA2). */
+  town?: string;
   /** Photo address. Leave out to show the "No photo" stand-in. */
   imageSrc?: string;
   /** The price now, in cedis. */
@@ -168,3 +172,24 @@ export type MarketplaceProduct = {
   /** The product's page. When given, its card opens it (PG5). */
   href?: string;
 };
+
+// Marketplace filters (4.18 to 4.23). Used by lib/marketplace-filters.ts, the
+// filter components and the marketplace page.
+
+/** A price range in cedis. A missing end means no limit on that side. */
+export type PriceRange = {
+  min?: number;
+  max?: number;
+};
+
+/** Everything the filter sidebar and the mobile filter sheet can set. */
+export type MarketplaceFilters = {
+  price: PriceRange;
+  /** Hide products whose stock count says out of stock. */
+  hideOutOfStock: boolean;
+  /** Business names to show. Empty means every business. */
+  businesses: string[];
+};
+
+/** The sorting choices (4.21). "recommended" keeps the list's own order. */
+export type ProductSort = "recommended" | "price-low-high" | "price-high-low";

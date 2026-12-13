@@ -158,16 +158,16 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.15 | ProductCard | Approved by project owner | `components/marketplace/ProductCard.tsx`, `components/marketplace/ProductAvailability.tsx`, `lib/types.ts`, `app/dev/components/page.tsx` | White card, 12px radius, subtle border, combines approved image, pricing and availability components |
 | 4.16 | ProductGrid | Approved by project owner | `components/marketplace/ProductGrid.tsx`, `lib/sample-marketplace.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | Four or five columns on desktop, three on tablet, two on mobile, consistent 16px gaps |
 | 4.17 | FilterCheckbox | Approved by project owner | `components/marketplace/FilterCheckbox.tsx`, `app/dev/components/page.tsx` | 18px checkbox, 14px label, optional matching item count |
-| 4.18 | PriceRangeFilter | Not started |  | Clearly labelled minimum and maximum inputs, GHS formatting and validation |
-| 4.19 | FilterSection | Not started |  | 14px semibold heading, collapsible options, 16px vertical padding |
-| 4.20 | FilterSidebar | Not started |  | 256px width, white surface, grouped approved filter controls |
-| 4.21 | SortingControl | Not started |  | 44px height, outlined select, concise sorting options |
-| 4.22 | MobileFilterButton | Not started |  | 44px height, filter icon, optional active-filter count |
-| 4.23 | MobileFilterSheet | Not started |  | White bottom sheet, rounded top corners, scrollable controls and fixed action footer |
-| 4.24 | ResultsSummary | Not started |  | 14px text displaying the actual filtered results count |
-| 4.25 | MobileNavigationItem | Not started |  | 22px icon, 11 to 12px label, green active state and 44px minimum touch target |
-| 4.26 | MobileBottomNavigation | Not started |  | White 68px navigation bar plus safe-area padding, approved navigation items |
-| 4.27 | MarketplaceAssembly | Not started |  | Compose approved components without introducing new functionality |
+| 4.18 | PriceRangeFilter | Approved by project owner | `components/marketplace/PriceRangeFilter.tsx`, `lib/types.ts`, `app/dev/components/PriceRangeFilterPreview.tsx`, `app/dev/components/page.tsx` | Clearly labelled minimum and maximum inputs, GHS formatting and validation |
+| 4.19 | FilterSection | Approved by project owner | `components/marketplace/FilterSection.tsx`, `app/dev/components/page.tsx` | 14px semibold heading, collapsible options, 16px vertical padding |
+| 4.20 | FilterSidebar | Approved by project owner | `components/marketplace/FilterSidebar.tsx`, `lib/marketplace-filters.ts`, `app/dev/components/FilterSidebarPreview.tsx`, `app/dev/components/page.tsx` | 256px width, white surface, grouped approved filter controls |
+| 4.21 | SortingControl | Approved by project owner | `components/marketplace/SortingControl.tsx`, `app/dev/components/SortingControlPreview.tsx`, `app/dev/components/page.tsx` | 44px height, outlined select, concise sorting options |
+| 4.22 | MobileFilterButton | Approved by project owner | `components/marketplace/MobileFilterButton.tsx`, `app/dev/components/MobileFilterSheetPreview.tsx`, `app/dev/components/page.tsx` | 44px height, filter icon, optional active-filter count |
+| 4.23 | MobileFilterSheet | Approved by project owner | `components/marketplace/MobileFilterSheet.tsx`, `app/dev/components/MobileFilterSheetPreview.tsx`, `app/dev/components/page.tsx` | White bottom sheet, rounded top corners, scrollable controls and fixed action footer |
+| 4.24 | ResultsSummary | Approved by project owner | `components/marketplace/ResultsSummary.tsx`, `app/dev/components/page.tsx` | 14px text displaying the actual filtered results count |
+| 4.25 | MobileNavigationItem | Approved by project owner | `components/marketplace/MobileNavigationItem.tsx`, `app/dev/components/page.tsx` | 22px icon, 11 to 12px label, green active state and 44px minimum touch target |
+| 4.26 | MobileBottomNavigation | Approved by project owner | `components/marketplace/MobileBottomNavigation.tsx`, `app/dev/components/page.tsx` | White 68px navigation bar plus safe-area padding, approved navigation items |
+| 4.27 | MarketplaceAssembly | Approved by project owner | `components/marketplace/MarketplaceView.tsx`, `app/marketplace/page.tsx`, `components/marketplace/MarketplaceHeader.tsx`, `lib/marketplace-filters.ts`, `lib/types.ts`, `lib/sample-marketplace.ts`, `app/dev/components/page.tsx` | Compose approved components without introducing new functionality |
 
 ## Later components (not yet scheduled)
 
@@ -898,6 +898,53 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | FC5: Options with 0 matches stay usable and show "0" rather than being hidden or disabled, so options don't jump around and a zero choice is easy to undo; the grid's "No products found" explains it. A count that is negative or not a whole number isn't shown | Approved |
 | 2026-12-13 | FC6: Screen readers hear "Fashion, 24 items" ("1 item" for one): the checkbox carries that full name, and the bare number is hidden from them | Approved |
 | 2026-12-13 | FC7: The preview shows a 256px white panel, the sidebar's width, with a Category group (the 8 sample categories: one ticked, counts up to 1,250, one at 0, one disabled, one with no count) and a Business group with a long wrapping name and a count of 1. Counts are sample numbers | Approved |
+| 2026-12-13 | PR1: Two 44px boxes side by side, 8px apart, labelled Minimum and Maximum above, with a muted GH₵ inside each on the left. 16px text so iPhones don't zoom. Placeholders 0 and Any | Approved |
+| 2026-12-13 | PR2: Accepts whole cedis or up to 2 decimals (50, 49.99). Commas, spaces and a typed GH₵ or ₵ are ignored. After checking, the box is tidied (1,000 becomes 1000) | Approved |
+| 2026-12-13 | PR3: Two messages, in 14px red under the boxes, shown only after Enter or leaving a box, never while typing: "Enter prices in cedis, like 50 or 49.99." and "The minimum is more than the maximum." The boxes concerned get a red border, aria-invalid and aria-describedby | Approved |
+| 2026-12-13 | PR4: Client Component. It keeps what is being typed and hands the range to the page only on Enter or leaving a box, and only when it is valid and changed, so the grid doesn't jump with every key. Clear all from outside resets the boxes | Approved |
+| 2026-12-13 | PR5: Screen readers hear "Minimum price in cedis" and "Maximum price in cedis"; the GH₵ sign itself is hidden from them. Number keyboard on phones (inputMode decimal) | Approved |
+| 2026-12-13 | FS1: One filter group: a 14px semibold heading row with 16px above and below, a 16px chevron that turns when open, the options with 16px under them, and a 1px line under each group except the last | Approved |
+| 2026-12-13 | FS2: The options sit in a group named by the heading, so screen readers hear "Price, group" | Approved |
+| 2026-12-13 | FS3: Every group starts open, so all filters are visible; defaultOpen can start one closed | Approved |
+| 2026-12-13 | FS4: Server-compatible, built on the browser's details and summary like the approved FaqItem: clicks, Enter, Space and the expanded state work with no JavaScript | Approved |
+| 2026-12-13 | FB1: The sidebar is a 256px white panel with 12px corners, a light border and 16px sides, with a "Filters" heading (16px semibold) | Approved |
+| 2026-12-13 | FB2: Three groups: Price, Availability ("Hide out of stock") and Business. No category group: the category pills (4.8) already choose the category, and two places for one choice could disagree | Approved |
+| 2026-12-13 | FB3: "Clear all" is a 14px dark green text button with a 44px tap area, shown only when a filter is on | Approved |
+| 2026-12-13 | FB4: The three groups are exported on their own as FilterGroups, so the mobile sheet shows exactly the same controls | Approved |
+| 2026-12-13 | FB5: Client Component. Filters apply as soon as they change (price on Enter or leaving the box). The page keeps the filters, so the sidebar and the sheet always agree. Each count says how many products that option would show given every other choice, and businesses at 0 stay in the list (lib/marketplace-filters.ts) | Approved |
+| 2026-12-13 | SC1: A new component rather than the approved Select, which is 48px with its label above for forms: a 44px outlined select with "Sort by" beside it, 16px text on phones and 14px from 768px. Select is unchanged | Approved |
+| 2026-12-13 | SC2: Three orders the data supports: Recommended (the list's own order), lowest price first and highest price first. No Newest or Best rated, as products have no dates or ratings yet. Equal prices keep their order | Approved |
+| 2026-12-13 | SC3: Short labels, "Lowest price" and "Highest price": with "Price: high to low" the filter button, "Sort by" and the select made a 360px page 6px too wide | Approved |
+| 2026-12-13 | SC4: Client Component; it reports the chosen order to the page | Approved |
+| 2026-12-13 | MF1: A 44px outlined button, 10px corners, white, a 20px sliders icon and "Filters" in 14px medium | Approved |
+| 2026-12-13 | MF2: When filters are on, a 20px dark green circle with the number of filters on (price range 1, hide out of stock 1, each business 1) | Approved |
+| 2026-12-13 | MF3: Screen readers hear "Filters, 2 on"; the bare number is hidden from them. aria-haspopup dialog and aria-expanded tell them it opens the sheet | Approved |
+| 2026-12-13 | MF4: Server-compatible: a real button; the page passes onClick. Shown below 1024px only | Approved |
+| 2026-12-13 | MS1: A new component rather than the approved Modal, which is centred: a full width white sheet from the bottom, 16px top corners, at most 85% of the screen tall, with the "Filters" heading and a close button, scrolling controls, and a footer that stays put with "Clear all" and the main button. Built on the native dialog like Modal: the page behind can't be reached, Esc closes, focus starts on the close button and returns to the Filters button. Modal is unchanged | Approved |
+| 2026-12-13 | MS2: Slides up over 200ms when opening and down when closing; instant with reduced motion | Approved |
+| 2026-12-13 | MS3: Changes apply straight away, as in the sidebar; there is no Apply step to forget. The main button closes the sheet | Approved |
+| 2026-12-13 | MS4: The main button says how many products show: "Show 8 products", "Show 1 product". "Clear all" is disabled when no filter is on | Approved |
+| 2026-12-13 | RS1: The line under the products heading uses the real count of the shown list: "10 products", "4 of 10 products" when filters hide some, and 'for "kente"' with a search | Approved |
+| 2026-12-13 | RS2: 14px muted text with the number in near black | Approved |
+| 2026-12-13 | RS3: role=status, so screen readers announce the new count politely after each change | Approved |
+| 2026-12-13 | RS4: Server-compatible, no state | Approved |
+| 2026-12-13 | MN1: One bottom navigation link: fills its share of the bar, at least 44px tall and 64px wide, a 22px icon over an 11px label (semibold when current) | Approved |
+| 2026-12-13 | MN2: The current page is dark green with a 56 by 28px pale green pill behind the icon and aria-current=page; the others are muted grey, near black on hover | Approved |
+| 2026-12-13 | MN3: An optional count, an 18px dark green circle at the icon's top right like the header's cart; above 99 it shows 99+. Screen readers hear "Cart, 3 items" | Approved |
+| 2026-12-13 | MN4: Server Component: a Next.js link with no state | Approved |
+| 2026-12-13 | MB1: A white bar fixed to the bottom, 68px tall, a 1px line on top, items sharing the width (at most 512px wide), above the page but under the header's panels | Approved |
+| 2026-12-13 | MB2: Four destinations: Home (/marketplace), Businesses, Cart and Account. The last three pages don't exist yet and show page not found until they are built | Approved |
+| 2026-12-13 | MB3: Padding for the phone's home bar (safe area). The root layout doesn't draw edge to edge, so this is 0 for now and the bar is still safe | Approved |
+| 2026-12-13 | MB4: Server Component. The page hides it from 1024px with className, where the header has the cart and account | Approved |
+| 2026-12-13 | MA1: The page app/marketplace/page.tsx is a Server Component with the title "Marketplace | Dwadie". It passes the sample data to MarketplaceView, a Client Component that keeps the shopper's choices: category, location, search, filters, order, the sheet and the cart count | Approved |
+| 2026-12-13 | MA2: Order on the page: header, category pills, banner (Discover something local, with the Ankara Dress photo, preloaded), then from 1024px the filter sidebar beside the products. Products need a category and a town to be filtered, so the approved MarketplaceProduct type gained optional category and town, and the 10 sample products got them (Bolga Weavers is in Bolgatanga, which isn't in the location list, so it shows only under All of Ghana) | Approved |
+| 2026-12-13 | MA3: All the choosing rules live in lib/marketplace-filters.ts, plain functions with no React, so the grid, the sidebar, the sheet and their counts use the same rules. The search looks in the product name, business and category, ignoring capitals. Products whose stock isn't tracked count as available | Approved |
+| 2026-12-13 | MA4: The approved MarketplaceHeader gained four optional props, passed straight through to the approved search and location parts: onSearch, onQueryChange, onSuggestionSelect and onLocationChange. Nothing about how it looks changed. Search applies on Enter; choosing a suggestion searches for its name; emptying the field brings the full list back | Approved |
+| 2026-12-13 | MA5: Below 1024px the main area has bottom padding of the bar's 68px plus 40px, so the last products are never hidden behind the bottom navigation | Approved |
+| 2026-12-13 | MA6: The header is not sticky (closes MH4): on phones the bottom navigation is always in reach, so the 124px header can scroll away | Approved |
+| 2026-12-13 | MA7: The products heading names the category ("All products" or e.g. "Fashion"); the summary counts the products before and after the filters. The empty state reads "Try another category, search or filter." with an h3 under the h2 | Approved |
+| 2026-12-13 | MA8: There is no cart yet: Add to cart only counts, and the count shows on the header's bag and the bottom navigation's Cart. Product cards have no links yet, as there are no product pages | Approved |
+| 2026-12-13 | MA9: Sample data only for now; when products come from the database, the page file loads them and passes them in the same way | Approved |
 
 ## Open items
 

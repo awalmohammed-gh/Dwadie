@@ -9,8 +9,10 @@ import type { MarketplaceProduct } from "@/lib/types";
 //   - The 4 Ama's Fashion photos are the homepage photos, whose source and
 //     licence still need confirming (R10). The other 6 products have no photo
 //     and show the "No photo" stand-in until licensed photos are chosen.
-//   - The other businesses are the ones in lib/businesses.ts, plus
-//     "Bolga Weavers" from the 4.15 preview.
+//   - The other businesses are the ones in lib/businesses.ts, in the towns
+//     given there, plus "Bolga Weavers" from the 4.15 preview, in Bolgatanga
+//     (not one of the location choices, so it shows only under "All of Ghana").
+//   - Categories are the category pill names (MA2).
 //   - No product pages exist yet, so there are no addresses (href); 4.27
 //     decides them.
 
@@ -20,6 +22,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "amas-fashion-ankara-dress",
     name: sampleProducts.ankaraDress.name,
     businessName: sampleStore.name,
+    category: "Fashion",
+    town: "Accra",
     imageSrc: sampleProducts.ankaraDress.imageSrc,
     price: sampleProducts.ankaraDress.price,
     originalPrice: 310, // 20% off
@@ -29,6 +33,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "amas-fashion-kente-top",
     name: sampleProducts.kenteTop.name,
     businessName: sampleStore.name,
+    category: "Fashion",
+    town: "Accra",
     imageSrc: sampleProducts.kenteTop.imageSrc,
     price: sampleProducts.kenteTop.price,
     stockCount: 3, // low stock
@@ -37,6 +43,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "amas-fashion-kente-tunic",
     name: sampleProducts.kenteTunic.name,
     businessName: sampleStore.name,
+    category: "Fashion",
+    town: "Accra",
     imageSrc: sampleProducts.kenteTunic.imageSrc,
     price: sampleProducts.kenteTunic.price,
     stockCount: 0, // out of stock
@@ -45,6 +53,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "amas-fashion-adinkra-earrings",
     name: sampleProducts.adinkraEarrings.name,
     businessName: sampleStore.name,
+    category: "Fashion",
+    town: "Accra",
     imageSrc: sampleProducts.adinkraEarrings.imageSrc,
     price: sampleProducts.adinkraEarrings.price,
     stockCount: 12,
@@ -55,6 +65,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "amas-kitchen-jollof-rice-party-pack",
     name: "Jollof Rice Party Pack",
     businessName: "Ama's Kitchen",
+    category: "Food & Drinks",
+    town: "Kumasi",
     price: 180,
     // Stock not tracked: no availability label.
   },
@@ -62,6 +74,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "adjoas-studio-shea-butter-body-cream",
     name: "Shea Butter Body Cream",
     businessName: "Adjoa's Natural Hair & Beauty Studio",
+    category: "Beauty",
+    town: "Takoradi",
     price: 65,
     stockCount: 5, // low stock
   },
@@ -69,6 +83,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "kojos-gadgets-wireless-earbuds",
     name: "Wireless Earbuds",
     businessName: "Kojo's Gadgets",
+    category: "Electronics",
+    town: "Tamale",
     price: 350,
     stockCount: 9,
   },
@@ -76,6 +92,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "hood-hub-smock-shirt",
     name: "Smock Shirt",
     businessName: "Hood Hub",
+    category: "Fashion",
+    town: "Accra",
     price: 220,
     stockCount: 2, // low stock
   },
@@ -83,6 +101,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "bolga-weavers-market-basket",
     name: "Handwoven Bolga Market Basket with Leather Handles",
     businessName: "Bolga Weavers",
+    category: "Arts & Crafts",
+    town: "Bolgatanga",
     price: 185,
     // Stock not tracked: no availability label.
   },
@@ -90,6 +110,8 @@ export const sampleMarketplaceProducts: MarketplaceProduct[] = [
     id: "bolga-weavers-woven-fan",
     name: "Woven Fan",
     businessName: "Bolga Weavers",
+    category: "Arts & Crafts",
+    town: "Bolgatanga",
     price: 45,
     stockCount: 30,
   },

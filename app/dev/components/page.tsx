@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   Copy,
   Ellipsis,
+  House,
   Inbox,
   Menu,
   MessageCircle,
@@ -47,6 +48,10 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { CartIcon } from "@/components/marketplace/CartIcon";
 import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
+import { FilterSection } from "@/components/marketplace/FilterSection";
+import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
+import { MobileNavigationItem } from "@/components/marketplace/MobileNavigationItem";
+import { ResultsSummary } from "@/components/marketplace/ResultsSummary";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
 import { ProductCard } from "@/components/marketplace/ProductCard";
@@ -76,12 +81,16 @@ import { AddToCartButtonPreview } from "./AddToCartButtonPreview";
 import { CategoryPillPreview } from "./CategoryPillPreview";
 import { CustomerAccountButtonPreview } from "./CustomerAccountButtonPreview";
 import { DropdownPreview } from "./DropdownPreview";
+import { FilterSidebarPreview } from "./FilterSidebarPreview";
 import { MarketplaceCategoriesPreview } from "./MarketplaceCategoriesPreview";
 import { MarketplaceSearchPreview } from "./MarketplaceSearchPreview";
+import { MobileFilterSheetPreview } from "./MobileFilterSheetPreview";
 import { MobileMenuButtonPreview } from "./MobileMenuButtonPreview";
 import { MobileNavPanelPreview } from "./MobileNavPanelPreview";
 import { ModalPreview } from "./ModalPreview";
+import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
 import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
+import { SortingControlPreview } from "./SortingControlPreview";
 import { sampleBusinesses } from "@/lib/businesses";
 import { sampleCategories } from "@/lib/categories";
 import { sampleFaqs } from "@/lib/faqs";
@@ -1994,6 +2003,104 @@ export default function ComponentPreviewPage() {
             </div>
           </fieldset>
         </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="price-range-filter"
+        title="Price range filter"
+        description="Two 44px boxes, Minimum and Maximum, in cedis. The range applies when you press Enter or leave a box; a wrong entry shows a message instead. Shown on a 256px panel, the filter sidebar's width."
+      >
+        <PriceRangeFilterPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="filter-section"
+        title="Filter section"
+        description="One filter group: a 14px semibold heading that opens and closes it, a chevron that turns, and a line under each group except the last. Open at first. The second group starts closed here only to show it."
+      >
+        <div className="mt-6 w-64 rounded-xl border border-border bg-surface px-4">
+          <FilterSection title="Availability">
+            <FilterCheckbox label="Hide out of stock" count={9} />
+          </FilterSection>
+          <FilterSection title="Business" defaultOpen={false}>
+            {filterCheckboxBusinesses.map((option) => (
+              <FilterCheckbox key={option.label} label={option.label} count={option.count} />
+            ))}
+          </FilterSection>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="filter-sidebar"
+        title="Filter sidebar"
+        description="The marketplace's filters from 1024px: Price, Availability and Business in a 256px white panel. Clear all appears once a filter is on. Counts come from the 10 sample products."
+      >
+        <FilterSidebarPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="sorting-control"
+        title="Sorting control"
+        description="A 44px select with Sort by beside it: Recommended, Lowest price, Highest price."
+      >
+        <SortingControlPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="mobile-filter-sheet"
+        title="Mobile filter button and sheet"
+        description="Below 1024px the filters live in a sheet that slides up from the bottom. The button shows how many filters are on. Changes apply straight away; the main button says how many products show and closes the sheet."
+      >
+        <MobileFilterSheetPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="results-summary"
+        title="Results summary"
+        description="The line under the products heading. Screen readers announce it when it changes."
+      >
+        <div className="mt-6 space-y-2">
+          <ResultsSummary count={10} />
+          <ResultsSummary count={1} />
+          <ResultsSummary count={4} total={10} />
+          <ResultsSummary count={2} total={10} query="kente" />
+          <ResultsSummary count={0} total={10} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="mobile-navigation-item"
+        title="Mobile navigation item"
+        description="One link in the bottom navigation: a 22px icon over an 11px label. The page you are on is dark green with a soft green pill. Counts above 99 show 99+."
+      >
+        <div className="mt-6 flex max-w-sm rounded-xl border border-border bg-surface py-2">
+          <MobileNavigationItem href="#mobile-navigation-item" label="Home" icon={<House />} active />
+          <MobileNavigationItem href="#mobile-navigation-item" label="Businesses" icon={<Store />} />
+          <MobileNavigationItem href="#mobile-navigation-item" label="Cart" icon={<ShoppingBag />} count={3} />
+          <MobileNavigationItem href="#mobile-navigation-item" label="Cart" icon={<ShoppingBag />} count={120} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="mobile-bottom-navigation"
+        title="Mobile bottom navigation"
+        description="Fixed to the bottom of the screen below 1024px: Home, Businesses, Cart and Account. Here it is held inside a 375px frame so it doesn't cover this page."
+      >
+        {/* transform makes this frame the box that fixed positioning measures
+            from, so the bar sits at the frame's bottom, not the screen's. */}
+        <div className="relative mt-6 h-40 max-w-[375px] overflow-hidden rounded-xl border border-border bg-background [transform:translateZ(0)]">
+          <MobileBottomNavigation activeItem="home" cartCount={3} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="marketplace-page"
+        title="Marketplace page"
+        description="Everything above put together, with the 10 sample products. Choosing a category, a location, a search, filters or an order changes the products shown."
+      >
+        <ButtonLink href="/marketplace" className="mt-6">
+          Open the marketplace
+        </ButtonLink>
       </PreviewSection>
     </PageContainer>
     </main>

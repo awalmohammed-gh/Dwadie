@@ -5,7 +5,7 @@ import { CartIcon } from "@/components/marketplace/CartIcon";
 import { CustomerAccountButton } from "@/components/marketplace/CustomerAccountButton";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { MarketplaceSearch } from "@/components/marketplace/MarketplaceSearch";
-import type { SuggestionSource } from "@/lib/types";
+import type { SearchSuggestion, SuggestionSource } from "@/lib/types";
 
 // The marketplace's header (4.6). It only arranges approved parts:
 // the Logo, LocationSelector (4.1), MarketplaceSearch with suggestions
@@ -13,10 +13,12 @@ import type { SuggestionSource } from "@/lib/types";
 //
 // Server Component (MH5): it has no state of its own. The location, search
 // and account parts are Client Components and run in the browser by themselves.
-// All props are plain data. No actions are connected yet: nothing filters or
-// opens a page (MH5).
+// The optional actions (onSearch and the rest) pass straight through to the
+// search and location parts, so a page can react to them (MA4, added in 4.27).
+// A page that passes them must itself run in the browser.
 //
-// Not sticky for now (MH4): that is decided with real page content in 4.27.
+// Not sticky (MH4, decided in 4.27, MA6): on phones the bottom navigation
+// (4.26) is always in reach, so the 124px header can scroll away.
 
 type MarketplaceHeaderProps = {
   /** Items in the cart, for the count on the bag. Defaults to 0. */
@@ -27,6 +29,14 @@ type MarketplaceHeaderProps = {
   suggestionSource?: SuggestionSource;
   /** The location chosen at first. Defaults to "All of Ghana". */
   defaultLocation?: string;
+  /** Passed to MarketplaceSearch: runs on Enter with the search text (MA4). */
+  onSearch?: ComponentProps<typeof MarketplaceSearch>["onSearch"];
+  /** Passed to MarketplaceSearch: runs on every change to the text (MA4). */
+  onQueryChange?: ComponentProps<typeof MarketplaceSearch>["onQueryChange"];
+  /** Passed to MarketplaceSearch: runs when a suggestion is chosen (MA4). */
+  onSuggestionSelect?: (suggestion: SearchSuggestion) => void;
+  /** Passed to LocationSelector: runs when a location is chosen (MA4). */
+  onLocationChange?: (location: string) => void;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -70,6 +80,10 @@ export function MarketplaceHeader({
   customer,
   suggestionSource,
   defaultLocation,
+  onSearch,
+  onQueryChange,
+  onSuggestionSelect,
+  onLocationChange,
   className,
 }: MarketplaceHeaderProps) {
   return (
@@ -77,10 +91,20 @@ export function MarketplaceHeader({
       <PageContainer className={containerStyles}>
         <div className={topRowStyles}>
           <Logo className={logoStyles} />
-          <LocationSelector defaultLocation={defaultLocation} className={locationStyles} />
+          <LocationSelector
+            defaultLocation={defaultLocation}
+            onLocationChange={onLocationChange}
+            className={locationStyles}
+          />
         </div>
         <div className={bottomRowStyles}>
-          <MarketplaceSearch suggestionSource={suggestionSource} className={searchStyles} />
+          <MarketplaceSearch
+            suggestionSource={suggestionSource}
+            onSearch={onSearch}
+            onQueryChange={onQueryChange}
+            onSuggestionSelect={onSuggestionSelect}
+            className={searchStyles}
+          />
           <div className={actionsStyles}>
             <CartIcon count={cartCount} />
             <CustomerAccountButton customer={customer} />
