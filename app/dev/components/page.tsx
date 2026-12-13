@@ -67,6 +67,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { CategoryPillPreview } from "./CategoryPillPreview";
 import { CustomerAccountButtonPreview } from "./CustomerAccountButtonPreview";
 import { DropdownPreview } from "./DropdownPreview";
+import { MarketplaceCategoriesPreview } from "./MarketplaceCategoriesPreview";
 import { MarketplaceSearchPreview } from "./MarketplaceSearchPreview";
 import { MobileMenuButtonPreview } from "./MobileMenuButtonPreview";
 import { MobileNavPanelPreview } from "./MobileNavPanelPreview";
@@ -1565,6 +1566,14 @@ export default function ComponentPreviewPage() {
         description="36px round-ended button with 14px text: white with a light grey border, or dark green when selected. Taps count within 44px. Announced as pressed or not pressed."
       >
         <CategoryPillPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="marketplace-categories"
+        title="Marketplace categories"
+        description="A row of category pills, 8px apart, All first. One selected at a time. Scrolls sideways when the pills don't fit; edge to edge on phones."
+      >
+        <MarketplaceCategoriesPreview />
       </PreviewSection>
     </PageContainer>
     </main>

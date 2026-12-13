@@ -148,7 +148,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.5 | CustomerAccountButton | Approved by project owner | `components/marketplace/CustomerAccountButton.tsx`, `components/ui/Dropdown.tsx` (changed, CA6), `app/dev/components/CustomerAccountButtonPreview.tsx`, `app/dev/components/page.tsx` | 40px avatar or user icon with account menu behaviour |
 | 4.6 | MarketplaceHeader | Approved by project owner | `components/marketplace/MarketplaceHeader.tsx`, `components/marketplace/LocationSelector.tsx` (changed, MH6), `app/dev/components/page.tsx` | White background, responsive layout combining approved header components |
 | 4.7 | CategoryPill | Approved by project owner | `components/marketplace/CategoryPill.tsx`, `app/dev/components/CategoryPillPreview.tsx`, `app/dev/components/page.tsx` | 36px height, pill-shaped border, 14px text and green selected background |
-| 4.8 | MarketplaceCategories | Not started |  | Horizontally scrollable category pills with 8px gaps |
+| 4.8 | MarketplaceCategories | Approved by project owner | `components/marketplace/MarketplaceCategories.tsx`, `app/dev/components/MarketplaceCategoriesPreview.tsx`, `app/dev/components/page.tsx` | Horizontally scrollable category pills with 8px gaps |
 | 4.9 | PromotionalBanner | Not started |  | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
 | 4.10 | ProductImage | Not started |  | Square image ratio, optimised loading, image fallback and consistent cropping |
 | 4.11 | DiscountBadge | Not started |  | Compact pill, top-left image position, readable discount text and no fabricated discounts |
@@ -833,6 +833,12 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | CP3: The pill looks 36px tall but taps and clicks count within 44px: an invisible layer reaches 4px above and below it | Approved |
 | 2026-12-13 | CP4: A toggle button with aria-pressed ("Fashion, pressed"), not a link, because the pills filter the product list on the same page. Clicking, Enter or Space calls the optional onSelect | Approved |
 | 2026-12-13 | CP5: No state of its own: selected is passed in, so 4.8 keeps only one category selected. Props: label, selected (default false), onSelect and className. No icons or counts. No "use client" needed, like the approved IconButton | Approved |
+| 2026-12-13 | MC1: MarketplaceCategories lays out the approved CategoryPill, unchanged, "All" first and then each category, 8px apart, never squeezed or wrapped. When all fit they start at the left, in line with the page text | Approved |
+| 2026-12-13 | MC2: Scrolling follows the approved homepage CategoryList (3.15): the row scrolls sideways inside itself, never the page; edge to edge on phones (negative margins matching PageContainer's padding, so it must sit directly inside PageContainer) with matching scroll padding, so Tab scrolls a partly hidden pill fully into view; a thin scrollbar for mouse users; 4px above and below, making the row 44px, so the pills' tap areas and focus outlines are not cut off | Approved |
+| 2026-12-13 | MC3: No snapping (it feels jumpy on small pills), no fades or arrow buttons at the edges (a slice of the next pill and the thin scrollbar show there is more), and no automatic scroll to a starting category that is off-screen | Approved |
+| 2026-12-13 | MC4: Client Component that remembers the selection: one at a time, "All" by default. The optional onCategoryChange gets the chosen name ("All" means no filter); nothing is filtered yet. Tab moves through every pill (no arrow keys, as in 4.1); the browser scrolls a focused pill into view | Approved |
+| 2026-12-13 | MC5: By default it uses the category names from `lib/categories.ts`, the homepage's sample categories, still to be confirmed (CL6), so the two stay in step. An optional categories prop can pass another list. Props: categories, defaultCategory, onCategoryChange and className | Approved |
+| 2026-12-13 | MC6: A list named "Categories" (role="list", so Safari keeps announcing it as a list); each pill says whether it is pressed | Approved |
 
 ## Open items
 
