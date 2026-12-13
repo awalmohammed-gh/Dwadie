@@ -219,7 +219,9 @@ export function HeroDashboardMockup({ className }: HeroDashboardMockupProps) {
         <div className={mainStyles}>
           <div className={headerRowStyles}>
             <div>
-              <p className={titleStyles}>Overview - {sampleStore.name}</p>
+              {/* Just "Overview", like the pillars drawing (HFT3); the store
+                  name is in the address bar. */}
+              <p className={titleStyles}>Overview</p>
               <p className={subtitleStyles}>Here&apos;s how your store is doing today</p>
             </div>
             <span className={addProductStyles}>

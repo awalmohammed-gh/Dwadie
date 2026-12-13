@@ -31,8 +31,10 @@ const cardsGridStyles = "mt-8 grid grid-cols-1 gap-6 md:grid-cols-3";
 // Every card: a column, 16px corners, 24px padding (28px from 640px).
 // relative lets the pill sit on its top edge.
 const cardBaseStyles = "relative flex flex-col rounded-2xl p-6 sm:p-7";
-// The recommended card: 2px dark green outline, pale green, a bit more shadow.
-const recommendedCardStyles = `${cardBaseStyles} border-2 border-primary bg-primary-soft shadow-xs`;
+// The recommended card: 2px dark green outline, white, a bit more shadow.
+// White, not pale green, since pale green is now the page itself (3.48,
+// PBG3); the outline, the pill and the solid button still single it out.
+const recommendedCardStyles = `${cardBaseStyles} border-2 border-primary bg-surface shadow-xs`;
 // The other cards: thin grey border, white, tiny shadow.
 const plainCardStyles = `${cardBaseStyles} border border-border bg-surface shadow-2xs`;
 
@@ -46,7 +48,7 @@ const badgeStyles =
 const planNameStyles = "font-heading text-base font-bold text-foreground";
 const priceRowStyles = "mt-2 flex flex-wrap items-baseline gap-1.5";
 const priceStyles = "font-heading text-3xl font-extrabold leading-none text-foreground";
-// Grey on the pale green passes AA since 3.45 (4.74:1).
+// Grey on the white cards: 5.57:1.
 const periodStyles = "text-sm text-muted-foreground";
 const descriptionStyles = "mt-1 text-xs text-muted-foreground";
 
@@ -66,8 +68,8 @@ type PlanCardProps = {
   plan: PricingPlan;
 };
 
-// One plan. The recommended one gets the green card, the pill and the solid
-// button; the others get the white card and the outline button.
+// One plan. The recommended one gets the green outline, the pill and the
+// solid button; the others get the thin grey border and the outline button.
 function PlanCard({ plan }: PlanCardProps) {
   let cardStyles = plainCardStyles;
   let buttonVariant: ButtonLinkVariant = "outline";

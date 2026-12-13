@@ -8,7 +8,7 @@ import { JourneyChatPhone } from "./JourneyChatPhone";
 
 // Landing page section 3 (3.39): "How It Works". Three phones, joined by
 // arrows from 768px, show a customer's order from browsing to WhatsApp. Under
-// them, a pale green panel lists the seller's three steps to launch.
+// them, a white panel lists the seller's three steps to launch.
 // Server Component. The phone drawings live in JourneyBrowsePhone.tsx,
 // JourneyCartPhone.tsx and JourneyChatPhone.tsx.
 //
@@ -16,7 +16,7 @@ import { JourneyChatPhone } from "./JourneyChatPhone";
 // prices & stock" (stock tracking) stay until the project owner confirms
 // them (see R9 in DEVELOPMENT_PROGRESS.md).
 
-// The seller's steps in the green panel, in order.
+// The seller's steps in the white panel, in order.
 const launchSteps = [
   {
     number: 1,
@@ -37,7 +37,7 @@ const launchSteps = [
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The section: no background of its own (the cream page shows through),
+// The section: no background of its own (the page gradient shows through),
 // space above only. id="how-it-works" is the "How it works" link's target;
 // scroll-mt-20 stops the sticky header covering the heading.
 const sectionStyles = "scroll-mt-20 pt-14 sm:pt-18";
@@ -64,9 +64,10 @@ const stepDescriptionStyles = "mt-1 max-w-[250px] text-xs leading-relaxed text-m
 const arrowStyles = "hidden self-center pb-14 text-primary/70 md:flex";
 const arrowIconStyles = "size-6 stroke-[1.75]";
 
-// The green panel with the seller's steps.
+// The panel with the seller's steps: white, so it stands out from the mint
+// page, which is now the panel's old pale green (3.48, PBG3).
 const launchPanelStyles =
-  "mt-14 rounded-2xl border border-border bg-primary-soft px-6 py-7 sm:px-10 sm:py-8";
+  "mt-14 rounded-2xl border border-border bg-surface px-6 py-7 sm:px-10 sm:py-8";
 const launchHeadingStyles =
   "text-center font-heading text-lg font-extrabold text-foreground sm:text-xl";
 
@@ -85,8 +86,7 @@ const numberCircleStyles =
   "relative z-10 flex size-7 items-center justify-center rounded-full bg-primary " +
   "text-xs font-bold text-surface shadow-2xs";
 const launchTitleStyles = "mt-2.5 font-heading text-sm font-bold text-foreground";
-// Darker than the usual muted grey, which is too faint on the green panel
-// (JRT4: 5.60:1 instead of 4.15:1).
+// Darker than the usual muted grey (JRT4), kept on the white panel: 6.05:1.
 const launchSubtitleStyles = "mt-0.5 max-w-[220px] text-xs leading-relaxed text-foreground/70";
 
 // ── Helpers (used only in this file) ─────────────────────────

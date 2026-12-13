@@ -94,24 +94,46 @@
 }
 
 /*
- * The homepage background (3.45): "Morning mint". A soft top to bottom wash
- * using three brand colours only, no new ones:
- *   0%   page background (cream), mostly behind the hero and pillars band
- *   30%  surface (white)
- *   60%  primary-soft (pale green), around the share strip and Pricing
- *   100% page background (cream) again, before the footer
- * Grey text passes AA on all of them (see --color-muted-foreground).
+ * The homepage background: "Morning mint". One continuous background behind
+ * the whole page, blending soft brand colours (3.48, PBG1). No section has a
+ * background of its own over it (PBG2). Four layers, the first on top:
+ *   1. lime glow, top right, behind the hero drawing (lime at 35%)
+ *   2. mint glow, left, around "How it works" (pale green)
+ *   3. lime glow, right, around Pricing (lime at 30%)
+ *   4. the base, top to bottom: cream, white, light mint, pale green
+ * Each glow is a soft oval that fades out to nothing, so there are no edges.
+ * The sizes are in pixels so the ovals keep their shape on phones; the
+ * positions are in percent of the page, so they land near the same sections.
+ * Only existing colour tokens are used, mixed with color-mix().
+ * Grey text passes AA everywhere: the worst spot is lime over pale green,
+ * 4.62:1 (the lime is kept at 35% or less for that reason).
  * Used once, on the homepage wrapper in app/page.tsx, as the class
  * bg-morning-mint.
  */
 @utility bg-morning-mint {
-  background-image: linear-gradient(
-    to bottom,
-    var(--color-background) 0%,
-    var(--color-surface) 30%,
-    var(--color-primary-soft) 60%,
-    var(--color-background) 100%
-  );
+  background-image:
+    radial-gradient(
+      1100px 780px at 80% 3%,
+      color-mix(in srgb, var(--color-accent) 35%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      950px 900px at 0% 38%,
+      var(--color-primary-soft),
+      transparent 72%
+    ),
+    radial-gradient(
+      1000px 720px at 100% 66%,
+      color-mix(in srgb, var(--color-accent) 30%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      to bottom,
+      var(--color-background) 0%,
+      var(--color-surface) 28%,
+      color-mix(in srgb, var(--color-primary-soft) 55%, var(--color-surface)) 60%,
+      var(--color-primary-soft) 100%
+    );
 }
 
 /* Default page styles. Inside the base layer, so utility classes can override them. */

@@ -4,7 +4,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { copyrightYear, legalLinks } from "@/lib/footer";
 import { landingSectionLinks } from "@/lib/navigation";
 
-// The homepage footer (3.43). Light grey, in three columns from 768px:
+// The homepage footer (3.43). On the page gradient, in three columns from 768px:
 //   left    the logo and a one-line tagline
 //   middle  links to the homepage sections (the same list as the navbar)
 //   right   the legal links and the copyright line
@@ -19,8 +19,10 @@ import { landingSectionLinks } from "@/lib/navigation";
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The footer: light grey, a faint line along the top, 40px above and below.
-const footerStyles = "border-t border-border/80 bg-muted py-10";
+// The footer: no background of its own, so the page's one gradient ends
+// behind it (3.48, PBG2). The faint line along the top marks where it
+// starts. 40px above and below.
+const footerStyles = "border-t border-border/80 py-10";
 
 // Three columns from 768px: the outer two share the spare width, the middle
 // one is as wide as its links. Stacked, 32px apart, on phones.
@@ -46,7 +48,7 @@ const legalLinkListStyles =
   "flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-foreground/80";
 const copyrightStyles = "text-xs text-muted-foreground";
 
-// Every link: dark grey text (7.91:1 on the light grey), green on hover.
+// Every link: dark grey text (7.71:1 on the pale green), green on hover.
 // rounded-sm shapes the focus outline.
 const linkStyles = "rounded-sm transition-colors hover:text-primary";
 

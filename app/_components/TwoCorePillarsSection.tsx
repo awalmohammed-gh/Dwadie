@@ -31,10 +31,10 @@ const bottomHighlights = [
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The section: white band with a faint line under it. id="features" is the
-// "Features" link's target; scroll-mt-20 stops the sticky header covering
-// the heading.
-const sectionStyles = "scroll-mt-20 border-b border-border/60 bg-surface py-14 sm:py-18";
+// The section: no background or line of its own, so the page's one gradient
+// runs through it (3.48, PBG2). id="features" is the "Features" link's
+// target; scroll-mt-20 stops the sticky header covering the heading.
+const sectionStyles = "scroll-mt-20 py-14 sm:py-18";
 
 // Heading and subheading, centred.
 const headerStyles = "text-center";
@@ -45,10 +45,11 @@ const subheadingStyles = "mt-1.5 text-sm text-muted-foreground sm:text-base";
 // The two cards: stacked, then side by side from 1024px.
 const cardsGridStyles = "mt-9 grid grid-cols-1 gap-6 lg:grid-cols-2";
 
-// Pillar 1's card: page-background panel with no bottom padding, so the
-// phone sits on the card's bottom edge.
+// Pillar 1's card: white panel with no bottom padding, so the phone sits on
+// the card's bottom edge. White, not cream, so it stands out from the mint
+// page (3.48, PBG3).
 const storefrontCardStyles =
-  "overflow-hidden rounded-2xl border border-border bg-background px-6 pt-6 pb-0";
+  "overflow-hidden rounded-2xl border border-border bg-surface px-6 pt-6 pb-0";
 // Phone above the text on phones; side by side from 640px, bottoms lined up.
 const storefrontLayoutStyles =
   "flex h-full flex-col items-center gap-6 sm:flex-row sm:items-end";
@@ -59,7 +60,7 @@ const storefrontTextStyles = "w-full pb-6 sm:pb-7";
 // Pillar 2's card: the same panel, with the window pushed to the bottom edge.
 const dashboardCardStyles =
   "flex flex-col justify-end overflow-hidden rounded-2xl border border-border " +
-  "bg-background px-4 pt-5 pb-0 sm:px-5";
+  "bg-surface px-4 pt-5 pb-0 sm:px-5";
 
 // Both pillar titles (PLT1: pillar 2's is visible too, with space before
 // the window).

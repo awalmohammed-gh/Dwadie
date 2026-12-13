@@ -46,7 +46,8 @@ export function HeroOrderToast({ className }: HeroOrderToastProps) {
         <span className={timeStyles}>Now</span>
       </div>
 
-      <p className={titleStyles}>New order from Dwadie!</p>
+      {/* The order comes from a customer, through the seller's store (HFT4). */}
+      <p className={titleStyles}>New order from your store</p>
 
       {/* The example order (lib/sample-store.ts): one line per product,
           the calculated total, and the customer's message. */}

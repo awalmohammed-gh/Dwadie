@@ -11,8 +11,9 @@ import { TwoCorePillarsSection } from "./_components/TwoCorePillarsSection";
 export default function HomePage() {
   return (
     // The homepage's own background: the "Morning mint" gradient from
-    // app/globals.css (3.45). It shows wherever a section has no background
-    // of its own. Other pages keep the plain page background from <body>.
+    // app/globals.css (3.45, blended since 3.48). No homepage section has a
+    // background of its own, so it runs behind the whole page. Other pages
+    // keep the plain page background from <body>.
     <div className="flex min-h-full flex-col bg-morning-mint">
       <LandingNavbar />
 
