@@ -151,7 +151,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.8 | MarketplaceCategories | Approved by project owner | `components/marketplace/MarketplaceCategories.tsx`, `app/dev/components/MarketplaceCategoriesPreview.tsx`, `app/dev/components/page.tsx` | Horizontally scrollable category pills with 8px gaps |
 | 4.9 | PromotionalBanner | Approved by project owner | `components/marketplace/PromotionalBanner.tsx`, `app/dev/components/page.tsx` | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
 | 4.10 | ProductImage | Approved by project owner | `components/marketplace/ProductImage.tsx`, `app/dev/components/page.tsx` | Square image ratio, optimised loading, image fallback and consistent cropping |
-| 4.11 | DiscountBadge | Not started |  | Compact pill, top-left image position, readable discount text and no fabricated discounts |
+| 4.11 | DiscountBadge | Approved by project owner | `components/marketplace/DiscountBadge.tsx`, `app/dev/components/page.tsx` | Compact pill, top-left image position, readable discount text and no fabricated discounts |
 | 4.12 | ProductPrice | Not started |  | 16 to 18px semibold current price, muted crossed-out original price when applicable |
 | 4.13 | ProductAvailability | Not started |  | Compact 12px label using semantic availability colours |
 | 4.14 | AddToCartButton | Not started |  | 36 to 44px button, shopping bag or plus icon, green background and disabled state |
@@ -853,6 +853,12 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | PI6: Screen readers hear the alt text for a photo (the card passes the product name) and "No photo" for the stand-in. When alt is "", both are hidden | Approved |
 | 2026-12-13 | PI7: No zoom on hover, to keep the grid calm; 4.15 can add one later | Approved |
 | 2026-12-13 | PI8: A children slot is laid over the photo, so the 4.11 discount badge can sit at the top left without the card wrapping the photo in another box. The preview uses the 4 homepage product photos, already listed under R10, so nothing new needs confirming | Approved |
+| 2026-12-13 | DB1: DiscountBadge wraps the approved Badge (2.9), unchanged, in its "brand" colour: a 24px lime pill (#d6f36b) with 12px medium dark green text (#113f36, 9.45:1), matching the homepage's recommended plan badge | Approved |
+| 2026-12-13 | DB2: No fabricated discounts. It never takes a percentage: it works it out from the original and current prices, in whole pesewas so decimals can't nudge it, and rounds down so it never claims more than the real saving. It shows nothing at all when the current price is the same or higher, the saving is under 1%, or a price is missing, zero or negative | Approved |
+| 2026-12-13 | DB3: The words are "20% off" rather than a minus sign, because they are clearer and screen readers read them as written | Approved |
+| 2026-12-13 | DB4: The badge positions itself 8px in from the top left of the photo (absolute top-2 left-2) and goes in ProductImage's children slot (PI8). A className replaces that position if a later layout needs another | Approved |
+| 2026-12-13 | DB5: Server Component, no state. Props: originalPrice (optional), currentPrice and className. discountPercentage is exported, so the price (4.12) and card (4.15) can use the same sum | Approved |
+| 2026-12-13 | DB6: The preview shows three badges (20% off, 9% off rounded down from 9.7%, and one on the No photo stand-in) and four cases that show nothing. Current prices come from the sample store; the original prices are sample numbers written only in the preview, not added to the sample store | Approved |
 
 ## Open items
 

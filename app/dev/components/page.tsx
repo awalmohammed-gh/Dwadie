@@ -45,6 +45,7 @@ import { Logo } from "@/components/layout/Logo";
 import { MobileNavbar } from "@/components/layout/MobileNavbar";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { CartIcon } from "@/components/marketplace/CartIcon";
+import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
 import { PromotionalBanner } from "@/components/marketplace/PromotionalBanner";
@@ -174,6 +175,70 @@ const placeholderPhoto = "/placeholders/avatar-sample.svg";
 
 // Placeholder (preview only): this file does not exist on purpose, to show the fallback.
 const missingPhoto = "/placeholders/missing.svg";
+
+// Placeholder content (preview only): DiscountBadge examples (DB6). The current
+// prices come from the sample store; the original prices are sample numbers
+// written only here.
+type DiscountBadgeExample = {
+  /** The caption under the photo. */
+  label: string;
+  imageSrc?: string;
+  alt: string;
+  originalPrice?: number;
+  currentPrice: number;
+};
+
+const discountBadgeExamples: DiscountBadgeExample[] = [
+  {
+    label: "GH₵310 to GH₵248: 20% off",
+    imageSrc: sampleProducts.ankaraDress.imageSrc,
+    alt: sampleProducts.ankaraDress.name,
+    originalPrice: 310,
+    currentPrice: sampleProducts.ankaraDress.price,
+  },
+  {
+    label: "GH₵175 to GH₵158 (9.7%): 9% off",
+    imageSrc: sampleProducts.kenteTop.imageSrc,
+    alt: sampleProducts.kenteTop.name,
+    originalPrice: 175,
+    currentPrice: sampleProducts.kenteTop.price,
+  },
+  {
+    label: "No photo, GH₵200 to GH₵150: 25% off",
+    alt: "Woven Basket",
+    originalPrice: 200,
+    currentPrice: 150,
+  },
+];
+
+// The same, where nothing must show (DB2).
+const noDiscountExamples: DiscountBadgeExample[] = [
+  {
+    label: "GH₵310 to GH₵310: same price, no badge",
+    imageSrc: sampleProducts.kenteTunic.imageSrc,
+    alt: sampleProducts.kenteTunic.name,
+    originalPrice: 310,
+    currentPrice: sampleProducts.kenteTunic.price,
+  },
+  {
+    label: "GH₵150 to GH₵160: price went up, no badge",
+    imageSrc: sampleProducts.adinkraEarrings.imageSrc,
+    alt: sampleProducts.adinkraEarrings.name,
+    originalPrice: 150,
+    currentPrice: sampleProducts.adinkraEarrings.price,
+  },
+  {
+    label: "GH₵300 to GH₵298 (0.7%): under 1%, no badge",
+    alt: "Shea Butter",
+    originalPrice: 300,
+    currentPrice: 298,
+  },
+  {
+    label: "No original price: no badge",
+    alt: "Clay Pot",
+    currentPrice: 120,
+  },
+];
 
 const spinnerSizes: SpinnerSize[] = ["sm", "md", "lg"];
 
@@ -1620,6 +1685,41 @@ export default function ComponentPreviewPage() {
             />
             <p className="mt-2 text-sm text-muted-foreground">Photo fails to load</p>
           </li>
+        </ul>
+      </PreviewSection>
+
+      <PreviewSection
+        id="discount-badge"
+        title="Discount badge"
+        description="Lime pill at the top left of the product photo, worked out from the two real prices and rounded down. The second row shows cases where nothing must appear. Original prices are sample numbers for this preview only."
+      >
+        <ul role="list" className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {discountBadgeExamples.map((example) => (
+            <li key={example.label}>
+              <ProductImage src={example.imageSrc} alt={example.alt} className="rounded-xl">
+                <DiscountBadge
+                  originalPrice={example.originalPrice}
+                  currentPrice={example.currentPrice}
+                />
+              </ProductImage>
+              <p className="mt-2 text-sm text-muted-foreground">{example.label}</p>
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="mt-8 text-sm font-semibold text-foreground">No badge</h3>
+        <ul role="list" className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {noDiscountExamples.map((example) => (
+            <li key={example.label}>
+              <ProductImage src={example.imageSrc} alt={example.alt} className="rounded-xl">
+                <DiscountBadge
+                  originalPrice={example.originalPrice}
+                  currentPrice={example.currentPrice}
+                />
+              </ProductImage>
+              <p className="mt-2 text-sm text-muted-foreground">{example.label}</p>
+            </li>
+          ))}
         </ul>
       </PreviewSection>
     </PageContainer>
