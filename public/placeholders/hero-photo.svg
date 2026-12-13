@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <!-- Placeholder (HV1, HVT5): stands in for a licensed photo of a Ghanaian small business.
+       Replace this file (and the alt text in components/landing/HeroVisual.tsx) when the
+       photo is supplied. Plain shapes only, so nobody mistakes it for the final picture. -->
+
+  <!-- Background: #E5EFE9 (primary-soft) -->
+  <rect width="1200" height="900" fill="#e5efe9"/>
+
+  <!-- Label near the top, so the storefront card (bottom-left) never covers it.
+       Images can't use the page's fonts, so this uses the system sans-serif font. -->
+  <text x="600" y="120" text-anchor="middle" font-family="system-ui, sans-serif"
+        font-size="48" font-weight="600" fill="#64756c">Placeholder photo</text>
+  <text x="600" y="175" text-anchor="middle" font-family="system-ui, sans-serif"
+        font-size="30" fill="#64756c">Licensed photo of a Ghanaian small business needed</text>
+
+  <!-- Awning: eight stripes, alternating #113F36 and #D6F36B -->
+  <rect x="380" y="320" width="55" height="90" fill="#113f36"/>
+  <rect x="435" y="320" width="55" height="90" fill="#d6f36b"/>
+  <rect x="490" y="320" width="55" height="90" fill="#113f36"/>
+  <rect x="545" y="320" width="55" height="90" fill="#d6f36b"/>
+  <rect x="600" y="320" width="55" height="90" fill="#113f36"/>
+  <rect x="655" y="320" width="55" height="90" fill="#d6f36b"/>
+  <rect x="710" y="320" width="55" height="90" fill="#113f36"/>
+  <rect x="765" y="320" width="55" height="90" fill="#d6f36b"/>
+
+  <!-- Shop front: white with a #113F36 outline -->
+  <rect x="400" y="410" width="400" height="300" fill="#ffffff" stroke="#113f36" stroke-width="8"/>
+
+  <!-- Two windows and a door -->
+  <rect x="440" y="460" width="90" height="80" fill="none" stroke="#113f36" stroke-width="8"/>
+  <rect x="670" y="460" width="90" height="80" fill="none" stroke="#113f36" stroke-width="8"/>
+  <rect x="560" y="520" width="80" height="190" fill="#113f36"/>
+
+  <!-- Ground line -->
+  <rect x="300" y="706" width="600" height="8" fill="#113f36"/>
+</svg>

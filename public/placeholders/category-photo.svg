@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Placeholder (CC4, CCT5): stands in for licensed category photos.
+       Every category card uses this file until its own photo is supplied;
+       then give that card its photo's address (imageSrc). No text: at 96px
+       wide it would be too small to read. -->
+
+  <!-- Background: #E5EFE9 (primary-soft). The circle shape comes from CSS. -->
+  <rect width="240" height="240" fill="#e5efe9"/>
+
+  <!-- Shopping bag in #113F36: body, then handle -->
+  <rect x="78" y="96" width="84" height="76" rx="8" fill="none"
+        stroke="#113f36" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M100 108 V90 a20 20 0 0 1 40 0 V108" fill="none"
+        stroke="#113f36" stroke-width="8" stroke-linecap="round"/>
+</svg>

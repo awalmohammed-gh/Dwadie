@@ -69,17 +69,49 @@ Each numbered item is a separate task. For each component, the specification exp
 | 2.17 | Breadcrumbs | Approved by project owner | `components/ui/Breadcrumbs.tsx`, `app/dev/components/page.tsx` | 13px text, muted parent links, chevron separators, darker current-page label |
 | 2.18 | SectionHeading | Approved by project owner | `components/ui/SectionHeading.tsx`, `app/dev/components/page.tsx` | 28–36px heading, 14–16px description, optional right-aligned action |
 
+## Phase 3: Public landing page
+
+Added from the project owner's Phase 3 brief. Each numbered item is a separate task, with the same approval steps as Phase 2. Container and assembly tasks (3.4, 3.7, 3.13, 3.32, 3.33) only combine components that are already approved.
+
+| # | Component | Status | Files | Roadmap brief |
+|---|---|---|---|---|
+| 3.1 | Brand logo (Logo.tsx) | Approved by project owner | `components/layout/Logo.tsx`, `app/dev/components/page.tsx` | Lowercase "dwadie." wordmark, #113F36, about 120px wide on desktop and 100px on mobile, links to the homepage |
+| 3.2 | Desktop navigation links | Approved by project owner | `lib/navigation.ts`, `components/layout/DesktopNavLinks.tsx`, `app/dev/components/page.tsx` | Explore, Businesses, Categories, Pricing; 14px/500, #64756C, hover #113F36, active route green with optional 2px underline, 28–32px gap |
+| 3.3 | Navbar authentication actions | Approved by project owner | `lib/navigation.ts`, `components/layout/AuthActions.tsx`, `app/dev/components/page.tsx` | Sign in (text or ghost) and Start selling (solid green), 44px tall, 12–16px gap, reuses Button |
+| 3.4 | Desktop navbar container | Approved by project owner | `components/layout/DesktopNavbar.tsx`, `app/dev/components/page.tsx` | 76px tall, white, #E2E8E3 bottom border, 1280px max width, 32px padding; logo, links, actions; hidden below the desktop breakpoint. Combines approved parts only |
+| 3.5 | Mobile menu button | Approved by project owner | `components/layout/MobileMenuButton.tsx`, `app/dev/components/MobileMenuButtonPreview.tsx`, `app/dev/components/page.tsx` | 44 × 44px, 24px green hamburger icon, neutral hover, open/close labels |
+| 3.6 | Mobile navigation panel | Approved by project owner | `components/layout/MobileNavPanel.tsx`, `app/globals.css`, `app/dev/components/MobileNavPanelPreview.tsx`, `app/dev/components/page.tsx` | White, full width, below the mobile header, 48px rows, 16px padding, actions at the bottom, about 200ms transition |
+| 3.7 | Mobile navbar container | Approved by project owner | `components/layout/MobileNavbar.tsx`, `app/dev/components/page.tsx` (preview section) | 64px tall, white, logo and menu button; no duplicate desktop navigation |
+| 3.8 | Hero introduction badge | Approved by project owner | `components/landing/HeroBadge.tsx`, `app/globals.css`, `app/dev/components/page.tsx` | #E5EFE9 pill, #113F36 12px/600 text, 8px 12px padding: Built for growing businesses |
+| 3.9 | Hero heading | Approved by project owner | `components/landing/HeroHeading.tsx`, `app/dev/components/page.tsx` | Plus Jakarta Sans 700, #113F36; 60px desktop, 44–48px tablet, 34–38px mobile; about 600px wide |
+| 3.10 | Hero description | Approved by project owner | `components/landing/HeroDescription.tsx`, `app/dev/components/page.tsx` | 17–18px desktop, 15–16px mobile, line height 1.65, #64756C, 500px max; storefront and WhatsApp ordering value |
+| 3.11 | Hero call-to-action group | Approved by project owner | `components/landing/HeroActions.tsx`, `lib/navigation.ts`, `app/dev/components/page.tsx` | Start selling and Explore businesses, 48px tall, 12px gap; row on desktop, stacked on mobile when needed |
+| 3.12 | Hero visual | Approved by project owner | `components/landing/HeroVisual.tsx`, `public/placeholders/hero-photo.svg`, `app/dev/components/page.tsx` | Ghanaian small-business imagery with a storefront/product illustration, about 4:3, 20px radius, optimised, no overflow |
+| 3.13 | Hero section container | Approved by project owner | `components/landing/HeroSection.tsx`, `app/dev/components/page.tsx` | #F7F8F2; two columns with 48px gap and 80–96px padding on desktop; stacked with 40px padding on mobile. Combines approved parts only |
+| 3.14 | Category card | Approved by project owner | `components/landing/CategoryCard.tsx`, `public/placeholders/category-photo.svg`, `app/dev/components/page.tsx` | Square or circular image (110–140px desktop, 88–100px mobile), 14px semibold centred name, 10px gap, hover scale about 1.03, whole card links |
+| 3.15 | Category list | Approved by project owner | `components/landing/CategoryList.tsx`, `lib/categories.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | Six to eight across on desktop, horizontal scrolling on mobile, 16–24px gap, uses CategoryCard |
+| 3.16 | Business card | Approved by project owner | `components/landing/BusinessCard.tsx`, `lib/businesses.ts`, `lib/types.ts`, `public/placeholders/business-cover.svg`, `app/dev/components/page.tsx` | 16:9 cover, white, 14px radius, 1px border, 44px avatar, 16px name, 13px category, 12–13px location, 40px store action, 16px padding, verification badge only with data |
+| 3.17 | Featured business grid | Approved by project owner | `components/landing/FeaturedBusinessGrid.tsx`, `lib/businesses.ts`, `app/dev/components/page.tsx` | Four columns desktop, two or three on tablet, one column or scrolling on mobile, 20px gap, uses BusinessCard |
+| 3.18 | Feature item | Approved by project owner | `components/landing/FeatureItem.tsx`, `app/dev/components/page.tsx` | 24px outline icon in a 44px soft-green box, 16px semibold heading, 14px muted description, icon beside text |
+| 3.19 | Platform benefits section | Approved by project owner | `components/landing/PlatformBenefitsSection.tsx`, `public/placeholders/benefits-photo.svg`, `app/dev/components/page.tsx` | Two columns (business-owner image and feature items), 48px gap, white or cream, stacked on mobile |
+| 3.20 | How-it-works step card | Approved by project owner | `components/landing/StepCard.tsx`, `app/dev/components/page.tsx` | 40px #D6F36B number circle with green number, 20px heading, 14–15px description, 24px padding, optional small image |
+| 3.21 | How-it-works section | Approved by project owner | `components/landing/HowItWorksSection.tsx`, `app/dev/components/page.tsx` | Three step cards (register, publish products, WhatsApp orders); three columns desktop, vertical on mobile |
+| 3.22 | Pricing card | Approved by project owner | `components/landing/PricingCard.tsx`, `lib/pricing.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | White, 16px radius, 28px padding, 20px plan name, 40px bold price, 14px period and features, green checks, full-width button |
+| 3.23 | Recommended plan badge | Approved by project owner | `components/landing/RecommendedPlanBadge.tsx`, `app/dev/components/page.tsx` | Lime pill, green 12px semibold text, at the top of the recommended plan without covering content |
+| 3.24 | Pricing grid | Approved by project owner | `components/landing/PricingGrid.tsx`, `app/dev/components/page.tsx` | Three columns desktop, one on mobile, equal heights where practical, aligned features, mock pricing only |
+| 3.25 | FAQ accordion item | Approved by project owner | `components/landing/FaqItem.tsx`, `lib/faqs.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | White, bottom border, 16px semibold question, 20px chevron, 20px vertical padding, 14–15px answer, accessible expanded state |
+| 3.26 | FAQ accordion group | Approved by project owner | `components/landing/FaqGroup.tsx`, `app/dev/components/page.tsx` | 800px max, centred, reuses FAQ items; explain where the open/closed state lives |
+| 3.27 | Final call-to-action section | Approved by project owner | `components/landing/FinalCtaSection.tsx`, `app/dev/components/page.tsx` | #113F36, white 36–44px heading, lime button, 64px padding desktop / 32px mobile, centred, little text |
+| 3.28 | Footer brand block | Approved by project owner | `components/layout/FooterBrand.tsx`, `app/dev/components/page.tsx` | White logo, muted light-green 14px description, 280px max |
+| 3.29 | Footer link group | Approved by project owner | `components/layout/FooterLinkGroup.tsx`, `lib/footer.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | 14px semibold heading, 14px links, 12px spacing, white underline on hover, data-driven |
+| 3.30 | Footer social links | Approved by project owner | `components/layout/FooterSocialLinks.tsx`, `app/dev/components/page.tsx` | Outline icons, 40px targets, platform labels, no links to accounts that don't exist |
+| 3.31 | Footer copyright section | Approved by project owner | `components/layout/FooterCopyright.tsx`, `app/dev/components/page.tsx` | Subtle top divider, 12–13px text, copyright and legal links, wraps on small screens |
+| 3.32 | Footer container | Approved by project owner | `components/layout/Footer.tsx`, `app/dev/components/page.tsx` | Forest-green, four columns desktop, stacked mobile. Combines approved footer parts only |
+| 3.33 | Landing page assembly | Approved by project owner | `app/page.tsx`, `app/layout.tsx`, `app/dev/components/page.tsx` | Arranges the approved components in order. No new components |
+
 ## Later components (not yet scheduled)
 
-| Component | Stage | Status | Files | Notes |
-|---|---|---|---|---|
-| Navbar | 1. Basic navigation structure | Not started | | |
-| Navbar | 2. Logo | Not started | | |
-| Navbar | 3. Desktop navigation links | Not started | | |
-| Navbar | 4. Authentication actions | Not started | | |
-| Navbar | 5. Mobile menu button | Not started | | |
-| Navbar | 6. Mobile menu panel | Not started | | |
-| Navbar | 7. Mobile menu behaviour | Not started | | |
+None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1–3.7.
 
 Later components will be added here once the project owner agrees on them.
 
@@ -351,11 +383,244 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-12 | SHT4: SectionHeading styles as named constants, with sizes in rem (1.75rem / 2.25rem) and an explicit 1.25 line height | Approved |
 | 2026-12-12 | SHT5: SectionHeading examples sit directly in `page.tsx`, including a real `h1` example (a second `h1` on the dev-only preview page) | Approved |
 | 2026-12-12 | SHT6: SectionHeading files and checks as in the technical specification | Approved |
+| 2026-12-12 | LG1: The brand name is "Dwadie" (wordmark "dwadie."). "Dwade" in the Phase 3 brief is read as "Dwadie" | Approved |
+| 2026-12-12 | LG2: The logo is a text wordmark in Plus Jakarta Sans, a placeholder until the official logo file is supplied | Approved |
+| 2026-12-12 | LG3: Logo: lowercase "dwadie.", extra-bold, with the full stop; green #113F36 and white versions | Approved |
+| 2026-12-12 | LG4: Logo about 100px wide below 1024px and 120px from 1024px, with an optional fixed size | Approved |
+| 2026-12-12 | LG5: Logo is a 44px-tall link to "/" named "Dwadie home"; no hover change (focus outline colour changed by LGT4) | Approved |
+| 2026-12-12 | LG6: Logo is a Server Component with no new dependencies. Out of scope: icon-only mark, favicon, current-page marker, animation | Approved |
+| 2026-12-12 | LGT1: Logo lives in `components/layout/Logo.tsx` | Approved |
+| 2026-12-12 | LGT2: Logo props are `colour` ("green" default / "white"), `size` ("responsive" default / "sm" / "md") and `className`; the types stay in the file | Approved |
+| 2026-12-12 | LGT3: Logo is a `<Link href="/">` named "Dwadie home" with the placeholder text inside; later swapped for `<Image>` without changing the props | Approved |
+| 2026-12-12 | LGT4: Logo sizes in rem; the white version uses the site's lime focus outline instead of white | Approved |
+| 2026-12-12 | LGT5: Logo width measured from the font file's letter widths with a scratch script; sizes adjusted to 25px (99.5px wide) and 30px (119.4px wide) | Approved |
+| 2026-12-12 | LGT6: Logo examples in a "Logo" section in `page.tsx` | Approved |
+| 2026-12-12 | LGT7: Logo files and checks as in the technical specification | Approved |
+| 2026-12-12 | NL1: Main links go to `/explore`, `/businesses`, `/categories` and `/pricing`; they show "page not found" until each page is built | Approved |
+| 2026-12-12 | NL2: Desktop navigation links: 14px medium #64756C, hover #113F36, 32px gaps, 40px-tall links | Approved |
+| 2026-12-12 | NL3: Current area: #113F36 + 2px underline 6px below, weight unchanged; current on its own page and pages inside it; none on the homepage | Approved |
+| 2026-12-12 | NL4: The desktop links component is just the row; the navbar (3.4) hides it below the desktop width | Approved |
+| 2026-12-12 | NL5: Desktop links: a navigation area named "Main", a list, the current link marked; the underline survives high contrast mode | Approved |
+| 2026-12-12 | NL6: Out of scope for desktop links: dropdown sub-menus, icons beside links, "new" badges | Approved |
+| 2026-12-12 | NLT1: DesktopNavLinks is a Client Component, because highlighting needs `usePathname()` | Approved |
+| 2026-12-12 | NLT2: The four links and `isCurrentSection` live once in `lib/navigation.ts`; `NavLink` stays inside that file | Approved |
+| 2026-12-12 | NLT3: DesktopNavLinks props: optional `currentPath` (preview only) and `className` | Approved |
+| 2026-12-12 | NLT4: DesktopNavLinks: a `nav` named "Main" with a `ul`; `.map()` over the data with `href` as the key; a plain `if` picks the styles | Approved |
+| 2026-12-12 | NLT5: DesktopNavLinks styles as named constants, with a real text underline for the current link | Approved |
+| 2026-12-12 | NLT6: Two DesktopNavLinks examples in `page.tsx`; two "Main" areas on the dev page | Approved |
+| 2026-12-12 | NLT7: DesktopNavLinks files and checks as in the technical specification | Approved |
+| 2026-12-12 | NA1: Auth actions reuse the approved ButtonLink (they're links): Sign in = `ghost`, Start selling = `primary` | Approved |
+| 2026-12-12 | NA2: Auth action addresses `/sign-in` and `/sign-up`, kept in `lib/navigation.ts`; "page not found" until built | Approved |
+| 2026-12-12 | NA3: Auth actions keep the approved 48px height (option A), instead of the brief's 44px | Approved |
+| 2026-12-12 | NA4: Sign in then Start selling, 12px apart; a row for desktop, stacked full-width with Start selling on top for the mobile menu | Approved |
+| 2026-12-12 | NA5: Out of scope for auth actions: signed-in state / account menu, icons, plain-text Sign in | Approved |
+| 2026-12-12 | NAT1: AuthActions is a Server Component in `components/layout/AuthActions.tsx`; approved components untouched | Approved |
+| 2026-12-12 | NAT2: `authLinks` with named `signIn` and `startSelling` entries in `lib/navigation.ts` | Approved |
+| 2026-12-12 | NAT3: AuthActions props `layout` ("row" default / "stacked") and `className`; the type stays in the file | Approved |
+| 2026-12-12 | NAT4: Each AuthActions layout is written in its real order, so Tab order matches the screen | Approved |
+| 2026-12-12 | NAT5: AuthActions styles: `flex items-center gap-3` (row), `flex flex-col gap-3` (stacked, full width by default) | Approved |
+| 2026-12-12 | NAT6: Two AuthActions examples in `page.tsx` | Approved |
+| 2026-12-12 | NAT7: AuthActions files and checks as in the technical specification | Approved |
+| 2026-12-13 | DN1: Desktop navbar: 76px white bar, 1px #E2E8E3 bottom line, full-width background; content in the approved PageContainer (1280px max, 32px padding) | Approved |
+| 2026-12-13 | DN2: Desktop navbar: logo left, links exactly centred, actions right; all vertically centred | Approved |
+| 2026-12-13 | DN3: The desktop breakpoint is 1024px: the desktop navbar shows from 1024px and is hidden below | Approved |
+| 2026-12-13 | DN4: The desktop navbar scrolls away with the page (not sticky) | Approved |
+| 2026-12-13 | DN5: The desktop navbar is a `<header>` landmark, hidden from everyone below 1024px; a "Skip to content" link is left for a later task | Approved |
+| 2026-12-13 | DN6: The desktop navbar only combines Logo, DesktopNavLinks, AuthActions and PageContainer; not placed on site pages in this task | Approved |
+| 2026-12-13 | DNT1: DesktopNavbar is a Server Component in `components/layout/DesktopNavbar.tsx` | Approved |
+| 2026-12-13 | DNT2: DesktopNavbar takes no props | Approved |
+| 2026-12-13 | DNT3: DesktopNavbar markup: `<header>` → PageContainer → Logo (`size="md"`), links, actions, in that code order | Approved |
+| 2026-12-13 | DNT4: DesktopNavbar styles: `hidden … lg:block`, `h-19`, a `1fr auto 1fr` grid for exact centring, `justify-self-start` / `-end` | Approved |
+| 2026-12-13 | DNT5: One DesktopNavbar example in a "Desktop navbar" preview section | Approved |
+| 2026-12-13 | DNT6: DesktopNavbar files and checks as in the technical specification | Approved |
+| 2026-12-13 | MB1: The mobile menu button is its own small component, because the brief's 24px green icon differs from the approved IconButton (20px grey) | Approved |
+| 2026-12-13 | MB2: Mobile menu button: 44 × 44px, 10px corners, 24px #113F36 icon (☰ closed, ✕ open), #EEF2ED background on hover and press | Approved |
+| 2026-12-13 | MB3: Mobile menu button is a real button labelled "Open menu" / "Close menu", with the expanded state and the panel it controls; icons hidden from screen readers | Approved |
+| 2026-12-13 | MB4: The mobile navbar (3.7) owns the menu's open/closed state; the button only shows it and reports taps | Approved |
+| 2026-12-13 | MB5: The mobile menu button's visibility is handled by the mobile navbar (3.7) | Approved |
+| 2026-12-13 | MB6: Out of scope for the menu button: an animated ☰-to-✕ morph, a notification dot | Approved |
+| 2026-12-13 | MBT1: `components/layout/MobileMenuButton.tsx` has no `"use client"` and no state; it must be used inside a Client Component | Approved |
+| 2026-12-13 | MBT2: MobileMenuButton props `open`, `onClick`, `controls` (panel id) and `className` | Approved |
+| 2026-12-13 | MBT3: MobileMenuButton is a `<button type="button">` with `aria-label`, `aria-expanded`, `aria-controls`; plain `if`s pick the icon and label | Approved |
+| 2026-12-13 | MBT4: MobileMenuButton styles as named constants (44px button, 24px icon, plain `hover:`) | Approved |
+| 2026-12-13 | MBT5: A preview-only `MobileMenuButtonPreview.tsx` holds the state, with a placeholder panel | Approved |
+| 2026-12-13 | MBT6: MobileMenuButton files and checks as in the technical specification | Approved |
+| 2026-12-13 | MP1: The mobile menu panel fills the screen below the 64px header; the header stays visible; the page behind doesn't scroll; the panel scrolls on very short screens | Approved |
+| 2026-12-13 | MP2: Mobile menu panel: white, 16px side padding; 48px rows, 16px medium #17221E; #EEF2ED on hover/press; current area #113F36 semibold on #EEF2ED; approved stacked AuthActions at the bottom with a #E2E8E3 line above | Approved |
+| 2026-12-13 | MP3: Mobile menu panel opens with a 200ms fade + 8px slide down, reversed on close; instant with reduced motion | Approved |
+| 2026-12-13 | MP4: The mobile menu closes on ✕, Esc, tapping a link, and Tabbing out past the last button | Approved |
+| 2026-12-13 | MP5: When the mobile menu opens, focus stays on the ✕ button; it returns there on Esc/✕ | Approved |
+| 2026-12-13 | MP6: When closed, the mobile menu panel is hidden from sight, Tab and screen readers, but kept in the page | Approved |
+| 2026-12-13 | MP7: The mobile menu panel is a "Main" navigation area reusing `lib/navigation.ts` and AuthActions. Out of scope: sub-menus, a search box, account details | Approved |
+| 2026-12-13 | MPT1: MobileNavPanel is a Client Component (`usePathname`, a page-wide Esc listener) with no state of its own | Approved |
+| 2026-12-13 | MPT2: MobileNavPanel props `id`, `open`, `onClose`, `position` ("screen" default / "inline" for the preview), `currentPath` (preview only) | Approved |
+| 2026-12-13 | MPT3: MobileNavPanel reuses `mainNavLinks`, `isCurrentSection` and `AuthActions`; a "Main" `nav` with a `ul` | Approved |
+| 2026-12-13 | MPT4: MobileNavPanel always stays in the page; `hidden` ↔ `flex` with a 200ms `transition-discrete` fade and slide | Approved |
+| 2026-12-13 | MPT5: Esc via a page-wide listener while open (focus returns to the controlling button); one click handler closes on any link tap; Tab on the last link closes | Approved |
+| 2026-12-13 | MPT6: `html:has([data-mobile-nav-open]) { overflow: hidden; }` in `globals.css`, active only in screen mode | Approved |
+| 2026-12-13 | MPT7: MobileNavPanel styles as named constants; pinned at `top-16`, which assumes the 64px mobile header is at the top of the screen (3.7) | Approved |
+| 2026-12-13 | MPT8: A preview helper with a phone frame, mock header and the real menu button, plus an always-open example | Approved |
+| 2026-12-13 | MPT9: MobileNavPanel files and checks as in the technical specification | Approved |
+| 2026-12-13 | MN1: The mobile bar is 64px tall and white, with a 1px #E2E8E3 bottom line; content sits in the approved PageContainer (16px, 24px from 640px) | Approved |
+| 2026-12-13 | MN2: Logo on the left (mobile size), menu button on the right, both vertically centred | Approved |
+| 2026-12-13 | MN3: The mobile bar sticks to the top while scrolling (needed by the approved menu panel); the desktop bar stays as approved | Approved |
+| 2026-12-13 | MN4: The mobile bar owns the menu's open/closed state; the menu also closes when the window becomes 1024px or wider | Approved |
+| 2026-12-13 | MN5: The mobile bar is a `<header>` landmark, hidden from 1024px, and stays above the menu panel and the page | Approved |
+| 2026-12-13 | MN6: The mobile bar only combines Logo, MobileMenuButton, MobileNavPanel and PageContainer; no desktop links; shown on the dev page only, not placed on real pages in this task | Approved |
+| 2026-12-13 | MNT1: MobileNavbar is a Client Component in `components/layout/MobileNavbar.tsx` that owns the state; no props | Approved |
+| 2026-12-13 | MNT2: MobileNavbar uses `useState` and `useId`, with `toggleMenu` and `closeMenu`; while open, a `matchMedia("(min-width: 64rem)")` listener closes the menu at desktop width | Approved |
+| 2026-12-13 | MNT3: Markup is `<header>` → PageContainer (Logo `sm`, menu button), with the menu panel inside the header | Approved |
+| 2026-12-13 | MNT4: Header `sticky top-0 z-50 border-b border-border bg-surface lg:hidden`; row `flex h-16 items-center justify-between` | Approved |
+| 2026-12-13 | MNT5: A preview section with a tall placeholder block below the bar to show it sticking | Approved |
+| 2026-12-13 | MNT6: MobileNavbar files and checks as in the technical specification | Approved |
+| 2026-12-13 | HB1: The hero badge is a new component, HeroBadge; the approved Badge (2.9) stays unchanged | Approved |
+| 2026-12-13 | HB2: HeroBadge lives in `components/landing/HeroBadge.tsx`, a new folder for Phase 3 page sections | Approved |
+| 2026-12-13 | HB3: #E5EFE9 is a colour token, `primary-soft`, in `globals.css` | Approved |
+| 2026-12-13 | HB4: The hero badge is a 32px pill: 12px/600 #113F36 text, 8px × 12px padding, one line, width fits the text, same at every width (wrapping changed by HB7) | Approved |
+| 2026-12-13 | HB5: The hero badge is a non-interactive `<p>`, not a heading, with a transparent high-contrast outline | Approved |
+| 2026-12-13 | HB6: The text "Built for growing businesses" is inside HeroBadge, marked as placeholder copy; only a `className` prop | Approved |
+| 2026-12-13 | HBT1: HeroBadge is a Server Component with only a `className` prop | Approved |
+| 2026-12-13 | HBT2: Token `--color-primary-soft: #e5efe9` in the Brand group of `globals.css` | Approved |
+| 2026-12-13 | HBT3: HeroBadge styles as one named constant; a transparent outline (not a border) for high contrast, so the pill stays 32px tall | Approved |
+| 2026-12-13 | HBT4: HeroBadge renders a `<p>` with the marked placeholder text | Approved |
+| 2026-12-13 | HBT5: A "Hero badge" preview section after "Mobile navbar" | Approved |
+| 2026-12-13 | HBT6: HeroBadge files and checks as in the technical specification | Approved |
+| 2026-12-13 | HB7: The hero badge may wrap onto a second line only when it can't fit (e.g. very large text on a phone): `whitespace-nowrap` replaced by `max-w-full` | Approved |
+| 2026-12-13 | HH1: The hero heading is a new component, HeroHeading, rendering the page's only `<h1>`; SectionHeading (2.18) stays unchanged | Approved |
+| 2026-12-13 | HH2: Hero heading sizes are 36px on mobile, 48px from 768px and 60px from 1024px | Approved |
+| 2026-12-13 | HH3: Hero heading line height is 1.12 at every size | Approved |
+| 2026-12-13 | HH4: Hero heading letter spacing is −0.01em, matching SectionHeading | Approved |
+| 2026-12-13 | HH5: Hero heading max width is 600px with balanced line breaks; desktop shows three lines (measured: "Your business deserves" is 683px at 60px) | Approved |
+| 2026-12-13 | HH6: Hero heading words may break only when a single word can't fit (very large text) | Approved |
+| 2026-12-13 | HH7: The text "Your business deserves to be discovered." is inside HeroHeading, marked as placeholder copy; only a `className` prop | Approved |
+| 2026-12-13 | HHT1: HeroHeading is a Server Component in `components/landing/HeroHeading.tsx` with only a `className` prop | Approved |
+| 2026-12-13 | HHT2: HeroHeading styles as one named constant, sizes in rem with an explicit 1.12 line height | Approved |
+| 2026-12-13 | HHT3: HeroHeading renders an `<h1>` with the marked placeholder text and no forced line breaks | Approved |
+| 2026-12-13 | HHT4: A "Hero heading" preview section after "Hero badge" (a second `<h1>` on the dev page only) | Approved |
+| 2026-12-13 | HHT5: HeroHeading files and checks as in the technical specification | Approved |
+| 2026-12-13 | HD1: The hero description is a new component, HeroDescription, rendering a `<p>`; only a `className` prop; the text is inside, marked as placeholder copy | Approved |
+| 2026-12-13 | HD2: Hero description text: "Create your storefront and connect directly with customers. Share one link and receive orders straight on WhatsApp." | Approved |
+| 2026-12-13 | HD3: Hero description is 16px on mobile and 18px from 768px; line height 1.65; #64756C (4.57 : 1 on #F7F8F2); Inter 400 | Approved |
+| 2026-12-13 | HD4: Hero description max width is 500px, with "pretty" wrapping where supported | Approved |
+| 2026-12-13 | HDT1: HeroDescription is a Server Component in `components/landing/HeroDescription.tsx` with only a `className` prop | Approved |
+| 2026-12-13 | HDT2: HeroDescription styles as one named constant: `text-base md:text-lg leading-[1.65] text-muted-foreground max-w-125 text-pretty` | Approved |
+| 2026-12-13 | HDT3: HeroDescription renders a `<p>` with the marked placeholder text | Approved |
+| 2026-12-13 | HDT4: A "Hero description" preview section after "Hero heading" | Approved |
+| 2026-12-13 | HDT5: HeroDescription files and checks as in the technical specification | Approved |
+| 2026-12-13 | HC1: The hero actions are a new component, HeroActions, reusing the approved ButtonLink (48px) unchanged | Approved |
+| 2026-12-13 | HC2: Start selling is primary (solid green); Explore businesses is outline (green border) | Approved |
+| 2026-12-13 | HC3: Start selling goes to `/sign-up` and Explore businesses to `/businesses` (placeholders until the pages exist) | Approved |
+| 2026-12-13 | HC4: Hero actions are stacked and full width below 640px, side by side from 640px, 12px gap, Start selling first | Approved |
+| 2026-12-13 | HCT1: HeroActions is a Server Component in `components/landing/HeroActions.tsx` with only a `className` prop | Approved |
+| 2026-12-13 | HCT2: Start selling reuses `authLinks.startSelling`; a new `exploreBusinessesLink` export in `lib/navigation.ts`, with no change to existing code | Approved |
+| 2026-12-13 | HCT3: HeroActions wrapper styles `flex flex-col gap-3 sm:flex-row sm:items-center`; no extra classes on the buttons | Approved |
+| 2026-12-13 | HCT4: HeroActions renders a `<div>` with two ButtonLinks: primary then outline | Approved |
+| 2026-12-13 | HCT5: A "Hero actions" preview section after "Hero description" | Approved |
+| 2026-12-13 | HCT6: HeroActions files and checks as in the technical specification | Approved |
+| 2026-12-13 | HV1: Until a licensed photo is supplied, the hero uses a clearly marked placeholder SVG (`public/placeholders/hero-photo.svg`) through `next/image`; swapping in the photo changes only the file and the alt text | Approved |
+| 2026-12-13 | HV2: Hero visual frame is 4:3 at every width, 20px corners, full column width, #E5EFE9 while loading, and clips its contents | Approved |
+| 2026-12-13 | HV3: Hero image loads early (`loading="eager"` + `fetchPriority="high"`; Next.js 16 deprecated `priority`), with `sizes` matched to the planned hero columns and `fill` + `object-cover` | Approved |
+| 2026-12-13 | HV4: A storefront card over the bottom-left of the hero photo, with marked sample data ("Ama's Kitchen", "Food · Kumasi", "New order on WhatsApp"), reusing Avatar | Approved |
+| 2026-12-13 | HV5: Hero image alt text says it's a placeholder; the storefront card is hidden from screen readers | Approved |
+| 2026-12-13 | HV6: Storefront card has a border only: no shadow, no gradients | Approved |
+| 2026-12-13 | HVT1: HeroVisual is a Server Component in `components/landing/HeroVisual.tsx` with only a `className` prop; reuses Avatar unchanged | Approved |
+| 2026-12-13 | HVT2: `heroPhoto` (src + alt, marked placeholder) and `heroImageSizes` are named constants in HeroVisual | Approved |
+| 2026-12-13 | HVT3: HeroVisual is a frame `<div>` holding `<Image fill … loading="eager" fetchPriority="high">` and an `aria-hidden` storefront card | Approved |
+| 2026-12-13 | HVT4: HeroVisual styles as named constants (frame, photo, card, row, name, details, order pill, icon) | Approved |
+| 2026-12-13 | HVT5: A hand-written placeholder SVG at `public/placeholders/hero-photo.svg`, no scripts; no `next.config.ts` change (SVG is served as-is) | Approved |
+| 2026-12-13 | HVT6: A "Hero visual" preview section after "Hero actions", in a box at most 584px wide | Approved |
+| 2026-12-13 | HVT7: HeroVisual files and checks as in the technical specification | Approved |
+| 2026-12-13 | HS1: A new `HeroSection` in `components/landing/HeroSection.tsx` only arranges the five approved hero parts inside PageContainer; nothing new, nothing changed in them | Approved |
+| 2026-12-13 | HS2: Hero has a full-width #F7F8F2 background; from 1024px two equal columns with a 48px gap, centred vertically; below 1024px stacked, text above picture, 40px apart | Approved |
+| 2026-12-13 | HS3: Hero padding top and bottom is 40px below 768px, 64px from 768px, 80px from 1024px | Approved |
+| 2026-12-13 | HS4: Hero text column spacing: badge → heading 20px, heading → description 20px, description → buttons 32px, at every width | Approved |
+| 2026-12-13 | HS5: Hero text is left-aligned at every width | Approved |
+| 2026-12-13 | HS6: Hero is a `<section>`; the code order matches the screen order at every width (no CSS reordering) | Approved |
+| 2026-12-13 | HS7: HeroSection is shown on the dev page only; putting it on the home page is 3.33 | Approved |
+| 2026-12-13 | HST1: HeroSection is a Server Component in `components/landing/HeroSection.tsx` with only a `className` prop (no `children`); reuses the five hero parts and PageContainer unchanged | Approved |
+| 2026-12-13 | HST2: HeroSection structure is `section` › PageContainer › grid › [text column, HeroVisual]; spacing goes through each part's existing `className` | Approved |
+| 2026-12-13 | HST3: HeroSection styles as named constants (`sectionStyles`, `gridStyles`, `spaceAboveHeading`, `spaceAboveDescription`, `spaceAboveActions`) | Approved |
+| 2026-12-13 | HST4: Hero uses a one-column grid below 1024px (not a plain stack), so no column can grow wider than the screen; `items-center` only from 1024px | Approved |
+| 2026-12-13 | HST5: A "Hero section" preview after "Hero visual" in a bordered box, noting its columns are a little narrower than on the real page | Approved |
+| 2026-12-13 | HST6: HeroSection files and checks as in the technical specification | Approved |
+| 2026-12-13 | CC1: A new `CategoryCard` in `components/landing/CategoryCard.tsx`; the whole card (picture and name) is one link | Approved |
+| 2026-12-13 | CC2: Category card picture is a circle | Approved |
+| 2026-12-13 | CC3: Category picture is 96px below 1024px and 120px from 1024px; 10px gap; 14px/600 #17221E name, centred, wrapping onto two lines when needed | Approved |
+| 2026-12-13 | CC4: One shared, marked placeholder picture (`public/placeholders/category-photo.svg`, a shopping-bag drawing, no text) until licensed category photos are supplied; each card takes its picture address as a prop | Approved |
+| 2026-12-13 | CC5: The category link is named by the category name only; the photo is decorative (empty alt text) | Approved |
+| 2026-12-13 | CC6: Category card hover: photo zooms 1.03× inside the circle over 200ms, switched off for reduced motion; no other hover change | Approved |
+| 2026-12-13 | CC7: Dev page preview with Fashion, Beauty, Electronics, Groceries and one long name, linking to marked placeholder addresses such as `/categories/fashion` | Approved |
+| 2026-12-13 | CL1: A new `CategoryList` in `components/landing/CategoryList.tsx` only lays out the approved CategoryCard; the "Discover by category" heading comes from SectionHeading in 3.33 | Approved |
+| 2026-12-13 | CL2: Category list is one row at every width; it scrolls inside itself when the cards don't fit and is left-aligned when they do; the page never scrolls sideways | Approved |
+| 2026-12-13 | CL3: Category list gap is 16px below 1280px and 24px from 1280px | Approved |
+| 2026-12-13 | CL4: Category list scrolling: gentle snap to card edges, thin visible scrollbar on computers, focus outline never cut off, no arrow buttons | Approved |
+| 2026-12-13 | CL5: Category list runs to the screen edges, with the first card lined up with the page text | Approved |
+| 2026-12-13 | CL6: `lib/categories.ts` holds 8 marked sample categories (Fashion, Beauty, Food & Drinks, Groceries, Electronics, Home & Living, Health & Wellness, Arts & Crafts) with the shared placeholder picture and placeholder `/categories/…` addresses; CategoryList receives the categories as a prop | Approved |
+| 2026-12-13 | CL7: Category list is a `<ul>` of cards; same reading and visual order; no name of its own (the heading in 3.33 names it) | Approved |
+| 2026-12-13 | CL8: A "Category list" preview on the dev page; the 3.14 card preview stays | Approved |
+| 2026-12-13 | CLT1: A shared `Category` type (`name`, `href`, `imageSrc`) added at the end of `lib/types.ts` (structure rule 7) | Approved |
+| 2026-12-13 | CLT2: `lib/categories.ts` holds `categoryPlaceholderImage` and `sampleCategories` (8 marked samples) | Approved |
+| 2026-12-13 | CLT3: CategoryList is a Server Component with props `categories` and optional `className` (no `children`) | Approved |
+| 2026-12-13 | CLT4: CategoryList is a `<ul role="list">` mapping each category to `<li key={href}>` holding one CategoryCard | Approved |
+| 2026-12-13 | CLT5: CategoryList styles as named constants (`rowStyles`, `scrollStyles`, `edgeToEdgeStyles`, `focusRoomStyles`, `itemStyles`) | Approved |
+| 2026-12-13 | CLT6: CategoryList's edge-to-edge margins match PageContainer's padding, so it must be placed directly inside PageContainer | Approved |
+| 2026-12-13 | CLT7: A "Category list" preview after "Category card" using `sampleCategories` | Approved |
+| 2026-12-13 | CLT8: Tracker open items updated for category photos and the sample categories to confirm | Approved |
+| 2026-12-13 | CLT9: CategoryList files and checks as in the technical specification | Approved |
+| 2026-12-13 | BU1: The whole business card is one link to the store; "Visit store" is a button-looking part of it, not a second link | Approved |
+| 2026-12-13 | BU2: Business card is white with a 1px #E2E8E3 border, 14px corners, no shadow, a 16:9 cover and 16px padding; "Visit store" is pinned to the bottom so buttons line up | Approved |
+| 2026-12-13 | BU3: Business card uses the approved Avatar at 48px (`lg`), unchanged, instead of the brief's 44px | Approved |
+| 2026-12-13 | BU4: "Visit store" is drawn inside the card at 40px, copying the outline button's look, because a real ButtonLink (48px) can't go inside a link | Approved |
+| 2026-12-13 | BU5: Business name 16px/600 #17221E; category and location 13px #64756C (location with a pin icon); long text wraps, nothing cut off | Approved |
+| 2026-12-13 | BU6: A "Verified" Badge (brand colours) in the cover's top-left corner, only when the data says so | Approved |
+| 2026-12-13 | BU7: Marked placeholder cover `public/placeholders/business-cover.svg`; cover and avatar are decorative; Avatar shows initials until a logo is given | Approved |
+| 2026-12-13 | BU8: Business card hover: "Visit store" gets the #EEF2ED fill and the cover zooms 1.03× (zoom off for reduced motion); focus outline around the whole card | Approved |
+| 2026-12-13 | BU9: Dev page preview with three sample business cards at desktop card width, linking to marked placeholder addresses such as `/businesses/hood-hub` | Approved |
+| 2026-12-13 | BUT1: A shared `Business` type (name, category, location, href, coverImageSrc, optional logoSrc and verified) at the end of `lib/types.ts` | Approved |
+| 2026-12-13 | BUT2: `lib/businesses.ts` holds `businessCoverPlaceholder` and `sampleBusinesses` (3 marked samples) | Approved |
+| 2026-12-13 | BUT3: BusinessCard is a Server Component with props `business` and optional `className` (no `children`); reuses Avatar, Badge and the MapPin icon unchanged | Approved |
+| 2026-12-13 | BUT4: BusinessCard structure as in the technical specification; the badge shows only when `verified === true` | Approved |
+| 2026-12-13 | BUT5: BusinessCard styles as named constants (card, cover frame, cover photo, badge position, body, details, identity row, name column, name, category, location, location icon, Visit store, cover sizes) | Approved |
+| 2026-12-13 | BUT6: `businessCoverSizes` assumes 4 columns from 1024px and 2 on tablets; 3.17 checks it and names any change | Approved |
+| 2026-12-13 | BUT7: A hand-written placeholder `public/placeholders/business-cover.svg` (awning shop front, label near the bottom, no scripts) | Approved |
+| 2026-12-13 | BUT8: A "Business card" preview after "Category list" with the three samples at 288px | Approved |
+| 2026-12-13 | BUT9: Tracker open items updated for the business card (placeholder, imagery, missing pages, `sizes` check in 3.17) | Approved |
+| 2026-12-13 | BUT10: BusinessCard files and checks as in the technical specification | Approved |
+| 2026-12-13 | FB1: A new `FeaturedBusinessGrid` in `components/landing/FeaturedBusinessGrid.tsx` only lays out the approved BusinessCard; the section heading comes from SectionHeading in 3.33 | Approved |
+| 2026-12-13 | FB2: Featured business grid is 1 column below 640px, 2 from 640px, 4 from 1024px, with 20px gaps and equal-height rows; BusinessCard's `sizes` already match, so it doesn't change | Approved |
+| 2026-12-13 | FB3: The grid shows whatever businesses it's given; the landing page plans 4. One marked sample, "Kojo's Gadgets", is added to `lib/businesses.ts` (the 3.16 preview then shows 4) | Approved |
+| 2026-12-13 | FB4: Featured business grid is a `<ul role="list">` of cards; same reading and visual order; no name of its own | Approved |
+| 2026-12-13 | FB5: A "Featured business grid" preview on the dev page with the 4 samples | Approved |
+| 2026-12-13 | FBT1: FeaturedBusinessGrid is a Server Component with props `businesses` and optional `className` (no `children`) | Approved |
+| 2026-12-13 | FBT2: FeaturedBusinessGrid is a `<ul role="list">` mapping each business to `<li key={href}>` holding one BusinessCard; the `<li>` has no classes | Approved |
+| 2026-12-13 | FBT3: One named constant, `gridStyles = "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"`, with a comment tying it to `businessCoverSizes` | Approved |
+| 2026-12-13 | FBT4: "Kojo's Gadgets" added at the end of `sampleBusinesses` | Approved |
+| 2026-12-13 | FBT5: A "Featured business grid" preview after "Business card" | Approved |
+| 2026-12-13 | FBT6: Tracker open items updated for the featured business grid (`sizes` check closed, businesses item says four) | Approved |
+| 2026-12-13 | FBT7: FeaturedBusinessGrid files and checks as in the technical specification | Approved |
+| 2026-12-13 | BATCH: The project owner approved tasks 3.18–3.33 in advance ("implement and code to 3.33"). Their design and technical choices below were made by Claude Code following the brief and the earlier decisions, and are recorded here for review; each task stayed "Under code review" until the owner reviewed the code, then approved all of them on 2026-12-13 | Approved |
+| 2026-12-13 | 3.18: FeatureItem: lucide outline icon (24px) in a 44px #E5EFE9 box with #113F36 icon, beside an h3 (16px/600) and a 14px #64756C description; icon decorative; props `icon`, `title`, `description`, `className` | Approved |
+| 2026-12-13 | 3.19: PlatformBenefitsSection: white section (64px, 96px from 1024px), photo left / text right from 1024px with 48px gap, stacked photo-first below; marked placeholder photo `benefits-photo.svg` (4:3, 20px corners, lazy, same `sizes` as the hero); SectionHeading + 4 FeatureItems with placeholder copy; section named by its heading | Approved |
+| 2026-12-13 | 3.20: StepCard: white card, 1px border, 16px corners, 24px padding; 40px lime number circle (hidden from screen readers) and an h3 (20px/600) starting with hidden "Step N:"; 15px description; the optional image is left out (none exists) | Approved |
+| 2026-12-13 | 3.21: HowItWorksSection: cream section with SectionHeading and an `<ol>` of 3 StepCards (register → add products → WhatsApp orders, placeholder copy); 3 columns from 1024px, stacked below; `id="how-it-works"` with scroll margin for the footer link | Approved |
+| 2026-12-13 | 3.22: PricingCard: `<article>`, white, 16px corners, 28px padding; h3 plan name 20px, 40px bold price with 14px period, 14px features with 20px green checks, full-width ButtonLink (solid for the recommended plan, outline otherwise); recommended plan gets a green 2px outline (border + ring, no layout shift); its three parts are grid rows shared with neighbours through CSS subgrid | Approved |
+| 2026-12-13 | 3.23: RecommendedPlanBadge: new pill (Badge 2.9 uses weight 500; the brief asks 600): 24px, lime #D6F36B, 12px/600 #113F36 "Recommended"; centred on the card's top edge, half above it, over the 28px padding so it covers no text | Approved |
+| 2026-12-13 | 3.24: PricingGrid: 1 centred column (max 448px) below 1024px, 3 columns from 1024px, 24px gaps, 12px top room for the badge; cards share 3 grid rows (subgrid), so features start and buttons sit on the same lines; mock plans in `lib/pricing.ts` (Starter GH₵0, Growth GH₵49 recommended, Business GH₵129) | Approved |
+| 2026-12-13 | 3.25: FaqItem: native `<details>`/`<summary>` (browser handles keys and expanded state, no JavaScript); white, bottom border (none on the last item), 16px/600 question with 20px padding, 20px chevron that turns over (instant with reduced motion), 15px answer | Approved |
+| 2026-12-13 | 3.26: FaqGroup: white 800px-max centred box with 16px corners and 24px side padding holding FaqItems; state lives in each item (the browser's `<details>`), not the group, so several can be open; questions in `lib/faqs.ts` (placeholder copy) | Approved |
+| 2026-12-13 | 3.27: FinalCtaSection: a rounded #113F36 panel on the cream page (so it doesn't merge with the green footer); 32px vertical padding, 64px from 1024px; centred white h2 36px/44px, one light-green sentence, lime "Start selling" ButtonLink with lime focus outline; placeholder copy | Approved |
+| 2026-12-13 | 3.28: FooterBrand: white Logo (approved `colour="white"`) and a 14px description in #E5EFE9 at 80% (7.02 : 1), max 280px; placeholder copy | Approved |
+| 2026-12-13 | 3.29: FooterLinkGroup: h2 14px/600 white title; 14px links 12px apart in muted light green, white and underlined on hover, lime focus outline; data from `lib/footer.ts` (Explore reuses the main navigation) | Approved |
+| 2026-12-13 | 3.30: FooterSocialLinks: 40px round outline-icon links with labels such as "Dwadie on Instagram"; icons drawn in the file (lucide-react 1.x has no brand icons); renders nothing while `officialSocialLinks` is empty, which it is until official accounts exist | Approved |
+| 2026-12-13 | 3.31: FooterCopyright: faint top line, 13px muted text, "© 2026 Dwadie. All rights reserved." and legal links; stacked below 640px, side by side from 640px; the year is a constant in `lib/footer.ts` | Approved |
+| 2026-12-13 | 3.32: Footer: #113F36 full width, 48px/64px padding; brand (+ social links) and three link groups in 1, 2 (from 640px) and 4 (from 1024px) columns; copyright row 48px below; no props | Approved |
+| 2026-12-13 | 3.33: Homepage order: navbars → hero → categories → featured businesses → benefits → how it works → pricing → FAQ → final call to action → footer. Sections alternate white and cream. The four sections without a container component are plain `<section>`s with a SectionHeading. No new components | Approved |
+| 2026-12-13 | 3.33: `<main>` moved from the root layout into each page (`app/page.tsx` and the dev page), so the navbars and footer sit outside it as their own landmarks. The dev page's content is now wrapped in `<main>` (its inner lines were not re-indented, to keep the change small) | Approved |
 
 ## Open items
 
 - Next.js telemetry is still on. The project owner can turn it off with `npx next telemetry disable`.
-- Phase 1 (tasks 1.1–1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 tasks 2.0–2.8 are merged into `master` (commit `e440a4e`), and tasks 2.9–2.18 in the commit after it. Phase 2 work happened on the `phase-2-reusable-components` branch.
+- Phase 1 (tasks 1.1–1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 tasks 2.0–2.8 are merged into `master` (commit `e440a4e`), and tasks 2.9–2.18 in the commit after it. Phase 2 work happened on the `phase-2-reusable-components` branch. Phase 3 (tasks 3.1–3.33) is merged into `master` from the `phase-3-landing-page` branch.
 - Search description: waiting for the wording from the project owner (M2).
 - Link previews (Open Graph): need a preview image and the site's domain (M4).
 - `npm install` shows an existing peer warning: `eslint-plugin-import` (inside `eslint-config-next`) lists eslint up to v9, and the project uses eslint 10. Linting works. Not caused by lucide-react.
@@ -363,9 +628,22 @@ Later components will be added here once the project owner agrees on them.
 - Form field styles are now copied in Input, Textarea and Select (TAT2). A separate task could move them into one shared file.
 - Optional (SET5): rewrite Input and Textarea in the readable, grouped-class style used by Select. No visual change.
 - Real user photos will come from another domain. Avatar needs an `images.remotePatterns` setting in `next.config.ts` when the backend exists (AVT5).
-- `public/placeholders/avatar-sample.svg` is a preview-only placeholder, but files in `public/` are served in production too. Remove it, or keep it, before launch.
+- `public/placeholders/avatar-sample.svg`, `public/placeholders/hero-photo.svg`, `public/placeholders/category-photo.svg`, `public/placeholders/business-cover.svg` and `public/placeholders/benefits-photo.svg` are placeholders, but files in `public/` are served in production too. Remove or replace them before launch (the hero photo by swapping in the licensed photo, HV1; the category picture once every category has its own photo, CC4; the business cover once every business has its own, BU7; the benefits photo by swapping in its licensed photo, 3.19).
 - Spinner status announcements: some screen readers only read a status area that existed before its text appeared. A page that must guarantee an announcement should keep its own status area (SPT4).
 - Dropdown placement needs CSS anchor positioning (Baseline since January 2026). Browsers without it (e.g. some Safari 26 versions) show the menu centred on the screen instead (DDT2).
 - Modal: in Safari, a long modal body may not scroll with the keyboard alone, because the scrolling body isn't focusable. Mouse, touch and trackpad scrolling work.
 - Modal: on desktop browsers with always-visible scrollbars, the page may shift sideways by the scrollbar's width while a modal is open (the scroll lock hides the scrollbar).
 - Breadcrumbs: search engine breadcrumb data (structured data) is left for the later SEO work (BC7).
+- Phase 3 imagery (hero, categories, business covers, benefits section) needs real, licensed photos from the project owner. Until then, clearly marked placeholders are used. Hero: replace `src` and `alt` of `heroPhoto` in `components/landing/HeroVisual.tsx` (HV1); its `sizes` match the hero columns set in 3.13 (`components/landing/HeroSection.tsx`), so update them only if those columns change. Categories: change each category's `imageSrc` in `lib/categories.ts`, which all use `categoryPlaceholderImage` for now (CC4, CLT2); no alt text is needed, because the photo is decorative (CC5). Benefits: replace `src` and `alt` of `benefitsPhoto` in `components/landing/PlatformBenefitsSection.tsx`.
+- Businesses: change each business's `coverImageSrc` (and add `logoSrc` for a logo) in `lib/businesses.ts`; covers all use `businessCoverPlaceholder` for now (BU7, BUT2). The four businesses in `sampleBusinesses` are invented samples for previews.
+- Business card cover `sizes` (`businessCoverSizes` in `components/landing/BusinessCard.tsx`) match the featured business grid's columns (`gridStyles` in `components/landing/FeaturedBusinessGrid.tsx`: 1, 2 from 640px, 4 from 1024px). If either changes, change the other too (BUT6, FBT3).
+- Categories: the 8 in `sampleCategories` (`lib/categories.ts`) are samples. The project owner confirms or replaces the names, order and addresses (CL6).
+- Logo: the "dwadie." wordmark is placeholder text until the official logo file is supplied (LG2). Swapping it only changes the inside of `components/layout/Logo.tsx`.
+- Main navigation: `/explore`, `/businesses`, `/categories`, `/pricing`, `/sign-in` and `/sign-up` don't exist yet, so those links show "page not found" until each page is built (NL1, NA2). The same goes for the category pages (`/categories/fashion` and so on) and the business pages (`/businesses/hood-hub` and so on), whose addresses are placeholders (CC7, BUT2).
+- "Skip to content" link: lets keyboard users jump past the navbar. It's a new component, so it needs its own task (DN5).
+- Navbars and footer on other pages: they're on the homepage (3.33). When more pages exist, a shared layout (for example a route group's `layout.tsx`) can hold them once instead of each page.
+- Placeholder copy to confirm (3.19, 3.21, 3.26, 3.27, 3.28, 3.33): benefit and step wording, FAQ questions and answers (`lib/faqs.ts`), the final call to action, the footer description and the section headings.
+- Mock pricing (3.24): `samplePricingPlans` in `lib/pricing.ts` are invented plans and prices. Replace them before launch, and keep the FAQ's pricing answer in step.
+- Social links (3.30): add Dwadie's official accounts to `officialSocialLinks` in `lib/footer.ts` once they exist; until then the footer shows none.
+- Footer links: `/about`, `/contact`, `/help`, `/privacy` and `/terms` don't exist yet, so they show "page not found".
+- Copyright year: `copyrightYear` in `lib/footer.ts` is written out (2026). Update it each January.

@@ -27,9 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${plusJakartaSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <main className="flex flex-1 flex-col">{children}</main>
-      </body>
+      {/* Each page puts its own <main> inside the body (3.33), so the site
+          header and footer can sit outside it, as their own landmarks. */}
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

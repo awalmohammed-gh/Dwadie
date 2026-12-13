@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <!-- Placeholder (3.19): stands in for a licensed photo of a Ghanaian business
+       owner using their phone. Replace this file (and the alt text in
+       components/landing/PlatformBenefitsSection.tsx) when the photo is
+       supplied. Plain shapes only, so nobody mistakes it for the final picture. -->
+
+  <!-- Background: #E5EFE9 (primary-soft) -->
+  <rect width="1200" height="900" fill="#e5efe9"/>
+
+  <!-- Label near the top. Images can't use the page's fonts, so this uses
+       the system sans-serif font. -->
+  <text x="600" y="120" text-anchor="middle" font-family="system-ui, sans-serif"
+        font-size="48" font-weight="600" fill="#64756c">Placeholder photo</text>
+  <text x="600" y="175" text-anchor="middle" font-family="system-ui, sans-serif"
+        font-size="30" fill="#64756c">Licensed photo of a Ghanaian business owner needed</text>
+
+  <!-- A phone: white screen with a #113F36 outline -->
+  <rect x="480" y="260" width="240" height="460" rx="36" fill="#ffffff" stroke="#113f36" stroke-width="10"/>
+
+  <!-- Two chat bubbles on the screen: an order coming in (lime) and a reply -->
+  <rect x="510" y="330" width="150" height="70" rx="20" fill="#d6f36b"/>
+  <rect x="540" y="430" width="150" height="70" rx="20" fill="#113f36"/>
+
+  <!-- Ground line -->
+  <rect x="300" y="756" width="600" height="8" fill="#113f36"/>
+</svg>

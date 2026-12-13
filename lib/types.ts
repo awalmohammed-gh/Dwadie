@@ -27,3 +27,79 @@ export type AvatarSize = "sm" | "md" | "lg" | "xl";
 
 // Spinner (2.11). Used by Spinner.tsx and the component preview page.
 export type SpinnerSize = "sm" | "md" | "lg";
+
+// Category (3.15). Used by lib/categories.ts and CategoryList.tsx.
+export type Category = {
+  /** Shown under the picture. */
+  name: string;
+  /** The category's page. */
+  href: string;
+  /** Picture address. */
+  imageSrc: string;
+};
+
+// Business (3.16). Used by lib/businesses.ts and BusinessCard.tsx.
+export type Business = {
+  /** e.g. "Hood Hub". */
+  name: string;
+  /** e.g. "Fashion & Clothing". */
+  category: string;
+  /** e.g. "Accra, Ghana". */
+  location: string;
+  /** The business's store page. */
+  href: string;
+  /** 16:9 cover photo address. */
+  coverImageSrc: string;
+  /** Logo address. Without it, the avatar shows the business's initials. */
+  logoSrc?: string;
+  /** The "Verified" badge shows only when this is true (BU6). */
+  verified?: boolean;
+};
+
+// Pricing plan (3.22). Used by lib/pricing.ts, PricingCard.tsx and PricingGrid.tsx.
+export type PricingPlan = {
+  /** e.g. "Growth". */
+  name: string;
+  /** One short sentence under the name. */
+  description: string;
+  /** Shown large, e.g. "GH₵49". */
+  price: string;
+  /** Shown after the price, e.g. "/ month". */
+  period: string;
+  /** What the plan includes, one short line each. */
+  features: string[];
+  /** The button's text and address. */
+  actionLabel: string;
+  actionHref: string;
+  /** Shows the "Recommended" badge and the solid button (3.23). */
+  recommended?: boolean;
+};
+
+// FAQ entry (3.25). Used by lib/faqs.ts and FaqGroup.tsx.
+export type FaqEntry = {
+  question: string;
+  answer: string;
+};
+
+// Footer link (3.29). Used by lib/footer.ts, FooterLinkGroup.tsx and FooterCopyright.tsx.
+export type FooterLink = {
+  label: string;
+  href: string;
+};
+
+// A titled group of footer links (3.29). Used by lib/footer.ts and Footer.tsx.
+export type FooterLinkGroupData = {
+  title: string;
+  links: FooterLink[];
+};
+
+// Social platforms with an icon in FooterSocialLinks (3.30). Used by
+// lib/footer.ts and FooterSocialLinks.tsx.
+export type SocialPlatform = "whatsapp" | "instagram" | "facebook" | "tiktok";
+
+// One official social account (3.30).
+export type SocialLink = {
+  platform: SocialPlatform;
+  /** The account's full address. Only real, official accounts belong here. */
+  href: string;
+};

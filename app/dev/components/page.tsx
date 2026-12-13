@@ -6,11 +6,43 @@ import {
   Ellipsis,
   Inbox,
   Menu,
+  MessageCircle,
   Search,
   SearchX,
   ShoppingBag,
+  Store,
   X,
 } from "lucide-react";
+import { BusinessCard } from "@/components/landing/BusinessCard";
+import { CategoryCard } from "@/components/landing/CategoryCard";
+import { CategoryList } from "@/components/landing/CategoryList";
+import { FaqGroup } from "@/components/landing/FaqGroup";
+import { FaqItem } from "@/components/landing/FaqItem";
+import { FeatureItem } from "@/components/landing/FeatureItem";
+import { FeaturedBusinessGrid } from "@/components/landing/FeaturedBusinessGrid";
+import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
+import { HeroActions } from "@/components/landing/HeroActions";
+import { HeroBadge } from "@/components/landing/HeroBadge";
+import { HeroDescription } from "@/components/landing/HeroDescription";
+import { HeroHeading } from "@/components/landing/HeroHeading";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { HeroVisual } from "@/components/landing/HeroVisual";
+import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
+import { PlatformBenefitsSection } from "@/components/landing/PlatformBenefitsSection";
+import { PricingCard } from "@/components/landing/PricingCard";
+import { PricingGrid } from "@/components/landing/PricingGrid";
+import { RecommendedPlanBadge } from "@/components/landing/RecommendedPlanBadge";
+import { StepCard } from "@/components/landing/StepCard";
+import { AuthActions } from "@/components/layout/AuthActions";
+import { DesktopNavbar } from "@/components/layout/DesktopNavbar";
+import { DesktopNavLinks } from "@/components/layout/DesktopNavLinks";
+import { Footer } from "@/components/layout/Footer";
+import { FooterBrand } from "@/components/layout/FooterBrand";
+import { FooterCopyright } from "@/components/layout/FooterCopyright";
+import { FooterLinkGroup } from "@/components/layout/FooterLinkGroup";
+import { FooterSocialLinks } from "@/components/layout/FooterSocialLinks";
+import { Logo } from "@/components/layout/Logo";
+import { MobileNavbar } from "@/components/layout/MobileNavbar";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -30,7 +62,14 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
 import { DropdownPreview } from "./DropdownPreview";
+import { MobileMenuButtonPreview } from "./MobileMenuButtonPreview";
+import { MobileNavPanelPreview } from "./MobileNavPanelPreview";
 import { ModalPreview } from "./ModalPreview";
+import { sampleBusinesses } from "@/lib/businesses";
+import { sampleCategories } from "@/lib/categories";
+import { sampleFaqs } from "@/lib/faqs";
+import { legalLinks } from "@/lib/footer";
+import { samplePricingPlans } from "@/lib/pricing";
 import type {
   AvatarSize,
   BadgeVariant,
@@ -170,7 +209,10 @@ export default function ComponentPreviewPage() {
     notFound();
   }
 
+  // <main> is here rather than in the root layout, so pages can keep their
+  // header and footer outside it (3.33).
   return (
+    <main className="flex flex-1 flex-col">
     <PageContainer className="py-12">
       <h1 className="text-3xl font-bold text-foreground">Component preview</h1>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -982,6 +1024,448 @@ export default function ComponentPreviewPage() {
           className="mt-3"
         />
       </PreviewSection>
+
+      {/* Placeholder (preview only): the wordmark is a placeholder until the official
+          logo file is supplied (LG2). Every example links to the homepage (LGT6). */}
+      <PreviewSection
+        id="logo"
+        title="Logo"
+        description="The Dwadie wordmark, linking to the homepage. About 100px wide below 1024px and 120px from 1024px."
+      >
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          Green, responsive size
+        </h3>
+        <div className="mt-3 rounded-xl border border-border bg-surface px-6 py-4">
+          <Logo />
+        </div>
+
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          Green, fixed small size
+        </h3>
+        <div className="mt-3 rounded-xl border border-border bg-surface px-6 py-4">
+          <Logo size="sm" />
+        </div>
+
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          White, on dark green
+        </h3>
+        <div className="mt-3 rounded-xl bg-primary px-6 py-4">
+          <Logo colour="white" />
+        </div>
+      </PreviewSection>
+
+      {/* Placeholder (preview only): the four pages don't exist yet, so the links
+          show "page not found" (NL1). Both examples are "Main" navigation areas;
+          the real site only ever shows one (NLT6). */}
+      <PreviewSection
+        id="desktop-nav-links"
+        title="Desktop navigation links"
+        description="The main links in the desktop navbar. The link for the current area is green and underlined."
+      >
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          On this page (no area highlighted)
+        </h3>
+        <div className="mt-3 rounded-xl border border-border bg-surface px-6 py-4">
+          <DesktopNavLinks />
+        </div>
+
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          As if on /businesses
+        </h3>
+        <div className="mt-3 rounded-xl border border-border bg-surface px-6 py-4">
+          <DesktopNavLinks currentPath="/businesses" />
+        </div>
+      </PreviewSection>
+
+      {/* Placeholder (preview only): /sign-in and /sign-up don't exist yet,
+          so the links show "page not found" (NA2). */}
+      <PreviewSection
+        id="auth-actions"
+        title="Auth actions"
+        description="Sign in and Start selling. A row in the desktop navbar; stacked, main action on top, in the mobile menu."
+      >
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          Row (desktop navbar)
+        </h3>
+        <div className="mt-3 rounded-xl border border-border bg-surface px-6 py-4">
+          <AuthActions />
+        </div>
+
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          Stacked, in a 360px-wide box (mobile menu)
+        </h3>
+        <div className="mt-3 max-w-90 rounded-xl border border-border bg-surface p-4">
+          <AuthActions layout="stacked" />
+        </div>
+      </PreviewSection>
+
+      {/* Placeholder (preview only): the bar isn't on any real page yet (DN6).
+          Inside this column it's narrower than on the real site (DNT5). */}
+      <PreviewSection
+        id="desktop-navbar"
+        title="Desktop navbar"
+        description="Logo, main links and account actions. Only appears from 1024px wide; below that the mobile navbar takes over."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <DesktopNavbar />
+        </div>
+      </PreviewSection>
+
+      {/* Placeholder (preview only): the example lives in MobileMenuButtonPreview.tsx,
+          a Client Component that holds the open/closed state, as the navbar will (MBT5). */}
+      <PreviewSection
+        id="mobile-menu-button"
+        title="Mobile menu button"
+        description="Opens and closes the mobile menu. Shows ☰ when closed and ✕ when open."
+      >
+        <MobileMenuButtonPreview />
+      </PreviewSection>
+
+      {/* Placeholder (preview only): the examples live in MobileNavPanelPreview.tsx,
+          inside a phone frame. On the real site the panel fills the screen under
+          the mobile header (3.7) (MPT8). */}
+      <PreviewSection
+        id="mobile-nav-panel"
+        title="Mobile navigation panel"
+        description="The menu under the mobile header. Closes with ✕, Esc, tapping a link, or Tabbing past the last button."
+      >
+        <MobileNavPanelPreview />
+      </PreviewSection>
+
+      {/* Placeholder (preview only): the bar isn't on any real page yet (MN6).
+          The tall block below it only exists so you can see the bar stick (MNT5). */}
+      <PreviewSection
+        id="mobile-navbar"
+        title="Mobile navbar"
+        description="Logo and menu button. Only appears below 1024px wide: narrow the window. Scroll until the bar reaches the top of the screen before opening the menu (on the real site it's always there)."
+      >
+        <div className="mt-6">
+          <MobileNavbar />
+          <div className="flex h-150 items-center justify-center border border-t-0 border-dashed border-input bg-muted/40 p-6 text-center text-sm text-muted-foreground">
+            Placeholder page content (preview only). Scroll down: the bar above
+            stays at the top of the screen until this block has passed.
+          </div>
+        </div>
+      </PreviewSection>
+
+      {/* Shown on the page's own #F7F8F2 background, the colour the hero (3.13) will use. */}
+      <PreviewSection
+        id="hero-badge"
+        title="Hero badge"
+        description="A label above the hero heading. No hover or click: it isn't a link or a button."
+      >
+        <HeroBadge className="mt-6" />
+      </PreviewSection>
+
+      {/* HeroHeading is an <h1>, so this preview page has more than one (its own title too).
+          That only affects this dev page, which returns 404 in production. On the real
+          landing page, HeroHeading is the only <h1> (HHT4). */}
+      <PreviewSection
+        id="hero-heading"
+        title="Hero heading"
+        description="The landing page's main heading. Resize the window: 36px on mobile, 48px from 768px, 60px from 1024px."
+      >
+        <HeroHeading className="mt-6" />
+      </PreviewSection>
+
+      <PreviewSection
+        id="hero-description"
+        title="Hero description"
+        description="The paragraph under the hero heading. 16px below 768px wide, 18px from 768px."
+      >
+        <HeroDescription className="mt-6" />
+      </PreviewSection>
+
+      <PreviewSection
+        id="hero-actions"
+        title="Hero actions"
+        description="Stacked and full width below 640px, side by side from 640px. Placeholder addresses: the pages don't exist yet, so both show page not found."
+      >
+        <HeroActions className="mt-6" />
+      </PreviewSection>
+
+      {/* Preview only: max-w-146 (584px) is the planned desktop column width (3.13),
+          so it looks as it will on desktop; on phones it fills the width. */}
+      <PreviewSection
+        id="hero-visual"
+        title="Hero visual"
+        description="Placeholder photo until a licensed one is supplied. The storefront card uses invented sample data."
+      >
+        <div className="mt-6 max-w-146">
+          <HeroVisual />
+        </div>
+      </PreviewSection>
+
+      {/* Preview only: the hero sits inside this page's own side padding, so
+          its columns are a little narrower than on the real home page (about
+          552px instead of 584px at 1280px wide). The border shows the hero's
+          edges, because this page has the same #F7F8F2 background. */}
+      <PreviewSection
+        id="hero-section"
+        title="Hero section"
+        description="The whole hero. Two columns from 1024px wide; below that, text above the picture. Columns are a little narrower here than on the real home page, because of this page's own padding."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <HeroSection />
+        </div>
+      </PreviewSection>
+
+      {/* Preview only: a simple wrapping row. The real row, with scrolling on
+          phones, is the category list (3.15). The picture and the
+          /categories/... addresses are placeholders (CC4, CC7). */}
+      <PreviewSection
+        id="category-card"
+        title="Category card"
+        description="Placeholder picture until licensed photos are supplied. Hover a card to zoom its photo. The category pages don't exist yet, so the links show page not found."
+      >
+        <div className="mt-6 flex flex-wrap gap-6">
+          <CategoryCard
+            name="Fashion"
+            href="/categories/fashion"
+            imageSrc="/placeholders/category-photo.svg"
+          />
+          <CategoryCard
+            name="Beauty"
+            href="/categories/beauty"
+            imageSrc="/placeholders/category-photo.svg"
+          />
+          <CategoryCard
+            name="Electronics"
+            href="/categories/electronics"
+            imageSrc="/placeholders/category-photo.svg"
+          />
+          <CategoryCard
+            name="Groceries"
+            href="/categories/groceries"
+            imageSrc="/placeholders/category-photo.svg"
+          />
+          {/* A long name, to show it wrapping onto two lines. */}
+          <CategoryCard
+            name="Health & Wellness"
+            href="/categories/health-wellness"
+            imageSrc="/placeholders/category-photo.svg"
+          />
+        </div>
+      </PreviewSection>
+
+      {/* Preview only. Like on the real page, the list sits directly inside a
+          PageContainer (this page's), so its edge-to-edge row reaches the same
+          edges it will on the home page (CLT6). */}
+      <PreviewSection
+        id="category-list"
+        title="Category list"
+        description="Narrow the window to see the row scroll sideways inside itself; at 1280px and wider all 8 fit. Sample categories, placeholder pictures and placeholder addresses."
+      >
+        <CategoryList categories={sampleCategories} className="mt-6" />
+      </PreviewSection>
+
+      {/* Preview only: each card is 288px wide (w-72), about its width in the
+          desktop grid (3.17). Cards in the same row stretch to equal heights,
+          so the "Visit store" buttons line up beside the long name. */}
+      <PreviewSection
+        id="business-card"
+        title="Business card"
+        description="Sample businesses, placeholder covers and placeholder addresses. Hover a card: the cover zooms and Visit store fills. Only Ama's Kitchen is verified."
+      >
+        <div className="mt-6 flex flex-wrap gap-5">
+          {sampleBusinesses.map((business) => (
+            <BusinessCard
+              key={business.href}
+              business={business}
+              className="w-72"
+            />
+          ))}
+        </div>
+      </PreviewSection>
+
+      {/* Preview only. Like on the real page, the grid sits directly inside a
+          PageContainer (this page's), so from 1280px the cards are their
+          real 289px. */}
+      <PreviewSection
+        id="featured-business-grid"
+        title="Featured business grid"
+        description="Resize the window: 1 column below 640px, 2 from 640px, 4 from 1024px. Sample businesses, placeholder covers and placeholder addresses."
+      >
+        <FeaturedBusinessGrid businesses={sampleBusinesses} className="mt-6" />
+      </PreviewSection>
+
+      <PreviewSection
+        id="feature-item"
+        title="Feature item"
+        description="A 24px outline icon in a 44px soft-green box, with a 16px heading and 14px description beside it."
+      >
+        <div className="mt-6 max-w-lg space-y-6">
+          <FeatureItem
+            icon={Store}
+            title="Your own storefront"
+            description="Show your products, prices and photos on one page that's easy to share."
+          />
+          <FeatureItem
+            icon={MessageCircle}
+            title="Orders straight to WhatsApp"
+            description="Customers send their order to your WhatsApp, so you talk to them directly."
+          />
+        </div>
+      </PreviewSection>
+
+      {/* Full-width sections are shown in a bordered box, like the hero. */}
+      <PreviewSection
+        id="platform-benefits-section"
+        title="Platform benefits section"
+        description="Photo and four feature items: two columns from 1024px, stacked below. Placeholder photo and placeholder copy."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <PlatformBenefitsSection />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="step-card"
+        title="Step card"
+        description="Lime number circle, 20px heading, 15px description, 24px padding. Screen readers hear 'Step 1:' before the heading."
+      >
+        <div className="mt-6 max-w-sm">
+          <StepCard
+            stepNumber={1}
+            title="Create your account"
+            description="Sign up for free and give your business a name, a category and a location."
+          />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="how-it-works-section"
+        title="How-it-works section"
+        description="Three steps: three columns from 1024px, one under another below. Placeholder copy."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <HowItWorksSection />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="recommended-plan-badge"
+        title="Recommended plan badge"
+        description="Lime pill with 12px semibold green text. The pricing card places it on its top edge."
+      >
+        <RecommendedPlanBadge className="mt-6" />
+      </PreviewSection>
+
+      {/* pt-3 leaves room for the badge's top half, as the pricing grid does. */}
+      <PreviewSection
+        id="pricing-card"
+        title="Pricing card"
+        description="The recommended plan: badge on the top edge, green outline, solid button. Mock pricing."
+      >
+        <div className="mt-6 max-w-sm pt-3">
+          {samplePricingPlans
+            .filter((plan) => plan.recommended === true)
+            .map((plan) => (
+              <PricingCard key={plan.name} plan={plan} />
+            ))}
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="pricing-grid"
+        title="Pricing grid"
+        description="Three columns from 1024px; one centred column below. Feature lists and buttons line up across cards. Mock pricing."
+      >
+        <PricingGrid plans={samplePricingPlans} className="mt-6" />
+      </PreviewSection>
+
+      {/* A single item, in a white box like the group gives it. */}
+      <PreviewSection
+        id="faq-item"
+        title="FAQ item"
+        description="Click, or press Enter or Space, to open and close. The chevron turns over."
+      >
+        <div className="mt-6 max-w-200 rounded-2xl border border-border bg-surface px-6">
+          <FaqItem
+            question="What is Dwadie?"
+            answer="Dwadie gives your business its own online storefront. Customers browse your products and send their orders straight to your WhatsApp."
+          />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="faq-group"
+        title="FAQ group"
+        description="At most 800px wide, centred. Each question opens on its own; several can be open at once. Placeholder copy."
+      >
+        <FaqGroup items={sampleFaqs} className="mt-6" />
+      </PreviewSection>
+
+      <PreviewSection
+        id="final-cta-section"
+        title="Final call-to-action section"
+        description="Dark green panel: 32px padding on phones and tablets, 64px from 1024px. Placeholder copy."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <FinalCtaSection />
+        </div>
+      </PreviewSection>
+
+      {/* The footer parts are shown on the footer's dark green. */}
+      <PreviewSection
+        id="footer-brand"
+        title="Footer brand block"
+        description="White logo and a muted light-green description, at most 280px wide. Placeholder copy."
+      >
+        <div className="mt-6 rounded-xl bg-primary p-8">
+          <FooterBrand />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="footer-link-group"
+        title="Footer link group"
+        description="14px heading and links, 12px apart. Hover: white and underlined. Placeholder addresses."
+      >
+        <div className="mt-6 rounded-xl bg-primary p-8">
+          <FooterLinkGroup title="Legal" links={legalLinks} />
+        </div>
+      </PreviewSection>
+
+      {/* Preview only: "#" addresses go nowhere. On the real footer the list
+          is empty until Dwadie's official accounts exist, so nothing shows. */}
+      <PreviewSection
+        id="footer-social-links"
+        title="Footer social links"
+        description="40px round targets with outline icons and labels such as 'Dwadie on Instagram'. Preview links go nowhere; the real footer shows none until official accounts exist."
+      >
+        <div className="mt-6 rounded-xl bg-primary p-8">
+          <FooterSocialLinks
+            links={[
+              { platform: "whatsapp", href: "#" },
+              { platform: "instagram", href: "#" },
+              { platform: "facebook", href: "#" },
+              { platform: "tiktok", href: "#" },
+            ]}
+          />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="footer-copyright"
+        title="Footer copyright section"
+        description="Faint top line, 13px text, copyright and legal links. Stacked below 640px."
+      >
+        <div className="mt-6 rounded-xl bg-primary p-8">
+          <FooterCopyright links={legalLinks} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="footer"
+        title="Footer container"
+        description="Four columns from 1024px, two from 640px, stacked below. No social icons yet: there are no official accounts."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <Footer />
+        </div>
+      </PreviewSection>
     </PageContainer>
+    </main>
   );
 }

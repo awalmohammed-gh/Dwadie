@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <!-- Placeholder (BU7, BUT7): stands in for licensed business cover photos.
+       Every business card uses this file until its own cover is supplied;
+       then change that business's coverImageSrc in lib/businesses.ts.
+       Plain shapes only, so nobody mistakes it for a real photo. -->
+
+  <!-- Background: #E5EFE9 (primary-soft), 16:9 -->
+  <rect width="640" height="360" fill="#e5efe9"/>
+
+  <!-- Awning: eight stripes, alternating #113F36 and #D6F36B -->
+  <rect x="220" y="60" width="25" height="44" fill="#113f36"/>
+  <rect x="245" y="60" width="25" height="44" fill="#d6f36b"/>
+  <rect x="270" y="60" width="25" height="44" fill="#113f36"/>
+  <rect x="295" y="60" width="25" height="44" fill="#d6f36b"/>
+  <rect x="320" y="60" width="25" height="44" fill="#113f36"/>
+  <rect x="345" y="60" width="25" height="44" fill="#d6f36b"/>
+  <rect x="370" y="60" width="25" height="44" fill="#113f36"/>
+  <rect x="395" y="60" width="25" height="44" fill="#d6f36b"/>
+
+  <!-- Shop front: white with a #113F36 outline -->
+  <rect x="230" y="104" width="180" height="150" fill="#ffffff" stroke="#113f36" stroke-width="5"/>
+
+  <!-- Two windows and a door -->
+  <rect x="248" y="128" width="40" height="36" fill="none" stroke="#113f36" stroke-width="5"/>
+  <rect x="352" y="128" width="40" height="36" fill="none" stroke="#113f36" stroke-width="5"/>
+  <rect x="302" y="160" width="36" height="94" fill="#113f36"/>
+
+  <!-- Ground line -->
+  <rect x="180" y="252" width="280" height="5" fill="#113f36"/>
+
+  <!-- Label near the bottom, so the Verified badge (top-left) never covers it.
+       Images can't use the page's fonts, so this uses the system sans-serif font. -->
+  <text x="320" y="315" text-anchor="middle" font-family="system-ui, sans-serif"
+        font-size="28" font-weight="600" fill="#64756c">Placeholder cover photo</text>
+</svg>

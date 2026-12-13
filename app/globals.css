@@ -23,6 +23,8 @@
   /* Brand */
   --color-primary: #113f36;
   --color-primary-hover: #0b3029;
+  /* Soft green behind primary text, e.g. the hero badge (3.8, HBT2). */
+  --color-primary-soft: #e5efe9;
   --color-accent: #d6f36b;
   --color-accent-hover: #c5e356;
 
@@ -99,6 +101,13 @@
   /* Modal (2.14, decision MOT6): the page behind an open modal doesn't scroll.
      dialog:modal only matches a dialog opened with showModal(). */
   html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  /* Mobile navigation panel (3.6, decision MPT6): the page behind an open menu
+     doesn't scroll. The panel only adds data-mobile-nav-open while it's open on
+     the real screen, never in the preview. */
+  html:has([data-mobile-nav-open]) {
     overflow: hidden;
   }
 
