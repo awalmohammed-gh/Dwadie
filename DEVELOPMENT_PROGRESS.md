@@ -131,6 +131,7 @@ On 2026-12-13 the 3.33 homepage was replaced in the working copy by a new design
 | 3.47 | Hero badge icon | Approved by project owner | `app/_components/LandingHeroSection.tsx` | The badge star is replaced by a filled lightning bolt in a small lime circle; the pill keeps its 28px height, text, border and shadow |
 | 3.48 | One page gradient | Approved by project owner | `app/globals.css`, `app/page.tsx`, `app/_components/LandingHeroSection.tsx`, `app/_components/TwoCorePillarsSection.tsx`, `app/_components/CustomerJourneySection.tsx`, `app/_components/PricingSection.tsx`, `app/_components/LandingFooter.tsx` | The whole homepage sits on one continuous blended background (cream, white, mint and soft lime glows); the hero, pillars and footer bands are gone; the pillar cards, the launch steps panel and the Growth card are white |
 | 3.49 | Pillars section redesign | Approved by project owner | `app/_components/TwoCorePillarsSection.tsx`, `app/_components/PillarDashboardMockup.tsx` | Both cards share one layout (title, one line description, three ticked points, drawing on the bottom edge); side by side only from 1280px; the loose row of three points moved into the cards; the dashboard chart is hidden on phones |
+| 3.50 | How it works fixes | Approved by project owner | `app/_components/CustomerJourneySection.tsx`, `app/_components/JourneyCartPhone.tsx`, `app/_components/JourneyChatPhone.tsx` | All three phones 260px tall so the step titles sit level; labels "For your customers" and "For you"; lime circles in the seller panel; phones at 85% and the panel as rows below 640px and 768px; even line breaks; subheading and quote marks |
 
 ## Later components (not yet scheduled)
 
@@ -730,6 +731,14 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | PLR6: The points are 14px with 16px dark green ticks like Pricing, hidden from screen readers; the lists keep role="list" for Safari; the descriptions are grey, 5.57:1 on the white card | Approved |
 | 2026-12-13 | PLR7: The dashboard drawing's "Store performance" chart is hidden below 640px, where it was too small to read | Approved |
 | 2026-12-13 | PLR8: The section heading and subheading, the drawings' look (apart from the chart on phones), the white cards, the page background and id="features" are unchanged | Approved |
+| 2026-12-13 | HWR1: The cart and chat phones are 260px tall (were 252px), like the browsing phone, so the three step titles sit level | Approved |
+| 2026-12-13 | HWR2: Two small labels say whose steps are whose: "For your customers" above the phones and "For you" above the panel heading; 12px semibold capitals with wider letter spacing, dark green, read by screen readers | Approved |
+| 2026-12-13 | HWR3: The seller panel's number circles are lime with dark green numbers (9.45:1), so the two lists look different; the connecting line is unchanged | Approved |
+| 2026-12-13 | HWR4: Below 640px the three phone drawings are shown at 85% with CSS zoom, which also shrinks the space they take up | Approved |
+| 2026-12-13 | HWR5: Below 768px the panel's steps are rows (circle on the left, text beside it, left aligned, the group centred in the panel); from 768px they stay three centred columns joined by the line | Approved |
+| 2026-12-13 | HWR6: The step titles and descriptions use text-balance so lines are even and no word is left alone; descriptions are up to 280px wide (were 250px) | Approved |
+| 2026-12-13 | HWR7: The subheading is "How your customers order from you, step by step." (was "The Seamless Customer Journey"); step 2 quotes the button in curly double quotes like the chat drawing | Approved |
+| 2026-12-13 | HWR8: The heading, the phone drawings' look, the arrows, the white panel, all step titles and subtitles, the R9 claims and id="how-it-works" are unchanged | Approved |
 
 ## Open items
 

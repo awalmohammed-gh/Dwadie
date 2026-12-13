@@ -10,11 +10,12 @@ import { sampleOrder, sampleOrderTotal, sampleStore } from "@/lib/sample-store";
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The phone: 196 × 252px, rounded, 4px near-black frame, soft shadow. The
+// The phone: 196 × 260px, rounded, 4px near-black frame, soft shadow. The
 // screen is light grey, like a chat background. A column with space between,
-// so the message box sits at the bottom.
+// so the message box sits at the bottom. 260px tall like the browsing phone,
+// so the three step titles sit level (3.50, HWR1).
 const phoneStyles =
-  "flex h-[252px] w-[196px] flex-col justify-between rounded-[28px] border-[4px] " +
+  "flex h-[260px] w-[196px] flex-col justify-between rounded-[28px] border-[4px] " +
   "border-foreground bg-muted p-2.5 shadow-phone";
 
 // Status bar: time, the camera cut-out, signal. White, with rounded top
