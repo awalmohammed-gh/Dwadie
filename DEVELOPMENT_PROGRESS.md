@@ -169,6 +169,37 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.26 | MobileBottomNavigation | Approved by project owner | `components/marketplace/MobileBottomNavigation.tsx`, `app/dev/components/page.tsx` | White 68px navigation bar plus safe-area padding, approved navigation items |
 | 4.27 | MarketplaceAssembly | Approved by project owner | `components/marketplace/MarketplaceView.tsx`, `app/marketplace/page.tsx`, `components/marketplace/MarketplaceHeader.tsx`, `lib/marketplace-filters.ts`, `lib/types.ts`, `lib/sample-marketplace.ts`, `app/dev/components/page.tsx` | Compose approved components without introducing new functionality |
 
+## Phase 5: Authentication
+
+Sign in, sign up, email verification, forgotten password and password reset for business owners. Each numbered item is a separate task. All form submission stays mocked: nothing is sent to a server. The components live in `components/auth/` and are shown on `/dev/components` under "Phase 5: Authentication". The brief's wireframe spells the brand "dwade."; it is written Dwadie (LG1). Phase 5 work happens on the `phase-5-authentication` branch; the project owner merges it.
+
+| # | Component | Status | Files | Roadmap brief |
+|---|---|---|---|---|
+| 5.1 | AuthBrandPanel | Approved by project owner | `components/auth/AuthBrandPanel.tsx`, `app/dev/components/page.tsx` | Forest-green background, realistic business photography, white headline and lime highlights. Hidden on small mobile screens |
+| 5.2 | AuthFormContainer | Approved by project owner | `components/auth/AuthFormContainer.tsx`, `app/dev/components/page.tsx` | White surface, maximum 420px width, 24 to 32px padding and centered content |
+| 5.3 | AuthHeading | Approved by project owner | `components/auth/AuthHeading.tsx`, `app/dev/components/page.tsx` | 30 to 36px desktop heading, 28px mobile, 14px supporting text |
+| 5.4 | EmailField | Approved by project owner | `components/auth/EmailField.tsx`, `lib/auth-validation.ts`, `app/dev/components/page.tsx` | Approved Input component, email label, appropriate input type and validation |
+| 5.5 | PasswordField | Approved by project owner | `components/auth/PasswordField.tsx`, `components/ui/Input.tsx`, `app/dev/components/page.tsx` | 48px height, password label, masked value and trailing icon area |
+| 5.6 | PasswordToggle | Approved by project owner | `components/auth/PasswordToggle.tsx`, `app/dev/components/page.tsx` | 20px eye icon and accessible visibility control |
+| 5.7 | PasswordRequirements | Approved by project owner | `components/auth/PasswordRequirements.tsx`, `lib/auth-validation.ts`, `app/dev/components/page.tsx` | Compact 12 to 13px requirement list with neutral and valid states |
+| 5.8 | TermsCheckbox | Approved by project owner | `components/auth/TermsCheckbox.tsx`, `app/dev/components/page.tsx` | Approved checkbox with readable terms and privacy links |
+| 5.9 | FormErrorMessage | Approved by project owner | `components/auth/FormErrorMessage.tsx`, `app/dev/components/page.tsx` | Soft-red background, red text, 13px text and meaningful error message |
+| 5.10 | AuthSubmitButton | Approved by project owner | `components/auth/AuthSubmitButton.tsx`, `app/dev/components/page.tsx` | Full-width 48px green button supporting disabled and loading states |
+| 5.11 | LoginForm | Approved by project owner | `components/auth/LoginForm.tsx`, `components/auth/AuthTextLink.tsx`, `lib/mock-auth.ts`, `lib/form-focus.ts`, `app/(auth)/sign-in/page.tsx`, `app/dev/components/page.tsx` | Compose approved email, password, error and button components |
+| 5.12 | RegistrationForm | Approved by project owner | `components/auth/RegistrationForm.tsx`, `app/(auth)/sign-up/page.tsx`, `app/dev/components/page.tsx` | Compose approved name, email, phone, password and agreement fields |
+| 5.13 | VerificationPanel | Approved by project owner | `components/auth/VerificationPanel.tsx`, `app/(auth)/verify-email/page.tsx`, `app/dev/components/page.tsx` | Centered email icon, 28px heading, recipient information and resend button |
+| 5.14 | ForgotPasswordForm | Approved by project owner | `components/auth/ForgotPasswordForm.tsx`, `app/(auth)/forgot-password/page.tsx`, `app/dev/components/page.tsx` | Email field, recovery instructions and full-width submission button |
+| 5.15 | ResetPasswordForm | Approved by project owner | `components/auth/ResetPasswordForm.tsx`, `app/(auth)/reset-password/page.tsx`, `app/dev/components/page.tsx` | Password and confirmation inputs, password requirements and submit action |
+| 5.16 | AuthenticationLayout | Approved by project owner | `components/auth/AuthenticationLayout.tsx`, `app/(auth)/layout.tsx`, `app/dev/components/page.tsx` | Combine brand panel and approved form container, responsive two-column design |
+
+### Sign in and sign up redesign (RD1 to RD8)
+
+Asked for by the project owner after 5.16: a more modern look for the sign in and sign up pages. The owner chose the "full-bleed split" style and the Sign in | Create account switch. It changes two approved files, `components/auth/AuthBrandPanel.tsx` (5.1) and `components/ui/Input.tsx` (Phase 2), and replaces some 5.2, 5.3 and 5.16 decisions, as each RD decision below says.
+
+| # | Change | Status | Files |
+|---|---|---|---|
+| RD | Full photo brand panel, form on white, filled boxes, 36px heading, mode switch | Approved by project owner | `components/auth/AuthBrandPanel.tsx`, `components/auth/AuthFormContainer.tsx`, `components/auth/AuthenticationLayout.tsx`, `components/auth/AuthHeading.tsx`, `components/auth/AuthModeSwitch.tsx` (new), `components/ui/Input.tsx`, `components/auth/PasswordField.tsx`, `components/auth/LoginForm.tsx`, `components/auth/RegistrationForm.tsx`, `components/auth/ForgotPasswordForm.tsx`, `components/auth/ResetPasswordForm.tsx`, `app/dev/components/page.tsx` |
+
 ## Later components (not yet scheduled)
 
 None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1–3.7.
@@ -945,6 +976,95 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | MA7: The products heading names the category ("All products" or e.g. "Fashion"); the summary counts the products before and after the filters. The empty state reads "Try another category, search or filter." with an h3 under the h2 | Approved |
 | 2026-12-13 | MA8: There is no cart yet: Add to cart only counts, and the count shows on the header's bag and the bottom navigation's Cart. Product cards have no links yet, as there are no product pages | Approved |
 | 2026-12-13 | MA9: Sample data only for now; when products come from the database, the page file loads them and passes them in the same way | Approved |
+| 2026-12-13 | BP1: Forest green (#113f36) panel filling its column's height, 48px padding (64px from 1280px), with the logo at the top, the text in the middle and the photo at the bottom | Approved |
+| 2026-12-13 | BP2: The approved Logo in white, linking home, with the lime focus outline used on dark green. On wide screens it is the page's only logo; below 1024px the layout (5.16) puts the green logo above the form | Approved |
+| 2026-12-13 | BP3: Headline "Your shop, one link away." in white semibold heading font, 36px at 1024px and 44px from 1280px. "one link" is lime (#d6f36b, about 9.4:1 on the green) and never splits across lines | Approved |
+| 2026-12-13 | BP4: "Share your products, take orders and get paid, all in one place." in 16px white at 80% (about 8.5:1), 16px under the headline | Approved |
+| 2026-12-13 | BP5: A 4:3 photo with 16px corners, cropped to fill, so the text never sits on the photo. The Ankara Dress photo for now (R10), until a licensed photo of a business owner is chosen; imageSrc swaps it | Approved |
+| 2026-12-13 | BP6: Hidden below 1024px, built into the component: at 768px the 420px form would leave the panel about 300px. A hidden photo that loads lazily is never downloaded | Approved |
+| 2026-12-13 | BP7: The headline is a paragraph, not a heading, so the form's heading (5.3) is the page's first heading. The photo is decorative (alt=""). Nothing in the panel is needed to sign in | Approved |
+| 2026-12-13 | BP8: Server Component with no state. Props: title, highlight, titleEnd, description, imageSrc, imageAlt (default "") and className, all with the agreed defaults, so sign up can use different words. The components live in the new components/auth/ folder, shared by the four authentication pages | Approved |
+| 2026-12-13 | VA1: All the checks and their wording live in lib/auth-validation.ts, plain functions with no React, so every form uses the same rules. Each check returns the message to show, or nothing | Approved |
+| 2026-12-13 | VA2: Each form uses noValidate and shows its own messages, under the box concerned, only after the first press of the main button; from then on they update while typing, so a fixed mistake disappears at once | Approved |
+| 2026-12-13 | VA3: When a form is sent with mistakes, the keyboard moves to the first box that needs fixing (lib/form-focus.ts) | Approved |
+| 2026-12-13 | VA4: No red asterisks: every box on these forms is needed, so marking each one adds noise | Approved |
+| 2026-12-13 | MK1: Sending is pretend (lib/mock-auth.ts): each action waits about a second and answers. When the real backend exists, only these functions change | Approved |
+| 2026-12-13 | MK2: Sample outcomes: ama@example.com with Password123 signs in; any other pair is turned down; taken@example.com can't sign up again. Reset and resend always succeed | Approved |
+| 2026-12-13 | AL1: One shared link style for links in the forms' text (AuthTextLink, a Next.js link): 14px dark green medium, underlined on hover. Standalone links such as Forgot password? are at least 24px tall | Approved |
+| 2026-12-13 | AF1: The form card is white, full width up to 420px, centred, with 16px corners and a light border | Replaced by RD4 |
+| 2026-12-13 | AF2: 24px padding on phones and 32px from 640px | Replaced by RD4 |
+| 2026-12-13 | AF3: No shadow: the border is enough against the page background and keeps the page calm | Approved |
+| 2026-12-13 | AF4: Server Component that only frames its children | Approved |
+| 2026-12-13 | AH1: The page's one h1, in the heading font, semibold, 28px on phones and 32px from 1024px (the brief's 30 to 36px range on desktop) | Replaced by RD6 |
+| 2026-12-13 | AH2: A 14px grey line under it, 8px below. It can hold bold text, such as the email address | Approved |
+| 2026-12-13 | AH3: The heading can take focus by code only (tabIndex -1, no outline), so a form can move the keyboard to it when its content changes | Approved |
+| 2026-12-13 | AH4: Server Component. Left-aligned on forms, centred on the verification panel | Approved |
+| 2026-12-13 | EF1: The approved Input with type email, so phones show the @ keyboard | Approved |
+| 2026-12-13 | EF2: Filled in by the browser and password managers (autocomplete email), with no automatic capitals or spelling fixes. Label "Email address", placeholder you@example.com | Approved |
+| 2026-12-13 | EF3: The check is deliberately loose (something@something.something, no spaces); the real proof is the verification email. Messages: "Enter your email address." and "Enter an email address like name@example.com." | Approved |
+| 2026-12-13 | EF4: Server-compatible: it only passes settings to Input | Approved |
+| 2026-12-13 | PW1: A new component rather than the approved Input, which has no room for a button inside the box and can't point screen readers at the requirements list. To look exactly the same, Input now exports its three field style strings; Input's behaviour is unchanged | Approved |
+| 2026-12-13 | PW2: 48px box, label above, the password hidden as dots at first, and 48px kept free on the right for the eye button | Approved |
+| 2026-12-13 | PW3: autocomplete current-password to sign in and new-password to choose one, so password managers fill in or suggest correctly | Approved |
+| 2026-12-13 | PW4: Client Component: it remembers whether the password is shown | Approved |
+| 2026-12-13 | PT1: The approved IconButton (44px to tap, 20px icon) inside the box at the right. The icon shows what pressing will do: an eye to show, a crossed eye to hide | Approved |
+| 2026-12-13 | PT2: One fixed name, "Show password", with aria-pressed, so screen readers hear whether it is on, and aria-controls pointing at the box | Approved |
+| 2026-12-13 | PT3: Server-compatible: the password field keeps the state | Approved |
+| 2026-12-13 | RQ1: A list of 13px rules, 4px apart, each with a 14px icon | Approved |
+| 2026-12-13 | RQ2: Grey with an empty circle until met, then dark green (#166534, 7.13:1) with a tick | Approved |
+| 2026-12-13 | RQ3: Each rule also says "met" or "not met yet" in words for screen readers, and the password box points at the list | Approved |
+| 2026-12-13 | RQ4: Three rules, from lib/auth-validation.ts: at least 8 characters, a letter and a number. No forced symbols or capitals, which make passwords harder to remember without making them much safer | Approved |
+| 2026-12-13 | TC1: The approved Checkbox with "I agree to Dwadie's Terms of service and Privacy policy.", the two links dark green and underlined | Approved |
+| 2026-12-13 | TC2: The links use the footer's legal addresses (lib/footer.ts), so they stay in step | Approved |
+| 2026-12-13 | TC3: The links open in a new tab, so the half-filled form isn't lost; screen readers hear "opens in a new tab" | Approved |
+| 2026-12-13 | TC4: Server-compatible. Its message: "Agree to the terms and privacy policy to create an account." | Approved |
+| 2026-12-13 | FE1: Soft red box (#fee2e2), 10px corners, 12px padding, a 16px warning circle beside the text | Approved |
+| 2026-12-13 | FE2: 13px text in the darker red (#b91c1c, 5.30:1): the brand red (#dc2626) is only 3.95:1 on the soft red | Approved |
+| 2026-12-13 | FE3: role=alert, so screen readers read it as soon as it appears. Used only when the whole form is turned down; mistakes in one box show under that box | Approved |
+| 2026-12-13 | FE4: Server-compatible; the form decides when to show it | Approved |
+| 2026-12-13 | SB1: The approved primary Button, full width, 48px | Approved |
+| 2026-12-13 | SB2: While sending it keeps its colour and shows a white spinner and what is happening, e.g. "Signing in" | Approved |
+| 2026-12-13 | SB3: While sending it is marked unavailable (aria-disabled) but not disabled, so the keyboard focus stays on it; the form ignores a second press or Enter | Approved |
+| 2026-12-13 | SB4: Server-compatible; the form says when it is loading | Approved |
+| 2026-12-13 | LF1: Heading "Welcome back" and "Sign in to manage your business.", email, password, Forgot password? right-aligned under the password as in the brief's drawing, Sign in, and "New to Dwadie? Create an account" | Approved |
+| 2026-12-13 | LF2: Field messages follow VA2; the red message (5.9) appears above the boxes when the account turns the sign in down | Approved |
+| 2026-12-13 | LF3: There is no business dashboard yet, so a successful sign in opens the marketplace for now | Approved |
+| 2026-12-13 | LF4: The red message is the same whether the email or the password is wrong, so the form never reveals which emails have accounts | Approved |
+| 2026-12-13 | LF5: Client Component | Approved |
+| 2026-12-13 | RF1: Fields: full name, email, phone number, password with its requirements always shown, and the terms. Heading "Create your account" and "Start selling on Dwadie in a few minutes." | Approved |
+| 2026-12-13 | RF2: The phone box shows the number keypad and a helper line, "A Ghana number, like 024 123 4567." It accepts 0 and 9 digits or +233 and 9 digits, ignoring spaces and dashes | Approved |
+| 2026-12-13 | RF3: The requirements list sits under the password box and ticks off while typing | Approved |
+| 2026-12-13 | RF4: taken@example.com shows the red message; any other email opens /verify-email with the address | Approved |
+| 2026-12-13 | RF5: Client Component | Approved |
+| 2026-12-13 | VP1: A 64px pale green circle with a 28px dark green envelope, centred above the heading | Approved |
+| 2026-12-13 | VP2: Heading "Check your email" (the shared heading, 28px on phones and 32px from 1024px) and the address in bold, or "your email address" when it isn't known | Approved |
+| 2026-12-13 | VP3: "Resend email" (outline button): shows "Sending", then waits 30 seconds with a countdown before it can be pressed again | Approved |
+| 2026-12-13 | VP4: While waiting the button is marked unavailable but keeps the focus; "We sent a new link" is announced politely (role=status). A "Sign up again" link covers a wrong address | Approved |
+| 2026-12-13 | VP5: Client Component. The page reads the address from the link (?email=) inside Suspense | Approved |
+| 2026-12-13 | FP1: Heading "Forgot your password?", a line saying what happens, one email box, Send reset link, and "Remembered it? Back to sign in" | Approved |
+| 2026-12-13 | FP2: Once sent, the form is replaced by "Check your email" and a Back to sign in button | Approved |
+| 2026-12-13 | FP3: It always says "If an account uses this address, we sent it a link", so the page never reveals who has an account | Approved |
+| 2026-12-13 | FP4: The keyboard moves to the new heading, so screen readers read the news straight away | Approved |
+| 2026-12-13 | FP5: Client Component | Approved |
+| 2026-12-13 | RP1: Heading "Set a new password", the new password with its requirements, "Confirm new password", and Change password | Approved |
+| 2026-12-13 | RP2: Once saved, it shows "Password changed" and a full width Sign in button, with the keyboard moved to the heading | Approved |
+| 2026-12-13 | RP3: Messages: the requirements message for a weak password, "Enter your new password again." and "The two passwords don't match." | Approved |
+| 2026-12-13 | RP4: The real reset link will carry a code the backend checks; saving is pretend for now and the page accepts any visit | Approved |
+| 2026-12-13 | RP5: Client Component | Approved |
+| 2026-12-13 | AU1: The page is at least one screen tall; from 1024px it is two equal columns | Approved |
+| 2026-12-13 | AU2: The brand panel stays in view while a long form scrolls (sticky, one screen tall); it fits a 1024 by 700 screen | Approved |
+| 2026-12-13 | AU3: The form column centres the card both ways, with 16px side padding on phones (24px from 640px) and 40px above and below. Below 1024px the green logo sits 24px above the card | Replaced by RD5 |
+| 2026-12-13 | AU4: A Server Component used by the (auth) route group's layout, so /sign-in, /sign-up, /verify-email, /forgot-password and /reset-password share it. The brand panel sits outside <main> | Approved |
+| 2026-12-13 | AU5: /verify-email reads ?email= inside Suspense, as the project's cacheComponents setting requires; the rest of the page is prerendered and the address streams in | Approved |
+| 2026-12-13 | AU6: The brand photo stays lazy. Next.js suggests eager loading on desktop, where it is the largest image, but that would also download it on phones, where the panel is hidden | Approved |
+| 2026-12-13 | RD1: The brand panel (approved 5.1) is redesigned: the photo fills the whole panel under a dark green fade (80% green at the top, 30% in the middle, solid green from 85% down), with the white logo at the top and the headline and line of text at the bottom. Replaces the 4:3 photo frame of BP5 and the layout order of BP1; the copy (BP3, BP4), hiding below 1024px (BP6) and the decorative photo (BP7) stay | Approved |
+| 2026-12-13 | RD2: A small frosted card above the headline: see-through white with a blur, a lime circle with a shopping bag, "New order" and "Ankara Dress, GH₵248" from the sample product. It is a drawing of what sellers get, so screen readers skip it | Approved |
+| 2026-12-13 | RD3: The approved Input gets a `filled` option (off by default, so every other use is unchanged): a soft grey box (#f7f8f2) that turns white while typing. The border stays the approved #829189 (3.30:1), so the box edge is still clear. PasswordField takes the same option | Approved |
+| 2026-12-13 | RD4: The form sits straight on the white page with no card: AuthFormContainer keeps only the 420px width and centring. Replaces the border, corners and padding of AF1 and AF2 | Approved |
+| 2026-12-13 | RD5: The form column is white. Phones: 24px side padding (40px from 640px), 32px above and below, the green logo at the top left 40px above the form, and the form starting from the top. From 1024px: 64px side padding and the form centred from top to bottom. Replaces AU3 | Approved |
+| 2026-12-13 | RD6: The heading is 36px from 1024px (28px on phones), the top of the brief's 30 to 36px range. Replaces the 32px of AH1 | Approved |
+| 2026-12-13 | RD7: New AuthModeSwitch above the sign in and sign up headings: a rounded grey track with two 40px halves, "Sign in" and "Create account". The current page's half is white with a soft shadow and marked aria-current="page"; the other half is a link (grey text 4.9:1). It is a nav labelled "Account". The "New to Dwadie? Create an account" and "Already have an account? Sign in" lines stay | Approved |
+| 2026-12-13 | RD8: Every box in the four auth forms uses the filled style, and the dev previews show the forms on a white strip, as on the real page | Approved |
 
 ## Open items
 

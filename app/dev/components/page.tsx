@@ -14,6 +14,21 @@ import {
   Store,
   X,
 } from "lucide-react";
+import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
+import { AuthFormContainer } from "@/components/auth/AuthFormContainer";
+import { AuthHeading } from "@/components/auth/AuthHeading";
+import { AuthModeSwitch } from "@/components/auth/AuthModeSwitch";
+import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
+import { EmailField } from "@/components/auth/EmailField";
+import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
+import { FormErrorMessage } from "@/components/auth/FormErrorMessage";
+import { LoginForm } from "@/components/auth/LoginForm";
+import { PasswordField } from "@/components/auth/PasswordField";
+import { PasswordRequirements } from "@/components/auth/PasswordRequirements";
+import { RegistrationForm } from "@/components/auth/RegistrationForm";
+import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
+import { TermsCheckbox } from "@/components/auth/TermsCheckbox";
+import { VerificationPanel } from "@/components/auth/VerificationPanel";
 import { BusinessCard } from "@/components/landing/BusinessCard";
 import { CategoryCard } from "@/components/landing/CategoryCard";
 import { CategoryList } from "@/components/landing/CategoryList";
@@ -386,6 +401,21 @@ type PreviewSectionProps = {
   description: string;
   children: ReactNode;
 };
+
+// The five authentication pages (5.16), each opened from the preview.
+const authPreviewPages = [
+  { label: "Sign in", href: "/sign-in" },
+  { label: "Sign up", href: "/sign-up" },
+  { label: "Check your email", href: "/verify-email?email=ama%40example.com" },
+  { label: "Forgot password", href: "/forgot-password" },
+  { label: "Reset password", href: "/reset-password" },
+];
+
+// Since the redesign (RD4) the auth forms sit on a white page with no card,
+// so their previews get a white strip with 24px sides and 32px top and
+// bottom, like the real page. (The fields at most 420px plus that padding
+// use max-w-117.)
+const authPreviewBackdrop = "mt-6 rounded-xl bg-surface px-6 py-8";
 
 function PreviewSection({
   id,
@@ -2101,6 +2131,213 @@ export default function ComponentPreviewPage() {
         <ButtonLink href="/marketplace" className="mt-6">
           Open the marketplace
         </ButtonLink>
+      </PreviewSection>
+
+      {/* ── Phase 5: Authentication ──────────────────────────── */}
+      <p className="mt-16 border-t-2 border-primary pt-6 text-2xl font-bold text-foreground">
+        Phase 5: Authentication
+      </p>
+
+      <PreviewSection
+        id="auth-brand-panel"
+        title="Auth brand panel"
+        description="The left half of the sign in and sign up pages: a photo filling the panel under a dark green fade, the white logo, a frosted New order card, and the headline with lime words at the bottom. Hidden below 1024px, so widen the window to see it. Shown here 480px wide and 600px tall; the photo is the Ankara Dress until a licensed business photo is chosen (R10)."
+      >
+        <div className="mt-6 w-120 max-w-full overflow-hidden rounded-xl">
+          <AuthBrandPanel className="h-150" />
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground lg:hidden">
+          The panel is hidden at this width.
+        </p>
+      </PreviewSection>
+
+      <PreviewSection
+        id="auth-form-container"
+        title="Auth form container"
+        description="The column that holds every authentication form: at most 420px wide and centred, with no card around it, so the form sits straight on the white page. Shown here on a white strip."
+      >
+        <div className={authPreviewBackdrop}>
+          <AuthFormContainer className="border border-dashed border-border p-4">
+            <p className="text-sm text-muted-foreground">The form goes here.</p>
+          </AuthFormContainer>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="auth-heading"
+        title="Auth heading"
+        description="The page's h1: 28px on phones, 36px from 1024px, with a 14px grey line under it. Left-aligned on forms, centred on the verification panel."
+      >
+        <div className="mt-6 max-w-105 space-y-8">
+          <AuthHeading title="Welcome back" description="Sign in to manage your business." />
+          <AuthHeading
+            title="Check your email"
+            description="We sent a link to ama@example.com."
+            align="center"
+          />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="auth-mode-switch"
+        title="Auth mode switch"
+        description="Above the sign in and sign up forms: a rounded grey track with Sign in and Create account. The current page's half is white; the other half links to the other page. Shown for each page."
+      >
+        <div className="mt-6 max-w-105 space-y-4">
+          <AuthModeSwitch current="sign-in" />
+          <AuthModeSwitch current="sign-up" />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="email-field"
+        title="Email field"
+        description="The approved Input set up for an email: the email keyboard on phones, filled in by the browser, no automatic capitals. On the auth pages the box is filled soft grey and turns white while typing. Shown empty and with a mistake, on a white strip."
+      >
+        <div className={`${authPreviewBackdrop} max-w-117 space-y-5`}>
+          <EmailField filled />
+          <EmailField
+            filled
+            defaultValue="ama@example"
+            error="Enter an email address like name@example.com."
+          />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="password-field"
+        title="Password field and toggle"
+        description="48px, the password hidden as dots, and a 44px eye button inside the box at the right. Press the eye to show or hide the password. Shown with a typed password and with a mistake."
+      >
+        <div className={`${authPreviewBackdrop} max-w-117 space-y-5`}>
+          <PasswordField filled autoComplete="current-password" defaultValue="Password123" />
+          <PasswordField filled autoComplete="current-password" error="Enter your password." />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="password-requirements"
+        title="Password requirements"
+        description="13px rules under a new password box: grey with an empty circle until met, then dark green with a tick. Shown for nothing typed, for abcdefgh and for Password123."
+      >
+        <div className="mt-6 flex flex-wrap gap-10">
+          <PasswordRequirements password="" />
+          <PasswordRequirements password="abcdefgh" />
+          <PasswordRequirements password="Password123" />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="terms-checkbox"
+        title="Terms checkbox"
+        description="The approved Checkbox with links to the terms and privacy policy, which open in a new tab. Shown normally and with its error."
+      >
+        <div className="mt-6 max-w-105 space-y-4">
+          <TermsCheckbox />
+          <TermsCheckbox error="Agree to the terms and privacy policy to create an account." />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="form-error-message"
+        title="Form error message"
+        description="Shown at the top of a form when the whole form is turned down: soft red, 13px dark red text (5.30:1) and a warning icon. Screen readers read it as soon as it appears."
+      >
+        <div className="mt-6 max-w-105">
+          <FormErrorMessage>
+            That email and password don&apos;t match an account. Check them and try again.
+          </FormErrorMessage>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="auth-submit-button"
+        title="Auth submit button"
+        description="Full width, 48px, dark green. While sending it shows a spinner and says what is happening; it stays focusable and ignores more presses."
+      >
+        <div className="mt-6 max-w-105 space-y-3">
+          <AuthSubmitButton>Sign in</AuthSubmitButton>
+          <AuthSubmitButton isLoading loadingText="Signing in">
+            Sign in
+          </AuthSubmitButton>
+          <AuthSubmitButton disabled>Sign in</AuthSubmitButton>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="login-form"
+        title="Login form"
+        description="Sign in with ama@example.com and Password123 to open the marketplace; any other pair shows the red message. Press Sign in with empty boxes to see the field messages. Nothing is sent anywhere."
+      >
+        <div className={authPreviewBackdrop}>
+          <AuthFormContainer>
+            <LoginForm />
+          </AuthFormContainer>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="registration-form"
+        title="Registration form"
+        description="Name, email, Ghana phone number, a new password with its requirements, and the terms. taken@example.com shows the red message; any other email opens the Check your email page."
+      >
+        <div className={authPreviewBackdrop}>
+          <AuthFormContainer>
+            <RegistrationForm />
+          </AuthFormContainer>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="verification-panel"
+        title="Verification panel"
+        description="After signing up: a mail icon, the heading, the address the link went to and a resend button, which waits 30 seconds after each send."
+      >
+        <div className={authPreviewBackdrop}>
+          <AuthFormContainer>
+            <VerificationPanel email="ama@example.com" />
+          </AuthFormContainer>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="forgot-password-form"
+        title="Forgot password form"
+        description="One email box and Send reset link. Once sent, the form is replaced by a Check your email message that never reveals whether the account exists."
+      >
+        <div className={authPreviewBackdrop}>
+          <AuthFormContainer>
+            <ForgotPasswordForm />
+          </AuthFormContainer>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="reset-password-form"
+        title="Reset password form"
+        description="The new password with its requirements, the same password again, and Change password. Once saved, it shows Password changed and a Sign in button."
+      >
+        <div className={authPreviewBackdrop}>
+          <AuthFormContainer>
+            <ResetPasswordForm />
+          </AuthFormContainer>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="authentication-layout"
+        title="Authentication layout"
+        description="The photo brand panel and the form on white side by side from 1024px; below that, a white page with the green logo at the top left. It fills the whole screen, so it is shown on its own pages."
+      >
+        <ul className="mt-6 flex flex-wrap gap-3">
+          {authPreviewPages.map((page) => (
+            <li key={page.href}>
+              <ButtonLink href={page.href} variant="outline">
+                {page.label}
+              </ButtonLink>
+            </li>
+          ))}
+        </ul>
       </PreviewSection>
     </PageContainer>
     </main>
