@@ -48,6 +48,7 @@ import { CartIcon } from "@/components/marketplace/CartIcon";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
 import { PromotionalBanner } from "@/components/marketplace/PromotionalBanner";
+import { ProductImage } from "@/components/marketplace/ProductImage";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -1589,6 +1590,37 @@ export default function ComponentPreviewPage() {
           imageSrc={sampleProducts.ankaraDress.imageSrc}
           className="mt-6"
         />
+      </PreviewSection>
+
+      <PreviewSection
+        id="product-image"
+        title="Product image"
+        description="Square product photo, cropped to fill, lazy-loaded, on pale grey while it loads. The last two show the stand-in: no photo given, and a photo address that fails to load. Photos from the homepage (R10); rounded here only, the card clips the corners in 4.15."
+      >
+        <ul role="list" className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {Object.values(sampleProducts).map((product) => (
+            <li key={product.name}>
+              <ProductImage
+                src={product.imageSrc}
+                alt={product.name}
+                className="rounded-xl"
+              />
+              <p className="mt-2 text-sm text-muted-foreground">{product.name}</p>
+            </li>
+          ))}
+          <li>
+            <ProductImage alt="Woven Basket" className="rounded-xl" />
+            <p className="mt-2 text-sm text-muted-foreground">No photo given</p>
+          </li>
+          <li>
+            <ProductImage
+              src="/images/landing/missing-photo.jpg"
+              alt="Shea Butter"
+              className="rounded-xl"
+            />
+            <p className="mt-2 text-sm text-muted-foreground">Photo fails to load</p>
+          </li>
+        </ul>
       </PreviewSection>
     </PageContainer>
     </main>

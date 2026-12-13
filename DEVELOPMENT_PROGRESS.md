@@ -150,7 +150,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.7 | CategoryPill | Approved by project owner | `components/marketplace/CategoryPill.tsx`, `app/dev/components/CategoryPillPreview.tsx`, `app/dev/components/page.tsx` | 36px height, pill-shaped border, 14px text and green selected background |
 | 4.8 | MarketplaceCategories | Approved by project owner | `components/marketplace/MarketplaceCategories.tsx`, `app/dev/components/MarketplaceCategoriesPreview.tsx`, `app/dev/components/page.tsx` | Horizontally scrollable category pills with 8px gaps |
 | 4.9 | PromotionalBanner | Approved by project owner | `components/marketplace/PromotionalBanner.tsx`, `app/dev/components/page.tsx` | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
-| 4.10 | ProductImage | Not started |  | Square image ratio, optimised loading, image fallback and consistent cropping |
+| 4.10 | ProductImage | Approved by project owner | `components/marketplace/ProductImage.tsx`, `app/dev/components/page.tsx` | Square image ratio, optimised loading, image fallback and consistent cropping |
 | 4.11 | DiscountBadge | Not started |  | Compact pill, top-left image position, readable discount text and no fabricated discounts |
 | 4.12 | ProductPrice | Not started |  | 16 to 18px semibold current price, muted crossed-out original price when applicable |
 | 4.13 | ProductAvailability | Not started |  | Compact 12px label using semantic availability colours |
@@ -845,6 +845,14 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | PB4: No button and not a link: the wireframe has none, a 48px button doesn't fit the 180px phone banner with a two-line heading, and there are no pages to go to yet | Approved |
 | 2026-12-13 | PB5: Server Component. Props: title, description, imageSrc, imageAlt, preloadImage and className. The photo uses Next.js Image with fill and sizes, lazy by default; preloadImage sets Next.js 16's preload (which replaced priority) for when the banner is the biggest thing at the top; 4.27 decides | Approved |
 | 2026-12-13 | PB6: The photo is decorative by default (alt ""), because the heading carries the message; the heading is a level 2 heading. The preview uses the homepage's Ankara Dress photo, already listed under R10, so nothing new needs confirming | Approved |
+| 2026-12-13 | PI1: Square (aspect-square), as wide as its container; the card (4.15) and grid (4.16) decide the width. The photo fills the square, cropped to its centre (object-cover), never stretched, so every card looks even | Approved |
+| 2026-12-13 | PI2: No corners of its own: the card clips the photo to its 12px corners in 4.15. The preview rounds it (rounded-xl) only so it looks finished | Approved |
+| 2026-12-13 | PI3: While loading, a plain pale grey square (#eef2ed) with no pulsing, because a pulse on every card of a grid gets busy. With no photo, or when it fails, the same square shows a 32px image-off icon and "No photo" in 12px muted green grey (#5b6c63, about 4.9:1) | Approved |
+| 2026-12-13 | PI4: Client Component, because it must notice in the browser when a photo fails (like the Avatar). It stores the failed address, so a new photo is tried automatically | Approved |
+| 2026-12-13 | PI5: Props: src (optional), alt (required), sizes, preload, children and className. Next.js Image with fill, lazy by default. The default sizes match the planned grid: 50vw on phones, 33vw from 768px, 240px from 1024px; 4.16 can pass its own. preload is Next.js 16's replacement for priority, for the top row of products | Approved |
+| 2026-12-13 | PI6: Screen readers hear the alt text for a photo (the card passes the product name) and "No photo" for the stand-in. When alt is "", both are hidden | Approved |
+| 2026-12-13 | PI7: No zoom on hover, to keep the grid calm; 4.15 can add one later | Approved |
+| 2026-12-13 | PI8: A children slot is laid over the photo, so the 4.11 discount badge can sit at the top left without the card wrapping the photo in another box. The preview uses the 4 homepage product photos, already listed under R10, so nothing new needs confirming | Approved |
 
 ## Open items
 
