@@ -146,3 +146,20 @@ export type SuggestionSource = {
   products: ProductSuggestion[];
   businesses: BusinessSuggestion[];
 };
+
+// A product in the marketplace (4.15). Used by ProductCard.tsx, the product
+// grid (4.16) and the preview page.
+export type MarketplaceProduct = {
+  /** e.g. "Ankara Dress". */
+  name: string;
+  /** The shop selling it, e.g. "Ama's Fashion". */
+  businessName?: string;
+  /** Photo address. Leave out to show the "No photo" stand-in. */
+  imageSrc?: string;
+  /** The price now, in cedis. */
+  price: number;
+  /** The price before a discount, in cedis. */
+  originalPrice?: number;
+  /** How many are in stock. Leave out when the seller doesn't track stock. */
+  stockCount?: number;
+};

@@ -60,6 +60,13 @@ function getAvailabilityState(
   return "inStock";
 }
 
+/** Whether a stock count means out of stock: the same rule the label uses,
+    so the product card (4.15) can disable its button exactly when the label
+    says "Out of stock" (PC3). */
+export function isOutOfStock(stockCount: number | undefined): boolean {
+  return getAvailabilityState(stockCount) === "outOfStock";
+}
+
 // The words for a state. Low stock shows the real count.
 function getAvailabilityWords(
   state: AvailabilityState,

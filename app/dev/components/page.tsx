@@ -48,6 +48,7 @@ import { CartIcon } from "@/components/marketplace/CartIcon";
 import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
+import { ProductCard } from "@/components/marketplace/ProductCard";
 import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
 import { PromotionalBanner } from "@/components/marketplace/PromotionalBanner";
 import { ProductImage } from "@/components/marketplace/ProductImage";
@@ -84,13 +85,14 @@ import { sampleCategories } from "@/lib/categories";
 import { sampleFaqs } from "@/lib/faqs";
 import { legalLinks } from "@/lib/footer";
 import { samplePricingPlans } from "@/lib/pricing";
-import { sampleProducts } from "@/lib/sample-store";
+import { sampleProducts, sampleStore } from "@/lib/sample-store";
 import { sampleSuggestionSource } from "@/lib/search-suggestions";
 import type {
   AvatarSize,
   BadgeVariant,
   ButtonLinkVariant,
   ButtonVariant,
+  MarketplaceProduct,
   SpinnerSize,
 } from "@/lib/types";
 
@@ -285,6 +287,40 @@ const productAvailabilityExamples: {
   { label: "-2, oversold", stockCount: -2 },
   { label: "No count, stock not tracked: nothing shown" },
   { label: "2.5, not a whole number: nothing shown", stockCount: 2.5 },
+];
+
+// Placeholder content (preview only): ProductCard examples (PC7). Names,
+// photos and current prices come from the sample store; the stock counts, the
+// original price, the basket and "Bolga Weavers" are sample data for this
+// preview only.
+const productCardExamples: MarketplaceProduct[] = [
+  {
+    name: sampleProducts.ankaraDress.name,
+    businessName: sampleStore.name,
+    imageSrc: sampleProducts.ankaraDress.imageSrc,
+    price: sampleProducts.ankaraDress.price,
+    originalPrice: 310,
+    stockCount: 24,
+  },
+  {
+    name: sampleProducts.kenteTop.name,
+    businessName: sampleStore.name,
+    imageSrc: sampleProducts.kenteTop.imageSrc,
+    price: sampleProducts.kenteTop.price,
+    stockCount: 3,
+  },
+  {
+    name: sampleProducts.kenteTunic.name,
+    businessName: sampleStore.name,
+    imageSrc: sampleProducts.kenteTunic.imageSrc,
+    price: sampleProducts.kenteTunic.price,
+    stockCount: 0,
+  },
+  {
+    name: "Handwoven Bolga Market Basket with Leather Handles",
+    businessName: "Bolga Weavers",
+    price: 185,
+  },
 ];
 
 const spinnerSizes: SpinnerSize[] = ["sm", "md", "lg"];
@@ -1842,6 +1878,20 @@ export default function ComponentPreviewPage() {
         description="40px dark green button with a 44px tap area, as wide as the card: a shopping bag and Add to cart. Screen readers hear the product name too. Grey when out of stock. No real cart yet; 4.27 connects it."
       >
         <AddToCartButtonPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="product-card"
+        title="Product card"
+        description="White card with 12px corners and a light border: photo with the discount badge, name (at most 2 lines), business, price, availability, and the add to cart button pinned to the bottom so buttons line up. The whole card is a link; the button still adds on its own. Stock counts, the original price and the basket are sample data."
+      >
+        <ul role="list" className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {productCardExamples.map((product) => (
+            <li key={product.name}>
+              <ProductCard product={product} href="#product-card" />
+            </li>
+          ))}
+        </ul>
       </PreviewSection>
     </PageContainer>
     </main>
