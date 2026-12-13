@@ -63,6 +63,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
+import { CustomerAccountButtonPreview } from "./CustomerAccountButtonPreview";
 import { DropdownPreview } from "./DropdownPreview";
 import { MarketplaceSearchPreview } from "./MarketplaceSearchPreview";
 import { MobileMenuButtonPreview } from "./MobileMenuButtonPreview";
@@ -1517,6 +1518,14 @@ export default function ComponentPreviewPage() {
             </div>
           ))}
         </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="customer-account-button"
+        title="Customer account button"
+        description="44px round button with a 40px avatar: a person icon when signed out, initials or a photo when signed in. Opens the account menu, lined up with its right edge. Placeholder addresses."
+      >
+        <CustomerAccountButtonPreview />
       </PreviewSection>
     </PageContainer>
     </main>

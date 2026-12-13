@@ -48,6 +48,9 @@ type DropdownProps = {
   label: string;
   /** Makes the trigger an icon-only IconButton, e.g. <Ellipsis />. */
   icon?: ReactElement;
+  /** Makes the trigger a round 44px button showing this, e.g. a 40px Avatar
+      (4.5, CA6). With it, `label` is read by screen readers only. */
+  triggerContent?: ReactElement;
   /** The rows, top to bottom. */
   items: DropdownItem[];
   /** Line the panel up with the button's left ("start", default) or right ("end") edge (DD5). */
@@ -86,6 +89,17 @@ const panelAlignment: Record<"start" | "end", string> = {
 const panelFade =
   "opacity-0 open:opacity-100 starting:open:opacity-0 " +
   "transition-[opacity,display,overlay] duration-100 transition-discrete";
+
+// ── Round trigger styles (4.5, CA6) ──────────────────────────
+
+// Used only with triggerContent: a 44px circle around a 40px picture.
+// Grey on hover and while pressed, which shows as a 2px grey ring round the
+// picture; the global green outline on keyboard focus.
+// align-top: a photo has no letters to line up with, so without it the
+// button sits on the text line and leaves a 4px gap below (48px instead of 44px).
+const roundTriggerStyles =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full align-top " +
+  "transition-colors duration-150 hover:bg-muted active:bg-muted";
 
 // ── Row styles ───────────────────────────────────────────────
 
@@ -223,6 +237,7 @@ function MenuRow({ item, onChoose }: MenuRowProps) {
 export function Dropdown({
   label,
   icon,
+  triggerContent,
   items,
   align = "start",
   className,
@@ -388,7 +403,19 @@ export function Dropdown({
   };
 
   let trigger: ReactElement;
-  if (icon) {
+  if (triggerContent) {
+    // Round trigger (4.5): the label names it, since the content is a picture.
+    trigger = (
+      <button
+        type="button"
+        aria-label={label}
+        className={roundTriggerStyles}
+        {...triggerProps}
+      >
+        {triggerContent}
+      </button>
+    );
+  } else if (icon) {
     trigger = <IconButton label={label} icon={icon} {...triggerProps} />;
   } else {
     trigger = (

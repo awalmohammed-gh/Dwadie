@@ -145,7 +145,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.2 | MarketplaceSearch | Approved by project owner | `components/marketplace/MarketplaceSearch.tsx`, `app/dev/components/MarketplaceSearchPreview.tsx`, `app/dev/components/page.tsx` | 48px height, muted background, 12px radius, 20px search icon, clear button and responsive width |
 | 4.3 | SearchSuggestions | Approved by project owner | `components/marketplace/SearchSuggestions.tsx`, `components/marketplace/MarketplaceSearch.tsx` (changed, SG8), `lib/search-suggestions.ts`, `lib/types.ts`, `app/dev/components/SearchSuggestionsPreview.tsx`, `app/dev/components/page.tsx` | White dropdown, 12px radius, grouped product and business suggestions, 48px rows |
 | 4.4 | CartIcon | Approved by project owner | `components/marketplace/CartIcon.tsx`, `app/dev/components/page.tsx` | 24px shopping bag icon, 44px touch target and 18px count indicator |
-| 4.5 | CustomerAccountButton | Not started |  | 40px avatar or user icon with account menu behaviour |
+| 4.5 | CustomerAccountButton | Approved by project owner | `components/marketplace/CustomerAccountButton.tsx`, `components/ui/Dropdown.tsx` (changed, CA6), `app/dev/components/CustomerAccountButtonPreview.tsx`, `app/dev/components/page.tsx` | 40px avatar or user icon with account menu behaviour |
 | 4.6 | MarketplaceHeader | Not started |  | White background, responsive layout combining approved header components |
 | 4.7 | CategoryPill | Not started |  | 36px height, pill-shaped border, 14px text and green selected background |
 | 4.8 | MarketplaceCategories | Not started |  | Horizontally scrollable category pills with 8px gaps |
@@ -816,6 +816,12 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | CI3: Two digits stretch the circle into a short pill; above 99 it shows "99+". An empty cart (below 1) shows no count | Approved |
 | 2026-12-13 | CI4: A link, not a button, to `/cart` by default (an `href` prop can change it); that page doesn't exist yet. Named "Cart, empty", "Cart, 1 item" or "Cart, 3 items", always with the real number; the bag and the count are hidden from screen readers | Approved |
 | 2026-12-13 | CI5: Server Component with optional `count` (default 0), `href` and `className`; the count is passed in, keeping the cart comes later. The approved IconButton is not reused (a button with 20px icons and no room for a count); no approved component changes | Approved |
+| 2026-12-13 | CA1: CustomerAccountButton is a 44px round button holding the approved 40px Avatar, 2px from its edge: the shopper's photo or initials when signed in, the grey person icon when signed out. Hover shows a 2px grey ring round the picture; the global green outline on keyboard focus | Approved |
+| 2026-12-13 | CA2: It opens the approved Dropdown menu, lined up with the button's right edge, because the button sits at the right of the header | Approved |
+| 2026-12-13 | CA3: Signed out, the menu has "Sign in" and "Create account"; signed in, "My orders", "Account settings", a separator and "Sign out" (an action calling the optional onSignOut). These rows are suggestions to confirm: orders happen on WhatsApp, so whether shoppers see orders on Dwadie is open. No "Saved items", because no wishlist is in any brief | Approved |
+| 2026-12-13 | CA4: Placeholder shopper addresses, separate from the businesses' /sign-in and /sign-up: /account/sign-in, /account/sign-up, /account/orders and /account/settings. The pages don't exist yet | Approved |
+| 2026-12-13 | CA5: The button is named "Account" when signed out and "Account, Ama Mensah" when signed in; the Dropdown adds "menu button" and whether it is open. The Avatar is decorative, so the name isn't read twice. No name inside the menu for now | Approved |
+| 2026-12-13 | CA6: The approved Dropdown (2.13) was changed, with the owner's approval: a new optional triggerContent prop makes the trigger a round 44px button showing that content, named by label, aligned to the top of its line so a photo leaves no 4px gap below it. Without it every Dropdown looks and works as before. The preview's photo is the existing abstract placeholder (avatar-sample.svg), not a product photo | Approved |
 
 ## Open items
 
