@@ -153,7 +153,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.10 | ProductImage | Approved by project owner | `components/marketplace/ProductImage.tsx`, `app/dev/components/page.tsx` | Square image ratio, optimised loading, image fallback and consistent cropping |
 | 4.11 | DiscountBadge | Approved by project owner | `components/marketplace/DiscountBadge.tsx`, `app/dev/components/page.tsx` | Compact pill, top-left image position, readable discount text and no fabricated discounts |
 | 4.12 | ProductPrice | Approved by project owner | `components/marketplace/ProductPrice.tsx`, `app/dev/components/page.tsx` | 16 to 18px semibold current price, muted crossed-out original price when applicable |
-| 4.13 | ProductAvailability | Not started |  | Compact 12px label using semantic availability colours |
+| 4.13 | ProductAvailability | Approved by project owner | `components/marketplace/ProductAvailability.tsx`, `app/dev/components/page.tsx` | Compact 12px label using semantic availability colours |
 | 4.14 | AddToCartButton | Not started |  | 36 to 44px button, shopping bag or plus icon, green background and disabled state |
 | 4.15 | ProductCard | Not started |  | White card, 12px radius, subtle border, combines approved image, pricing and availability components |
 | 4.16 | ProductGrid | Not started |  | Four or five columns on desktop, three on tablet, two on mobile, consistent 16px gaps |
@@ -865,6 +865,12 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | PP4: Server Component, no state, one paragraph. Props: currentPrice, originalPrice (optional) and className. A current price that is not a real number, or is negative, shows nothing rather than "GH₵NaN"; zero shows "GH₵0" | Approved |
 | 2026-12-13 | PP5: A line through text is not read out, so a hidden ", was " makes screen readers hear "GH₵248, was GH₵310" instead of two prices with no way to tell which is current | Approved |
 | 2026-12-13 | PP6: The preview shows no discount, discounted, rounded down, pesewas and under 1% on a white surface, and two 156px boxes, the narrowest phone card: one where both prices fit on one line and one where the original drops to the next line. The original prices are the same preview-only sample numbers as 4.11 | Approved |
+| 2026-12-13 | PA1: A 12px medium label on one line with a 6px dot 6px before the words; no pill, so it does not crowd the card next to the discount pill. Text uses the darker shades the approved Badge uses: in stock #166534 (7.13:1 on white), low stock #92400e (7.09:1), out of stock #b91c1c (6.47:1); the dots use the base colours #15803d, #b45309 and #dc2626 | Approved |
+| 2026-12-13 | PA2: In stock at 6 or more, low stock at 1 to 5 ("Only 3 left", "Only 1 left"), out of stock at 0. The threshold is a constant in the component; making it a per-seller setting is a later choice. "In stock" is shown too, because shoppers ordering over WhatsApp are often unsure an item is really available. Red for out of stock, the semantic colour the brief asks for | Approved |
+| 2026-12-13 | PA3: No fabricated scarcity. It never takes a state: it works it out from the real stock count, and low stock shows the real count. No count (stock not tracked) or a count that is not a whole number shows nothing rather than a guess; below zero (oversold) shows Out of stock | Approved |
+| 2026-12-13 | PA4: Meaning is in the words, not only the colour; the dot is decoration and hidden from screen readers, which hear only the words | Approved |
+| 2026-12-13 | PA5: Server Component, no state, one paragraph. Props: stockCount (optional) and className. Where it sits on the card is decided in 4.15 | Approved |
+| 2026-12-13 | PA6: The preview shows 24, 6, 5, 1, 0 and -2 on a white surface, the two cases that show nothing (no count, 2.5), and the longest label on a 156px box, the narrowest phone card | Approved |
 
 ## Open items
 

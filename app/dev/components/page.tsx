@@ -47,6 +47,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { CartIcon } from "@/components/marketplace/CartIcon";
 import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
+import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
 import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
 import { PromotionalBanner } from "@/components/marketplace/PromotionalBanner";
 import { ProductImage } from "@/components/marketplace/ProductImage";
@@ -267,6 +268,22 @@ const productPriceExamples: {
     currentPrice: 298,
     originalPrice: 300,
   },
+];
+
+// Placeholder content (preview only): ProductAvailability examples (PA6).
+const productAvailabilityExamples: {
+  /** What the example shows. */
+  label: string;
+  stockCount?: number;
+}[] = [
+  { label: "24 in stock", stockCount: 24 },
+  { label: "6 in stock, the last count before low stock", stockCount: 6 },
+  { label: "5 in stock, low stock starts", stockCount: 5 },
+  { label: "1 in stock", stockCount: 1 },
+  { label: "0 in stock", stockCount: 0 },
+  { label: "-2, oversold", stockCount: -2 },
+  { label: "No count, stock not tracked: nothing shown" },
+  { label: "2.5, not a whole number: nothing shown", stockCount: 2.5 },
 ];
 
 const spinnerSizes: SpinnerSize[] = ["sm", "md", "lg"];
@@ -1789,6 +1806,32 @@ export default function ComponentPreviewPage() {
             <p className="text-sm text-muted-foreground">Drops to the next line</p>
             <ProductPrice currentPrice={2450.5} originalPrice={2999.99} className="mt-1" />
           </div>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="product-availability"
+        title="Product availability"
+        description="12px label worked out from the real stock count: In stock from 6, Only N left from 1 to 5, Out of stock at 0 or below. Nothing shows when stock isn't tracked. The dot is decoration; the words carry the meaning."
+      >
+        <ul
+          role="list"
+          className="mt-6 max-w-md divide-y divide-border rounded-xl border border-border bg-surface px-6"
+        >
+          {productAvailabilityExamples.map((example) => (
+            <li key={example.label} className="py-3">
+              <p className="text-sm text-muted-foreground">{example.label}</p>
+              <ProductAvailability stockCount={example.stockCount} className="mt-1" />
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="mt-8 text-sm font-semibold text-foreground">
+          On a 156px box, the narrowest phone card
+        </h3>
+        <div className="mt-3 w-39 rounded-xl border border-border bg-surface p-3">
+          <p className="text-sm text-muted-foreground">Longest label</p>
+          <ProductAvailability stockCount={0} className="mt-1" />
         </div>
       </PreviewSection>
     </PageContainer>
