@@ -154,7 +154,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.11 | DiscountBadge | Approved by project owner | `components/marketplace/DiscountBadge.tsx`, `app/dev/components/page.tsx` | Compact pill, top-left image position, readable discount text and no fabricated discounts |
 | 4.12 | ProductPrice | Approved by project owner | `components/marketplace/ProductPrice.tsx`, `app/dev/components/page.tsx` | 16 to 18px semibold current price, muted crossed-out original price when applicable |
 | 4.13 | ProductAvailability | Approved by project owner | `components/marketplace/ProductAvailability.tsx`, `app/dev/components/page.tsx` | Compact 12px label using semantic availability colours |
-| 4.14 | AddToCartButton | Not started |  | 36 to 44px button, shopping bag or plus icon, green background and disabled state |
+| 4.14 | AddToCartButton | Approved by project owner | `components/marketplace/AddToCartButton.tsx`, `app/dev/components/AddToCartButtonPreview.tsx`, `app/dev/components/page.tsx` | 36 to 44px button, shopping bag or plus icon, green background and disabled state |
 | 4.15 | ProductCard | Not started |  | White card, 12px radius, subtle border, combines approved image, pricing and availability components |
 | 4.16 | ProductGrid | Not started |  | Four or five columns on desktop, three on tablet, two on mobile, consistent 16px gaps |
 | 4.17 | FilterCheckbox | Not started |  | 18px checkbox, 14px label, optional matching item count |
@@ -871,6 +871,12 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | PA4: Meaning is in the words, not only the colour; the dot is decoration and hidden from screen readers, which hear only the words | Approved |
 | 2026-12-13 | PA5: Server Component, no state, one paragraph. Props: stockCount (optional) and className. Where it sits on the card is decided in 4.15 | Approved |
 | 2026-12-13 | PA6: The preview shows 24, 6, 5, 1, 0 and -2 on a white surface, the two cases that show nothing (no count, 2.5), and the longest label on a 156px box, the narrowest phone card | Approved |
+| 2026-12-13 | AC1: A new marketplace component rather than the approved Button, which is 48px tall with wider padding that can't be shrunk cleanly from outside; Button is unchanged. 40px tall, as wide as the card, 10px corners, a 16px shopping bag (the header cart icon's bag) and "Add to cart" in 14px semibold, 6px apart. An invisible layer reaches 44px for tapping. Dark green #113f36 with white words (11.74:1), #0b3029 on hover and press. Keyboard focus uses the standard dark green ring (11.74:1 on a white card): the spec said lime, but the ring sits 2px outside the button on the white card, where lime is only 1.24:1 | Approved |
+| 2026-12-13 | AC2: Disabled (out of stock) is pale grey #eef2ed with muted words #5b6c63 (4.92:1), using the native disabled, so it can't be tapped or reached with Tab. The words stay "Add to cart"; the availability label (4.13) says Out of stock | Approved |
+| 2026-12-13 | AC3: Screen readers hear "Add to cart, Ankara Dress" (the button's aria-label, so the name reads exactly): the visible words first, so voice control still works, then the product name, so a grid of buttons can be told apart. productName is required | Approved |
+| 2026-12-13 | AC4: After a tap the button shows a check and "Added" for 2 seconds, and screen readers hear "Ankara Dress added to cart", so a tap never seems to do nothing. Each tap calls onAdd and restarts the 2 seconds | Approved |
+| 2026-12-13 | AC5: Client Component. Props: productName, onAdd (optional), disabled and className. There is no real cart yet: 4.27 decides how it connects to the cart and to the header's cart count | Approved |
+| 2026-12-13 | AC6: A client preview, AddToCartButtonPreview, shows a tap counter proving onAdd fires, the disabled state, and the button on a 156px box, the narrowest phone card | Approved |
 
 ## Open items
 

@@ -69,6 +69,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
+import { AddToCartButtonPreview } from "./AddToCartButtonPreview";
 import { CategoryPillPreview } from "./CategoryPillPreview";
 import { CustomerAccountButtonPreview } from "./CustomerAccountButtonPreview";
 import { DropdownPreview } from "./DropdownPreview";
@@ -1833,6 +1834,14 @@ export default function ComponentPreviewPage() {
           <p className="text-sm text-muted-foreground">Longest label</p>
           <ProductAvailability stockCount={0} className="mt-1" />
         </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="add-to-cart-button"
+        title="Add to cart button"
+        description="40px dark green button with a 44px tap area, as wide as the card: a shopping bag and Add to cart. Screen readers hear the product name too. Grey when out of stock. No real cart yet; 4.27 connects it."
+      >
+        <AddToCartButtonPreview />
       </PreviewSection>
     </PageContainer>
     </main>
