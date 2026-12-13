@@ -49,6 +49,7 @@ import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
 import { ProductCard } from "@/components/marketplace/ProductCard";
+import { ProductGrid } from "@/components/marketplace/ProductGrid";
 import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
 import { PromotionalBanner } from "@/components/marketplace/PromotionalBanner";
 import { ProductImage } from "@/components/marketplace/ProductImage";
@@ -85,6 +86,7 @@ import { sampleCategories } from "@/lib/categories";
 import { sampleFaqs } from "@/lib/faqs";
 import { legalLinks } from "@/lib/footer";
 import { samplePricingPlans } from "@/lib/pricing";
+import { sampleMarketplaceProducts } from "@/lib/sample-marketplace";
 import { sampleProducts, sampleStore } from "@/lib/sample-store";
 import { sampleSuggestionSource } from "@/lib/search-suggestions";
 import type {
@@ -295,6 +297,7 @@ const productAvailabilityExamples: {
 // preview only.
 const productCardExamples: MarketplaceProduct[] = [
   {
+    id: "card-ankara-dress",
     name: sampleProducts.ankaraDress.name,
     businessName: sampleStore.name,
     imageSrc: sampleProducts.ankaraDress.imageSrc,
@@ -303,6 +306,7 @@ const productCardExamples: MarketplaceProduct[] = [
     stockCount: 24,
   },
   {
+    id: "card-kente-top",
     name: sampleProducts.kenteTop.name,
     businessName: sampleStore.name,
     imageSrc: sampleProducts.kenteTop.imageSrc,
@@ -310,6 +314,7 @@ const productCardExamples: MarketplaceProduct[] = [
     stockCount: 3,
   },
   {
+    id: "card-kente-tunic",
     name: sampleProducts.kenteTunic.name,
     businessName: sampleStore.name,
     imageSrc: sampleProducts.kenteTunic.imageSrc,
@@ -317,6 +322,7 @@ const productCardExamples: MarketplaceProduct[] = [
     stockCount: 0,
   },
   {
+    id: "card-market-basket",
     name: "Handwoven Bolga Market Basket with Leather Handles",
     businessName: "Bolga Weavers",
     price: 185,
@@ -1887,11 +1893,43 @@ export default function ComponentPreviewPage() {
       >
         <ul role="list" className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           {productCardExamples.map((product) => (
-            <li key={product.name}>
+            <li key={product.id}>
               <ProductCard product={product} href="#product-card" />
             </li>
           ))}
         </ul>
+      </PreviewSection>
+
+      <PreviewSection
+        id="product-grid"
+        title="Product grid"
+        description="2 columns on phones, 3 from 768px, 4 from 1024px and 5 from 1280px, with 16px gaps; cards in a row are the same height. Sample products from lib/sample-marketplace.ts (R5); 6 have no licensed photo yet (R10)."
+      >
+        <h3 className="mt-6 text-sm font-semibold text-foreground">Full width</h3>
+        <ProductGrid products={sampleMarketplaceProducts} className="mt-3" />
+
+        <h3 className="mt-10 text-sm font-semibold text-foreground">
+          Beside the 256px filter sidebar (from 1024px)
+        </h3>
+        <div className="mt-3 lg:flex lg:gap-8">
+          {/* Stand-in for the filter sidebar (4.20), so the grid has the width it will really have. */}
+          <div
+            aria-hidden="true"
+            className="hidden w-64 shrink-0 items-center justify-center rounded-xl border border-dashed border-input text-sm text-muted-foreground lg:flex"
+          >
+            Filter sidebar (4.20)
+          </div>
+          <ProductGrid
+            products={sampleMarketplaceProducts}
+            label="Products beside the sidebar"
+            className="min-w-0 flex-1"
+          />
+        </div>
+
+        <h3 className="mt-10 text-sm font-semibold text-foreground">No products</h3>
+        <div className="mt-3 rounded-xl border border-border bg-surface">
+          <ProductGrid products={[]} emptyHeadingLevel={3} />
+        </div>
       </PreviewSection>
     </PageContainer>
     </main>

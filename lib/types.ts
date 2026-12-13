@@ -147,9 +147,12 @@ export type SuggestionSource = {
   businesses: BusinessSuggestion[];
 };
 
-// A product in the marketplace (4.15). Used by ProductCard.tsx, the product
-// grid (4.16) and the preview page.
+// A product in the marketplace (4.15). Used by ProductCard.tsx,
+// ProductGrid.tsx, lib/sample-marketplace.ts and the preview page.
 export type MarketplaceProduct = {
+  /** Unique, e.g. "amas-fashion-ankara-dress". Two shops can sell products
+      with the same name, so the grid tells cards apart by this (PG5). */
+  id: string;
   /** e.g. "Ankara Dress". */
   name: string;
   /** The shop selling it, e.g. "Ama's Fashion". */
@@ -162,4 +165,6 @@ export type MarketplaceProduct = {
   originalPrice?: number;
   /** How many are in stock. Leave out when the seller doesn't track stock. */
   stockCount?: number;
+  /** The product's page. When given, its card opens it (PG5). */
+  href?: string;
 };
