@@ -111,3 +111,38 @@ export type SocialLink = {
   /** The account's full address. Only real, official accounts belong here. */
   href: string;
 };
+
+// Search suggestions (4.3). Used by lib/search-suggestions.ts,
+// SearchSuggestions.tsx and MarketplaceSearch.tsx.
+// `kind` tells the two apart, so code can check which one it has.
+
+/** A product suggested under the marketplace search. */
+export type ProductSuggestion = {
+  kind: "product";
+  /** e.g. "Ankara Dress". */
+  name: string;
+  /** e.g. "Fashion". Shown on the row's grey detail line. */
+  category: string;
+};
+
+/** A business suggested under the marketplace search. */
+export type BusinessSuggestion = {
+  kind: "business";
+  /** e.g. "Ama's Kitchen". */
+  name: string;
+  /** e.g. "Food & Drinks". */
+  category: string;
+  /** e.g. "Kumasi". The detail line shows "Food & Drinks, Kumasi". */
+  town: string;
+  /** The business's store page, for when choosing it opens the page (4.27). */
+  href: string;
+};
+
+/** Either kind of suggestion: what onSuggestionSelect receives. */
+export type SearchSuggestion = ProductSuggestion | BusinessSuggestion;
+
+/** Products and businesses together: what can be suggested, and what matched. */
+export type SuggestionSource = {
+  products: ProductSuggestion[];
+  businesses: BusinessSuggestion[];
+};

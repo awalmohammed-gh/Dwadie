@@ -67,6 +67,7 @@ import { MarketplaceSearchPreview } from "./MarketplaceSearchPreview";
 import { MobileMenuButtonPreview } from "./MobileMenuButtonPreview";
 import { MobileNavPanelPreview } from "./MobileNavPanelPreview";
 import { ModalPreview } from "./ModalPreview";
+import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
 import { sampleBusinesses } from "@/lib/businesses";
 import { sampleCategories } from "@/lib/categories";
 import { sampleFaqs } from "@/lib/faqs";
@@ -1492,6 +1493,14 @@ export default function ComponentPreviewPage() {
         description="48px grey field with 12px corners, a 20px search icon and a clear button while there is text. Fills the space it is given. Press Enter to search."
       >
         <MarketplaceSearchPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="search-suggestions"
+        title="Search suggestions"
+        description="White panel under the search field, 12px corners, products and businesses in two groups of 48px rows. Arrow keys move the highlight, Enter chooses, Esc closes. Sample data."
+      >
+        <SearchSuggestionsPreview />
       </PreviewSection>
     </PageContainer>
     </main>
