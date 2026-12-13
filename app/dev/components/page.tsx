@@ -63,6 +63,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
 import { DropdownPreview } from "./DropdownPreview";
+import { MarketplaceSearchPreview } from "./MarketplaceSearchPreview";
 import { MobileMenuButtonPreview } from "./MobileMenuButtonPreview";
 import { MobileNavPanelPreview } from "./MobileNavPanelPreview";
 import { ModalPreview } from "./ModalPreview";
@@ -1483,6 +1484,14 @@ export default function ComponentPreviewPage() {
           <LocationSelector />
           <LocationSelector defaultLocation="Cape Coast" />
         </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="marketplace-search"
+        title="Marketplace search"
+        description="48px grey field with 12px corners, a 20px search icon and a clear button while there is text. Fills the space it is given. Press Enter to search."
+      >
+        <MarketplaceSearchPreview />
       </PreviewSection>
     </PageContainer>
     </main>

@@ -142,7 +142,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | # | Component | Status | Files | Roadmap brief |
 |---|---|---|---|---|
 | 4.1 | LocationSelector | Approved by project owner | `components/marketplace/LocationSelector.tsx`, `lib/locations.ts`, `app/dev/components/page.tsx` | 20px location icon, 12px supporting label, 14px selected location, chevron and white selection panel |
-| 4.2 | MarketplaceSearch | Not started |  | 48px height, muted background, 12px radius, 20px search icon, clear button and responsive width |
+| 4.2 | MarketplaceSearch | Approved by project owner | `components/marketplace/MarketplaceSearch.tsx`, `app/dev/components/MarketplaceSearchPreview.tsx`, `app/dev/components/page.tsx` | 48px height, muted background, 12px radius, 20px search icon, clear button and responsive width |
 | 4.3 | SearchSuggestions | Not started |  | White dropdown, 12px radius, grouped product and business suggestions, 48px rows |
 | 4.4 | CartIcon | Not started |  | 24px shopping bag icon, 44px touch target and 18px count indicator |
 | 4.5 | CustomerAccountButton | Not started |  | 40px avatar or user icon with account menu behaviour |
@@ -795,6 +795,14 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | LCS6: The locations are in `lib/locations.ts`: "All of Ghana" (the default), Accra, Kumasi, Tamale, Takoradi, Cape Coast, Ho, Koforidua and Sunyani. Real cities only | Approved |
 | 2026-12-13 | LCS7: Client Component that remembers the chosen location, with optional `defaultLocation` and `onLocationChange` props; for now the choice filters nothing | Approved |
 | 2026-12-13 | LCS8: No approved component changes; the Dropdown is not reused because its trigger is a fixed Button or IconButton | Approved |
+| 2026-12-13 | MS1: MarketplaceSearch is a 48px field with 12px corners, a muted background and no border at rest, 16px dark text (which also stops iPhones zooming in) and the placeholder "Search products or businesses" in grey (4.93:1 on the muted background) | Approved |
+| 2026-12-13 | MS2: Hover shows the form fields' grey border; keyboard focus turns the field white with a dark green border and the global green outline on that border, as the approved Input does | Approved |
+| 2026-12-13 | MS3: A 20px grey search icon sits 16px from the left. The field fills the space it is given; the header (4.6) sets its width at each screen size. A placeholder or text too long for the field ends with an ellipsis instead of being cut mid-word | Approved |
+| 2026-12-13 | MS4: A form with role="search", so screen readers can jump to it. The field is named "Search products or businesses", the same words as the placeholder; icons are hidden from screen readers | Approved |
+| 2026-12-13 | MS5: No separate Search button: Enter and the phone keyboard's search key (enterKeyHint) run the search, which keeps the header compact on phones | Approved |
+| 2026-12-13 | MS6: The clear button is the approved 44px IconButton with a 20px X, named "Clear search", shown only while there is text; it empties the field and puts focus back in it. The X that Chrome and Safari add to search fields is hidden. Browser autofill is off, because 4.3 shows its own suggestions | Approved |
+| 2026-12-13 | MS7: Client Component with optional defaultQuery, onSearch (called on Enter with the text trimmed, never for an empty search) and onQueryChange (every change, for 4.3). No results page or navigation yet; that choice waits for 4.27 | Approved |
+| 2026-12-13 | MS8: The approved Input is not reused, because it is a white field with a visible label above it. No approved component changes. A small preview file shows the last search on the preview page | Approved |
 
 ## Open items
 
