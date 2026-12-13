@@ -226,6 +226,39 @@ A new vendor sets up their store in four steps at `/onboarding`: Business, Conta
 | 6.18 | OnboardingLayout | Approved by project owner | `components/onboarding/OnboardingLayout.tsx`, `app/onboarding/page.tsx`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Centered 680px content panel on cream background |
 | 6.19 | OnboardingState | Approved by project owner | `components/onboarding/useOnboardingState.ts`, `components/onboarding/OnboardingFlow.tsx`, `components/onboarding/BusinessDetailsStep.tsx`, `components/onboarding/ContactStep.tsx`, `components/onboarding/BrandingStep.tsx`, `lib/onboarding.ts`, `lib/mock-onboarding.ts`, `app/dev/components/page.tsx`, `app/dev/components/OnboardingPreviews.tsx` | Manage the approved steps and temporary form values independently |
 
+## Phase 7: Vendor dashboard
+
+The vendor's dashboard at `/dashboard`: a 248px sidebar (a drawer below 1024px), a 68px header and the Overview page with four key figures, a storefront performance chart, quick actions, recent activity and the subscription. Each numbered item is a separate task. Every figure, date and activity is invented sample data (DA1), and the other dashboard pages don't exist yet (DA2). The components live in `components/dashboard/`, the data in `lib/dashboard.ts`, and they are shown on `/dev/components` under "Phase 7: Vendor dashboard". The brief spells the brand "Dwade"; it is written Dwadie (LG1). Phase 7 work happens on the `phase-7-vendor-dashboard` branch; the project owner merges it.
+
+| # | Component | Status | Files | Roadmap brief |
+|---|---|---|---|---|
+| 7.1 | SidebarBrand | Approved by project owner | `components/dashboard/SidebarBrand.tsx`, `app/dev/components/page.tsx` | 120px wordmark, 24px surrounding spacing |
+| 7.2 | BusinessWorkspace | Approved by project owner | `components/dashboard/BusinessWorkspace.tsx`, `app/dev/components/page.tsx` | 40px business avatar, 14px name, 12px category |
+| 7.3 | SidebarNavigationItem | Approved by project owner | `components/dashboard/SidebarNavigationItem.tsx`, `app/dev/components/page.tsx` | 44px height, 20px icon, 14px label, 8px radius, green selected state |
+| 7.4 | SidebarNavigationGroup | Approved by project owner | `components/dashboard/SidebarNavigationGroup.tsx`, `components/dashboard/SidebarContent.tsx`, `lib/dashboard.ts`, `app/dev/components/page.tsx` | Vertical items, 4px spacing, optional group label |
+| 7.5 | SidebarFooter | Approved by project owner | `components/dashboard/SidebarFooter.tsx`, `app/dev/components/page.tsx` | Help, account and logout actions separated by a neutral border |
+| 7.6 | DesktopSidebar | Approved by project owner | `components/dashboard/DesktopSidebar.tsx`, `components/dashboard/SidebarContent.tsx`, `app/dev/components/page.tsx` | Fixed 248px width, white background, right border |
+| 7.7 | MobileSidebarDrawer | Approved by project owner | `components/dashboard/MobileSidebarDrawer.tsx`, `app/dev/components/page.tsx` | White 280px drawer, dark overlay, close control |
+| 7.8 | DashboardPageTitle | Approved by project owner | `components/dashboard/DashboardPageTitle.tsx`, `app/dev/components/page.tsx` | 24 to 28px heading, optional 13px description |
+| 7.9 | ViewStorefrontButton | Approved by project owner | `components/dashboard/ViewStorefrontButton.tsx`, `app/dev/components/page.tsx` | 40px outlined button with external-link icon |
+| 7.10 | NotificationButton | Approved by project owner | `components/dashboard/NotificationButton.tsx`, `app/dev/components/page.tsx` | 44px touch area, 22px bell, unread indicator |
+| 7.11 | ProfileDropdown | Approved by project owner | `components/dashboard/ProfileDropdown.tsx`, `app/dev/components/page.tsx` | 36px avatar, white menu with account actions |
+| 7.12 | DashboardHeader | Approved by project owner | `components/dashboard/DashboardHeader.tsx`, `app/dev/components/page.tsx` | White 68px header with aligned approved controls |
+| 7.13 | DashboardLayout | Approved by project owner | `components/dashboard/DashboardLayout.tsx`, `app/dashboard/page.tsx`, `app/dev/components/page.tsx` | 248px sidebar, responsive header, scrollable cream content area |
+| 7.14 | MetricIcon | Approved by project owner | `components/dashboard/MetricIcon.tsx`, `app/dev/components/page.tsx` | 40px soft-green container, 20px outline icon |
+| 7.15 | StatisticsCard | Approved by project owner | `components/dashboard/StatisticsCard.tsx`, `lib/dashboard.ts`, `app/dev/components/page.tsx` | White, 12px radius, 20px padding, 13px label, 30px metric |
+| 7.16 | StatisticsGrid | Approved by project owner | `components/dashboard/StatisticsGrid.tsx`, `app/dev/components/page.tsx` | 4 desktop columns, 2 tablet, 1 or 2 mobile |
+| 7.17 | DateRangeSelector | Approved by project owner | `components/dashboard/DateRangeSelector.tsx`, `app/dev/components/DashboardPreviews.tsx`, `app/dev/components/page.tsx` | 40px control with the selected period |
+| 7.18 | ChartLegend | Approved by project owner | `components/dashboard/ChartLegend.tsx`, `app/dev/components/page.tsx` | Small colour marker, 12px series label, accessible contrast |
+| 7.19 | PerformanceChart | Approved by project owner | `components/dashboard/PerformanceChart.tsx`, `components/dashboard/PerformancePlot.tsx`, `components/dashboard/PerformanceTable.tsx`, `lib/dashboard.ts`, `app/dev/components/page.tsx` | About 280px tall, green data line, subtle gridlines, meaningful labels |
+| 7.20 | QuickActionItem | Approved by project owner | `components/dashboard/QuickActionItem.tsx`, `app/dev/components/page.tsx` | 44px icon container, short label, navigation arrow |
+| 7.21 | QuickActionsPanel | Approved by project owner | `components/dashboard/QuickActionsPanel.tsx`, `app/dev/components/page.tsx` | White card of quick-action items |
+| 7.22 | UsageProgressBar | Approved by project owner | `components/dashboard/UsageProgressBar.tsx`, `app/dev/components/page.tsx` | 8px track, green fill, warning state, visible usage numbers |
+| 7.23 | SubscriptionStatusCard | Approved by project owner | `components/dashboard/SubscriptionStatusCard.tsx`, `app/dev/components/page.tsx` | Plan name, badge, expiration info, progress bar |
+| 7.24 | ActivityItem | Approved by project owner | `components/dashboard/ActivityItem.tsx`, `app/dev/components/page.tsx` | 32px icon, description, 12px timestamp |
+| 7.25 | RecentActivityPanel | Approved by project owner | `components/dashboard/RecentActivityPanel.tsx`, `app/dev/components/page.tsx` | White card of activity rows |
+| 7.26 | DashboardOverviewAssembly | Approved by project owner | `components/dashboard/DashboardOverview.tsx`, `app/dashboard/page.tsx`, `app/dev/components/page.tsx` | Assemble existing dashboard components only |
+
 ## Later components (not yet scheduled)
 
 None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1–3.7.
@@ -1176,9 +1209,58 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | OS7: OnboardingFlow is a Client Component. Creating the store is pretend: it waits 1.5 seconds and succeeds | Approved |
 | 2026-12-13 | OS8: The onboarding boxes are white, not the soft-filled look of the sign in pages (RD3): the approved Select and Textarea have no filled option, and mixing the two would look uneven | Approved |
 | 2026-12-13 | OS9: /onboarding isn't linked from the sign up pages yet. When accounts are real, confirming the email should lead here | Approved |
+| 2026-12-13 | DA1: Every figure, date and activity on the dashboard is invented sample data in lib/dashboard.ts, each fact once. The views on the cards add up the 30-day chart, so they agree. The chart says "Sample data for illustration." under itself | Approved |
+| 2026-12-13 | DA2: Only /dashboard exists. The other sidebar pages, the quick actions, Help and Account show "page not found" until they are built. Log out goes to /sign-in until real accounts exist | Approved |
+| 2026-12-13 | DA3: The sample data ends on a fixed day (13 December 2026) and the activity times are fixed text, so the page can be built ahead of time and every visitor sees the same | Approved |
+| 2026-12-13 | SN1: Sidebar pages in the wireframe's order, in two groups: Overview, Products, Categories, Storefront, Analytics; then Subscription and Settings under a small "Account" heading. One lucide icon per page | Approved |
+| 2026-12-13 | SN2: SidebarBrand is the approved Logo at its fixed md size (about 120px) with 24px around it. It links to the homepage, like everywhere else | Approved |
+| 2026-12-13 | SN3: The current page is soft green (#E5EFE9) with dark green bold text and icon (10:1), and is marked aria-current="page". Other links are grey and darken on a grey hover | Approved |
+| 2026-12-13 | SN4: A group's heading is seen only; screen readers hear the same words once, as the list's name | Approved |
+| 2026-12-13 | SN5: The footer's Help, Account and Log out are links drawn like the other sidebar links, under a 1px grey line, pushed to the bottom | Approved |
+| 2026-12-13 | SN6: SidebarContent (logo, business, pages, footer) is drawn by both the desktop sidebar and the mobile drawer, so they always match. Only one is ever visible | Approved |
+| 2026-12-13 | SN7: The desktop sidebar is fixed to the left from 1024px, 248px wide, white with a grey right line, and scrolls on its own if the window is short | Approved |
+| 2026-12-13 | WS1: The business sits in a pale grey box with 12px padding, lined up with the links below. Long names end with dots | Approved |
+| 2026-12-13 | WS2: The business picture is the approved Avatar at 40px (md), showing initials until a logo exists, hidden from screen readers because the name is printed beside it | Approved |
+| 2026-12-13 | MD1: The drawer is the browser's own dialog opened with showModal(), the same way as the approved Modal (top layer, inert page, Esc, focus in and back). The approved MobileMenuButton opens it and the approved IconButton closes it | Approved |
+| 2026-12-13 | MD2: The drawer is 280px wide from the left, but always leaves at least 48px of overlay showing on narrow phones. It slides in over 200ms; the reduced-motion safety net makes it instant | Approved |
+| 2026-12-13 | MD3: The drawer closes on the close button, Esc, a tap on the overlay, and when a link inside is chosen | Approved |
+| 2026-12-13 | DH1: Page titles are 24px on phones and 28px from 640px, with an optional 13px grey line | Approved |
+| 2026-12-13 | DH2: View storefront has its own styles: the approved ButtonLink is 48px tall and the brief asks for 40px. It copies the outline button's colours | Approved |
+| 2026-12-13 | DH3: View storefront opens the public store in a new tab (with a hidden "opens in a new tab" note). Below 640px only its icon shows, so the header fits. The address uses the placeholder dwadie.co domain (R9) | Approved |
+| 2026-12-13 | DH4: The bell is its own 44px button, because the approved IconButton always draws icons at 20px and the brief asks for 22px. The notifications list isn't part of this phase, so pressing it does nothing yet | Approved |
+| 2026-12-13 | DH5: Unread notifications show an 8px red dot with a white ring; the number is in the button's name ("Notifications, 3 unread") | Approved |
+| 2026-12-13 | DH6: ProfileDropdown is the approved Avatar inside the approved Dropdown, like the marketplace account button. Every row is a link, so it needs no "use client" | Approved |
+| 2026-12-13 | DH7: The profile menu: Account settings, Subscription, Help, a line, then Log out | Approved |
+| 2026-12-13 | DH8: The profile picture is 40px, not the brief's 36px: Avatar's approved sizes are 32px and 40px, and 40px fills Dropdown's 44px round button as in the marketplace. Changing it means adding a size to the approved Avatar | Approved |
+| 2026-12-13 | DH9: The header is 68px, white with a grey bottom line, and stays at the top while the page scrolls. Below 1024px it shows the menu button and the logo on the left | Approved |
+| 2026-12-13 | DL1: Each dashboard page wraps itself in DashboardLayout and names itself (currentPage), so the sidebar knows which link to highlight. This avoids reading the address in the browser, and the whole page can be built ahead of time | Approved |
+| 2026-12-13 | DL2: The content area is the cream background, with 16px, 24px and 32px side spacing on phones, tablets and laptops | Approved |
+| 2026-12-13 | DL3: The content scrolls with the window under the sticky header, and stops growing at 1280px wide | Approved |
+| 2026-12-13 | SM1: Four key figures from the wireframe: Products 48, Product views 5,810, Store views 2,340, WhatsApp clicks 186, each with an icon and a short grey note ("Last 30 days") | Approved |
+| 2026-12-13 | SM2: MetricIcon is a 40px soft-green square with 8px corners and a 20px dark green icon, hidden from screen readers | Approved |
+| 2026-12-13 | SM3: The figures are a description list: each label is a dt and its figure a dd, so screen readers hear them as pairs | Approved |
+| 2026-12-13 | SM4: Statistics cards are white with 12px corners, a 1px grey edge and 20px padding; 13px label and 30px figure with equal-width digits | Approved |
+| 2026-12-13 | SM5: The figures are 4 columns from 1024px, 2 on phones and tablets, and 1 below 352px | Approved |
+| 2026-12-13 | CH1: The date range is the browser's own select, 40px tall, styled like the approved Select, with a label for screen readers only. It changes the chart only; it sits in the chart card's top row | Approved |
+| 2026-12-13 | CH2: The legend text stays in the dark text colour; only a small bar beside it wears the line's colour | Approved |
+| 2026-12-13 | CH3: The chart shows two lines, Store views (green #008A17) and Product views (blue #257DE0), on one scale. The brand green #113F36 failed the palette check (too dark next to text and grid). Both colours pass the dataviz palette validator on white, including the colour-blind check. WhatsApp clicks are left off: they are about 30 times smaller and would sit flat on the bottom | Approved |
+| 2026-12-13 | CH4: Hovering shows a crosshair, dots and a tooltip with both figures. The tooltip is only a convenience: View as table shows every figure, and the chart has a spoken description | Approved |
+| 2026-12-13 | CH5: The chart is 280px tall and measures its own width, so text is never stretched. Dates are spaced at least 72px apart and thinned out on narrow screens | Approved |
+| 2026-12-13 | CH6: 2px lines with round ends, 1px solid grid lines in the border colour, 8px hover dots with a 2px white ring | Approved |
+| 2026-12-13 | CH7: The table view is the same 280px tall and scrolls inside, with a sticky header row; the View as table / View as chart switch is a 44px text button | Approved |
+| 2026-12-13 | QA1: Four quick actions: Add a product, Create a category, Edit your storefront, Share your store link | Approved |
+| 2026-12-13 | QA2: Each quick action is one link: a 44px soft-green icon tile, the label and a grey arrow, grey on hover | Approved |
+| 2026-12-13 | US1: The subscription card shows the Growth plan from the pricing section (up to 100 products), an Active badge, the renewal date and 48 of 100 products used | Approved |
+| 2026-12-13 | US2: The usage bar is green below 80% of the limit. From 80% it turns amber and adds "You are close to your plan's limit." with a warning icon, so the warning isn't colour alone | Approved |
+| 2026-12-13 | US3: The usage bar is a meter for screen readers ("Products, 48 of 100 products"); the numbers above it are seen only | Approved |
+| 2026-12-13 | RA1: Five sample activities: a WhatsApp question, a product added, a visits milestone, a category created, a price changed. One icon per kind | Approved |
+| 2026-12-13 | RA2: Activity rows have a 32px grey round icon, the sentence and a 12px time in a time element, with thin lines between rows | Approved |
+| 2026-12-13 | DO1: The Overview (DashboardOverview) only places approved parts: the title, the figures, then the chart beside quick actions and recent activity beside the subscription (two thirds and one third from 1024px, one column below) | Approved |
 
 ## Open items
 
+- Dashboard: the other dashboard pages (Products, Categories, Storefront, Analytics, Subscription, Settings), Help and the notifications list are not built yet (DA2, DH4). The dashboard is not behind a sign in yet.
+- Dashboard profile picture is 40px, not the brief's 36px, unless a 36px size is added to the approved Avatar (DH8).
 - Next.js telemetry is still on. The project owner can turn it off with `npx next telemetry disable`.
 - Phase 1 (tasks 1.1–1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 tasks 2.0–2.8 are merged into `master` (commit `e440a4e`), and tasks 2.9–2.18 in the commit after it. Phase 2 work happened on the `phase-2-reusable-components` branch. Phase 3 (tasks 3.1–3.33) is merged into `master` from the `phase-3-landing-page` branch.
 - Search description: waiting for the wording from the project owner (M2).

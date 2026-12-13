@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import {
   Copy,
   Ellipsis,
+  Eye,
   House,
   Inbox,
   Menu,
   MessageCircle,
+  Package,
+  Plus,
   Search,
   SearchX,
   ShoppingBag,
@@ -18,6 +21,30 @@ import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
 import { AuthFormContainer } from "@/components/auth/AuthFormContainer";
 import { AuthHeading } from "@/components/auth/AuthHeading";
 import { AuthModeSwitch } from "@/components/auth/AuthModeSwitch";
+import { ActivityItem } from "@/components/dashboard/ActivityItem";
+import { BusinessWorkspace } from "@/components/dashboard/BusinessWorkspace";
+import { ChartLegend } from "@/components/dashboard/ChartLegend";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { DashboardPageTitle } from "@/components/dashboard/DashboardPageTitle";
+import { MetricIcon } from "@/components/dashboard/MetricIcon";
+import { MobileSidebarDrawer } from "@/components/dashboard/MobileSidebarDrawer";
+import { NotificationButton } from "@/components/dashboard/NotificationButton";
+import { PerformanceChart } from "@/components/dashboard/PerformanceChart";
+import { ProfileDropdown } from "@/components/dashboard/ProfileDropdown";
+import { QuickActionItem } from "@/components/dashboard/QuickActionItem";
+import { QuickActionsPanel } from "@/components/dashboard/QuickActionsPanel";
+import { RecentActivityPanel } from "@/components/dashboard/RecentActivityPanel";
+import { SidebarBrand } from "@/components/dashboard/SidebarBrand";
+import { SidebarContent } from "@/components/dashboard/SidebarContent";
+import { SidebarFooter } from "@/components/dashboard/SidebarFooter";
+import { SidebarNavigationGroup } from "@/components/dashboard/SidebarNavigationGroup";
+import { SidebarNavigationItem } from "@/components/dashboard/SidebarNavigationItem";
+import { StatisticsCard } from "@/components/dashboard/StatisticsCard";
+import { StatisticsGrid } from "@/components/dashboard/StatisticsGrid";
+import { SubscriptionStatusCard } from "@/components/dashboard/SubscriptionStatusCard";
+import { UsageProgressBar } from "@/components/dashboard/UsageProgressBar";
+import { ViewStorefrontButton } from "@/components/dashboard/ViewStorefrontButton";
+import { performanceSeries, sampleBusiness } from "@/lib/dashboard";
 import { CompletionPanel } from "@/components/onboarding/CompletionPanel";
 import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
 import { OnboardingHeader } from "@/components/onboarding/OnboardingHeader";
@@ -120,6 +147,7 @@ import {
   TextFieldsPreview,
   WhatsAppPreview,
 } from "./OnboardingPreviews";
+import { DateRangeSelectorPreview } from "./DashboardPreviews";
 import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
 import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
 import { SortingControlPreview } from "./SortingControlPreview";
@@ -433,6 +461,14 @@ const authPreviewPages = [
 // bottom, like the real page. (The fields at most 420px plus that padding
 // use max-w-117.)
 const authPreviewBackdrop = "mt-6 rounded-xl bg-surface px-6 py-8";
+
+// The dashboard sidebar's white box (Phase 7), 248px wide as on the real
+// page, for the sidebar part previews.
+const sidebarPreview =
+  "mt-6 w-62 max-w-full overflow-hidden rounded-xl border border-border bg-surface";
+
+// The dashboard's cream content area (Phase 7), for the card previews.
+const dashboardAreaPreview = "mt-6 rounded-xl bg-background p-4 sm:p-6";
 
 // The onboarding's step names (Phase 6), for the step progress previews.
 const onboardingStepLabels = ["Business", "Contact", "Branding", "Review"];
@@ -2512,6 +2548,331 @@ export default function ComponentPreviewPage() {
       >
         <ButtonLink href="/onboarding" variant="outline" className="mt-6">
           Open the store setup
+        </ButtonLink>
+      </PreviewSection>
+      {/* ── Phase 7: Vendor dashboard ───────────────────────── */}
+      <p className="mt-16 border-t-2 border-primary pt-6 text-2xl font-bold text-foreground">
+        Phase 7: Vendor dashboard
+      </p>
+
+      <PreviewSection
+        id="sidebar-brand"
+        title="Sidebar brand"
+        description="The green wordmark at about 120px wide, with 24px of space around it. It links to the homepage."
+      >
+        <div className={sidebarPreview}>
+          <SidebarBrand />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="business-workspace"
+        title="Business workspace"
+        description="The business's 40px picture (initials until a logo is added), its 14px name and 12px category, in a pale box. A long name ends with dots."
+      >
+        <div className={sidebarPreview}>
+          <div className="space-y-3 py-4">
+            <BusinessWorkspace name={sampleBusiness.name} category={sampleBusiness.category} />
+            <BusinessWorkspace
+              name="Auntie Efua's Kitchen and Catering Services"
+              category="Food & Drinks"
+            />
+          </div>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="sidebar-navigation-item"
+        title="Sidebar navigation item"
+        description="44px tall, a 20px icon and a 14px label, 8px corners. The current page is soft green with dark green bold text; the others are grey and turn darker on hover."
+      >
+        <div className={sidebarPreview}>
+          <ul className="flex flex-col gap-1 p-4">
+            <li>
+              <SidebarNavigationItem label="Overview" href="/dashboard" icon={<House />} selected />
+            </li>
+            <li>
+              <SidebarNavigationItem label="Products" href="/dashboard/products" icon={<Package />} />
+            </li>
+          </ul>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="sidebar-navigation-group"
+        title="Sidebar navigation group"
+        description="Links stacked 4px apart, with an optional small grey heading. Shown without and with a heading."
+      >
+        <div className={sidebarPreview}>
+          <div className="flex flex-col gap-6 p-4">
+            <SidebarNavigationGroup>
+              <li>
+                <SidebarNavigationItem label="Overview" href="/dashboard" icon={<House />} selected />
+              </li>
+              <li>
+                <SidebarNavigationItem label="Products" href="/dashboard/products" icon={<Package />} />
+              </li>
+            </SidebarNavigationGroup>
+            <SidebarNavigationGroup label="Store">
+              <li>
+                <SidebarNavigationItem label="Storefront" href="/dashboard/storefront" icon={<Store />} />
+              </li>
+            </SidebarNavigationGroup>
+          </div>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="sidebar-footer"
+        title="Sidebar footer"
+        description="Help, Account and Log out under a thin grey line. Log out goes to the sign-in page until real accounts exist."
+      >
+        <div className={sidebarPreview}>
+          <SidebarFooter />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="desktop-sidebar"
+        title="Desktop sidebar"
+        description="248px wide, white, with a grey line on its right, fixed to the left of the screen from 1024px. Shown here as a box; open the dashboard to see it in place."
+      >
+        <div className={sidebarPreview}>
+          <SidebarContent currentPage="overview" />
+        </div>
+        <ButtonLink href="/dashboard" variant="outline" className="mt-4">
+          Open the dashboard
+        </ButtonLink>
+      </PreviewSection>
+
+      <PreviewSection
+        id="mobile-sidebar-drawer"
+        title="Mobile sidebar drawer"
+        description="Below 1024px the menu button opens the sidebar as a 280px white drawer from the left, over a dark overlay, with a close button. Narrow the window to below 1024px to see the button here."
+      >
+        <div className="mt-6">
+          <MobileSidebarDrawer>
+            <SidebarContent currentPage="overview" />
+          </MobileSidebarDrawer>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="dashboard-page-title"
+        title="Dashboard page title"
+        description="24px heading on phones and 28px from 640px, with an optional 13px grey line under it."
+      >
+        <div className={dashboardAreaPreview}>
+          <div className="space-y-6">
+            <DashboardPageTitle
+              title="Overview"
+              description="Here's how your business is performing."
+            />
+            <DashboardPageTitle title="Products" />
+          </div>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="view-storefront-button"
+        title="View storefront button"
+        description="40px outlined link with an external-link icon that opens the store in a new tab. Below 640px only the icon shows."
+      >
+        <div className="mt-6">
+          <ViewStorefrontButton href={sampleBusiness.storeUrl} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="notification-button"
+        title="Notification button"
+        description="44px touch area with a 22px bell. A red dot shows when something is unread, and the number is in the button's name. Shown with and without unread notifications."
+      >
+        <div className="mt-6 flex gap-4">
+          <NotificationButton unreadCount={3} />
+          <NotificationButton unreadCount={0} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="profile-dropdown"
+        title="Profile dropdown"
+        description="The vendor's picture in a round 44px button. It opens a white menu: Account settings, Subscription, Help, then Log out."
+      >
+        <div className="mt-6">
+          <ProfileDropdown name={sampleBusiness.ownerName} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="dashboard-header"
+        title="Dashboard header"
+        description="White, 68px, with View storefront, the bell and the profile picture on the right. Below 1024px the menu button and the logo show on the left."
+      >
+        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+          <DashboardHeader
+            mobileNavigation={
+              <MobileSidebarDrawer>
+                <SidebarContent currentPage="overview" />
+              </MobileSidebarDrawer>
+            }
+            storeUrl={sampleBusiness.storeUrl}
+            ownerName={sampleBusiness.ownerName}
+            unreadNotifications={sampleBusiness.unreadNotifications}
+          />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="dashboard-layout"
+        title="Dashboard layout"
+        description="The 248px sidebar, the header and the cream content area. It fills the whole screen, so it is shown on its own page."
+      >
+        <ButtonLink href="/dashboard" variant="outline" className="mt-6">
+          Open the dashboard
+        </ButtonLink>
+      </PreviewSection>
+
+      <PreviewSection
+        id="metric-icon"
+        title="Metric icon"
+        description="40px soft-green square with a 20px dark green outline icon."
+      >
+        <div className="mt-6 flex gap-4">
+          <MetricIcon icon={<Package />} />
+          <MetricIcon icon={<Eye />} />
+          <MetricIcon icon={<MessageCircle />} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="statistics-card"
+        title="Statistics card"
+        description="White, 12px corners, 20px padding: the icon, a 13px label, a 30px figure and an optional 12px note."
+      >
+        <div className={dashboardAreaPreview}>
+          <dl className="grid max-w-md grid-cols-1 gap-4 min-[22rem]:grid-cols-2">
+            <StatisticsCard label="Product views" value={5810} icon={<Eye />} note="Last 30 days" />
+            <StatisticsCard label="Products" value={48} icon={<Package />} />
+          </dl>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="statistics-grid"
+        title="Statistics grid"
+        description="Four columns from 1024px, two on phones and tablets, one below 352px."
+      >
+        <div className={dashboardAreaPreview}>
+          <StatisticsGrid />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="date-range-selector"
+        title="Date range selector"
+        description="40px control showing the chosen period: last 7, 30 or 90 days."
+      >
+        <DateRangeSelectorPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="chart-legend"
+        title="Chart legend"
+        description="A small coloured marker beside each 12px name. The names stay in the dark text colour."
+      >
+        <div className="mt-6">
+          <ChartLegend series={performanceSeries} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="performance-chart"
+        title="Performance chart"
+        description="About 280px tall: a green and a blue 2px line, faint grid lines, dates and numbers. Hover for the exact figures, change the period, or switch to the table."
+      >
+        <div className={dashboardAreaPreview}>
+          <PerformanceChart />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="quick-action-item"
+        title="Quick action item"
+        description="A 44px soft-green icon tile, a short label and an arrow. The whole row is one link."
+      >
+        <div className="mt-6 max-w-sm">
+          <QuickActionItem label="Add a product" href="/dashboard/products/new" icon={<Plus />} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="quick-actions-panel"
+        title="Quick actions panel"
+        description="A white card of the four most common shortcuts."
+      >
+        <div className={dashboardAreaPreview}>
+          <div className="max-w-sm">
+            <QuickActionsPanel />
+          </div>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="usage-progress-bar"
+        title="Usage progress bar"
+        description="An 8px bar with the numbers above it. Green below 80% of the limit; amber with a written warning from 80%."
+      >
+        <div className="mt-6 max-w-sm space-y-6">
+          <UsageProgressBar label="Products" used={48} limit={100} unit="products" />
+          <UsageProgressBar label="Products" used={86} limit={100} unit="products" />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="subscription-status-card"
+        title="Subscription status card"
+        description="The plan's name and an Active badge, the renewal date, the product allowance and a link to manage the plan."
+      >
+        <div className={dashboardAreaPreview}>
+          <div className="max-w-sm">
+            <SubscriptionStatusCard />
+          </div>
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="activity-item"
+        title="Activity item"
+        description="A 32px round icon, what happened, and a 12px time."
+      >
+        <div className="mt-6 max-w-md">
+          <ActivityItem
+            icon={<MessageCircle />}
+            description="A customer asked about Ankara Dress on WhatsApp"
+            time="2026-12-13T10:20:00Z"
+            timeLabel="2 hours ago"
+          />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="recent-activity-panel"
+        title="Recent activity panel"
+        description="A white card of the latest activity, newest first, with a thin line between rows."
+      >
+        <div className={dashboardAreaPreview}>
+          <RecentActivityPanel />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="dashboard-overview"
+        title="Dashboard overview"
+        description="The Overview page: the title, the four figures, the chart beside the quick actions, and the recent activity beside the subscription. It needs the whole screen, so it is shown on its own page."
+      >
+        <ButtonLink href="/dashboard" variant="outline" className="mt-6">
+          Open the dashboard overview
         </ButtonLink>
       </PreviewSection>
     </PageContainer>

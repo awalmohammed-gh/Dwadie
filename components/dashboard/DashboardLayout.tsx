@@ -1,0 +1,68 @@
+import type { ReactNode } from "react";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { DesktopSidebar } from "@/components/dashboard/DesktopSidebar";
+import { MobileSidebarDrawer } from "@/components/dashboard/MobileSidebarDrawer";
+import { SidebarContent } from "@/components/dashboard/SidebarContent";
+import { sampleBusiness, type DashboardPageKey } from "@/lib/dashboard";
+
+// The frame around every dashboard page (7.13): the sidebar, the header and
+// a cream area for the page's own content.
+// Server Component: no state.
+//
+// Each dashboard page wraps itself in this and says which page it is, so the
+// sidebar can highlight it (DL1). That's simpler than reading the address in
+// the browser, and lets the whole frame be built ahead of time.
+//
+//   below 1024px → no sidebar; the header's menu button opens it as a drawer
+//   1024px+      → the 248px sidebar on the left, the header and content beside it
+
+type DashboardLayoutProps = {
+  /** The page being shown. Its sidebar link is highlighted. */
+  currentPage: DashboardPageKey;
+  /** The page's content. */
+  children: ReactNode;
+};
+
+// ── Styles ───────────────────────────────────────────────────
+
+// The whole screen, cream (DL2).
+const pageBackground = "min-h-dvh bg-background";
+
+// Everything right of the sidebar. From 1024px, 248px of left padding
+// leaves room for the fixed sidebar (DesktopSidebar is w-62, 248px).
+const mainColumn = "flex min-h-dvh flex-col lg:pl-62";
+
+// The content area: 16px from the edges on phones, 24px on tablets and 32px
+// on laptops. It scrolls with the window, under the sticky header (DL3).
+const contentArea = "flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8";
+
+// Wide screens: the content stops growing at 1280px, so lines and cards
+// don't stretch too far.
+const contentWidth = "mx-auto w-full max-w-7xl";
+
+export function DashboardLayout({ currentPage, children }: DashboardLayoutProps) {
+  const mobileNavigation = (
+    <MobileSidebarDrawer>
+      <SidebarContent currentPage={currentPage} />
+    </MobileSidebarDrawer>
+  );
+
+  return (
+    <div className={pageBackground}>
+      <DesktopSidebar currentPage={currentPage} />
+
+      <div className={mainColumn}>
+        <DashboardHeader
+          mobileNavigation={mobileNavigation}
+          storeUrl={sampleBusiness.storeUrl}
+          ownerName={sampleBusiness.ownerName}
+          unreadNotifications={sampleBusiness.unreadNotifications}
+        />
+
+        <main className={contentArea}>
+          <div className={contentWidth}>{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}
