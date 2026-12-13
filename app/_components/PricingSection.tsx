@@ -4,10 +4,13 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { samplePricingPlans } from "@/lib/pricing";
 import type { ButtonLinkVariant, PricingPlan } from "@/lib/types";
 
-// Landing page section 5 (3.41): "Transparent Pricing". Three plan cards,
-// stacked on phones and side by side from 768px; the recommended plan is
-// pale green with a dark green outline and a "Recommended" pill.
-// Server Component.
+// Landing page section 5 (3.41): "Transparent Pricing", with one sentence
+// under it (3.52). Three plan cards, stacked on phones and side by side from
+// 768px; the recommended plan has a dark green outline and a "Recommended"
+// pill. Server Component.
+//
+// Placeholder copy (PRF1, R9): "No transaction fees on any plan" repeats the
+// hero's "zero transaction fees" and stays until the project owner confirms it.
 //
 // MOCK PRICING: the plans come from samplePricingPlans in lib/pricing.ts
 // (R5, PFT2). They are invented examples, not Dwadie's real prices; the
@@ -23,14 +26,20 @@ const sectionStyles = "scroll-mt-20 pt-14 sm:pt-18";
 const headerStyles = "text-center";
 const headingStyles =
   "font-heading text-2xl font-extrabold tracking-[-0.02em] text-foreground sm:text-[1.85rem]";
+// The sentence under the heading, grey, like the other sections (3.52, PRF1).
+const subheadingStyles = "mt-1.5 text-balance text-sm text-muted-foreground sm:text-base";
 
 // The cards: stacked, then three columns from 768px. The cards in a row
 // stretch to the same height.
 const cardsGridStyles = "mt-8 grid grid-cols-1 gap-6 md:grid-cols-3";
 
-// Every card: a column, 16px corners, 24px padding (28px from 640px).
-// relative lets the pill sit on its top edge.
-const cardBaseStyles = "relative flex flex-col rounded-2xl p-6 sm:p-7";
+// Every card: a column, 16px corners. relative lets the pill sit on its top
+// edge. Padding:
+//   phones          → 24px
+//   640px to 767px  → 28px (one card per row, plenty of room)
+//   768px to 1023px → 20px (three narrow cards, so the text gets more room, PRF4)
+//   from 1024px     → 28px
+const cardBaseStyles = "relative flex flex-col rounded-2xl p-6 sm:p-7 md:p-5 lg:p-7";
 // The recommended card: 2px dark green outline, white, a bit more shadow.
 // White, not pale green, since pale green is now the page itself (3.48,
 // PBG3); the outline, the pill and the solid button still single it out.
@@ -50,11 +59,14 @@ const priceRowStyles = "mt-2 flex flex-wrap items-baseline gap-1.5";
 const priceStyles = "font-heading text-3xl font-extrabold leading-none text-foreground";
 // Grey on the white cards: 5.57:1.
 const periodStyles = "text-sm text-muted-foreground";
-const descriptionStyles = "mt-1 text-xs text-muted-foreground";
+// text-balance: when the description or a feature has to wrap (in the narrow
+// cards at tablet width), the lines come out even and no single word is left
+// alone (PRF4).
+const descriptionStyles = "mt-1 text-balance text-xs text-muted-foreground";
 
 // The features: a green tick beside each. flex-1 takes the spare height, so
 // the buttons line up at the bottom of every card.
-const featureListStyles = "mt-5 flex-1 space-y-2.5 text-sm text-foreground/90";
+const featureListStyles = "mt-5 flex-1 space-y-2.5 text-balance text-sm text-foreground/90";
 const featureItemStyles = "flex items-start gap-2.5";
 const tickStyles = "mt-0.5 size-4 shrink-0 text-primary";
 
@@ -119,6 +131,9 @@ export function PricingSection() {
           <h2 id="pricing-heading" className={headingStyles}>
             Transparent Pricing
           </h2>
+          <p className={subheadingStyles}>
+            Start free and upgrade as your store grows. No transaction fees on any plan.
+          </p>
         </div>
 
         <div className={cardsGridStyles}>

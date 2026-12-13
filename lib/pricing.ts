@@ -12,7 +12,10 @@ export const samplePricingPlans: PricingPlan[] = [
     name: "Starter",
     description: "For trying Dwadie with a few products.",
     price: "GH₵0",
-    period: "/ month",
+    // "forever", not "/ month": a free plan priced per month sounds like it
+    // might start charging. Matches the final banner's "Free forever
+    // starter plan" (3.52, PRF2).
+    period: "forever",
     features: [
       "Up to 10 products",
       "Your own store link",
@@ -26,9 +29,11 @@ export const samplePricingPlans: PricingPlan[] = [
     description: "For businesses selling every week.",
     price: "GH₵49",
     period: "/ month",
+    // "Everything in…" first, so the plan reads as building on the one
+    // before (PRF3).
     features: [
-      "Up to 100 products",
       "Everything in Starter",
+      "Up to 100 products",
       "Featured in category listings",
       "Store visit insights",
     ],
@@ -42,8 +47,8 @@ export const samplePricingPlans: PricingPlan[] = [
     price: "GH₵129",
     period: "/ month",
     features: [
-      "Unlimited products",
       "Everything in Growth",
+      "Unlimited products",
       "Verified business badge",
       "Priority support",
     ],
