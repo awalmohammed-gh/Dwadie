@@ -62,12 +62,17 @@ const panelBox =
 //   inset-auto mx-0 → undo the browser's centring
 //   my-1            → 4px gap from the button
 //   position-area   → below the button, starting at its left edge
-//   flip-block      → open above when there isn't room below
+//   fallbacks, tried in turn when the panel doesn't fit (4.6, MH6):
+//     flip-block             → open above when there isn't room below
+//     flip-inline            → line up with the button's right edge when
+//                              there isn't room to the right (the header puts
+//                              the button at the right edge on phones)
+//     flip-block flip-inline → both
 const panelPlacement =
   "supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:mx-0 " +
   "supports-[anchor-name:--a]:my-1 " +
   "supports-[anchor-name:--a]:[position-area:block-end_span-inline-end] " +
-  "supports-[anchor-name:--a]:[position-try-fallbacks:flip-block]";
+  "supports-[anchor-name:--a]:[position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]";
 
 // 100ms fade in and out, like the Dropdown. The reduced-motion safety net in
 // globals.css makes it instant.

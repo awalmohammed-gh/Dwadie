@@ -46,6 +46,7 @@ import { MobileNavbar } from "@/components/layout/MobileNavbar";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { CartIcon } from "@/components/marketplace/CartIcon";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
+import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -75,6 +76,7 @@ import { sampleCategories } from "@/lib/categories";
 import { sampleFaqs } from "@/lib/faqs";
 import { legalLinks } from "@/lib/footer";
 import { samplePricingPlans } from "@/lib/pricing";
+import { sampleSuggestionSource } from "@/lib/search-suggestions";
 import type {
   AvatarSize,
   BadgeVariant,
@@ -1526,6 +1528,34 @@ export default function ComponentPreviewPage() {
         description="44px round button with a 40px avatar: a person icon when signed out, initials or a photo when signed in. Opens the account menu, lined up with its right edge. Placeholder addresses."
       >
         <CustomerAccountButtonPreview />
+      </PreviewSection>
+
+      <PreviewSection
+        id="marketplace-header"
+        title="Marketplace header"
+        description="White header combining the logo, location, search with suggestions, cart and account. One 76px row from 768px; two rows below that. Resize the window to see both. Not sticky yet."
+      >
+        {/* No overflow-hidden on these boxes: the suggestions panel has to
+            show below the header. The grey strip stands in for the page. */}
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          Signed out, empty cart
+        </h3>
+        <div className="mt-3 rounded-xl border border-border">
+          <MarketplaceHeader />
+          <div className="h-16 rounded-b-xl bg-background" />
+        </div>
+
+        <h3 className="mt-6 text-sm font-semibold text-foreground">
+          Signed in, 3 items, suggestions on (try “o”)
+        </h3>
+        <div className="mt-3 rounded-xl border border-border">
+          <MarketplaceHeader
+            cartCount={3}
+            customer={{ name: "Ama Mensah" }}
+            suggestionSource={sampleSuggestionSource}
+          />
+          <div className="h-96 rounded-b-xl bg-background" />
+        </div>
       </PreviewSection>
     </PageContainer>
     </main>
