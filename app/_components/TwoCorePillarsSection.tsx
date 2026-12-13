@@ -1,32 +1,35 @@
+import type { ReactNode } from "react";
+import { Check } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { sampleStore } from "@/lib/sample-store";
 import { PillarDashboardMockup } from "./PillarDashboardMockup";
 import { PillarStorefrontMockup } from "./PillarStorefrontMockup";
 
-// Landing page section 2 (3.38): "Two Core Pillars of Dwadie". Two cards side
-// by side from 1024px: the storefront (a phone drawing and a feature list) and
-// the seller dashboard (a browser-window drawing). A row of three highlights
-// sits underneath. Server Component. The drawings live in
+// Landing page section 2 (3.38, redesigned in 3.49): "Two Core Pillars of
+// Dwadie". Two cards, the storefront and the seller dashboard, stacked and
+// then side by side from 1280px. Both cards have the same layout (PLR2):
+// title, one line of description, three points with green ticks, and the
+// drawing along the bottom edge. Server Component. The drawings live in
 // PillarStorefrontMockup.tsx and PillarDashboardMockup.tsx.
 //
-// Placeholder copy (PLT5, R9): "Easy Add to Cart", "Instant checkout" and the
-// three highlights describe features that aren't built yet. They stay until
-// the project owner confirms them (see R9 in DEVELOPMENT_PROGRESS.md).
+// Placeholder copy (PLT5, PLR5, R9): every point below describes a feature
+// that isn't built yet. They stay until the project owner confirms them (see
+// R9 in DEVELOPMENT_PROGRESS.md).
 
-// The storefront's feature list, in order.
-const storefrontFeatures = [
-  "Branded mobile storefront with banner",
+// The storefront card's text (PLR3, PLR4).
+const storefrontDescription = "A shop of your own that customers open from one link.";
+const storefrontPoints = [
+  "Brand your store with your logo & colors",
   `Custom link ${sampleStore.link}`,
-  "Product catalog",
-  "Easy Add to Cart",
-  "Instant checkout",
+  "Easy Add to Cart and instant checkout",
 ];
 
-// The row of highlights under the two cards.
-const bottomHighlights = [
-  "Brand your store with your logo & colors",
+// The dashboard card's text (PLR3, PLR4).
+const dashboardDescription = "Everything you need to run your store, in one place.";
+const dashboardPoints = [
   "Manage products & inventory instantly from your phone or PC",
   "Receive automated order summaries on WhatsApp",
+  "Track store views and WhatsApp clicks",
 ];
 
 // ── Styles ───────────────────────────────────────────────────
@@ -42,42 +45,69 @@ const headingStyles =
   "font-heading text-2xl font-extrabold tracking-[-0.02em] text-foreground sm:text-[1.85rem]";
 const subheadingStyles = "mt-1.5 text-sm text-muted-foreground sm:text-base";
 
-// The two cards: stacked, then side by side from 1024px.
-const cardsGridStyles = "mt-9 grid grid-cols-1 gap-6 lg:grid-cols-2";
+// The two cards: stacked, then side by side from 1280px (PLR1), where each
+// card is about 596px wide. Below that the side by side cards were too
+// narrow at 1024px: the title broke and the drawing's labels wrapped.
+// Side by side, the cards stretch to the same height.
+const cardsGridStyles = "mt-9 grid grid-cols-1 gap-6 xl:grid-cols-2";
 
-// Pillar 1's card: white panel with no bottom padding, so the phone sits on
-// the card's bottom edge. White, not cream, so it stands out from the mint
-// page (3.48, PBG3).
-const storefrontCardStyles =
-  "overflow-hidden rounded-2xl border border-border bg-surface px-6 pt-6 pb-0";
-// Phone above the text on phones; side by side from 640px, bottoms lined up.
-const storefrontLayoutStyles =
-  "flex h-full flex-col items-center gap-6 sm:flex-row sm:items-end";
-// The phone's width; shrink-0 stops the text squeezing it.
-const phoneLayout = "w-[196px] shrink-0";
-const storefrontTextStyles = "w-full pb-6 sm:pb-7";
+// One card: white, thin border, 16px corners. A column, so the drawing can
+// be pushed to the bottom edge. 24px padding on the top and sides, 32px from
+// 640px; none at the bottom, where the drawing is cut off.
+const cardStyles =
+  "flex flex-col overflow-hidden rounded-2xl border border-border bg-surface " +
+  "px-6 pt-6 sm:px-8 sm:pt-8";
 
-// Pillar 2's card: the same panel, with the window pushed to the bottom edge.
-const dashboardCardStyles =
-  "flex flex-col justify-end overflow-hidden rounded-2xl border border-border " +
-  "bg-surface px-4 pt-5 pb-0 sm:px-5";
+// The card's text: title, one line of description in grey (5.57:1 on white).
+const cardTitleStyles = "font-heading text-lg font-bold text-foreground";
+const cardDescriptionStyles = "mt-1 text-sm text-muted-foreground";
 
-// Both pillar titles (PLT1: pillar 2's is visible too, with space before
-// the window).
-const pillarTitleStyles = "font-heading text-lg font-bold text-foreground";
-const dashboardTitleStyles = `${pillarTitleStyles} mb-4`;
+// The points: 14px, a green tick beside each, like the Pricing cards (PLR6).
+const pointListStyles = "mt-4 space-y-2.5 text-sm text-foreground/85";
+const pointItemStyles = "flex items-start gap-2.5";
+const tickStyles = "mt-0.5 size-4 shrink-0 text-primary";
 
-// The feature list: small dark dots beside each line.
-const featureListStyles = "mt-3 space-y-2 text-[13.5px] leading-snug text-foreground/85";
-const featureItemStyles = "flex items-start gap-2";
-const featureDotStyles = "mt-1.5 size-1.5 shrink-0 rounded-full bg-foreground/70";
+// The drawing's area: mt-auto pushes it to the bottom edge, so both drawings
+// sit on the bottom when the cards are side by side; 28px above it.
+const drawingAreaStyles = "mt-auto pt-7";
+// The phone drawing is centred and 196px wide; the dashboard drawing uses
+// the full width.
+const phoneAreaStyles = "flex justify-center";
+const phoneWidth = "w-[196px]";
 
-// The highlights row: centred, wraps on narrow screens.
-const highlightsStyles =
-  "mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 " +
-  "text-xs font-medium text-foreground/85 sm:text-[13px]";
-const highlightItemStyles = "flex items-center gap-2";
-const highlightDotStyles = "size-1 rounded-full bg-foreground/70";
+// ── Helper (used only in this file) ──────────────────────────
+
+type PillarCardProps = {
+  /** The card's title, starting with its number, e.g. "1. Your Beautiful Storefront". */
+  title: string;
+  description: string;
+  points: string[];
+  /** The drawing, shown along the card's bottom edge. */
+  drawing: ReactNode;
+};
+
+// One pillar card. Both cards use it, so their layout always matches (PLR2).
+function PillarCard({ title, description, points, drawing }: PillarCardProps) {
+  return (
+    <div className={cardStyles}>
+      <h3 className={cardTitleStyles}>{title}</h3>
+      <p className={cardDescriptionStyles}>{description}</p>
+
+      {/* role="list" keeps the list a list for Safari's screen reader,
+          which drops it when the bullets are removed. */}
+      <ul role="list" className={pointListStyles}>
+        {points.map((point) => (
+          <li key={point} className={pointItemStyles}>
+            <Check aria-hidden="true" className={tickStyles} />
+            <span>{point}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className={drawingAreaStyles}>{drawing}</div>
+    </div>
+  );
+}
 
 export function TwoCorePillarsSection() {
   return (
@@ -93,40 +123,24 @@ export function TwoCorePillarsSection() {
         </div>
 
         <div className={cardsGridStyles}>
-          {/* Pillar 1: the storefront */}
-          <div className={storefrontCardStyles}>
-            <div className={storefrontLayoutStyles}>
-              <PillarStorefrontMockup className={phoneLayout} />
-
-              <div className={storefrontTextStyles}>
-                <h3 className={pillarTitleStyles}>1. Your Beautiful Storefront</h3>
-                <ul className={featureListStyles}>
-                  {storefrontFeatures.map((feature) => (
-                    <li key={feature} className={featureItemStyles}>
-                      <span aria-hidden="true" className={featureDotStyles} />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+          <PillarCard
+            title="1. Your Beautiful Storefront"
+            description={storefrontDescription}
+            points={storefrontPoints}
+            drawing={
+              <div className={phoneAreaStyles}>
+                <PillarStorefrontMockup className={phoneWidth} />
               </div>
-            </div>
-          </div>
+            }
+          />
 
-          {/* Pillar 2: the seller dashboard */}
-          <div className={dashboardCardStyles}>
-            <h3 className={dashboardTitleStyles}>2. Your All-in-One Seller Dashboard</h3>
-            <PillarDashboardMockup />
-          </div>
+          <PillarCard
+            title="2. Your All-in-One Seller Dashboard"
+            description={dashboardDescription}
+            points={dashboardPoints}
+            drawing={<PillarDashboardMockup />}
+          />
         </div>
-
-        <ul className={highlightsStyles}>
-          {bottomHighlights.map((highlight) => (
-            <li key={highlight} className={highlightItemStyles}>
-              <span aria-hidden="true" className={highlightDotStyles} />
-              <span>{highlight}</span>
-            </li>
-          ))}
-        </ul>
       </PageContainer>
     </section>
   );

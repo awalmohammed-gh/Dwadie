@@ -153,6 +153,9 @@ const statusPillStyles =
   "rounded-full bg-success-soft px-1.5 py-0.5 text-[7.5px] font-semibold text-success-strong";
 
 // Chart: a small caption and the drawing, 130 × 62 units, stretched to the card.
+// Hidden below 640px (3.49, PLR7): on phones it is too small to read and
+// makes the card much taller, so phones see the figures and catalog only.
+const chartCardStyles = `${cardStyles} hidden sm:block`;
 const chartCaptionStyles = "text-[7.5px] text-muted-foreground";
 const chartStyles = "mt-1.5 h-13 w-full overflow-visible";
 
@@ -271,7 +274,7 @@ export function PillarDashboardMockup() {
               </div>
             </div>
 
-            <div className={cardStyles}>
+            <div className={chartCardStyles}>
               <p className={cardTitleStyles}>Store performance</p>
               <p className={chartCaptionStyles}>
                 Weekly views ({sampleStoreStats.storeViewsChange})
