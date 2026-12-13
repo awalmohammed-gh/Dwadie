@@ -50,6 +50,7 @@ import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { MarketplaceHeader } from "@/components/marketplace/MarketplaceHeader";
 import { PromotionalBanner } from "@/components/marketplace/PromotionalBanner";
 import { ProductImage } from "@/components/marketplace/ProductImage";
+import { ProductPrice } from "@/components/marketplace/ProductPrice";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -237,6 +238,34 @@ const noDiscountExamples: DiscountBadgeExample[] = [
     label: "No original price: no badge",
     alt: "Clay Pot",
     currentPrice: 120,
+  },
+];
+
+// Placeholder content (preview only): ProductPrice examples (PP6). The current
+// prices come from the sample store where they exist; the original prices are
+// the same sample numbers as the DiscountBadge examples.
+const productPriceExamples: {
+  /** What the example shows. */
+  label: string;
+  currentPrice: number;
+  originalPrice?: number;
+}[] = [
+  { label: "No discount", currentPrice: sampleProducts.ankaraDress.price },
+  {
+    label: "Discounted (the 20% off badge)",
+    currentPrice: sampleProducts.ankaraDress.price,
+    originalPrice: 310,
+  },
+  {
+    label: "Rounded down (the 9% off badge)",
+    currentPrice: sampleProducts.kenteTop.price,
+    originalPrice: 175,
+  },
+  { label: "Pesewas", currentPrice: 19.6, originalPrice: 24.5 },
+  {
+    label: "Original GH₵300, under 1%: no crossed-out price",
+    currentPrice: 298,
+    originalPrice: 300,
   },
 ];
 
@@ -1721,6 +1750,46 @@ export default function ComponentPreviewPage() {
             </li>
           ))}
         </ul>
+      </PreviewSection>
+
+      <PreviewSection
+        id="product-price"
+        title="Product price"
+        description="Current price, 16px semibold on phones and 18px from 768px. The original price shows crossed out only when the discount badge would show, and screen readers hear it as was. Original prices are sample numbers for this preview only."
+      >
+        <ul
+          role="list"
+          className="mt-6 max-w-md divide-y divide-border rounded-xl border border-border bg-surface px-6"
+        >
+          {productPriceExamples.map((example) => (
+            <li key={example.label} className="py-4">
+              <p className="text-sm text-muted-foreground">{example.label}</p>
+              <ProductPrice
+                currentPrice={example.currentPrice}
+                originalPrice={example.originalPrice}
+                className="mt-1"
+              />
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="mt-8 text-sm font-semibold text-foreground">
+          On a 156px box, the narrowest phone card
+        </h3>
+        <div className="mt-3 flex flex-wrap gap-4">
+          <div className="w-39 rounded-xl border border-border bg-surface p-3">
+            <p className="text-sm text-muted-foreground">One line on phones (16px)</p>
+            <ProductPrice
+              currentPrice={sampleProducts.ankaraDress.price}
+              originalPrice={310}
+              className="mt-1"
+            />
+          </div>
+          <div className="w-39 rounded-xl border border-border bg-surface p-3">
+            <p className="text-sm text-muted-foreground">Drops to the next line</p>
+            <ProductPrice currentPrice={2450.5} originalPrice={2999.99} className="mt-1" />
+          </div>
+        </div>
       </PreviewSection>
     </PageContainer>
     </main>

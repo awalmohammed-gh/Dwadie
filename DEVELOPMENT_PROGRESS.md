@@ -152,7 +152,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.9 | PromotionalBanner | Approved by project owner | `components/marketplace/PromotionalBanner.tsx`, `app/dev/components/page.tsx` | 240px desktop height, 180px mobile height, green surface, realistic imagery and short promotional copy |
 | 4.10 | ProductImage | Approved by project owner | `components/marketplace/ProductImage.tsx`, `app/dev/components/page.tsx` | Square image ratio, optimised loading, image fallback and consistent cropping |
 | 4.11 | DiscountBadge | Approved by project owner | `components/marketplace/DiscountBadge.tsx`, `app/dev/components/page.tsx` | Compact pill, top-left image position, readable discount text and no fabricated discounts |
-| 4.12 | ProductPrice | Not started |  | 16 to 18px semibold current price, muted crossed-out original price when applicable |
+| 4.12 | ProductPrice | Approved by project owner | `components/marketplace/ProductPrice.tsx`, `app/dev/components/page.tsx` | 16 to 18px semibold current price, muted crossed-out original price when applicable |
 | 4.13 | ProductAvailability | Not started |  | Compact 12px label using semantic availability colours |
 | 4.14 | AddToCartButton | Not started |  | 36 to 44px button, shopping bag or plus icon, green background and disabled state |
 | 4.15 | ProductCard | Not started |  | White card, 12px radius, subtle border, combines approved image, pricing and availability components |
@@ -859,6 +859,12 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | DB4: The badge positions itself 8px in from the top left of the photo (absolute top-2 left-2) and goes in ProductImage's children slot (PI8). A className replaces that position if a later layout needs another | Approved |
 | 2026-12-13 | DB5: Server Component, no state. Props: originalPrice (optional), currentPrice and className. discountPercentage is exported, so the price (4.12) and card (4.15) can use the same sum | Approved |
 | 2026-12-13 | DB6: The preview shows three badges (20% off, 9% off rounded down from 9.7%, and one on the No photo stand-in) and four cases that show nothing. Current prices come from the sample store; the original prices are sample numbers written only in the preview, not added to the sample store | Approved |
+| 2026-12-13 | PP1: The current price is semibold near black (#17221e, 16.36:1 on white), 16px on phones and 18px from 768px. The original price is 14px regular muted green grey (#5b6c63, 5.57:1 on white), crossed out, 8px after it on the same baseline; on a very narrow card it drops to the next line instead of squeezing | Approved |
+| 2026-12-13 | PP2: The original price shows by exactly the same rule as the DiscountBadge: ProductPrice calls the badge's discountPercentage and shows it at 1% or more, so the badge and the crossed-out price can never disagree. DiscountBadge is unchanged | Approved |
+| 2026-12-13 | PP3: Prices use the approved formatCedis ("GH₵248", "GH₵24.50"), the same as the homepage. Near black rather than dark green, because green is used for buttons and selected states and could make the price look tappable | Approved |
+| 2026-12-13 | PP4: Server Component, no state, one paragraph. Props: currentPrice, originalPrice (optional) and className. A current price that is not a real number, or is negative, shows nothing rather than "GH₵NaN"; zero shows "GH₵0" | Approved |
+| 2026-12-13 | PP5: A line through text is not read out, so a hidden ", was " makes screen readers hear "GH₵248, was GH₵310" instead of two prices with no way to tell which is current | Approved |
+| 2026-12-13 | PP6: The preview shows no discount, discounted, rounded down, pesewas and under 1% on a white surface, and two 156px boxes, the narrowest phone card: one where both prices fit on one line and one where the original drops to the next line. The original prices are the same preview-only sample numbers as 4.11 | Approved |
 
 ## Open items
 
