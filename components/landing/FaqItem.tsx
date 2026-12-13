@@ -39,7 +39,7 @@ const questionStyles =
   "text-base font-semibold text-foreground";
 
 //   size-5 shrink-0              → 20px, never squeezed by a long question
-//   text-muted-foreground        → #64756C
+//   text-muted-foreground        → #5B6C63
 //   transition-transform duration-200 → turns over 200ms
 //   group-open:rotate-180        → points up while the answer is showing
 //   motion-reduce:transition-none → turns instantly if reduced motion is on
@@ -52,7 +52,7 @@ const chevronStyles =
 //   pr-9             → stays clear of the chevron column (20px + 16px gap)
 //   text-[0.9375rem] → 15px (Tailwind has no 15px size)
 //   leading-relaxed  → 1.625 line height
-//   text-muted-foreground → #64756C (4.88 : 1 on white)
+//   text-muted-foreground → #5B6C63 (5.57 : 1 on white)
 const answerStyles =
   "pb-5 pr-9 text-[0.9375rem] leading-relaxed text-muted-foreground";
 

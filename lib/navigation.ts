@@ -1,12 +1,7 @@
 // Site navigation data and helpers (NLT2).
 // Kept here once, so the desktop row (3.2) and the mobile menu (3.6) always match.
 
-// Only this file names the type (PROJECT_STRUCTURE.md rule 7). If a second file
-// ever needs it, move it to lib/types.ts.
-type NavLink = {
-  label: string;
-  href: string;
-};
+import type { NavLink } from "@/lib/types";
 
 /** The four main links, in display order (NL1). Used by the desktop row (3.2)
     and, later, the mobile menu (3.6).
@@ -35,6 +30,19 @@ export const exploreBusinessesLink: NavLink = {
   label: "Explore businesses",
   href: "/businesses",
 };
+
+/** The homepage navbar's links (3.36, R2): each one jumps to a section of the
+    homepage. "/#…" (NBT3) is the same form as the footer's "/#how-it-works".
+    Each "#…" is the id on that section's <section> element, in
+    app/_components/. If a section's id changes, change its link here too.
+    They are never highlighted as the current page: isCurrentSection() below
+    only matches whole pages, and these are places on one page. */
+export const landingSectionLinks: NavLink[] = [
+  { label: "Features", href: "/#features" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "FAQ", href: "/#faq" },
+];
 
 /** True when `pathname` is the link's own page or a page inside it (NL3).
     "/businesses" and "/businesses/hood-hub" match "/businesses"; "/businesses-guide" doesn't. */

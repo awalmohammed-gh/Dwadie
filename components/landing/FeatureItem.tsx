@@ -42,7 +42,7 @@ const titleStyles = "text-base font-semibold text-foreground";
 
 //   mt-1                   → 4px under the heading
 //   text-sm leading-relaxed → 14px with a 1.625 line height, easy to read
-//   text-muted-foreground  → #64756C (4.88 : 1 on white)
+//   text-muted-foreground  → #5B6C63 (5.57 : 1 on white)
 const descriptionStyles = "mt-1 text-sm leading-relaxed text-muted-foreground";
 
 export function FeatureItem({

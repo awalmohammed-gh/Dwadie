@@ -32,7 +32,10 @@
   --color-background: #f7f8f2;
   --color-surface: #ffffff;
   --color-foreground: #17221e;
-  --color-muted-foreground: #64756c;
+  /* Grey text (3.45): darker than the first #64756c, so it passes AA on every
+     colour of the homepage gradient: 5.57:1 on white, 5.22:1 on the page
+     background, 4.74:1 on primary-soft. */
+  --color-muted-foreground: #5b6c63;
   --color-muted: #eef2ed;
   --color-border: #e2e8e3;
   /* Form field edge: at least 3:1 against white and the page background (decision IN1). */
@@ -56,15 +59,72 @@
 
   /* Third-party brand */
   --color-whatsapp: #25d366;
+  /* The sent-message bubble in the drawn WhatsApp chat on the homepage (3.34, CGT3). */
+  --color-whatsapp-bubble: #daf7c9;
+  /* The Facebook share icon on the homepage (3.34). */
+  --color-facebook: #1877f2;
 
   /* Radius */
   --radius-control: 0.625rem;
+
+  /* Shadows for the drawn product pictures on the homepage (3.34, CGT2).
+     Each creates a class: shadow-mockup and shadow-phone.
+     color-mix() takes the existing colour tokens and makes them see-through,
+     so no new colour values are added.
+       mockup → the drawn browser windows: large, soft, tinted green (16%)
+       phone  → the drawn phones and the floating order card: smaller, darker (22%) */
+  --shadow-mockup: 0 20px 50px -15px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  --shadow-phone: 0 16px 36px -12px color-mix(in srgb, var(--color-foreground) 22%, transparent);
+}
+
+/*
+ * Instagram's gradient, for the Instagram share icon on the homepage (3.34).
+ * A gradient can't be a colour token, so it's a utility class here instead,
+ * next to the other colours. Use it as the class bg-instagram.
+ */
+@utility bg-instagram {
+  background-image: radial-gradient(
+    circle at 30% 107%,
+    #fdf497 0%,
+    #fdf497 5%,
+    #fd5949 45%,
+    #d6249f 60%,
+    #285aeb 90%
+  );
+}
+
+/*
+ * The homepage background (3.45): "Morning mint". A soft top to bottom wash
+ * using three brand colours only, no new ones:
+ *   0%   page background (cream), mostly behind the hero and pillars band
+ *   30%  surface (white)
+ *   60%  primary-soft (pale green), around the share strip and Pricing
+ *   100% page background (cream) again, before the footer
+ * Grey text passes AA on all of them (see --color-muted-foreground).
+ * Used once, on the homepage wrapper in app/page.tsx, as the class
+ * bg-morning-mint.
+ */
+@utility bg-morning-mint {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-background) 0%,
+    var(--color-surface) 30%,
+    var(--color-primary-soft) 60%,
+    var(--color-background) 100%
+  );
 }
 
 /* Default page styles. Inside the base layer, so utility classes can override them. */
 @layer base {
   :root {
     color-scheme: light;
+    /* Jump links (such as the homepage navbar's #pricing) glide to their
+       section instead of jumping (R2). Two things keep this in check:
+         - the reduced-motion block below turns it off for people who ask
+           their system for less motion;
+         - data-scroll-behavior="smooth" on <html> (app/layout.tsx) makes
+           Next.js turn it off while it changes pages (3.34). */
+    scroll-behavior: smooth;
   }
 
   body {

@@ -18,9 +18,9 @@ type HeroDescriptionProps = {
 //
 //   leading-[1.65]         → line height 1.65 at both sizes; set explicitly,
 //                            because text-base and text-lg bring their own
-//   text-muted-foreground  → #64756C. 4.57 : 1 on the hero's #F7F8F2, which
-//                            passes AA (4.5 : 1) but only just. Don't use this
-//                            colour on a darker background than #F7F8F2.
+//   text-muted-foreground  → #5B6C63 (3.45). 5.22 : 1 on the hero's #F7F8F2,
+//                            and 4.74 : 1 on the pale green #E5EFE9; both
+//                            pass AA (4.5 : 1).
 //   max-w-125              → at most 500px wide (HD4)
 //   text-pretty            → avoids a single word alone on the last line, in
 //                            browsers that support it; others wrap normally (HD4)

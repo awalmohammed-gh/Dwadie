@@ -48,7 +48,7 @@ const badgePosition = "absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2
 //   text-foreground                     → #17221E
 const nameStyles = "font-heading text-xl font-semibold text-foreground";
 
-//   mt-1 text-sm text-muted-foreground → 4px below, 14px, #64756C
+//   mt-1 text-sm text-muted-foreground → 4px below, 14px, #5B6C63
 const descriptionStyles = "mt-1 text-sm text-muted-foreground";
 
 //   mt-6 flex flex-wrap items-baseline gap-x-1.5
@@ -62,7 +62,7 @@ const priceRowStyles = "mt-6 flex flex-wrap items-baseline gap-x-1.5";
 const priceStyles =
   "font-heading text-[2.5rem] font-bold leading-none text-foreground";
 
-// 14px #64756C billing period, e.g. "/ month".
+// 14px #5B6C63 billing period, e.g. "/ month".
 const periodStyles = "text-sm text-muted-foreground";
 
 //   mt-6 space-y-3 → 24px below the price, 12px between features

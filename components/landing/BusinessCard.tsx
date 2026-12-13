@@ -79,7 +79,7 @@ const nameStyles = "text-base font-semibold text-foreground wrap-break-word";
 
 //   text-[0.8125rem]       → 13px (Tailwind has no 13px size)
 //   leading-[1.125rem]     → 18px line height
-//   text-muted-foreground  → #64756C (4.88 : 1 on white)
+//   text-muted-foreground  → #5B6C63 (5.57 : 1 on white)
 const categoryStyles =
   "text-[0.8125rem] leading-[1.125rem] text-muted-foreground wrap-break-word";
 

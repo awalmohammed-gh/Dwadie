@@ -35,7 +35,7 @@ const itemStyles = "flex min-w-0 items-start";
 // 14px icon and a 20px line), so it stays beside the first line when a name wraps.
 const separatorStyles = "mx-1 mt-[5px] size-3.5 shrink-0 text-input";
 
-// Parent links: #64756C, #17221E and underlined on hover (BC2).
+// Parent links: #5B6C63, #17221E and underlined on hover (BC2).
 //   py-0.5          → 24px tall, the WCAG 2.2 AA minimum target size (BC5)
 //   rounded-sm      → soft corners on the focus outline
 //   wrap-break-word → a very long word wraps instead of running off the screen

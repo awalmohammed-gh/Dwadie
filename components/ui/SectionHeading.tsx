@@ -41,7 +41,7 @@ const titleStyles =
   "font-heading text-[1.75rem] leading-tight font-bold tracking-[-0.01em] " +
   "text-foreground wrap-break-word lg:text-[2.25rem]";
 
-// Description (SH2): #64756C, 8px below the heading,
+// Description (SH2): #5B6C63, 8px below the heading,
 // 14px (16px from 768px), lines at most 640px long.
 const descriptionStyles =
   "mt-2 max-w-160 text-sm text-muted-foreground wrap-break-word md:text-base";

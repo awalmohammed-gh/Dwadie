@@ -81,6 +81,14 @@ export type FaqEntry = {
   answer: string;
 };
 
+// Navigation link (3.2). Moved here from lib/navigation.ts in 3.36, when the
+// navbars got a `links` prop. Used by lib/navigation.ts, DesktopNavLinks.tsx,
+// MobileNavPanel.tsx, DesktopNavbar.tsx and MobileNavbar.tsx.
+export type NavLink = {
+  label: string;
+  href: string;
+};
+
 // Footer link (3.29). Used by lib/footer.ts, FooterLinkGroup.tsx and FooterCopyright.tsx.
 export type FooterLink = {
   label: string;

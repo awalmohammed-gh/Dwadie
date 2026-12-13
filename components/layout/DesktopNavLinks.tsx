@@ -7,8 +7,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isCurrentSection, mainNavLinks } from "@/lib/navigation";
+import type { NavLink } from "@/lib/types";
 
 type DesktopNavLinksProps = {
+  /** The links to show. Left out, it shows the main navigation (mainNavLinks).
+      The homepage passes its section links instead (3.36). */
+  links?: NavLink[];
   /** Normally left out: the component reads the address itself.
       Set it only to preview a highlighted link (e.g. "/businesses") on the dev page. */
   currentPath?: string;
@@ -26,7 +30,7 @@ const linkBase =
   "inline-flex h-10 items-center rounded-sm text-sm font-medium " +
   "transition-colors duration-150";
 
-// Normal link: #64756C, #113F36 on hover and press (NL2).
+// Normal link: #5B6C63, #113F36 on hover and press (NL2).
 const normalStyles = "text-muted-foreground hover:text-primary active:text-primary";
 
 // Current area: #113F36 with a 2px underline about 6px below the text (NL3).
@@ -34,7 +38,11 @@ const normalStyles = "text-muted-foreground hover:text-primary active:text-prima
 // The weight stays medium, so the row never shifts when the highlight moves.
 const currentStyles = "text-primary underline decoration-2 underline-offset-[6px]";
 
-export function DesktopNavLinks({ currentPath, className }: DesktopNavLinksProps) {
+export function DesktopNavLinks({
+  links = mainNavLinks,
+  currentPath,
+  className,
+}: DesktopNavLinksProps) {
   // Hooks must run on every render, so the address is always read,
   // then replaced by currentPath when the preview passes one.
   const addressPath = usePathname();
@@ -50,7 +58,7 @@ export function DesktopNavLinks({ currentPath, className }: DesktopNavLinksProps
       <ul className={listStyles}>
         {/* One list item per link. The href is unique and never changes,
             so it is the key React uses to tell the items apart (NLT4). */}
-        {mainNavLinks.map((link) => {
+        {links.map((link) => {
           const isCurrent = isCurrentSection(pathname, link.href);
 
           let stateStyles = normalStyles;

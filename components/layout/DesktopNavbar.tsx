@@ -2,11 +2,18 @@ import { AuthActions } from "@/components/layout/AuthActions";
 import { DesktopNavLinks } from "@/components/layout/DesktopNavLinks";
 import { Logo } from "@/components/layout/Logo";
 import { PageContainer } from "@/components/layout/PageContainer";
+import type { NavLink } from "@/lib/types";
 
 // Server Component (DNT1). It only combines approved parts: Logo (3.1),
 // DesktopNavLinks (3.2), AuthActions (3.3) and PageContainer.
 // DesktopNavLinks is a Client Component inside it, so only that row runs in the browser.
-// No props (DNT2): the bar always shows the same things.
+// One optional prop since 3.36: which links the middle shows.
+
+type DesktopNavbarProps = {
+  /** Passed on to DesktopNavLinks. Left out, the bar shows the main navigation.
+      The homepage passes its section links (3.36). */
+  links?: NavLink[];
+};
 
 // ── Styles (DNT4) ────────────────────────────────────────────
 
@@ -33,14 +40,14 @@ const logoPosition = "justify-self-start";
 // Pushes the buttons to the right edge.
 const actionsPosition = "justify-self-end";
 
-export function DesktopNavbar() {
+export function DesktopNavbar({ links }: DesktopNavbarProps) {
   // Code order = screen order = Tab order: logo, links, actions (DN5).
   return (
     <header className={headerStyles}>
       <PageContainer className={rowStyles}>
         {/* size="md" (always ~120px): this bar only shows from 1024px. */}
         <Logo size="md" className={logoPosition} />
-        <DesktopNavLinks />
+        <DesktopNavLinks links={links} />
         <AuthActions className={actionsPosition} />
       </PageContainer>
     </header>

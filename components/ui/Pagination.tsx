@@ -97,7 +97,7 @@ const currentStyles = "border border-transparent bg-primary text-surface";
 // Previous/Next with nowhere to go: #829189 (PG3).
 const unavailableStyles = "cursor-not-allowed text-input";
 
-// "…" in #64756C, the same size as a page number (PG3).
+// "…" in #5B6C63, the same size as a page number (PG3).
 const gapStyles =
   "inline-flex h-10 w-10 items-center justify-center text-sm text-muted-foreground " +
   "pointer-coarse:h-11";

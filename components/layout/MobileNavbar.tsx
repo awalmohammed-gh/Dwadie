@@ -4,13 +4,20 @@
 // passes it to the button and the panel, so they always agree.
 // It only combines approved parts: Logo (3.1), MobileMenuButton (3.5),
 // MobileNavPanel (3.6) and PageContainer. No desktop links (MN6).
-// No props: the bar always shows the same things.
+// One optional prop since 3.36: which links the menu shows.
 
 import { useEffect, useId, useState } from "react";
 import { Logo } from "@/components/layout/Logo";
 import { MobileMenuButton } from "@/components/layout/MobileMenuButton";
 import { MobileNavPanel } from "@/components/layout/MobileNavPanel";
 import { PageContainer } from "@/components/layout/PageContainer";
+import type { NavLink } from "@/lib/types";
+
+type MobileNavbarProps = {
+  /** Passed on to MobileNavPanel. Left out, the menu shows the main navigation.
+      The homepage passes its section links (3.36). */
+  links?: NavLink[];
+};
 
 // ── Styles (MNT4) ────────────────────────────────────────────
 
@@ -33,7 +40,7 @@ const rowStyles = "flex h-16 items-center justify-between";
 // The same 1024px as Tailwind's lg: (64rem), where this bar disappears.
 const desktopWidthQuery = "(min-width: 64rem)";
 
-export function MobileNavbar() {
+export function MobileNavbar({ links }: MobileNavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   // Links the button to the panel it controls (aria-controls).
   const panelId = useId();
@@ -80,7 +87,12 @@ export function MobileNavbar() {
       </PageContainer>
 
       {/* Default "screen" mode: pinned 64px from the top, filling the screen. */}
-      <MobileNavPanel id={panelId} open={menuOpen} onClose={closeMenu} />
+      <MobileNavPanel
+        id={panelId}
+        open={menuOpen}
+        onClose={closeMenu}
+        links={links}
+      />
     </header>
   );
 }

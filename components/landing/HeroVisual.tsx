@@ -64,7 +64,7 @@ const cardRowStyles = "flex items-center gap-3";
 // 14px semibold, #17221E.
 const businessNameStyles = "text-sm font-semibold text-foreground";
 
-// 12px, #64756C.
+// 12px, #5B6C63.
 const businessDetailsStyles = "text-xs text-muted-foreground";
 
 // The order pill: 8px below the row, #113F36 on #E5EFE9 (9.99 : 1).

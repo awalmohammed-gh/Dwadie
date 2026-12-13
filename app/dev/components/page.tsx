@@ -217,7 +217,9 @@ export default function ComponentPreviewPage() {
       <h1 className="text-3xl font-bold text-foreground">Component preview</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Development only. This page returns 404 in production. Press Tab to
-        see keyboard focus on each component.
+        see keyboard focus on each component. The homepage uses its own
+        sections in app/_components; the landing components here are kept for
+        later pages (R8).
       </p>
 
       <PreviewSection

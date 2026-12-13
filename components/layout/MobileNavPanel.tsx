@@ -12,6 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AuthActions } from "@/components/layout/AuthActions";
 import { isCurrentSection, mainNavLinks } from "@/lib/navigation";
+import type { NavLink } from "@/lib/types";
 
 type PanelPosition = "screen" | "inline";
 
@@ -22,6 +23,9 @@ type MobileNavPanelProps = {
   open: boolean;
   /** Asks the owner to close the panel: Esc, a link tap, or Tabbing out (MP4). */
   onClose: () => void;
+  /** The links to show. Left out, it shows the main navigation (mainNavLinks).
+      The homepage passes its section links instead (3.36). */
+  links?: NavLink[];
   /** "screen" (default): pinned under the 64px header, filling the screen (MP1).
       "inline": sits in the normal page flow. Preview only, so it fits in a frame. */
   position?: PanelPosition;
@@ -77,6 +81,7 @@ export function MobileNavPanel({
   id,
   open,
   onClose,
+  links = mainNavLinks,
   position = "screen",
   currentPath,
 }: MobileNavPanelProps) {
@@ -119,7 +124,7 @@ export function MobileNavPanel({
   }, [open, id, onClose]);
 
   // Tapping any link closes the menu, then the link navigates as normal (MP4).
-  // One handler on the panel covers the four main links and the two
+  // One handler on the panel covers the four navigation links and the two
   // AuthActions links, without changing the approved AuthActions.
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     const target = event.target;
@@ -172,7 +177,7 @@ export function MobileNavPanel({
       {/* The same name as the desktop row (NL5); only one is ever shown. */}
       <nav aria-label="Main">
         <ul className={listStyles}>
-          {mainNavLinks.map((link) => {
+          {links.map((link) => {
             const isCurrent = isCurrentSection(pathname, link.href);
 
             let rowState = rowNormal;

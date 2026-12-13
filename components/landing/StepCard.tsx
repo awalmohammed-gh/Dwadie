@@ -40,7 +40,7 @@ const titleStyles = "mt-5 font-heading text-xl font-semibold text-foreground";
 //   mt-2                     → 8px under the heading
 //   text-[0.9375rem]         → 15px (Tailwind has no 15px size)
 //   leading-relaxed          → 1.625 line height
-//   text-muted-foreground    → #64756C (4.88 : 1 on white)
+//   text-muted-foreground    → #5B6C63 (5.57 : 1 on white)
 const descriptionStyles =
   "mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground";
 
