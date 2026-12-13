@@ -157,7 +157,7 @@ The marketplace has a different purpose from the public landing page: it should 
 | 4.14 | AddToCartButton | Approved by project owner | `components/marketplace/AddToCartButton.tsx`, `app/dev/components/AddToCartButtonPreview.tsx`, `app/dev/components/page.tsx` | 36 to 44px button, shopping bag or plus icon, green background and disabled state |
 | 4.15 | ProductCard | Approved by project owner | `components/marketplace/ProductCard.tsx`, `components/marketplace/ProductAvailability.tsx`, `lib/types.ts`, `app/dev/components/page.tsx` | White card, 12px radius, subtle border, combines approved image, pricing and availability components |
 | 4.16 | ProductGrid | Approved by project owner | `components/marketplace/ProductGrid.tsx`, `lib/sample-marketplace.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | Four or five columns on desktop, three on tablet, two on mobile, consistent 16px gaps |
-| 4.17 | FilterCheckbox | Not started |  | 18px checkbox, 14px label, optional matching item count |
+| 4.17 | FilterCheckbox | Approved by project owner | `components/marketplace/FilterCheckbox.tsx`, `app/dev/components/page.tsx` | 18px checkbox, 14px label, optional matching item count |
 | 4.18 | PriceRangeFilter | Not started |  | Clearly labelled minimum and maximum inputs, GHS formatting and validation |
 | 4.19 | FilterSection | Not started |  | 14px semibold heading, collapsible options, 16px vertical padding |
 | 4.20 | FilterSidebar | Not started |  | 256px width, white surface, grouped approved filter controls |
@@ -891,6 +891,13 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | PG5: The approved MarketplaceProduct type (4.15) was changed, with the owner's approval: a required id, because two shops can sell products with the same name, and an optional href, the product's page, which the grid passes to its card. ProductCard is unchanged; the 4.15 preview cards got ids | Approved |
 | 2026-12-13 | PG6: lib/sample-marketplace.ts holds 10 sample products for this preview and the marketplace page (4.27): Ama's Fashion's 4 products with the homepage photos (R10), and 6 without photos from the sample businesses plus Bolga Weavers. Prices, original prices and stock are mock numbers (R5); no product pages, so no addresses yet | Approved |
 | 2026-12-13 | PG7: The preview shows the grid at full width, beside a 256px stand-in for the filter sidebar (32px gap, from 1024px), and the empty state | Approved |
+| 2026-12-13 | FC1: A new marketplace component rather than the approved Checkbox (2.6), whose 20px box and 16px label are fixed; it draws the box the same way at the brief's sizes, and Checkbox is unchanged | Approved |
+| 2026-12-13 | FC2: An 18px box with 4px corners and a 2px #829189 edge, white inside; checked is a #113f36 fill with a 12px white tick. A 14px near black label 10px after it, wrapping with the box on its first line. The count is 14px muted (#5b6c63, 5.57:1 on white), right-aligned, with equal-width digits and commas in large numbers ("1,250") | Approved |
+| 2026-12-13 | FC3: The whole row is a label, so clicking anywhere ticks the box. 36px tall with a mouse, 44px on touch screens. Hover darkens the box edge, focus uses the standard dark green ring, disabled fades to 50%, as on the approved Checkbox | Approved |
+| 2026-12-13 | FC4: Server-compatible, no state of its own: a real native checkbox, so keyboards, Space, forms and screen readers work as standard. Props: label, count (optional), every native checkbox setting (checked, defaultChecked, onChange, name, value, disabled) and className; 4.20 decides which options are ticked | Approved |
+| 2026-12-13 | FC5: Options with 0 matches stay usable and show "0" rather than being hidden or disabled, so options don't jump around and a zero choice is easy to undo; the grid's "No products found" explains it. A count that is negative or not a whole number isn't shown | Approved |
+| 2026-12-13 | FC6: Screen readers hear "Fashion, 24 items" ("1 item" for one): the checkbox carries that full name, and the bare number is hidden from them | Approved |
+| 2026-12-13 | FC7: The preview shows a 256px white panel, the sidebar's width, with a Category group (the 8 sample categories: one ticked, counts up to 1,250, one at 0, one disabled, one with no count) and a Business group with a long wrapping name and a count of 1. Counts are sample numbers | Approved |
 
 ## Open items
 

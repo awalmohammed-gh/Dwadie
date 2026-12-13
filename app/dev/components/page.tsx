@@ -46,6 +46,7 @@ import { MobileNavbar } from "@/components/layout/MobileNavbar";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { CartIcon } from "@/components/marketplace/CartIcon";
 import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
+import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
 import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
 import { ProductCard } from "@/components/marketplace/ProductCard";
@@ -327,6 +328,29 @@ const productCardExamples: MarketplaceProduct[] = [
     businessName: "Bolga Weavers",
     price: 185,
   },
+];
+
+// Placeholder content (preview only): FilterCheckbox examples (FC7). The
+// category names are the sample categories; the counts are sample numbers.
+const filterCheckboxCategories: {
+  label: string;
+  count?: number;
+  defaultChecked?: boolean;
+  disabled?: boolean;
+}[] = [
+  { label: "Fashion", count: 24, defaultChecked: true },
+  { label: "Beauty", count: 12 },
+  { label: "Food & Drinks", count: 1250 },
+  { label: "Groceries", count: 8 },
+  { label: "Electronics", count: 0 },
+  { label: "Home & Living", count: 3, disabled: true },
+  { label: "Health & Wellness" },
+  { label: "Arts & Crafts", count: 5 },
+];
+
+const filterCheckboxBusinesses = [
+  { label: "Ama's Fashion", count: 4 },
+  { label: "Adjoa's Natural Hair & Beauty Studio", count: 1 },
 ];
 
 const spinnerSizes: SpinnerSize[] = ["sm", "md", "lg"];
@@ -1929,6 +1953,46 @@ export default function ComponentPreviewPage() {
         <h3 className="mt-10 text-sm font-semibold text-foreground">No products</h3>
         <div className="mt-3 rounded-xl border border-border bg-surface">
           <ProductGrid products={[]} emptyHeadingLevel={3} />
+        </div>
+      </PreviewSection>
+
+      <PreviewSection
+        id="filter-checkbox"
+        title="Filter checkbox"
+        description="18px checkbox, 14px label and an optional matching count, right-aligned. The whole row is clickable: 36px tall with a mouse, 44px on touch screens. Shown on a 256px panel, the filter sidebar's width. Counts are sample numbers."
+      >
+        <div className="mt-6 w-64 rounded-xl border border-border bg-surface p-4">
+          <fieldset>
+            <legend className="text-sm font-semibold text-foreground">Category</legend>
+            <div className="mt-1">
+              {filterCheckboxCategories.map((option) => (
+                <FilterCheckbox
+                  key={option.label}
+                  name="category"
+                  value={option.label}
+                  label={option.label}
+                  count={option.count}
+                  defaultChecked={option.defaultChecked}
+                  disabled={option.disabled}
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="mt-4">
+            <legend className="text-sm font-semibold text-foreground">Business</legend>
+            <div className="mt-1">
+              {filterCheckboxBusinesses.map((option) => (
+                <FilterCheckbox
+                  key={option.label}
+                  name="business"
+                  value={option.label}
+                  label={option.label}
+                  count={option.count}
+                />
+              ))}
+            </div>
+          </fieldset>
         </div>
       </PreviewSection>
     </PageContainer>
