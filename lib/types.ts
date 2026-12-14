@@ -438,15 +438,19 @@ export type StoreHeroContent = {
   heading: string;
   text: string;
   /** Leave out when the store has no photo: the hero then shows its words
-      on the store's colour (16.36). */
+      alone on the cream page (16.36, 16.46). */
   image?: StoreWebsiteImage;
   action: StoreWebsiteAction;
+  /** A second, quieter button, e.g. "Our story" (16.46). Optional. */
+  secondaryAction?: StoreWebsiteAction;
 };
 
 /** One promotion on the homepage (16.15), e.g. a new collection. */
 export type StorePromotion = {
   heading: string;
-  text: string;
+  /** A sentence under the heading. Optional: a short promotion may be
+      only a heading and a button (16.50). */
+  text?: string;
   action: StoreWebsiteAction;
   /** Optional: without a photo the banner shows colour only. */
   image?: StoreWebsiteImage;
@@ -456,11 +460,11 @@ export type StorePromotion = {
     in one place in the component, so content never names an icon library. */
 export type StoreHighlightIcon = "delivery" | "handmade" | "whatsapp" | "quality";
 
-/** One short reason to buy, e.g. "Delivery across Accra". */
+/** One short reason to buy, e.g. "Delivery across Accra". Only a few
+    words: the homepage shows highlights in one slim strip (16.47). */
 export type StoreHighlight = {
   icon: StoreHighlightIcon;
   title: string;
-  text: string;
 };
 
 /** One thing the store stands for, on the About page (16.30). */
@@ -551,8 +555,8 @@ export type StoreLayoutStyle = {
   /** "fill": the photo fills its frame and may be trimmed at the edges.
       "whole-item": the whole item shows on white, nothing trimmed. */
   productPhotoFit: "fill" | "whole-item";
-  /** Product grid columns on desktop. */
-  desktopColumns: 3 | 4;
+  // Product grid columns are the same for every store (16.56): see
+  // StoreProductGrid.
 };
 
 /** The colours a vendor chose for its website (16.4, VS8). Either may be

@@ -6,31 +6,35 @@
 
 // ── Spacing ──────────────────────────────────────────────────
 
-/** Space above and below a page section: 56px on phones, 80px from
-    1024px. */
-export const sectionSpacing = "py-14 lg:py-20";
+/** Space above and below a page section: 48px on phones, 64px from
+    1024px (16.54: tighter, so a homepage reads as one page rather than
+    separate blocks). */
+export const sectionSpacing = "py-12 lg:py-16";
 
 /** Space between a section's heading row and its content: 24px, 32px
     from 1024px. */
 export const sectionContentSpacing = "mt-6 lg:mt-8";
 
 // ── Text (VS17) ──────────────────────────────────────────────
-// Headings use the heading font (Plus Jakarta Sans); the rest uses Inter.
+// Headings use the heading font; the rest uses Inter. On a store website
+// the heading font is the serif Fraunces (16.42), set by StoreTheme. A
+// serif reads best a little lighter and with normal letter spacing, so
+// headings are semibold rather than bold.
 
 /** The homepage hero's heading: 36px on phones, 56px from 1024px. Lines
     sit close together, as large headings read better that way. */
 export const heroHeadingStyles =
-  "font-heading text-4xl leading-[1.12] font-bold tracking-[-0.02em] " +
+  "font-heading text-4xl leading-[1.12] font-semibold tracking-[-0.01em] " +
   "lg:text-[56px] lg:leading-[1.08]";
 
 /** A page's main heading: 32px on phones, 40px from 1024px. */
 export const pageHeadingStyles =
-  "font-heading text-[32px] leading-[1.15] font-bold tracking-[-0.02em] " +
+  "font-heading text-[32px] leading-[1.15] font-semibold tracking-[-0.01em] " +
   "text-foreground lg:text-[40px]";
 
 /** A section's heading: 24px on phones, 30px from 1024px. */
 export const sectionHeadingStyles =
-  "font-heading text-2xl leading-tight font-bold tracking-[-0.01em] " +
+  "font-heading text-2xl leading-tight font-semibold " +
   "text-foreground lg:text-[30px]";
 
 /** Body text: 16px with roomy lines, near black. */
@@ -53,5 +57,30 @@ export const textLinkStyles =
 /** A white card: 1px light border and 12px corners, no shadow. */
 export const cardStyles = "rounded-xl border border-border bg-surface";
 
-/** A light grey band behind a whole section, to set it apart. */
-export const softBandStyles = "bg-background";
+/** A deeper cream band behind a whole section, to set it apart from the
+    cream page (16.42). */
+export const softBandStyles = "bg-store-band";
+
+// ── Buttons on the store's colour or a dark photo (16.46, 16.50) ─────
+// Plain links styled as buttons, the same size and shape as the approved
+// ButtonLink (48px tall, the control corners), in white so they show on
+// a dark background. ButtonLink's own colours cannot be swapped for white
+// without two background classes fighting, so these are separate.
+// The white outline shows keyboard focus on the dark background.
+
+const darkBackgroundButtonBase =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control border " +
+  "px-5 py-3 text-center text-sm font-semibold transition-colors duration-150 " +
+  "focus-visible:outline-surface";
+
+/** The main button on a dark background: white, the store's colour as
+    text, a pale tint of it on hover. */
+export const lightButtonStyles =
+  `${darkBackgroundButtonBase} border-transparent bg-surface text-store-primary ` +
+  "hover:bg-store-primary-soft";
+
+/** The quieter button beside it: a white outline and white text, a faint
+    white wash on hover. */
+export const lightOutlineButtonStyles =
+  `${darkBackgroundButtonBase} border-surface bg-transparent text-surface ` +
+  "hover:bg-surface/10";

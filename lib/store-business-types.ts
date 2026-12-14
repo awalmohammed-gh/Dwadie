@@ -4,8 +4,9 @@ import type { StoreBusinessType, StoreLayoutStyle } from "@/lib/types";
 //
 // Every store website uses the same components, but each kind of business
 // gets a few different layout choices: how the hero is arranged, the shape
-// of the product photos, whether a photo may be trimmed, and how many
-// products sit in a row on desktop. Together with each vendor's colours,
+// of the product photos and whether a photo may be trimmed. (How many
+// products sit in a row was one of them until 16.56; it is now the same
+// for every store.) Together with each vendor's colours,
 // logo, photos and words, this keeps websites from looking identical.
 
 // ── Names ────────────────────────────────────────────────────
@@ -28,62 +29,53 @@ export const businessTypeLabels: Record<StoreBusinessType, string> = {
 
 /** Each business type's layout choices, as decision VS19 lists them.
     Clothes and beauty products suit tall photos; food and furniture suit
-    wide photos and fewer, larger columns; electronics and appliances show
-    the whole item on white so nothing is trimmed. */
+    wide photos; electronics and appliances show the whole item on white so
+    nothing is trimmed. */
 export const businessTypeStyles: Record<StoreBusinessType, StoreLayoutStyle> = {
   fashion: {
     heroLayout: "beside",
     productPhotoShape: "tall",
     productPhotoFit: "fill",
-    desktopColumns: 4,
   },
   food: {
     heroLayout: "full-width",
     productPhotoShape: "wide",
     productPhotoFit: "fill",
-    desktopColumns: 3,
   },
   electronics: {
     heroLayout: "beside",
     productPhotoShape: "square",
     productPhotoFit: "whole-item",
-    desktopColumns: 4,
   },
   beauty: {
     heroLayout: "beside",
     productPhotoShape: "tall",
     productPhotoFit: "fill",
-    desktopColumns: 4,
   },
   groceries: {
     heroLayout: "beside",
     productPhotoShape: "square",
     productPhotoFit: "fill",
-    desktopColumns: 4,
   },
   furniture: {
     heroLayout: "full-width",
     productPhotoShape: "wide",
     productPhotoFit: "fill",
-    desktopColumns: 3,
   },
   appliances: {
     heroLayout: "beside",
     productPhotoShape: "square",
     productPhotoFit: "whole-item",
-    desktopColumns: 4,
   },
   "arts-crafts": {
     heroLayout: "full-width",
     productPhotoShape: "square",
     productPhotoFit: "fill",
-    desktopColumns: 3,
   },
   general: {
     heroLayout: "beside",
     productPhotoShape: "square",
     productPhotoFit: "fill",
-    desktopColumns: 4,
   },
 };
 

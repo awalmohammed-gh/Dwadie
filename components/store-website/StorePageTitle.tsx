@@ -23,9 +23,9 @@ type StorePageTitleProps = {
   description?: string;
 };
 
-// Light grey band with a line under it: 16px above the breadcrumbs, 40px
-// under the words (48px from 1024px).
-const bandStyles = "border-b border-border bg-background pt-4 pb-10 lg:pb-12";
+// The deeper cream band with a line under it (16.42): 16px above the
+// breadcrumbs, 40px under the words (48px from 1024px).
+const bandStyles = "border-b border-border bg-store-band pt-4 pb-10 lg:pb-12";
 
 // The heading, 24px under the breadcrumbs.
 const headingSpacing = "mt-6";

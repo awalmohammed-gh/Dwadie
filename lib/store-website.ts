@@ -3,7 +3,6 @@ import { sampleProducts, sampleStoreSlug } from "@/lib/sample-store";
 import {
   businessTypeForCategory,
   businessTypeLabels,
-  layoutStyleFor,
 } from "@/lib/store-business-types";
 import {
   productPhotos,
@@ -45,10 +44,11 @@ import type {
 export const amasFashionWebsite: StoreWebsite = {
   storeSlug: sampleStoreSlug,
   businessType: "fashion",
-  // Wine and gold, to suit African prints. White text on the wine is
-  // 8.0 to 1 (7.0 to 1 on its pale tint) and dark text on the gold 9.8
-  // to 1 (VS15).
-  brandColours: { primary: "#9F1239", accent: "#F4C152" },
+  // Wine and ochre, to suit African prints. White text on the wine is
+  // 8.0 to 1 (7.0 to 1 on its pale tint). The ochre is a text colour
+  // (prices, 16.43): 5.9 to 1 on white and 5.1 to 1 on the deeper cream
+  // band (VS15).
+  brandColours: { primary: "#9F1239", accent: "#8A5A12" },
   tagline: "African prints, cut and sewn in Accra",
   announcement: "Free delivery in Accra on orders over GH₵300",
 
@@ -63,6 +63,7 @@ export const amasFashionWebsite: StoreWebsite = {
       alt: "A woman wearing a yellow and brown Ankara wrap dress with flutter sleeves",
     },
     action: { label: "Shop the collection", to: { page: "shop" } },
+    secondaryAction: { label: "Our story", to: { page: "about" } },
   },
 
   promotion: {
@@ -84,22 +85,18 @@ export const amasFashionWebsite: StoreWebsite = {
     {
       icon: "delivery",
       title: "Delivery across Accra",
-      text: "Most orders arrive within two working days.",
     },
     {
       icon: "handmade",
       title: "Made in our workshop",
-      text: "Every piece is cut and sewn by our own tailors.",
     },
     {
       icon: "whatsapp",
       title: "Order on WhatsApp",
-      text: "Send your order and we reply to arrange the rest.",
     },
     {
       icon: "quality",
-      title: "Quality fabrics",
-      text: "Real wax prints and hand woven Kente only.",
+      title: "Real wax prints and Kente",
     },
   ],
 
@@ -307,10 +304,255 @@ export const amasFashionWebsite: StoreWebsite = {
   ],
 };
 
+// ── Bolga Weavers (16.55) ────────────────────────────────────
+
+/** SAMPLE DATA: the website of Bolga Weavers, a crafts store, written to
+    match the design the vendor websites follow (16.42 to 16.54). Photos
+    reuse existing pictures. The email is an example.com address and the
+    address is only a town and region. */
+export const bolgaWeaversWebsite: StoreWebsite = {
+  storeSlug: "bolgaweavers",
+  businessType: "arts-crafts",
+  // Deep green and terracotta, the colours of the straw and clay. White
+  // text on the green is 9.6 to 1 (8.4 to 1 on its pale tint). The
+  // terracotta is a text colour (prices): 5.8 to 1 on white and 4.9 to 1
+  // on the deeper cream band (VS15).
+  brandColours: { primary: "#1E4D3D", accent: "#A64B25" },
+  tagline: "Handcrafted baskets, bags and homeware from Bolgatanga, Ghana",
+  announcement: "Handcrafted in Bolgatanga, Ghana",
+
+  hero: {
+    heading: "Beautifully woven. Made to live with.",
+    text:
+      "Discover authentic handcrafted baskets, bags and home essentials " +
+      "from Bolgatanga.",
+    image: {
+      src: "/images/marketplace/interest-crafts.jpg",
+      alt: "Two round woven straw baskets with leather handles",
+    },
+    action: { label: "Shop collection", to: { page: "shop" } },
+    secondaryAction: { label: "Our story", to: { page: "about" } },
+  },
+
+  promotion: {
+    heading: "Bring a little craft into your everyday.",
+    action: { label: "Explore the shop", to: { page: "shop" } },
+    image: {
+      src: "/images/marketplace/interest-home.jpg",
+      alt: "A green plant in a woven basket on a wooden bench",
+    },
+  },
+
+  highlights: [
+    { icon: "handmade", title: "Handmade by local artisans" },
+    { icon: "quality", title: "Natural materials" },
+    { icon: "whatsapp", title: "Order directly on WhatsApp" },
+    { icon: "delivery", title: "Delivery or pickup" },
+  ],
+
+  // Each category is active and has products, and each product is
+  // published (see the StoreWebsite type). Five products fill the
+  // homepage's one row on the widest screens (16.56).
+  featuredCategorySlugs: ["baskets-fans", "home-goods", "bags"],
+  featuredProductSlugs: [
+    "woven-basket",
+    "kente-handbag",
+    "woven-stool",
+    "earthenware-pot",
+    "wooden-utensil-set",
+  ],
+
+  story: {
+    heading: "Made with skill. Rooted in tradition.",
+    paragraphs: [
+      "Bolga Weavers is a group of weavers in Bolgatanga, in the Upper " +
+        "East Region of Ghana. Each basket, fan and bag is woven by hand " +
+        "from elephant grass, a skill passed down through families for " +
+        "generations.",
+      "The grass is split, twisted and dyed by hand before weaving " +
+        "begins. A large market basket takes several days to make, and no " +
+        "two are exactly alike.",
+      "We sell on WhatsApp so you can talk to us directly. Ask about " +
+        "colours, sizes or a larger order for your shop or home, and we " +
+        "will help you choose.",
+    ],
+    image: {
+      src: "/images/marketplace/biz-bolga-weavers.jpg",
+      alt: "Woven baskets and fans stacked on a market stall in Bolgatanga",
+    },
+    values: [
+      {
+        title: "Woven by hand",
+        text: "Every piece is made by a weaver in Bolgatanga, start to finish.",
+      },
+      {
+        title: "Natural materials",
+        text: "Elephant grass, leather and plant dyes, chosen to last.",
+      },
+      {
+        title: "Fair to our weavers",
+        text: "Each weaver is paid for every piece they make.",
+      },
+    ],
+  },
+
+  contact: {
+    email: "bolgaweavers@example.com",
+    address: "Bolgatanga, Upper East Region",
+    areaServed: "All of Ghana, by bus or courier",
+    openingHours: [
+      { days: "Monday to Saturday", hours: "8am to 5pm" },
+      { days: "Sunday", hours: "Closed" },
+    ],
+    responseTime: "We usually reply on WhatsApp within a few hours.",
+  },
+
+  faqs: [
+    {
+      question: "How do I place an order?",
+      answer:
+        "Add the pieces you like to your cart and choose Order on " +
+        "WhatsApp. Your order opens as a message to us, and we reply to " +
+        "confirm the price, delivery and payment.",
+    },
+    {
+      question: "Do you deliver outside Bolgatanga?",
+      answer:
+        "Yes. We send orders across Ghana by bus or courier. Most orders " +
+        "reach Accra and Kumasi within three working days.",
+    },
+    {
+      question: "How do I pay?",
+      answer:
+        "We agree payment with you on WhatsApp. You can pay by Mobile " +
+        "Money before we send your order, or in cash if you collect it " +
+        "in Bolgatanga.",
+    },
+    {
+      question: "Can I order in larger numbers for my shop?",
+      answer:
+        "Yes. Send us a message with what you need and we will tell you " +
+        "the price and how long the weaving will take.",
+    },
+    {
+      question: "How do I care for a woven basket?",
+      answer:
+        "Keep it dry and out of strong sun. If the straw gets dusty, wipe " +
+        "it with a damp cloth and let it dry in the shade.",
+    },
+  ],
+
+  policies: [
+    {
+      key: "delivery",
+      title: "Delivery",
+      summary: "Where we deliver, how long it takes and what it costs.",
+      sections: [
+        {
+          heading: "Where we deliver",
+          paragraphs: [
+            "We deliver anywhere in Ghana by bus or courier. You can also " +
+              "collect your order from us in Bolgatanga.",
+          ],
+        },
+        {
+          heading: "How long it takes",
+          paragraphs: [
+            "Pieces in stock leave within two working days. Most orders " +
+              "reach Accra and Kumasi within three working days after that.",
+          ],
+        },
+        {
+          heading: "What it costs",
+          paragraphs: [
+            "We tell you the delivery fee on WhatsApp before you pay. It " +
+              "depends on the size of your order and where it is going.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "returns",
+      title: "Returns and exchanges",
+      summary: "How to return or exchange a piece within seven days.",
+      sections: [
+        {
+          heading: "What you can return",
+          paragraphs: [
+            "You can return or exchange an unused piece within seven days " +
+              "of delivery. Pieces woven to your order cannot be returned.",
+          ],
+        },
+        {
+          heading: "How to return a piece",
+          paragraphs: [
+            "Send us a message on WhatsApp with your order details and a " +
+              "photo of the piece. We will tell you where to send it.",
+            "Once we receive it, we send your exchange or refund your " +
+              "Mobile Money payment within three working days.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "payment",
+      title: "Payment",
+      summary: "How and when you pay for your order.",
+      sections: [
+        {
+          heading: "Ways to pay",
+          paragraphs: [
+            "We agree payment with you on WhatsApp once we confirm your " +
+              "order. You can pay by Mobile Money, or in cash when you " +
+              "collect in Bolgatanga.",
+          ],
+        },
+        {
+          heading: "When you pay",
+          paragraphs: [
+            "Orders we send by bus or courier are paid before they leave. " +
+              "We never ask for card details or passwords.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "privacy",
+      title: "Privacy",
+      summary: "What we keep about you and why.",
+      sections: [
+        {
+          heading: "What we keep",
+          paragraphs: [
+            "We keep your name, phone number and delivery town so we can " +
+              "send your order and answer your questions.",
+          ],
+        },
+        {
+          heading: "What we do not do",
+          paragraphs: [
+            "We never sell your details or share them with anyone except " +
+              "the driver or courier who carries your order. Ask us at any " +
+              "time and we will delete your details.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+  ],
+};
+
 // ── Looking up a website ─────────────────────────────────────
 
-/** Every store that has its own website. Only Ama's Fashion so far. */
-export const sampleStoreWebsites: StoreWebsite[] = [amasFashionWebsite];
+/** Every store that has its own website content. The others use the
+    website built from their store data (16.36). */
+export const sampleStoreWebsites: StoreWebsite[] = [
+  amasFashionWebsite,
+  bolgaWeaversWebsite,
+];
 
 /** The website of the store with this address part, or undefined when the
     store has none. */
@@ -332,6 +574,10 @@ export function websiteFor(store: StorefrontStore): StoreWebsite {
 // true for any store that orders on WhatsApp, and nothing is promised on
 // the store's behalf (no prices, times or opening hours).
 
+/** How many featured products fill the homepage's one row on the widest
+    screens (five columns from 1280px, 16.56). */
+const featuredProductsRow = 5;
+
 /** The date the default policies were last worded. */
 const defaultPoliciesDate = "2026-12-01";
 
@@ -344,7 +590,6 @@ export function townOf(location: string): string {
 /** The website content for a store with none of its own. */
 export function defaultStoreWebsite(store: StorefrontStore): StoreWebsite {
   const businessType = businessTypeForCategory(store.category);
-  const style = layoutStyleFor(businessType);
   const town = townOf(store.location);
   const products = storefrontProducts(store);
 
@@ -357,9 +602,10 @@ export function defaultStoreWebsite(store: StorefrontStore): StoreWebsite {
     heroImage = { src: productPhotos(firstProduct)[0] ?? "", alt: firstProduct.name };
   }
 
-  // As many featured products as fill one row on desktop.
+  // As many featured products as fill one row on the widest screens
+  // (StoreProductGrid's oneRow, 16.56).
   const featuredProductSlugs = products
-    .slice(0, style.desktopColumns)
+    .slice(0, featuredProductsRow)
     .map((product) => product.slug);
 
   // At most four categories, the dashboard's first.
@@ -371,23 +617,22 @@ export function defaultStoreWebsite(store: StorefrontStore): StoreWebsite {
     storeSlug: store.slug,
     businessType,
     tagline: `${businessTypeLabels[businessType]} in ${town}`,
+    announcement: `${businessTypeLabels[businessType]} from ${store.location}`,
     hero: {
-      eyebrow: town,
       heading: `Welcome to ${store.name}`,
       text: store.description,
       image: heroImage,
       action: { label: "Shop now", to: { page: "shop" } },
+      secondaryAction: { label: "Our story", to: { page: "about" } },
     },
     highlights: [
       {
         icon: "whatsapp",
         title: "Order on WhatsApp",
-        text: "Send your order and the store replies to arrange the rest.",
       },
       {
         icon: "delivery",
-        title: "Delivery or pickup",
-        text: `Agreed with you on WhatsApp, from ${town}.`,
+        title: `Delivery or pickup from ${town}`,
       },
     ],
     featuredCategorySlugs,

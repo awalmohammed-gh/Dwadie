@@ -1,19 +1,20 @@
 import { relativeLuminance, tidyHexColor } from "@/lib/settings";
 import type { StoreBrandColours } from "@/lib/types";
 
-// A store website's colours (Phase 16, 16.4 and 16.5).
+// A store website's colours (Phase 16, 16.4, 16.5 and 16.43).
 //
 // Every website starts from Dwadie's own colours (decision VS14). A vendor
 // may choose a primary and an accent colour (VS8). Each is used only when
-// text on it stays readable (VS15); otherwise Dwadie's colour is used, so
-// nothing unreadable can ever show.
+// text stays readable with it (VS15); otherwise Dwadie's colour is used,
+// so nothing unreadable can ever show.
 //
-//   primary  buttons, links, active navigation, selected options. White
-//            text sits on it, and it is used as text on white, on the
-//            page's light greys and on its own pale tint, so it must
-//            reach 4.5 to 1 against each of them.
-//   accent   small highlights and the announcement bar. Dark text sits on
-//            it, so it must reach 4.5 to 1 against the dark text colour.
+//   primary  buttons, links, active navigation, selected options, the
+//            announcement bar and the footer. White text sits on it, and
+//            it is used as text on the website's light backgrounds and its
+//            own pale tint, so it must reach 4.5 to 1 against each.
+//   accent   prices, the logo mark and small details (16.43): a text
+//            colour on the website's light backgrounds (white and the two
+//            creams), so it must reach 4.5 to 1 against each.
 
 // ── Dwadie's colours (VS14) ──────────────────────────────────
 // The same values as the colour tokens in app/globals.css.
@@ -21,19 +22,27 @@ import type { StoreBrandColours } from "@/lib/types";
 /** Dwadie's forest green. */
 export const defaultPrimaryColour = "#113F36";
 
-/** Dwadie's lime. */
-export const defaultAccentColour = "#D6F36B";
-
-/** The dark text colour (the `foreground` token). */
-export const darkTextColour = "#17221E";
+/** The accent a website uses when the vendor has chosen none: Dwadie's
+    forest green as well. Dwadie's lime is a background colour and is not
+    readable as text, so it is not used on store websites (16.43). */
+export const defaultAccentColour = "#113F36";
 
 /** White, the colour of text on the primary colour. */
 const whiteColour = "#FFFFFF";
 
-/** The light backgrounds the primary colour is used as text on: white,
-    the page background (`background`) and the light grey behind hovered
-    buttons (`muted`). The pale tint is checked as well, below. */
-const lightBackgrounds = [whiteColour, "#F7F8F2", "#EEF2ED"];
+/** The store website's page background (the `cream` token) and its deeper
+    cream bands (the `store-band` token). */
+const creamColour = "#FAF6EC";
+const bandColour = "#F3EDE1";
+
+/** The light backgrounds the accent is used as text on. */
+const accentBackgrounds = [whiteColour, creamColour, bandColour];
+
+/** The light backgrounds the primary colour is used as text on: the
+    accent's, plus Dwadie's page background (`background`) and the light
+    grey behind hovered buttons (`muted`), which reused parts still use.
+    Its own pale tint is checked as well, below. */
+const primaryBackgrounds = [...accentBackgrounds, "#F7F8F2", "#EEF2ED"];
 
 /** How much of the primary colour is in its pale tint. */
 const paleTintShare = 0.08;
@@ -65,20 +74,25 @@ export function tintOf(hex: string, share: number): string {
   return `#${channels.join("").toUpperCase()}`;
 }
 
-/** Whether a colour can be the primary colour: white text on it, and it
-    as text on each light background and on its own pale tint, all reach
-    4.5 to 1. */
-export function primaryIsReadable(hex: string): boolean {
-  const backgrounds = [...lightBackgrounds, tintOf(hex, paleTintShare)];
+/** Whether a colour reaches 4.5 to 1 against every one of these
+    backgrounds. */
+function readableOnAll(hex: string, backgrounds: string[]): boolean {
   return backgrounds.every(
     (background) => contrastBetween(hex, background) >= smallestContrast,
   );
 }
 
-/** Whether a colour can be the accent colour: dark text on it reaches
-    4.5 to 1. */
+/** Whether a colour can be the primary colour: it as text on each light
+    background and on its own pale tint reaches 4.5 to 1. White is one of
+    those backgrounds, which also covers white text on it. */
+export function primaryIsReadable(hex: string): boolean {
+  return readableOnAll(hex, [...primaryBackgrounds, tintOf(hex, paleTintShare)]);
+}
+
+/** Whether a colour can be the accent colour: as text on white and on the
+    two creams it reaches 4.5 to 1. */
 export function accentIsReadable(hex: string): boolean {
-  return contrastBetween(hex, darkTextColour) >= smallestContrast;
+  return readableOnAll(hex, accentBackgrounds);
 }
 
 // ── The colours a website uses ───────────────────────────────
@@ -131,14 +145,14 @@ export type ThemeVariables = Record<`--${string}`, string>;
 /** The CSS variables the website's frame sets (decision VS16), so every
     part inside uses the store's colours:
     - the store tokens (`bg-store-primary`, `text-store-primary`,
-      `bg-store-accent`, ...), used by the website's own parts;
+      `text-store-accent`, ...), used by the website's own parts;
     - the existing primary tokens, pointed at the store's primary colour,
       so the approved parts reused on the website (buttons, option pills,
       quantity controls, the cart) follow it too, unchanged.
-    Hover and pale shades are mixed from the colour itself, so a vendor
-    chooses only two colours. Dwadie's lime accent token is left alone:
-    approved parts use it with Dwadie's green text, which another accent
-    might not suit. */
+    The hover shade and pale tint are made from the colour itself, so a
+    vendor chooses only two colours. Dwadie's lime accent token is left
+    alone: approved parts use it with Dwadie's green text, which another
+    colour might not suit. */
 export function storeThemeVariables(colours: StoreColours): ThemeVariables {
   // 85% of the colour and 15% black: a slightly darker hover shade.
   const primaryHover = `color-mix(in srgb, ${colours.primary} 85%, black)`;
@@ -146,15 +160,12 @@ export function storeThemeVariables(colours: StoreColours): ThemeVariables {
   // Worked out here, not in CSS, so it is the same tint primaryIsReadable
   // checked.
   const primarySoft = tintOf(colours.primary, paleTintShare);
-  // 90% of the accent and 10% black, for hovering on accent areas.
-  const accentHover = `color-mix(in srgb, ${colours.accent} 90%, black)`;
 
   return {
     "--color-store-primary": colours.primary,
     "--color-store-primary-hover": primaryHover,
     "--color-store-primary-soft": primarySoft,
     "--color-store-accent": colours.accent,
-    "--color-store-accent-hover": accentHover,
     "--color-primary": colours.primary,
     "--color-primary-hover": primaryHover,
     "--color-primary-soft": primarySoft,

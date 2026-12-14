@@ -3,10 +3,14 @@ import { BadgeCheck, MessageCircle, Scissors, Truck } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import type { StoreHighlight, StoreHighlightIcon } from "@/lib/types";
 
-// Short reasons to buy from the store (16.16), in a strip on the
-// homepage: each a small icon in the store's accent colour, a bold title
-// and one line. Two across on phones, as many as there are (up to four)
-// from 1024px, on the light grey background with a line above and below.
+// Short reasons to buy from the store (16.16, 16.47), in one slim strip
+// under the hero: each an outline icon in the store's colour and a few
+// words. On a deeper cream band with a line under it.
+//
+//   phones       two across
+//   from 640px   one centred row, thin lines between them
+//
+// Up to four are shown.
 //
 // Server Component: no state.
 
@@ -26,31 +30,29 @@ const highlightIcons: Record<StoreHighlightIcon, ReactElement> = {
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Light grey strip with lines above and below, 40px inside.
-const stripStyles = "border-y border-border bg-background py-10";
+// The deeper cream band with a light line under it, 16px inside.
+const stripStyles = "border-b border-border bg-store-band py-4";
 
-// Two across on phones, 24px apart; as many as there are from 1024px.
-const listStyles = "grid grid-cols-1 gap-6 sm:grid-cols-2";
-const desktopColumns: Record<number, string> = {
-  1: "lg:grid-cols-1",
-  2: "lg:grid-cols-2",
-  3: "lg:grid-cols-3",
-  4: "lg:grid-cols-4",
-};
+// Phones: two across, 16px apart. From 640px: one centred row, wrapping
+// if there is no room.
+const listStyles =
+  "grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:justify-center " +
+  "sm:gap-y-3";
 
-// Each: the icon beside the words.
-const itemStyles = "flex items-start gap-3";
+// Each: the icon 8px before the words. From 640px, 16px either side (24px
+// from 1280px, so four fit on one line at 1024px) and a thin line before
+// every one but the first.
+const itemStyles =
+  "flex items-center gap-2 sm:border-l sm:border-border sm:px-4 sm:first:border-l-0 " +
+  "xl:px-6";
 
-// The icon: a 40px circle in the accent colour, dark icon on it (VS15).
-const iconStyles =
-  "flex size-10 shrink-0 items-center justify-center rounded-full bg-store-accent " +
-  "text-foreground";
+// The icon in the store's colour.
+const iconStyles = "shrink-0 text-store-primary";
 
-// The title: 15px semibold; the line under it: 14px grey.
-const titleStyles = "text-[15px] leading-6 font-semibold text-foreground";
-const textStyles = "text-sm leading-6 text-muted-foreground";
+// The words: 14px medium, near black.
+const titleStyles = "text-sm leading-5 font-medium text-foreground";
 
-// The most shown in one row on desktop.
+// The most shown.
 const largestRow = 4;
 
 export function StoreHighlights({ storeName, highlights }: StoreHighlightsProps) {
@@ -59,7 +61,6 @@ export function StoreHighlights({ storeName, highlights }: StoreHighlightsProps)
   }
 
   const shown = highlights.slice(0, largestRow);
-  const listClasses = `${listStyles} ${desktopColumns[shown.length] ?? ""}`;
 
   return (
     <section aria-labelledby="store-highlights-heading" className={stripStyles}>
@@ -68,14 +69,11 @@ export function StoreHighlights({ storeName, highlights }: StoreHighlightsProps)
         <h2 id="store-highlights-heading" className="sr-only">
           Why shop with {storeName}
         </h2>
-        <ul role="list" className={listClasses}>
+        <ul role="list" className={listStyles}>
           {shown.map((highlight) => (
             <li key={highlight.title} className={itemStyles}>
               <span className={iconStyles}>{highlightIcons[highlight.icon]}</span>
-              <div>
-                <p className={titleStyles}>{highlight.title}</p>
-                <p className={textStyles}>{highlight.text}</p>
-              </div>
+              <span className={titleStyles}>{highlight.title}</span>
             </li>
           ))}
         </ul>

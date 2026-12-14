@@ -45,8 +45,8 @@ const paragraphListStyles = "flex max-w-160 flex-col gap-5";
 // "Started in 2019": small grey words 24px under the paragraphs.
 const foundedStyles = `${supportingTextStyles} mt-6`;
 
-// The photo: 4:3, rounded, a light grey box while it loads.
-const photoFrameStyles = "relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted";
+// The photo: 4:3, rounded, a deeper cream box while it loads.
+const photoFrameStyles = "relative aspect-[4/3] overflow-hidden rounded-2xl bg-store-band";
 
 // The values: stacked on phones, three across from 768px, 16px apart
 // (24px from 1024px), 24px under the heading.

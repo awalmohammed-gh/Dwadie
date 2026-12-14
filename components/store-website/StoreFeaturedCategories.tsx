@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ImageOff } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StoreSectionHeader } from "@/components/store-website/StoreSectionHeader";
 import {
@@ -9,53 +9,82 @@ import {
 } from "@/components/store-website/storeWebsiteStyles";
 import type { StoreCategoryLink } from "@/lib/types";
 
-// The store's chosen categories on its homepage (16.17): a tile for each,
-// with a photo, the category's name and how many products it has. Each
-// tile opens its category page. "Shop all" leads to the shop.
+// The store's chosen categories on its homepage (16.17, 16.48): a wide
+// photo tile for each, the category's name in white on a dark fade at the
+// bottom of the photo, with an arrow. Each tile opens its category page.
+// "View all" leads to the shop.
+//
+// The number of columns follows the number of tiles, so a row is never
+// left with an empty space:
+//   1 tile    one wide tile
+//   2 tiles   two across from 640px
+//   3 tiles   three across from 768px
+//   4 tiles   two across from 640px, four from 1024px
 //
 // Server Component: no state.
 
 type StoreFeaturedCategoriesProps = {
   categories: StoreCategoryLink[];
-  /** The shop's address, for "Shop all". */
+  /** The shop's address, for "View all". */
   shopHref: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Two across on phones, four from 1024px; 16px gaps, 24px from 1024px.
-const gridStyles = "grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6";
+// One column on phones; 16px gaps, 24px from 1024px.
+const gridStyles = "grid grid-cols-1 gap-4 lg:gap-6";
 
-// Each tile: the whole tile is the link. 12px corners, a darker border on
-// hover, the focus ring round the tile.
+// The columns for each number of tiles (see the note at the top).
+const columnsByCount: Record<number, string> = {
+  1: "",
+  2: "sm:grid-cols-2",
+  3: "md:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+};
+
+// The most tiles shown.
+const largestCount = 4;
+
+// Each tile: a 3 to 2 photo with 12px corners, the whole tile one link.
+// The deeper cream shows while the photo loads or when there is none.
 const tileStyles =
-  "group flex h-full flex-col overflow-hidden rounded-xl border border-border " +
-  "bg-surface transition-colors duration-150 hover:border-input";
+  "group relative isolate flex aspect-[3/2] items-end overflow-hidden rounded-xl " +
+  "bg-store-band";
 
-// The photo: square, pale grey while it loads.
-const photoStyles = "relative aspect-square w-full overflow-hidden bg-muted";
+// The photo grows a little on hover.
+const photoStyles =
+  "-z-20 object-cover transition-transform duration-300 group-hover:scale-105";
 
-// The stand-in when a category has no photo.
-const fallbackStyles =
-  "absolute inset-0 flex items-center justify-center text-muted-foreground";
+// A dark fade over the bottom of the photo, so the white name is readable
+// on any photo, even a white one: the dark text colour at 90% at the
+// bottom and still 80% at 30% up (behind the name, which keeps white at
+// 4.5 to 1 or more), then clear by three quarters up.
+const fadeStyles =
+  "absolute inset-0 -z-10 bg-linear-to-t from-foreground/90 via-foreground/80 " +
+  "via-30% to-transparent to-75%";
 
-// The words under the photo: 12px padding, 16px from 1024px.
-const wordsStyles = "p-3 lg:p-4";
-const nameStyles =
-  "text-[15px] leading-6 font-semibold text-foreground group-hover:text-store-primary";
-const countStyles = "text-[13px] leading-5 text-muted-foreground";
+// The name and arrow: white, 20px semibold serif (22px from 1024px), 20px
+// in from the bottom and sides.
+const labelStyles =
+  "flex w-full items-center justify-between gap-3 p-5 font-heading text-xl " +
+  "font-semibold text-surface lg:text-[22px]";
 
-/** "1 product" or "4 products". */
-function productCountText(count: number): string {
-  if (count === 1) {
-    return "1 product";
-  }
-  return `${count} products`;
-}
+// The arrow moves 4px right on hover.
+const arrowStyles =
+  "size-5 shrink-0 transition-transform duration-150 group-hover:translate-x-1";
 
 export function StoreFeaturedCategories({ categories, shopHref }: StoreFeaturedCategoriesProps) {
   if (categories.length === 0) {
     return null;
+  }
+
+  const shown = categories.slice(0, largestCount);
+  const gridClasses = `${gridStyles} ${columnsByCount[shown.length] ?? ""} ${sectionContentSpacing}`;
+
+  // A single tile would be very tall at full width: 3 to 1 from 640px.
+  let tileClasses = tileStyles;
+  if (shown.length === 1) {
+    tileClasses = `${tileStyles} sm:aspect-[3/1]`;
   }
 
   return (
@@ -63,34 +92,28 @@ export function StoreFeaturedCategories({ categories, shopHref }: StoreFeaturedC
       <StoreContainer>
         <StoreSectionHeader
           id="store-categories-heading"
-          title="Shop by category"
-          link={{ label: "Shop all", href: shopHref }}
+          title="Explore our collections"
+          link={{ label: "View all", href: shopHref }}
         />
 
-        <ul role="list" className={`${gridStyles} ${sectionContentSpacing}`}>
-          {categories.map((category) => (
+        <ul role="list" className={gridClasses}>
+          {shown.map((category) => (
             <li key={category.slug}>
-              <Link href={category.href} className={tileStyles}>
-                <div className={photoStyles}>
-                  {category.imageSrc !== undefined && (
-                    <Image
-                      src={category.imageSrc}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1320px) 300px, (min-width: 1024px) 25vw, 50vw"
-                      className="object-cover"
-                    />
-                  )}
-                  {category.imageSrc === undefined && (
-                    <div aria-hidden="true" className={fallbackStyles}>
-                      <ImageOff className="size-8" />
-                    </div>
-                  )}
-                </div>
-                <div className={wordsStyles}>
-                  <p className={nameStyles}>{category.name}</p>
-                  <p className={countStyles}>{productCountText(category.productCount)}</p>
-                </div>
+              <Link href={category.href} className={tileClasses}>
+                {category.imageSrc !== undefined && (
+                  <Image
+                    src={category.imageSrc}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1320px) 420px, (min-width: 768px) 33vw, 100vw"
+                    className={photoStyles}
+                  />
+                )}
+                <div aria-hidden="true" className={fadeStyles} />
+                <span className={labelStyles}>
+                  {category.name}
+                  <ArrowRight aria-hidden="true" className={arrowStyles} />
+                </span>
               </Link>
             </li>
           ))}

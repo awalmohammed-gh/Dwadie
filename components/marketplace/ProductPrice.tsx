@@ -10,6 +10,10 @@ import { formatCedis } from "@/lib/format-price";
 // The old price shows by exactly the same rule as the DiscountBadge (PP2): it
 // calls the badge's own discountPercentage, so the badge and the crossed-out
 // price can never disagree.
+//
+// priceColour (16.49): a store website shows the current price in the
+// store's accent colour, which lib/store-colours.ts has checked for text
+// (4.5 to 1 or more on white and cream). Everywhere else keeps near black.
 
 type ProductPriceProps = {
   /** The price now, in cedis. */
@@ -17,9 +21,14 @@ type ProductPriceProps = {
   /** The price before the discount, in cedis. Shown crossed out only when
       the saving is real (1% or more). */
   originalPrice?: number;
+  /** The current price's colour: near black (the default), or the
+      store's accent colour on a store website (16.49). */
+  priceColour?: PriceColour;
   /** For layout only (outer spacing). */
   className?: string;
 };
+
+type PriceColour = "foreground" | "store-accent";
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -28,10 +37,14 @@ type ProductPriceProps = {
 // narrow card instead of squeezing.
 const lineStyles = "flex flex-wrap items-baseline gap-x-2";
 
-// Current price (PP1): semibold near black (16.36:1 on white), 16px on
-// phones and 18px from 768px.
-const currentPriceStyles =
-  "text-base leading-6 font-semibold text-foreground md:text-lg md:leading-7";
+// Current price (PP1): semibold, 16px on phones and 18px from 768px.
+const currentPriceStyles = "text-base leading-6 font-semibold md:text-lg md:leading-7";
+
+// Its colour: near black (16.36:1 on white), or the store's accent.
+const priceColours: Record<PriceColour, string> = {
+  foreground: "text-foreground",
+  "store-accent": "text-store-accent",
+};
 
 // Old price (PP1): 14px regular, muted green grey (5.57:1 on white), crossed out.
 const originalPriceStyles = "text-sm leading-5 text-muted-foreground line-through";
@@ -41,6 +54,7 @@ const originalPriceStyles = "text-sm leading-5 text-muted-foreground line-throug
 export function ProductPrice({
   currentPrice,
   originalPrice,
+  priceColour = "foreground",
   className,
 }: ProductPriceProps) {
   // Not a real number, or negative: show nothing rather than "GH₵NaN" (PP4).
@@ -58,7 +72,9 @@ export function ProductPrice({
 
   return (
     <p className={lineClasses}>
-      <span className={currentPriceStyles}>{formatCedis(currentPrice)}</span>
+      <span className={`${currentPriceStyles} ${priceColours[priceColour]}`}>
+        {formatCedis(currentPrice)}
+      </span>
 
       {showOriginalPrice && (
         <span className={originalPriceStyles}>

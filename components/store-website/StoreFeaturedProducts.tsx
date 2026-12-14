@@ -8,7 +8,8 @@ import {
 import type { StoreLayoutStyle, StoreProductCard } from "@/lib/types";
 
 // The store's chosen products on its homepage (16.18): a heading, "Shop
-// all", and the products in the store's grid (one row on desktop).
+// all", and the products in the store's grid, one full row at every width
+// (16.56).
 //
 // Server Component: the cards themselves run in the browser.
 
@@ -43,6 +44,7 @@ export function StoreFeaturedProducts({
           storeSlug={storeSlug}
           layoutStyle={layoutStyle}
           label="Featured products"
+          oneRow
           className={sectionContentSpacing}
         />
       </StoreContainer>

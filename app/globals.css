@@ -7,6 +7,15 @@
  */
 @theme inline {
   --font-sans: var(--font-inter);
+}
+
+/*
+ * The heading font, in a plain @theme block (not inline), so it stays a
+ * variable a section can change: a store website points it at its serif
+ * font (Phase 16, 16.42). next/font sets the font variables on <html>, so
+ * it resolves there for every other page.
+ */
+@theme {
   --font-heading: var(--font-plus-jakarta-sans);
 }
 
@@ -52,12 +61,17 @@
   /* Store websites (Phase 16, 16.5, VS16). Dwadie's colours by default;
      each store website's frame (StoreTheme) sets them to the vendor's
      colours, worked out and checked in lib/store-colours.ts. Each creates
-     classes such as bg-store-primary and text-store-primary. */
+     classes such as bg-store-primary and text-store-primary. The accent is
+     a text colour for prices and small details (16.43), so by default it
+     is Dwadie's forest green too. */
   --color-store-primary: #113f36;
   --color-store-primary-hover: #0b3029;
   --color-store-primary-soft: #e5efe9;
-  --color-store-accent: #d6f36b;
-  --color-store-accent-hover: #c5e356;
+  --color-store-accent: #113f36;
+  /* A deeper cream for bands on a store website's cream page (the cream
+     token), e.g. page titles and the highlights (16.42). Grey text on it
+     is 4.78:1, dark text 14.03:1. */
+  --color-store-band: #f3ede1;
 
   /* Status */
   --color-success: #15803d;

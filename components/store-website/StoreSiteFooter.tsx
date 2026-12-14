@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { Clock, Mail, MapPin } from "lucide-react";
+import { ArrowRight, Clock, Mail, MapPin } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
 import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
 import {
   dwadieMarketplaceLink,
   dwadieWebsiteCredit,
-  storeAboutHref,
-  storeContactHref,
   storeFaqHref,
   storePolicyHref,
   storeShopHref,
@@ -21,18 +19,23 @@ import type {
   StoreWebsite,
 } from "@/lib/types";
 
-// A store website's footer (16.12): a light grey band at the bottom of
-// every page.
+// A store website's footer (16.12, 16.53): the store's colour at the
+// bottom of every page, with white words.
 //
-//   the store   name, tagline, area, its own social accounts
+//   the store   serif name, tagline, its own social accounts
 //   Shop        Shop all and each category
-//   Help        About, Contact, questions and answers, the four policies
-//   Contact     WhatsApp, email, opening hours
-//   last line   "Browse the Dwadie marketplace" and "Powered by Dwadie"
+//   Help        questions and answers and the four policies (About and
+//               Contact are in the header's links)
+//   Contact     WhatsApp, email, area, opening hours
+//   last line   "Powered by Dwadie" on the left, "Browse the Dwadie
+//               marketplace" on the right
 //
 // The two Dwadie links are the only Dwadie mentions on the website, small
-// and grey (VS9). The WhatsApp number is never printed: the WhatsApp line
-// is a link that opens a chat (SV12).
+// (VS9). The WhatsApp number is never printed: the WhatsApp line is a link
+// that opens a chat (SV12).
+//
+// All text is solid white: the store's colour passed its check against
+// white (lib/store-colours.ts), and faded white might not.
 //
 // Server Component: no state.
 
@@ -44,50 +47,48 @@ type StoreSiteFooterProps = {
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Light grey band with a line above, 48px inside (64px from 1024px).
-const footerStyles = "border-t border-border bg-background pt-12 pb-8 lg:pt-16";
+// The store's colour, white text, 48px inside (64px from 1024px). The
+// white focus ring shows on the colour (the usual ring is the colour).
+const footerStyles =
+  "bg-store-primary pt-12 pb-8 text-surface lg:pt-16 " +
+  "[&_a:focus-visible]:outline-surface";
 
 // The four columns: stacked on phones, two across from 640px, four from
 // 1024px (the store's column twice as wide), 40px apart.
 const columnsStyles =
   "grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.5fr] lg:gap-12";
 
-// The store's name, 20px bold, and its tagline under it.
-const nameStyles = "font-heading text-xl font-bold text-foreground";
-const taglineStyles = "mt-2 max-w-80 text-sm leading-6 text-muted-foreground";
+// The store's name, 24px semibold serif, and its tagline under it.
+const nameStyles = "font-heading text-2xl font-semibold";
+const taglineStyles = "mt-2 max-w-80 text-sm leading-6";
 
-// A column's heading: 14px semibold.
-const headingStyles = "text-sm font-semibold text-foreground";
+// A column's heading: 15px semibold serif.
+const headingStyles = "font-heading text-[15px] font-semibold";
 
 // A column's links, under its heading.
 const linkListStyles = "mt-3 flex flex-col";
 
-// Each link: 14px grey, the store's colour on hover, in a 40px tall row
-// so it is easy to tap.
+// Each link: 14px white, underlined on hover, in a 40px tall row so it is
+// easy to tap.
 const linkStyles =
-  "inline-flex min-h-10 items-center text-sm text-muted-foreground " +
-  "transition-colors duration-150 hover:text-store-primary";
+  "inline-flex min-h-10 items-center text-sm underline-offset-4 hover:underline";
 
-// The contact lines: an 18px grey icon 8px before 14px text.
+// The contact lines: an 18px icon 8px before 14px text.
 const contactListStyles = "mt-3 flex flex-col gap-3";
-const contactRowStyles = "flex items-start gap-2 text-sm leading-6 text-foreground";
-const contactIconStyles = "mt-0.5 size-4.5 shrink-0 text-muted-foreground";
-const contactLinkStyles =
-  "font-medium text-store-primary underline underline-offset-4 " +
-  "hover:text-store-primary-hover";
+const contactRowStyles = "flex items-start gap-2 text-sm leading-6";
+const contactIconStyles = "mt-0.5 size-4.5 shrink-0";
+const contactLinkStyles = "font-medium underline underline-offset-4";
 
 // The social links in a row, 16px under the area line.
 const socialRowStyles = "mt-4 flex flex-wrap gap-2";
 
-// The last line: a light line above, 13px grey, the store's name on the
-// left and the two Dwadie links on the right, stacked on phones.
+// The last line: a faint white line above, 13px, the credit on the left
+// and the marketplace link on the right, stacked on phones.
 const bottomRowStyles =
-  "mt-12 flex flex-col gap-3 border-t border-border pt-6 text-[13px] " +
-  "text-muted-foreground sm:flex-row sm:items-center sm:justify-between";
-const dwadieLinksStyles = "flex flex-wrap items-center gap-x-5 gap-y-2";
+  "mt-12 flex flex-col gap-1 border-t border-surface/20 pt-4 text-[13px] " +
+  "sm:flex-row sm:items-center sm:justify-between";
 const dwadieLinkStyles =
-  "inline-flex min-h-10 items-center underline-offset-4 hover:text-foreground " +
-  "hover:underline";
+  "inline-flex min-h-10 items-center gap-1.5 underline-offset-4 hover:underline";
 
 /** One column of links under its heading. */
 function FooterLinkColumn({ heading, links }: { heading: string; links: StoreMenuLink[] }) {
@@ -114,8 +115,6 @@ export function StoreSiteFooter({ store, website, categories }: StoreSiteFooterP
   ];
 
   const helpLinks: StoreMenuLink[] = [
-    { label: "About us", href: storeAboutHref(store) },
-    { label: "Contact", href: storeContactHref(store) },
     { label: "Questions and answers", href: storeFaqHref(store) },
     ...website.policies.map((policy) => ({
       label: policy.title,
@@ -134,10 +133,6 @@ export function StoreSiteFooter({ store, website, categories }: StoreSiteFooterP
           <div>
             <p className={nameStyles}>{store.name}</p>
             <p className={taglineStyles}>{website.tagline}</p>
-            <p className={`${contactRowStyles} mt-4`}>
-              <MapPin aria-hidden="true" className={contactIconStyles} />
-              {store.location}
-            </p>
 
             {store.socialLinks.length > 0 && (
               <ul
@@ -169,7 +164,7 @@ export function StoreSiteFooter({ store, website, categories }: StoreSiteFooterP
                     rel="noopener noreferrer"
                     className={contactLinkStyles}
                   >
-                    Chat on WhatsApp
+                    Order on WhatsApp
                     <span className="sr-only"> (opens WhatsApp in a new tab)</span>
                   </a>
                 </li>
@@ -182,6 +177,10 @@ export function StoreSiteFooter({ store, website, categories }: StoreSiteFooterP
                   </a>
                 </li>
               )}
+              <li className={contactRowStyles}>
+                <MapPin aria-hidden="true" className={contactIconStyles} />
+                {contact.address}
+              </li>
               {contact.openingHours.length > 0 && (
                 <li className={contactRowStyles}>
                   <Clock aria-hidden="true" className={contactIconStyles} />
@@ -200,15 +199,13 @@ export function StoreSiteFooter({ store, website, categories }: StoreSiteFooterP
         </div>
 
         <div className={bottomRowStyles}>
-          <p>{store.name}</p>
-          <div className={dwadieLinksStyles}>
-            <Link href={dwadieMarketplaceLink.href} className={dwadieLinkStyles}>
-              {dwadieMarketplaceLink.label}
-            </Link>
-            <Link href={dwadieWebsiteCredit.href} className={dwadieLinkStyles}>
-              {dwadieWebsiteCredit.label}
-            </Link>
-          </div>
+          <Link href={dwadieWebsiteCredit.href} className={dwadieLinkStyles}>
+            {dwadieWebsiteCredit.label}
+          </Link>
+          <Link href={dwadieMarketplaceLink.href} className={dwadieLinkStyles}>
+            {dwadieMarketplaceLink.label}
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </Link>
         </div>
       </StoreContainer>
     </footer>

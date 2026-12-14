@@ -20,9 +20,10 @@ import type { StoreLayoutStyle, StoreProductCard as CardData } from "@/lib/types
 //   photo      the whole card opens the product's page (its name's link
 //              stretches over the card), with the wishlist heart (16.27)
 //              in the top right and a discount tag in the top left
-//   name       14px, 16px from 1024px, at most two lines
-//   price      the approved ProductPrice (4.12), "Out of stock" when so
-//   button     the approved AddToCartButton (4.14); a product with sizes
+//   name       15px serif, 17px from 1024px, at most two lines (16.49)
+//   price      the approved ProductPrice (4.12) in the store's accent
+//              colour, "Out of stock" when so
+//   button     the approved AddToCartButton (4.14), words only; a product with sizes
 //              or colours has "Choose options" instead, which opens its
 //              page so the shopper picks one first (SV9)
 //
@@ -57,10 +58,10 @@ const photoShapes: Record<StoreLayoutStyle["productPhotoShape"], string> = {
 };
 
 // The frame's background and the photo's fit, by the layout style's fit:
-// "fill" crops the photo to fill the frame on pale grey while it loads;
+// "fill" crops the photo to fill the frame on deeper cream while it loads;
 // "whole-item" shows all of it, 16px in from the edges, on white.
 const frameFits: Record<StoreLayoutStyle["productPhotoFit"], string> = {
-  fill: "bg-muted",
+  fill: "bg-store-band",
   "whole-item": "bg-surface",
 };
 const photoFits: Record<StoreLayoutStyle["productPhotoFit"], string> = {
@@ -76,14 +77,19 @@ const fallbackStyles =
   "absolute inset-0 flex flex-col items-center justify-center gap-1 " +
   "text-xs text-muted-foreground";
 
-// The heart in the top right, 8px in.
-const heartPosition = "absolute top-2 right-2";
+// The heart's place: the top right of the photo, 8px in, above the
+// stretched link. A wrapper rather than classes on the heart itself: the
+// heart button is relative (for its tap area), and an "absolute" class
+// added to it would fight that and lose.
+const heartPosition = "absolute top-2 right-2 z-10";
 
 // The words under the photo: 12px padding (16px from 1024px).
 const bodyStyles = "flex flex-1 flex-col p-3 lg:p-4";
 
-// The name: 14px, 16px from 1024px, at most two lines.
-const nameStyles = "line-clamp-2 text-sm leading-5 font-medium text-foreground lg:text-base lg:leading-6";
+// The name: 15px serif, 17px from 1024px, at most two lines.
+const nameStyles =
+  "line-clamp-2 font-heading text-[15px] leading-5 font-medium text-foreground " +
+  "lg:text-[17px] lg:leading-6";
 
 // The name's link stretches over the whole card, so a tap anywhere
 // opens the product. The card shows the focus ring instead.
@@ -149,12 +155,13 @@ export function StoreProductCard({
           <DiscountBadge originalPrice={card.originalPrice} currentPrice={card.price} />
         </div>
 
-        <StoreWishlistButton
-          storeSlug={storeSlug}
-          productSlug={card.slug}
-          productName={card.name}
-          className={heartPosition}
-        />
+        <div className={heartPosition}>
+          <StoreWishlistButton
+            storeSlug={storeSlug}
+            productSlug={card.slug}
+            productName={card.name}
+          />
+        </div>
       </div>
 
       <div className={bodyStyles}>
@@ -167,6 +174,7 @@ export function StoreProductCard({
         <ProductPrice
           currentPrice={card.price}
           originalPrice={card.originalPrice}
+          priceColour="store-accent"
           className="mt-2"
         />
         <ProductAvailability stockCount={stockCount} className="mt-1" />
@@ -186,6 +194,7 @@ export function StoreProductCard({
               productName={card.name}
               onAdd={() => cart.addItem(card.cartItem)}
               disabled={card.outOfStock}
+              showIcon={false}
               className="z-10"
             />
           )}

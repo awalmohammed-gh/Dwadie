@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fraunces } from "next/font/google";
 import { notFound } from "next/navigation";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
 import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
@@ -6,14 +7,19 @@ import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
 import { StoreTheme } from "@/components/store-website/StoreTheme";
 import { storeCategoryLinks } from "@/lib/store-catalog";
 import { websiteFor } from "@/lib/store-website";
-import { findStorefront, sampleStorefronts } from "@/lib/storefront";
+import {
+  findStorefront,
+  sampleStorefronts,
+  storeGreetingMessage,
+} from "@/lib/storefront";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 // The frame of a store's website (16.13, VS3): every page under the
 // store's address (/amasfashion, /amasfashion/shop, its product and cart
 // pages, ...) sits inside it, so they all share:
 //
-//   StoreTheme            the store's colours (16.5)
-//   StoreAnnouncementBar  the store's message, when it has one (16.7)
+//   StoreTheme            the store's colours, serif headings, cream (16.5)
+//   StoreAnnouncementBar  the store's message and WhatsApp link (16.44)
 //   StoreSiteHeader       logo, main links, search, wishlist, cart (16.11)
 //   main                  the page itself
 //   StoreSiteFooter       links, contact, the two small Dwadie links (16.12)
@@ -22,6 +28,16 @@ import { findStorefront, sampleStorefronts } from "@/lib/storefront";
 // "Ama's Fashion" on the homepage, "Shop | Ama's Fashion" on the others.
 //
 // Server Component: it finds the store once for all its pages.
+
+// The serif heading font of every store website (16.42). Loaded here, not
+// in the root layout, so Dwadie's own pages never download it. Fraunces
+// is a variable font, so every weight comes in one file. next/font serves
+// it from this website, with no request to Google from the visitor.
+const fraunces = Fraunces({
+  variable: "--font-store-heading",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 // Builds every sample store's frame ahead of time. Cache Components needs
 // at least one. Any other address is checked when it is asked for, and
@@ -65,10 +81,15 @@ export default async function StoreWebsiteLayout({
   const website = websiteFor(store);
   const categories = storeCategoryLinks(store);
 
+  // Undefined when the store's number can't be used (11.18).
+  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
+  const showAnnouncementBar =
+    website.announcement !== undefined || whatsAppHref !== undefined;
+
   return (
-    <StoreTheme brandColours={website.brandColours}>
-      {website.announcement !== undefined && (
-        <StoreAnnouncementBar message={website.announcement} />
+    <StoreTheme brandColours={website.brandColours} headingFontClassName={fraunces.variable}>
+      {showAnnouncementBar && (
+        <StoreAnnouncementBar message={website.announcement} whatsAppHref={whatsAppHref} />
       )}
 
       <StoreSiteHeader store={store} categories={categories} />

@@ -10,6 +10,9 @@
 // A new component rather than the approved Button (AC1): Button is 48px tall
 // with wider padding, and its classes can't be shrunk cleanly from outside.
 // This copies Button's primary colours and leaves Button unchanged.
+//
+// showIcon (16.49): a store website's cards show the words alone, for a
+// quieter card. Everywhere else keeps the icon.
 
 import { useEffect, useRef, useState } from "react";
 import { Check, ShoppingBag } from "lucide-react";
@@ -22,6 +25,8 @@ type AddToCartButtonProps = {
   onAdd?: () => void;
   /** Out of stock: grey, can't be tapped or reached with Tab (AC2). */
   disabled?: boolean;
+  /** Show the bag (and the tick once added). On by default. */
+  showIcon?: boolean;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -62,6 +67,7 @@ export function AddToCartButton({
   productName,
   onAdd,
   disabled = false,
+  showIcon = true,
   className,
 }: AddToCartButtonProps) {
   // Whether "Added" is showing (AC4).
@@ -114,8 +120,8 @@ export function AddToCartButton({
         onClick={handleClick}
         className={buttonClasses}
       >
-        {showAdded && <Check className={iconStyles} aria-hidden="true" />}
-        {!showAdded && <ShoppingBag className={iconStyles} aria-hidden="true" />}
+        {showIcon && showAdded && <Check className={iconStyles} aria-hidden="true" />}
+        {showIcon && !showAdded && <ShoppingBag className={iconStyles} aria-hidden="true" />}
 
         {visibleWords}
       </button>
