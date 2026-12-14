@@ -27,14 +27,26 @@ const heroSlides = [
 
 export function MarketplaceHeroBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
+  // True while the pointer is over the banner or keyboard focus is inside it,
+  // so nobody has a slide change under them while reading or clicking.
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    // No autoplay when paused, or when the device asks for reduced motion.
+    // The dots still change slides by hand.
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (paused || prefersReducedMotion) {
+      return;
+    }
+
     const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % heroSlides.length);
     }, slideIntervalMs);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex]);
+  }, [activeIndex, paused]);
 
   return (
     <section
@@ -42,12 +54,18 @@ export function MarketplaceHeroBanner() {
       className="bg-surface pt-2 pb-6"
     >
       <PageContainer>
-        <div className="relative overflow-hidden rounded-2xl bg-primary">
+        <div
+          className="relative overflow-hidden rounded-2xl bg-primary"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
           {/* Right-aligned Auto-Sliding 4-Image Track */}
           <div className="relative h-54 w-full overflow-hidden sm:h-64 md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%]">
             <div
               style={{ transform: `translateX(-${activeIndex * 100}%)` }}
-              className="flex h-full w-full transition-transform duration-700 ease-in-out"
+              className="flex h-full w-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
             >
               {heroSlides.map((slide, index) => (
                 <div
@@ -76,7 +94,7 @@ export function MarketplaceHeroBanner() {
 
             {/* Slide Indicator Dots (no pause/play button) */}
             <div
-              role="tablist"
+              role="group"
               aria-label="Banner slides"
               className="absolute right-4 bottom-3.5 z-20 flex items-center gap-1.5 rounded-full bg-foreground/35 px-2.5 py-1.5 backdrop-blur-xs"
             >
@@ -86,8 +104,7 @@ export function MarketplaceHeroBanner() {
                   <button
                     key={slide.src}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     aria-label={`Show slide ${index + 1} of ${heroSlides.length}`}
                     onClick={() => setActiveIndex(index)}
                     className={
@@ -108,7 +125,7 @@ export function MarketplaceHeroBanner() {
               className="font-heading text-2xl font-extrabold leading-[1.14] tracking-[-0.02em] text-surface sm:text-3xl lg:text-[2.2rem]"
             >
               <span className="block">Discover Ghanaian shops</span>
-              <span className="block">on dwadie.</span>
+              <span className="block">on Dwadie.</span>
             </h1>
 
             <p className="mt-3 max-w-md text-xs leading-relaxed text-primary-soft/90 sm:text-sm">

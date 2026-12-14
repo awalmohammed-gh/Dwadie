@@ -15,8 +15,8 @@ export function MarketplaceCategoryBar({
     <div id="categories" className="bg-surface pt-3.5 pb-2">
       <PageContainer>
         <div
-          role="tablist"
-          aria-label="Product and business categories"
+          role="group"
+          aria-label="Filter by category"
           className="flex items-center gap-2.5 overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {marketplaceCategories.map((category) => {
@@ -25,8 +25,7 @@ export function MarketplaceCategoryBar({
               <button
                 key={category}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => onSelectCategory(category)}
                 className={
                   active

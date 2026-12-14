@@ -6,7 +6,7 @@ import type { FooterLink, FooterLinkGroupData, SocialLink } from "@/lib/types";
 /** The three link columns, in display order.
     "Explore" reuses the main navigation, so the two always match.
     Placeholder addresses: none of these pages exist yet, so they show
-    "page not found". "How it works" jumps to that section of the homepage. */
+    "page not found". "How it works" jumps to that section of the seller page (/start-selling). */
 export const footerLinkGroups: FooterLinkGroupData[] = [
   {
     title: "Explore",
@@ -17,7 +17,7 @@ export const footerLinkGroups: FooterLinkGroupData[] = [
     links: [
       authLinks.startSelling,
       authLinks.signIn,
-      { label: "How it works", href: "/#how-it-works" },
+      { label: "How it works", href: "/start-selling#how-it-works" },
     ],
   },
   {

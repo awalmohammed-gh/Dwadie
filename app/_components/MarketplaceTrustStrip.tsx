@@ -21,18 +21,18 @@ const trustItems = [
   },
 ];
 
+// From 768px the three items sit in columns split by dividers. Each column's
+// padding keeps its text 28px from the dividers: the first column only on its
+// right, the middle one on both sides, the last one only on its left.
+const columnPaddings = ["md:pr-7", "md:px-7", "md:pl-7"];
+
 export function MarketplaceTrustStrip() {
   return (
     <div className="rounded-2xl border border-[#ebe6d8] bg-[#f5f2e9] px-5 py-6 sm:px-8 sm:py-7">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:divide-x md:divide-[#e2ddd0] md:gap-0">
         {trustItems.map((item, idx) => {
           const Icon = item.icon;
-          const columnPadding =
-            idx === 0
-              ? "md:pr-7"
-              : idx === 1
-                ? "md:px-7"
-                : "md:pl-7";
+          const columnPadding = columnPaddings[idx];
 
           return (
             <div

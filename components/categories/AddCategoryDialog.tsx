@@ -79,7 +79,9 @@ export function AddCategoryDialog({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      // handleCancel, not onClose: the ✕ button and Esc must clear the form
+      // too, the same as Cancel, so it opens empty next time.
+      onClose={handleCancel}
       maxWidth="480"
       closeOnOverlayClick={false}
       title="Add category"

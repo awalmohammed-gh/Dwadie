@@ -96,7 +96,7 @@ export function syncVariantsWithOptionGroups(
   });
 }
 
-/** Validates ProductFormValues before saving a draft or publishing (8.15–8.20, 8.32, 8.33). */
+/** Validates ProductFormValues before saving a draft or publishing (8.15 to 8.20, 8.32, 8.33). */
 export function validateProductForm(
   values: ProductFormValues,
   requirePublishFields = true,
@@ -178,7 +178,7 @@ export function productToFormValues(product: VendorProduct): ProductFormValues {
   };
 }
 
-/** Filters the vendor's product list using the toolbar's search and select controls (8.2–8.6). */
+/** Filters the vendor's product list using the toolbar's search and select controls (8.2 to 8.6). */
 export function filterVendorProducts(
   products: VendorProduct[],
   filters: {

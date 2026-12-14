@@ -86,7 +86,7 @@ export function CategoryManagementPreviews() {
             id="phase-9-heading"
             className="mt-1 font-heading text-2xl font-bold text-foreground"
           >
-            Category management (9.1 – 9.12)
+            Category management (9.1 to 9.12)
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Independent category header, fields, status control with badge

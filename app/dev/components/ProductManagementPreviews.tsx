@@ -97,7 +97,7 @@ export function ProductManagementPreviews() {
             id="phase-8-heading"
             className="mt-1 font-heading text-2xl font-bold text-foreground"
           >
-            Product management (8.1 – 8.33)
+            Product management (8.1 to 8.33)
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Product list header, toolbar filters, table &amp; mobile rows, form

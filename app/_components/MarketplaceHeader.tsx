@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -32,6 +32,15 @@ export function MarketplaceHeader({
   onOpenBag,
 }: MarketplaceHeaderProps) {
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
+  const locationButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the location menu and puts focus back on its button.
+  function handleLocationKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && locationMenuOpen) {
+      setLocationMenuOpen(false);
+      locationButtonRef.current?.focus();
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/95 backdrop-blur-md">
@@ -41,11 +50,14 @@ export function MarketplaceHeader({
           <div className="flex shrink-0 items-center gap-3 sm:gap-5">
             <Logo size="sm" />
 
-            <div className="relative hidden sm:block">
+            <div
+              className="relative hidden sm:block"
+              onKeyDown={handleLocationKeyDown}
+            >
               <button
+                ref={locationButtonRef}
                 type="button"
                 aria-expanded={locationMenuOpen}
-                aria-haspopup="listbox"
                 onClick={() => setLocationMenuOpen((prev) => !prev)}
                 className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted"
               >
@@ -75,8 +87,7 @@ export function MarketplaceHeader({
                     className="fixed inset-0 z-30"
                   />
                   <ul
-                    role="listbox"
-                    aria-label="Select shopping location"
+                    aria-label="Shopping location"
                     className="absolute top-full left-0 z-40 mt-1.5 w-44 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
                   >
                     {ghanaLocations.map((loc) => {
@@ -85,8 +96,7 @@ export function MarketplaceHeader({
                         <li key={loc}>
                           <button
                             type="button"
-                            role="option"
-                            aria-selected={active}
+                            aria-pressed={active}
                             onClick={() => {
                               onLocationChange(loc);
                               setLocationMenuOpen(false);
@@ -121,7 +131,7 @@ export function MarketplaceHeader({
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search products or businesses"
                 aria-label="Search products or businesses"
-                className="h-10.5 w-full rounded-full border border-transparent bg-[#eef1ee] pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-surface focus:outline-none"
+                className="h-10.5 w-full rounded-full border border-transparent bg-[#eef1ee] pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-surface focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
               />
               {searchQuery && (
                 <button
@@ -186,7 +196,7 @@ export function MarketplaceHeader({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search products or businesses"
               aria-label="Search products or businesses"
-              className="h-10 w-full rounded-full border border-transparent bg-[#eef1ee] pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-surface focus:outline-none"
+              className="h-10 w-full rounded-full border border-transparent bg-[#eef1ee] pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:bg-surface focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
             {searchQuery && (
               <button

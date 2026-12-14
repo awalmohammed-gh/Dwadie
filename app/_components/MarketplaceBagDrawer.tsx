@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import type { HomeProduct } from "@/lib/types";
@@ -16,6 +19,14 @@ type MarketplaceBagDrawerProps = {
   onClearBag: () => void;
 };
 
+// ── Styles ───────────────────────────────────────────────────
+
+// A full-height panel pinned to the right edge, up to 448px wide, over a
+// dark overlay. m-0 ml-auto: <dialog> centres itself by default.
+const drawerStyles =
+  "m-0 ml-auto h-dvh max-h-none w-full max-w-md border-0 bg-surface p-0 " +
+  "text-foreground shadow-2xl backdrop:bg-foreground/35 backdrop:backdrop-blur-[1px]";
+
 export function MarketplaceBagDrawer({
   open,
   items,
@@ -24,8 +35,40 @@ export function MarketplaceBagDrawer({
   onRemoveItem,
   onClearBag,
 }: MarketplaceBagDrawerProps) {
-  if (!open) {
-    return null;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // Whether the current click started on the dark overlay (same rule as Modal, MOT5).
+  const pressStartedOnOverlay = useRef(false);
+
+  // Keep the native <dialog> in step with `open` (same as Modal, MOT2).
+  // showModal() traps focus inside the drawer, makes the page behind it
+  // inert, closes on Esc and gives focus back to the bag button on close.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog === null) {
+      return;
+    }
+    if (open && !dialog.open) {
+      dialog.showModal();
+    }
+    if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  // The panel inside fills the whole <dialog>, so a press on the <dialog>
+  // element itself is a press on the overlay.
+  function handlePointerDown(event: PointerEvent<HTMLDialogElement>) {
+    pressStartedOnOverlay.current = event.target === event.currentTarget;
+  }
+
+  // Close only when both the press and the release were on the overlay.
+  function handleClick(event: MouseEvent<HTMLDialogElement>) {
+    const releasedOnOverlay = event.target === event.currentTarget;
+    if (pressStartedOnOverlay.current && releasedOnOverlay) {
+      onClose();
+    }
+    pressStartedOnOverlay.current = false;
   }
 
   const totalAmount = items.reduce(
@@ -38,30 +81,31 @@ export function MarketplaceBagDrawer({
       "Hello! I'd like to order from Dwadie:",
       ...items.map(
         (entry) =>
-          `• ${entry.quantity}x ${entry.product.name} (${entry.product.vendorName}) — GH₵${entry.product.numericPrice * entry.quantity}`,
+          `• ${entry.quantity}x ${entry.product.name} (${entry.product.vendorName}): GH₵${entry.product.numericPrice * entry.quantity}`,
       ),
       `Total: GH₵${totalAmount}`,
     ].join("\n"),
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
-      <div
-        aria-hidden="true"
-        onClick={onClose}
-        className="fixed inset-0 bg-foreground/35 backdrop-blur-[1px]"
-      />
-
-      {/* Drawer Panel */}
-      <aside
-        aria-label="Your shopping bag"
-        className="relative z-10 flex h-full w-full max-w-md flex-col bg-surface shadow-2xl"
-      >
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="bag-drawer-title"
+      // Esc, or close() from the effect, tells the page so its state follows.
+      onClose={onClose}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
+      className={drawerStyles}
+    >
+      {/* Drawer panel: fills the whole <dialog> (see handlePointerDown) */}
+      <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="size-5 text-primary" />
-            <h2 className="font-heading text-base font-bold text-foreground">
+            <ShoppingBag aria-hidden="true" className="size-5 text-primary" />
+            <h2
+              id="bag-drawer-title"
+              className="font-heading text-base font-bold text-foreground"
+            >
               Your Shopping Bag
             </h2>
           </div>
@@ -178,7 +222,7 @@ export function MarketplaceBagDrawer({
             </div>
           </>
         )}
-      </aside>
-    </div>
+      </div>
+    </dialog>
   );
 }
