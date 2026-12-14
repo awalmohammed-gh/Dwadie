@@ -147,6 +147,7 @@ import {
   TextFieldsPreview,
   WhatsAppPreview,
 } from "./OnboardingPreviews";
+import { CategoryManagementPreviews } from "./CategoryManagementPreviews";
 import { DateRangeSelectorPreview } from "./DashboardPreviews";
 import { ProductManagementPreviews } from "./ProductManagementPreviews";
 import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
@@ -2878,6 +2879,7 @@ export default function ComponentPreviewPage() {
       </PreviewSection>
 
       <ProductManagementPreviews />
+      <CategoryManagementPreviews />
     </PageContainer>
     </main>
   );

@@ -317,3 +317,29 @@ export type ProductFormErrors = {
   price?: string;
   discountPrice?: string;
 };
+
+// ── Phase 9: Category Management Types ───────────────────────
+
+export type VendorCategoryStatus = "active" | "inactive";
+
+export type VendorCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  status: VendorCategoryStatus;
+  productCount: number;
+  imageSrc?: string;
+};
+
+export type CategoryFormValues = {
+  name: string;
+  slug: string;
+  description: string;
+  status: VendorCategoryStatus;
+};
+
+export type CategoryFormErrors = {
+  name?: string;
+  slug?: string;
+};

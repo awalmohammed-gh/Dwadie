@@ -36,6 +36,8 @@ type ModalProps = {
   footer?: ReactNode;
   /** Set false for forms, so a stray click doesn't lose typing (MO6). Defaults to true. */
   closeOnOverlayClick?: boolean;
+  /** Maximum panel width: "440" (default, 440px) or "480" (480px for form dialogs such as 9.10). */
+  maxWidth?: "440" | "480";
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -44,9 +46,14 @@ type ModalProps = {
 // 440px wide at most, and 16px from each screen edge on phones.
 // p-0: the panel inside holds the padding, so every click on the <dialog>
 // itself is a click on the overlay (MOT5).
-const dialogBox =
-  "m-auto w-[calc(100%-2rem)] max-w-110 max-h-none rounded-2xl border-0 bg-surface p-0 " +
+const dialogBoxBase =
+  "m-auto w-[calc(100%-2rem)] max-h-none rounded-2xl border-0 bg-surface p-0 " +
   "text-foreground shadow-[0_16px_48px_rgb(23_34_30/0.2)]";
+
+const dialogMaxWidths: Record<"440" | "480", string> = {
+  "440": "max-w-110",
+  "480": "max-w-120",
+};
 
 // Dark overlay: #17221E at 50% (MO2).
 const overlayColour = "backdrop:bg-foreground/50";
@@ -97,6 +104,7 @@ export function Modal({
   children,
   footer,
   closeOnOverlayClick = true,
+  maxWidth = "440",
 }: ModalProps) {
   const id = useId();
   const titleId = `${id}-title`;
@@ -142,9 +150,13 @@ export function Modal({
     pressStartedOnOverlay.current = false;
   }
 
-  const dialogClasses = [dialogBox, overlayColour, panelFade, overlayFade].join(
-    " ",
-  );
+  const dialogClasses = [
+    dialogBoxBase,
+    dialogMaxWidths[maxWidth],
+    overlayColour,
+    panelFade,
+    overlayFade,
+  ].join(" ");
 
   return (
     <dialog
