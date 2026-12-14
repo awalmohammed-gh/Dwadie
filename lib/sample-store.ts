@@ -11,7 +11,7 @@
 const sampleDomain = "dwadie.co";
 
 // The store's own part of its links: dwadie.co/amasfashion.
-const sampleStoreSlug = "amasfashion";
+export const sampleStoreSlug = "amasfashion";
 
 /** The example store's details. */
 export const sampleStore = {

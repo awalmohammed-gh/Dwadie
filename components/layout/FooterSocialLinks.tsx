@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
 import type { SocialLink, SocialPlatform } from "@/lib/types";
 
 // Server Component (3.30): no state or browser code.
@@ -16,76 +16,15 @@ type FooterSocialLinksProps = {
   className?: string;
 };
 
-// ── Icons ────────────────────────────────────────────────────
-// The installed icon set (lucide-react 1.x) has no brand icons, so these
-// four are drawn here, in the same outline style: 24 × 24 grid, 2px line,
-// rounded ends. Simple outlines, not the platforms' official logo files.
-// Small helper parts used only by this component (structure rule 3).
+// The icons themselves live in components/ui/SocialPlatformIcon.tsx, shared
+// with the store page (SVT2). Same drawings, same 20px size.
 
-/** The shared outline settings every icon below uses. */
-function OutlineIcon({ children }: { children: ReactElement | ReactElement[] }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={iconStyles}
-    >
-      {children}
-    </svg>
-  );
-}
-
-/** A speech bubble with a tail, for WhatsApp. */
-function WhatsAppIcon() {
-  return (
-    <OutlineIcon>
-      <path d="M3 21l1.7-4.6A8.5 8.5 0 1 1 7.6 19.3Z" />
-    </OutlineIcon>
-  );
-}
-
-/** A rounded square, a lens and a dot, for Instagram. */
-function InstagramIcon() {
-  return (
-    <OutlineIcon>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <path d="M17.5 6.5h.01" />
-    </OutlineIcon>
-  );
-}
-
-/** A lowercase "f", for Facebook. */
-function FacebookIcon() {
-  return (
-    <OutlineIcon>
-      <path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15Z" />
-    </OutlineIcon>
-  );
-}
-
-/** A music note, for TikTok. */
-function TikTokIcon() {
-  return (
-    <OutlineIcon>
-      <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
-      <path d="M14 3a4.5 4.5 0 0 0 4.5 4.5" />
-    </OutlineIcon>
-  );
-}
-
-/** Each platform's icon and the name screen readers hear. */
-const platforms: Record<SocialPlatform, { icon: () => ReactElement; label: string }> = {
-  whatsapp: { icon: WhatsAppIcon, label: "Dwadie on WhatsApp" },
-  instagram: { icon: InstagramIcon, label: "Dwadie on Instagram" },
-  facebook: { icon: FacebookIcon, label: "Dwadie on Facebook" },
-  tiktok: { icon: TikTokIcon, label: "Dwadie on TikTok" },
+/** The name screen readers hear for each platform's link. */
+const platformLabels: Record<SocialPlatform, string> = {
+  whatsapp: "Dwadie on WhatsApp",
+  instagram: "Dwadie on Instagram",
+  facebook: "Dwadie on Facebook",
+  tiktok: "Dwadie on TikTok",
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -123,12 +62,14 @@ export function FooterSocialLinks({ links, className }: FooterSocialLinksProps) 
   return (
     <ul role="list" className={listClasses}>
       {links.map((link) => {
-        const platform = platforms[link.platform];
-        const Icon = platform.icon;
         return (
           <li key={link.platform}>
-            <a href={link.href} aria-label={platform.label} className={linkStyles}>
-              <Icon />
+            <a
+              href={link.href}
+              aria-label={platformLabels[link.platform]}
+              className={linkStyles}
+            >
+              <SocialPlatformIcon platform={link.platform} className={iconStyles} />
             </a>
           </li>
         );

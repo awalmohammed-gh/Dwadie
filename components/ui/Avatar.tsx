@@ -45,6 +45,14 @@ const sizeStyles: Record<
   md: { box: "size-10", text: "text-sm", icon: "size-5", pixels: 40 },
   lg: { box: "size-12", text: "text-base", icon: "size-6", pixels: 48 },
   xl: { box: "size-16", text: "text-2xl", icon: "size-8", pixels: 64 },
+  // The store page's profile picture (10.5, SV5): 64px on phones, 88px from
+  // 640px. The photo file is picked for the larger size.
+  profile: {
+    box: "size-16 sm:size-22",
+    text: "text-2xl sm:text-[1.75rem]",
+    icon: "size-8 sm:size-10",
+    pixels: 88,
+  },
 };
 
 // ── Initials (AV4) ───────────────────────────────────────────

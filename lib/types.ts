@@ -23,7 +23,8 @@ export type BadgeVariant =
   | "brand";
 
 // Avatar (2.10). Used by Avatar.tsx and the component preview page.
-export type AvatarSize = "sm" | "md" | "lg" | "xl";
+// "profile" is 64px on phones and 88px from 640px, for a store page (10.5).
+export type AvatarSize = "sm" | "md" | "lg" | "xl" | "profile";
 
 // Spinner (2.11). Used by Spinner.tsx and the component preview page.
 export type SpinnerSize = "sm" | "md" | "lg";
@@ -342,4 +343,50 @@ export type CategoryFormValues = {
 export type CategoryFormErrors = {
   name?: string;
   slug?: string;
+};
+
+// ── Phase 10: Public storefront types ────────────────────────
+// Used by lib/storefront.ts, components/storefront/ and the store pages.
+
+/** One store's public page details (10.28). */
+export type StorefrontStore = {
+  /** The store's part of its address: /amasfashion. */
+  slug: string;
+  /** e.g. "Ama's Fashion". */
+  name: string;
+  /** Logo address. Leave out to show the store's initials (SF2). */
+  logoSrc?: string;
+  /** Wide cover photo address. Leave out for the plain green cover (SV3). */
+  coverSrc?: string;
+  /** e.g. "Fashion". Shown before the location. */
+  category: string;
+  /** e.g. "Accra, Ghana". */
+  location: string;
+  /** A few sentences about the store, shown under its name. */
+  description: string;
+  /** Shows the verified mark only when true (10.7). */
+  verified: boolean;
+  /** The number shoppers' WhatsApp orders go to, with its country code,
+      e.g. "+233 24 123 4567". */
+  whatsAppNumber: string;
+  /** The store's own accounts. Only real accounts belong here (3.30). */
+  socialLinks: SocialLink[];
+};
+
+/** One line in a shopper's cart on a store page (10.24). */
+export type StorefrontCartLine = {
+  /** The product and its chosen option together, e.g.
+      "ankara-dress:M", so each size is its own line. */
+  id: string;
+  /** The product's page address part, e.g. "ankara-dress". */
+  productSlug: string;
+  productName: string;
+  /** The chosen option, e.g. "M" or "M / Red". Empty when the product has
+      no options. */
+  variantName: string;
+  /** The price of one, in cedis. */
+  unitPrice: number;
+  quantity: number;
+  /** The product's main photo, if it has one. */
+  imageSrc?: string;
 };

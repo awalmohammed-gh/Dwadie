@@ -298,35 +298,35 @@ A vendor's public store page, where shoppers browse one business's products and 
 
 | # | Component | Status | Files | Roadmap brief |
 |---|---|---|---|---|
-| 10.1 | StoreLogo | Implemented | `components/storefront/StoreLogo.tsx`, `public/placeholders/store-logo.svg`, `app/dev/components/StorefrontPreviews.tsx`, `app/dev/components/page.tsx` | Vendor-owned image, 40px navbar display, fallback initials |
-| 10.2 | StoreNavigationLinks | Not started | | 14px product and business navigation links |
-| 10.3 | StoreNavbar | Not started | | White 68px desktop and 60px mobile header |
-| 10.4 | StoreCover | Not started | | 300px desktop height, 180px mobile height, vendor-provided image |
-| 10.5 | StoreProfileAvatar | Not started | | 88px desktop, 64px mobile, white surrounding border |
-| 10.6 | StoreName | Not started | | 28 to 32px desktop heading and 24px mobile heading |
-| 10.7 | StoreVerificationBadge | Not started | | Compact verified icon only when supported by data |
-| 10.8 | StoreLocation | Not started | | Small location icon and 13px location text |
-| 10.9 | StoreDescription | Not started | | 14 to 16px supporting text, maximum readable width |
-| 10.10 | StoreWhatsAppButton | Not started | | Green 44 to 48px button, dark readable text and WhatsApp icon |
-| 10.11 | StoreProfileHeader | Not started | | Combine approved profile elements with mobile stacking |
-| 10.12 | StoreCategoryList | Not started | | Business-specific category pills with horizontal scrolling |
-| 10.13 | StoreProductSearch | Not started | | 46px search input scoped to the current business |
-| 10.14 | StoreProductsGrid | Not started | | Reuse approved ProductCard and ProductGrid |
-| 10.15 | ProductMainImage | Not started | | Large square image, 16px radius and responsive sizing |
-| 10.16 | ProductThumbnail | Not started | | 64 by 64px image, selected green border |
-| 10.17 | ProductGallery | Not started | | Main image and approved thumbnails, mobile horizontal navigation |
-| 10.18 | ProductDetailTitle | Not started | | 30 to 36px desktop and 24 to 28px mobile |
-| 10.19 | ProductDetailPrice | Not started | | 28px green price, original price when relevant |
-| 10.20 | ProductDetailDescription | Not started | | 15px text with 1.7 line height |
-| 10.21 | VariantOption | Not started | | 40px selectable chip, green selected border and unavailable state |
-| 10.22 | VariantSelector | Not started | | Grouped approved option controls with clear labels |
-| 10.23 | QuantityControl | Not started | | 44px control, minus and plus buttons and centred quantity |
-| 10.24 | ProductDetailActions | Not started | | Add to cart and WhatsApp order actions |
-| 10.25 | RelatedProducts | Not started | | Responsive grid using approved product cards from the same business |
-| 10.26 | StoreSocialLink | Not started | | 40px icon target and accessible platform label |
-| 10.27 | StoreFooter | Not started | | Neutral background, contact details and subtle Dwadie branding |
-| 10.28 | StorefrontAssembly | Not started | | Compose approved storefront components |
-| 10.29 | ProductDetailsAssembly | Not started | | Compose approved product details components |
+| 10.1 | StoreLogo | Approved by project owner | `components/storefront/StoreLogo.tsx`, `public/placeholders/store-logo.svg`, `app/dev/components/StorefrontPreviews.tsx`, `app/dev/components/page.tsx` | Vendor-owned image, 40px navbar display, fallback initials |
+| 10.2 | StoreNavigationLinks | Approved by project owner | `components/storefront/StoreNavigationLinks.tsx` | 14px product and business navigation links |
+| 10.3 | StoreNavbar | Approved by project owner | `components/storefront/StoreNavbar.tsx`, `components/storefront/StoreCartDialog.tsx`, `components/storefront/StoreCartProvider.tsx` | White 68px desktop and 60px mobile header |
+| 10.4 | StoreCover | Approved by project owner | `components/storefront/StoreCover.tsx` | 300px desktop height, 180px mobile height, vendor-provided image |
+| 10.5 | StoreProfileAvatar | Approved by project owner | `components/storefront/StoreProfileAvatar.tsx`, `components/ui/Avatar.tsx` (new `profile` size) | 88px desktop, 64px mobile, white surrounding border |
+| 10.6 | StoreName | Approved by project owner | `components/storefront/StoreName.tsx` | 28 to 32px desktop heading and 24px mobile heading |
+| 10.7 | StoreVerificationBadge | Approved by project owner | `components/storefront/StoreVerificationBadge.tsx` | Compact verified icon only when supported by data |
+| 10.8 | StoreLocation | Approved by project owner | `components/storefront/StoreLocation.tsx` | Small location icon and 13px location text |
+| 10.9 | StoreDescription | Approved by project owner | `components/storefront/StoreDescription.tsx` | 14 to 16px supporting text, maximum readable width |
+| 10.10 | StoreWhatsAppButton | Approved by project owner | `components/storefront/StoreWhatsAppButton.tsx`, `components/ui/SocialPlatformIcon.tsx` (new), `components/layout/FooterSocialLinks.tsx` | Green 44 to 48px button, dark readable text and WhatsApp icon |
+| 10.11 | StoreProfileHeader | Approved by project owner | `components/storefront/StoreProfileHeader.tsx` | Combine approved profile elements with mobile stacking |
+| 10.12 | StoreCategoryList | Approved by project owner | `components/storefront/StoreCategoryList.tsx` | Business-specific category pills with horizontal scrolling |
+| 10.13 | StoreProductSearch | Approved by project owner | `components/storefront/StoreProductSearch.tsx` | 46px search input scoped to the current business |
+| 10.14 | StoreProductsGrid | Approved by project owner | `components/storefront/StoreProductsGrid.tsx` | Reuse approved ProductCard and ProductGrid |
+| 10.15 | ProductMainImage | Approved by project owner | `components/storefront/ProductMainImage.tsx` | Large square image, 16px radius and responsive sizing |
+| 10.16 | ProductThumbnail | Approved by project owner | `components/storefront/ProductThumbnail.tsx` | 64 by 64px image, selected green border |
+| 10.17 | ProductGallery | Approved by project owner | `components/storefront/ProductGallery.tsx` | Main image and approved thumbnails, mobile horizontal navigation |
+| 10.18 | ProductDetailTitle | Approved by project owner | `components/storefront/ProductDetailTitle.tsx` | 30 to 36px desktop and 24 to 28px mobile |
+| 10.19 | ProductDetailPrice | Approved by project owner | `components/storefront/ProductDetailPrice.tsx` | 28px green price, original price when relevant |
+| 10.20 | ProductDetailDescription | Approved by project owner | `components/storefront/ProductDetailDescription.tsx` | 15px text with 1.7 line height |
+| 10.21 | VariantOption | Approved by project owner | `components/storefront/VariantOption.tsx` | 40px selectable chip, green selected border and unavailable state |
+| 10.22 | VariantSelector | Approved by project owner | `components/storefront/VariantSelector.tsx` | Grouped approved option controls with clear labels |
+| 10.23 | QuantityControl | Approved by project owner | `components/storefront/QuantityControl.tsx` | 44px control, minus and plus buttons and centred quantity |
+| 10.24 | ProductDetailActions | Approved by project owner | `components/storefront/ProductDetailActions.tsx` | Add to cart and WhatsApp order actions |
+| 10.25 | RelatedProducts | Approved by project owner | `components/storefront/RelatedProducts.tsx` | Responsive grid using approved product cards from the same business |
+| 10.26 | StoreSocialLink | Approved by project owner | `components/storefront/StoreSocialLink.tsx` | 40px icon target and accessible platform label |
+| 10.27 | StoreFooter | Approved by project owner | `components/storefront/StoreFooter.tsx` | Neutral background, contact details and subtle Dwadie branding |
+| 10.28 | StorefrontAssembly | Approved by project owner | `components/storefront/StorefrontAssembly.tsx`, `app/[storeSlug]/layout.tsx`, `app/[storeSlug]/page.tsx`, `lib/storefront.ts` (new), `lib/types.ts`, `lib/sample-store.ts`, `app/dev/components/StorefrontPreviews.tsx`, `app/dev/components/StorefrontInteractivePreviews.tsx` (new), `app/dev/components/storefront-preview-styles.ts` (new) | Compose approved storefront components |
+| 10.29 | ProductDetailsAssembly | Approved by project owner | `components/storefront/ProductDetailsAssembly.tsx`, `app/[storeSlug]/products/[productSlug]/page.tsx` | Compose approved product details components |
 
 ## Later components (not yet scheduled)
 
@@ -1342,11 +1342,44 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-14 | SFT6: `public/placeholders/store-logo.svg` is a marked placeholder of plain shapes, not any real brand, used only on the preview page (AVT5) | Approved |
 | 2026-12-14 | SFT7: The Phase 10 previews live in `app/dev/components/StorefrontPreviews.tsx`; `page.tsx` only gains one line. Preview links point back at their own section while the store's address is open | Approved |
 | 2026-12-14 | SFT8: Checks: type check, lint, production build, and the preview on a development server (the owner's on port 3000 when it is running, left running) | Approved |
+| 2026-12-14 | BATCH2: The project owner approved tasks 10.2 to 10.29 in advance ("approve 10.1 and start 10.2 StoreNavigationLinks code all the 10 section"). Their design and technical choices below (SV1 to SV19, SVT1 to SVT7) were made by Claude Code following the brief and the earlier decisions, and are recorded here for review; each task stayed "Under code review" until the owner reviewed the code, then approved all of them on 2026-12-14 | Approved |
+| 2026-12-14 | SV1: The storefront shows Ama's Fashion, the dashboard's sample store, so the dashboard and the store page show the same shop. Shoppers see published products only (drafts and archived stay in the dashboard), and only active categories that have at least one visible product. The description is invented sample copy | Approved |
+| 2026-12-14 | SV2: The store's address is `/amasfashion`, at the top level like the store link `dwadie.co/amasfashion`; a product is at `/amasfashion/products/ankara-dress`. Any other address shows the not found page | Approved |
+| 2026-12-14 | SV3: The cover is 180px tall on phones, 240px from 640px and 300px from 1024px, cropped to fill. With no cover photo, a plain pale green band. Sample cover: the marketplace's Ama's Fashion photo | Approved |
+| 2026-12-14 | SV4: The store navbar is white, 60px tall on phones and 68px from 1024px, and sticks to the top. It holds the store logo (10.1), the links Products, About and Contact (from 768px; they jump to those parts of the store page), a search link and the cart button with its count (capped at 99+) | Approved |
+| 2026-12-14 | SV5: The profile header: the avatar (a new `profile` size on the approved Avatar: 64px on phones, 88px from 640px, in a white ring) is lifted over the cover's bottom edge; the name is the page's h1 (24px, 28px from 640px, 32px from 1024px); the location is 13px grey with a pin, after the store's kind of business; the description is 14px (16px from 640px), at most 65 characters wide | Approved |
+| 2026-12-14 | SV6: The verified mark is a green check (named "Verified store" for screen readers) beside the name, shown only when the store's `verified` is true. The sample store is not verified, because there is no verification yet, so the mark is hidden on the real page | Approved |
+| 2026-12-14 | SV7: The WhatsApp button is WhatsApp green (#25D366) with dark green text, 5.92 to 1 (white text would be 1.98 to 1 and fail). 48px tall, the WhatsApp outline icon, opens a chat in a new tab with a greeting typed, and says so to screen readers | Approved |
+| 2026-12-14 | SV8: The category pills reuse the approved MarketplaceCategories ("All" first). The search box is 46px, filters this store's products as you type (matching a product's name, category or description), and has a clear button. A count under them says how many products show | Approved |
+| 2026-12-14 | SV9: The product grid reuses the approved ProductCard and ProductGrid. A card's add to cart button puts a product with no options straight in the cart; a product with options (sizes) opens its page instead, so the shopper picks one | Approved |
+| 2026-12-14 | SV10: The cart is kept per store in the browser (React context in the store's layout), so it survives moving between the store page and its product pages, but a reload empties it. One line per product and option; at most 10 of each | Approved |
+| 2026-12-14 | SV11: The cart opens in the approved Modal: each item with its photo, name and option, price, a quantity control and a remove button; the total; "Clear cart" and "Send order on WhatsApp", which types the whole order ("2 x Ankara Dress (M): GH₵496" lines and a total) into a chat with the store | Approved |
+| 2026-12-14 | SV12: The store footer is a light grey band with the store's name, a WhatsApp link (the phone number is not printed on the page), the location, the store's own social links when it has any (40px circles, none for the sample store, 3.30), and one small line "This store runs on Dwadie. Open your own store" | Approved |
+| 2026-12-14 | SV13: The product gallery shows one large square photo with 16px corners; with more than one photo, previous and next buttons on the photo and a row of 64px thumbnails under it, the chosen one with a dark green border. The sample products have one photo each, so their pages show the photo alone | Approved |
+| 2026-12-14 | SV14: Product text: the name is the page's h1 (24px, 28px from 640px, 32px from 1024px); the price is 28px extra bold dark green, the chosen option's price, or the discount price with the old price crossed out; the description is 15px with 1.7 line height, a blank line between paragraphs | Approved |
+| 2026-12-14 | SV15: Options are 40px chips (real radio buttons) in a group per option with its name and choice ("Size: M"). The first option that can be bought is chosen at the start. An unavailable value is crossed out and can't be chosen | Approved |
+| 2026-12-14 | SV16: Quantity is 1 to 10, in a 44px control whose end buttons grey out but keep keyboard focus. "Add to cart" and "Order on WhatsApp" (the item typed in). When it can't be bought, the reason shows ("Out of stock", or "This option is unavailable. Choose another."), Add to cart is off and WhatsApp becomes "Ask on WhatsApp" (when it is back) | Approved |
+| 2026-12-14 | SV17: Related products: up to 4 other products from the same store, the same category first, on the approved cards, headed "More from (store)" | Approved |
+| 2026-12-14 | SV18: StorefrontAssembly only places approved parts: navbar, cover, profile header, products (heading, search, categories, count, grid), footer | Approved |
+| 2026-12-14 | SV19: ProductDetailsAssembly only places approved parts: navbar, breadcrumbs (store, then product), gallery beside the details from 1024px (category, title, price, stock, options, quantity, actions, description), related products, footer | Approved |
+| 2026-12-14 | SVT1: Files: the parts in `components/storefront/`; store data and helpers (prices, options, cart lines, WhatsApp messages) in `lib/storefront.ts`; the types `StorefrontStore` and `StorefrontCartLine` in `lib/types.ts`; the pages in `app/[storeSlug]/` | Approved |
+| 2026-12-14 | SVT2: The four social outline icons moved, unchanged, from FooterSocialLinks into a shared `components/ui/SocialPlatformIcon.tsx`, used by the footer, the store's WhatsApp button and its social links. The homepage footer looks the same | Approved |
+| 2026-12-14 | SVT3: Parts with no state are Server Components. Parts that keep choices or react to taps (navbar, cart, search, gallery, thumbnails, options, quantity, actions, the two assemblies) run in the browser | Approved |
+| 2026-12-14 | SVT4: The pages build the sample store and its 5 published products ahead of time (`generateStaticParams`, which Cache Components needs to return at least one). Other addresses are checked when asked for and call `notFound()`. Tab titles: "Ama's Fashion | Dwadie" and "Ankara Dress | Ama's Fashion | Dwadie". The product page gives the assembly a key per product, so a new product starts with its own options | Approved |
+| 2026-12-14 | SVT5: Changes to approved code: Avatar gains the `profile` size (SV5); FooterSocialLinks uses the shared icons (SVT2); `sampleStoreSlug` in `lib/sample-store.ts` is exported, so the store's address comes from the same place as the dashboard's store link | Approved |
+| 2026-12-14 | SVT6: Previews: the parts with no state in `StorefrontPreviews.tsx`, the rest in `StorefrontInteractivePreviews.tsx`, sharing one cart; shared preview styles in `storefront-preview-styles.ts`. Now that the address is decided, the new previews link to the real pages; the 10.1 cases still point back at their section. StoreFooter takes a `className` so the page sets the space above it | Approved |
+| 2026-12-14 | SVT7: Checks: type check, lint and production build pass; the store page, every product page and unknown addresses were checked on a production server (port 3100, stopped afterwards); `/dev/components` on the owner's server on port 3000 (left running) | Approved |
 
 ## Open items
 
 - Dashboard: Products and Categories now exist (added after Phase 7). Storefront, Analytics, Subscription, Settings, Help and the notifications list are not built yet (DA2, DH4). The dashboard is not behind a sign in yet.
-- Phase 10 storefront: two questions for the navbar (10.3) and the page assembly (10.28): which sample store the storefront shows (the wireframe shows Hood Hub; the dashboard's View storefront points at Ama's Fashion, `dwadie.co/amasfashion`), and the page's address.
+- Phase 10 storefront: tasks 10.1 to 10.29 are built on `phase-10-public-storefront` and approved by the project owner (2026-12-14, BATCH2). Not yet committed or merged into `master`.
+- Storefront: the dashboard's "View storefront" (DH3) still opens `https://dwadie.co/amasfashion`, not this app's `/amasfashion`. It is approved Phase 7 code, so it was left alone; changing it needs its own task.
+- Storefront addresses sit at the top level (`/amasfashion`, SV2). A future top-level page (for example `/pricing` or `/about`) takes priority over a store with the same name, so store names need a reserved list once vendors choose their own.
+- Storefront: an unknown store or product shows the not found page with a `noindex` tag, but the answer's status is 200, not 404. With Cache Components the page starts streaming before the check runs, as the Next.js docs describe. A true 404 would need the check to run before streaming (for example in a proxy).
+- Storefront: the cart lives only in the open browser tab and empties on reload (SV10). Keeping it longer (for example in the browser's storage) would be a later task.
+- Storefront: the sample store's description is invented copy, and its cover reuses the marketplace photo `biz-amas-fashion.jpg` (R10 applies). Real vendor content comes with the backend.
+- Storefront: not yet seen in a real browser: the cart dialog, the sticky navbar over the cover, the gallery buttons (only the preview has several photos) and the WhatsApp messages as they arrive in WhatsApp.
 - Phase 7 and the work after it (RV1 to RV19) are merged into `master` (`d883c84`, 2026-12-14). The project owner approved the RV fixes on 2026-12-14.
 - Marketplace WhatsApp orders: the project owner's test number is set in `testWhatsAppNumber` in `lib/marketplace.ts` (2026-12-14, `a862da7`), so every sample shop's order button sends its order there (FX3). It must keep its country code (+233), because WhatsApp links don't accept a local "0..." number. Before launch, each shop needs its real number in `shopWhatsAppNumbers`.
 - Category product counts are worked out once, when the app loads (RV14). Adding or archiving a product in the forms doesn't change them until products are saved somewhere.
