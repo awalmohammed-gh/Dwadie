@@ -8,7 +8,8 @@
 //     licence confirmed before launch (R10).
 
 // The web address the example links are built on. Placeholder (R9).
-const sampleDomain = "dwadie.co";
+// Exported for the admin area's storefront addresses (Phase 15).
+export const sampleDomain = "dwadie.co";
 
 // The store's own part of its links: dwadie.co/amasfashion.
 export const sampleStoreSlug = "amasfashion";

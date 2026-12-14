@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-// Server Component (LGT1): no state; the logo is a link to the homepage.
+// Server Component (LGT1): no state; the logo is a link to the homepage
+// (or to the page given in `href`).
 
 type LogoColour = "green" | "white";
 type LogoSize = "responsive" | "sm" | "md";
@@ -11,6 +12,12 @@ type LogoProps = {
   /** "responsive" (default): about 100px wide below 1024px and 120px from 1024px.
       "sm" (about 100px) or "md" (about 120px) keep one size at every width (LG4). */
   size?: LogoSize;
+  /** Where the logo leads. Defaults to the homepage, "/". The admin area
+      (Phase 15, ADB3) points it at its own overview, "/admin". */
+  href?: string;
+  /** The link's name for screen readers. Defaults to "Dwadie home". Change
+      it along with `href`, e.g. "Dwadie admin overview". */
+  linkLabel?: string;
   className?: string;
 };
 
@@ -44,16 +51,18 @@ const sizeStyles: Record<LogoSize, string> = {
 export function Logo({
   colour = "green",
   size = "responsive",
+  href = "/",
+  linkLabel = "Dwadie home",
   className,
 }: LogoProps) {
   const classes = [baseStyles, colourStyles[colour], sizeStyles[size], className]
     .filter(Boolean)
     .join(" ");
 
-  // aria-label names the link "Dwadie home", so screen readers don't read
+  // aria-label names the link ("Dwadie home" unless changed), so screen readers don't read
   // "dwadie dot". The visible word stays part of the name for voice control (LG5).
   return (
-    <Link href="/" aria-label="Dwadie home" className={classes}>
+    <Link href={href} aria-label={linkLabel} className={classes}>
       {/* Placeholder wordmark (LG2): replace with the official logo file when it's
           supplied, e.g. <Image src="/brand/dwadie-logo.svg" alt="" …>, keeping these props.
           alt can stay empty then, because the link's aria-label already names it. */}

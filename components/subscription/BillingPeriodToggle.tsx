@@ -15,6 +15,10 @@ type BillingPeriodToggleProps = {
   onChange: (period: BillingPeriod) => void;
   /** For layout only (outer spacing). */
   className?: string;
+  /** Whether Yearly shows the "2 months free" tag. Defaults to true. The
+      admin plan form (Phase 15, 15.23) turns it off, as the administrator
+      sets each price there. */
+  showYearlyOffer?: boolean;
 };
 
 const options: { value: BillingPeriod; label: string }[] = [
@@ -42,7 +46,12 @@ const otherStyles = "text-muted-foreground hover:text-foreground";
 // "2 months free": a 12px lime pill, as on the pricing badge (9.45 to 1).
 const tagStyles = "rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary";
 
-export function BillingPeriodToggle({ value, onChange, className }: BillingPeriodToggleProps) {
+export function BillingPeriodToggle({
+  value,
+  onChange,
+  className,
+  showYearlyOffer = true,
+}: BillingPeriodToggleProps) {
   const groupName = useId();
 
   return (
@@ -67,7 +76,9 @@ export function BillingPeriodToggle({ value, onChange, className }: BillingPerio
                 className="sr-only"
               />
               {option.label}
-              {option.value === "yearly" && <span className={tagStyles}>2 months free</span>}
+              {showYearlyOffer && option.value === "yearly" && (
+                <span className={tagStyles}>2 months free</span>
+              )}
             </label>
           );
         })}

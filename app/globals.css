@@ -41,6 +41,14 @@
   /* Form field edge: at least 3:1 against white and the page background (decision IN1). */
   --color-input: #829189;
 
+  /* Super-admin area (Phase 15, ADM2) */
+  /* Cream page background behind the admin area's white cards. Grey text
+     (#5B6C63) on it is 5.16:1, dark text 15.15:1. */
+  --color-cream: #faf6ec;
+  /* The selected row in the forest-green admin sidebar: a lighter green.
+     White text on it is 8.0:1. */
+  --color-primary-light: #1e5a4d;
+
   /* Status */
   --color-success: #15803d;
   --color-warning: #b45309;

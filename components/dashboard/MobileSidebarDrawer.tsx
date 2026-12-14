@@ -4,6 +4,9 @@
 // menu button opens it as a 280px white drawer from the left, over a dark
 // overlay, with a close button.
 //
+// The admin area (Phase 15) uses the same drawer in forest green, with its
+// own name: tone="forest" and label="Admin menu".
+//
 // Client Component: it remembers whether the drawer is open.
 //
 // Built from approved pieces (MD1):
@@ -29,9 +32,17 @@ import { X } from "lucide-react";
 import { MobileMenuButton } from "@/components/layout/MobileMenuButton";
 import { IconButton } from "@/components/ui/IconButton";
 
+// "light" is the vendor dashboard's white drawer. "forest" is the admin
+// area's dark green one (Phase 15, ADM3).
+type DrawerTone = "light" | "forest";
+
 type MobileSidebarDrawerProps = {
   /** What the drawer shows: the sidebar's content. */
   children: ReactNode;
+  /** The drawer's name for screen readers. Defaults to "Dashboard menu". */
+  label?: string;
+  /** Its colours. Defaults to "light". */
+  tone?: DrawerTone;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -46,9 +57,14 @@ const buttonVisibility = "lg:hidden";
 const drawerPlacement =
   "fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-70 max-w-[calc(100%-3rem)]";
 
-// White, no border, a soft shadow on its open edge.
-const drawerAppearance =
-  "border-0 bg-surface p-0 text-foreground shadow-[8px_0_24px_rgb(23_34_30/0.16)]";
+// No border, a soft shadow on its open edge.
+const drawerShape = "border-0 p-0 shadow-[8px_0_24px_rgb(23_34_30/0.16)]";
+
+// Its colours: white with dark text, or forest green with white text.
+const drawerColours: Record<DrawerTone, string> = {
+  light: "bg-surface text-foreground",
+  forest: "bg-primary text-surface",
+};
 
 // Dark overlay: #17221E at 50%, the same as the approved Modal.
 const overlayColour = "backdrop:bg-foreground/50";
@@ -69,11 +85,30 @@ const overlayFade =
 // The sidebar content scrolls inside the drawer when it's taller than the screen.
 const scrollArea = "relative h-full overflow-y-auto";
 
-// The close button in the top-right corner, level with the logo
-// (both start 24px from the top).
-const closeButtonPosition = "absolute top-6 right-3";
+// The close button in the top-right corner, level with the logo.
+//   light  → both start 24px from the top
+//   forest → centred in the admin brand's 68px bar (12px from the top)
+const closeButtonPosition: Record<DrawerTone, string> = {
+  light: "absolute top-6 right-3",
+  forest: "absolute top-3 right-3",
+};
 
-export function MobileSidebarDrawer({ children }: MobileSidebarDrawerProps) {
+// On forest green the close button's grey icon and grey hover would be
+// hard to see, so it turns white, with a faint white hover and the lime
+// focus outline used on dark green. The ! makes these win over
+// IconButton's own grey colours.
+const closeButtonColours: Record<DrawerTone, string> = {
+  light: "",
+  forest:
+    "text-surface! enabled:hover:bg-surface/10! enabled:hover:text-surface! " +
+    "enabled:active:bg-surface/10! focus-visible:outline-accent",
+};
+
+export function MobileSidebarDrawer({
+  children,
+  label = "Dashboard menu",
+  tone = "light",
+}: MobileSidebarDrawerProps) {
   const [open, setOpen] = useState(false);
   const drawerId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -122,7 +157,8 @@ export function MobileSidebarDrawer({ children }: MobileSidebarDrawerProps) {
 
   const dialogClasses = [
     drawerPlacement,
-    drawerAppearance,
+    drawerShape,
+    drawerColours[tone],
     overlayColour,
     drawerSlide,
     overlayFade,
@@ -140,7 +176,7 @@ export function MobileSidebarDrawer({ children }: MobileSidebarDrawerProps) {
       <dialog
         id={drawerId}
         ref={dialogRef}
-        aria-label="Dashboard menu"
+        aria-label={label}
         // The dialog's own close event (Esc, or close() from the effect)
         // keeps `open` in step.
         onClose={closeDrawer}
@@ -158,7 +194,7 @@ export function MobileSidebarDrawer({ children }: MobileSidebarDrawerProps) {
             label="Close menu"
             icon={<X />}
             onClick={closeDrawer}
-            className={closeButtonPosition}
+            className={`${closeButtonPosition[tone]} ${closeButtonColours[tone]}`}
           />
         </div>
       </dialog>
