@@ -259,6 +259,39 @@ The vendor's dashboard at `/dashboard`: a 248px sidebar (a drawer below 1024px),
 | 7.25 | RecentActivityPanel | Approved by project owner | `components/dashboard/RecentActivityPanel.tsx`, `app/dev/components/page.tsx` | White card of activity rows |
 | 7.26 | DashboardOverviewAssembly | Approved by project owner | `components/dashboard/DashboardOverview.tsx`, `app/dashboard/page.tsx`, `app/dev/components/page.tsx` | Assemble existing dashboard components only |
 
+### After Phase 7: new pages and review fixes (RV1 to RV19)
+
+After Phase 7 was merged (`67220d1`), the project owner added four commits on the `phase-7-vendor-dashboard` branch (`cd99b11`, `9be033d`, `38a492f`, `90da931`; about 8,300 lines in 158 files). They were not planned as numbered tasks, so they have no rows above:
+
+- Marketplace homepage at `/` (`app/_components/Marketplace*.tsx`, `lib/marketplace.ts`). The earlier landing page moved to `/start-selling`.
+- Dashboard Overview redesign: the storefront status bar with the store link, the storefront checklist and top performing products (`components/dashboard/`).
+- Product management: `/dashboard/products`, `/dashboard/products/new` and `/dashboard/products/[id]/edit` (`components/products/`, `lib/products.ts`).
+- Category management: `/dashboard/categories` (`components/categories/`, `lib/vendor-categories.ts`).
+
+A review of those commits on 2026-12-14 found the problems below. Each was fixed at the project owner's request, in its own commit, and checked with the type check, lint and a production build. Everything here was fast-forwarded into `master` at the owner's request on 2026-12-14 (master = `d883c84`).
+
+| # | Fix | Status | Commit | Files |
+|---|---|---|---|---|
+| RV1 | Marketplace and category dialog: page title "Dwadie: Discover Ghanaian Shops & Products"; the bag drawer rebuilt on the browser's own dialog (focus kept inside, Esc, overlay tap), like the approved Modal; category bar and location options marked with aria-pressed; Esc closes the location menu and returns focus; the hero banner pauses on hover, focus and reduced motion; no footer social links to accounts that don't exist (as in 3.30); `copyrightYear` read from `lib/footer.ts`; "How it works" links to `/start-selling#how-it-works`; the brand written Dwadie; AddCategoryDialog clears the form when closed with X or Esc | Implemented | `1b46350` | `app/page.tsx`, `app/_components/MarketplaceBagDrawer.tsx`, `MarketplaceCategoryBar.tsx`, `MarketplaceFooter.tsx`, `MarketplaceHeader.tsx`, `MarketplaceHeroBanner.tsx`, `MarketplaceSellerBanner.tsx`, `MarketplaceTrustStrip.tsx`, `components/categories/AddCategoryDialog.tsx`, `lib/footer.ts`, `lib/products.ts`, `app/dev/components/CategoryManagementPreviews.tsx`, `app/dev/components/ProductManagementPreviews.tsx` |
+| RV2 | Comments and grouped, named style lists restored in 24 dashboard files and `lib/dashboard.ts`, and written for the three new dashboard parts. The rendered pages were compared before and after and are identical | Implemented | `feae48b` | `components/dashboard/*.tsx`, `lib/dashboard.ts` |
+| RV3 | The chart's View as table / View as chart switch is back (CH7). The table is 220px tall, the same as the chart | Implemented | `2238471` | `components/dashboard/PerformanceChart.tsx`, `PerformancePlot.tsx`, `PerformanceTable.tsx` |
+| RV4 | "Sample data for illustration." under the chart again (DA1) | Implemented | `93126fa` | `components/dashboard/PerformanceChart.tsx` |
+| RV5 | The chart's daily figures add up to the cards: 2,340 store views and 5,810 product views (DA1) | Implemented | `cf84e51` | `lib/dashboard.ts` |
+| RV6 | Top products: the out of stock badge is grey, the in stock badge green | Implemented | `4a0f683` | `components/dashboard/TopPerformingProductsPanel.tsx`, `lib/dashboard.ts` |
+| RV7 | Storefront checklist: each step says "Done:" or "Not done:" to screen readers | Implemented | `83aae4d` | `components/dashboard/StorefrontChecklistCard.tsx` |
+| RV8 | Storefront status bar: "Copied" shows only when copying worked; otherwise "Couldn't copy" with a warning icon | Implemented | `5d578a8` | `components/dashboard/StorefrontStatusBar.tsx` |
+| RV9 | The copy result is announced to screen readers ("Store link copied" or "Couldn't copy the store link") | Implemented | `7ac0d10` | `components/dashboard/StorefrontStatusBar.tsx` |
+| RV10 | Checklist links carry hidden context ("Update store logo"), so a list of links still makes sense | Implemented | `aec3de7` | `components/dashboard/StorefrontChecklistCard.tsx`, `lib/dashboard.ts` |
+| RV11 | The chart shows 30 days (13 November to 12 December). From 600px wide a date shows every 4 days, counted back from the last day | Implemented | `4939090` | `components/dashboard/PerformancePlot.tsx`, `lib/dashboard.ts` |
+| RV12 | Product forms: the save buttons decide the status, and the Status control is gone from the add and edit forms (FX1). An archived product shows a notice, and "Save changes" keeps it archived (FX2). `ProductPublishingControl.tsx` stays for the dev preview | Implemented | `4b1972f` | `components/products/AddProductFormAssembly.tsx`, `EditProductFormAssembly.tsx`, `ProductFormActions.tsx` |
+| RV13 | The products pages read their category names from the categories list, so the two pages always agree ("Kente Collection" in both) | Implemented | `9310b99` | `lib/products.ts`, `lib/vendor-categories.ts` |
+| RV14 | Category product counts come from the sample products (1, 1, 1, 1, 2, 1, every status counted) instead of typed numbers. The category names list moved into `lib/vendor-categories.ts`, so the two data files import one way only | Implemented | `d4776dc` | `lib/vendor-categories.ts`, `lib/products.ts`, `components/products/ProductCategoryFilter.tsx`, `ProductCategorySelector.tsx` |
+| RV15 | The dashboard greeting follows the vendor's clock: "Good morning" from 5am, "Good afternoon" from noon, "Good evening" from 5pm. The page built on the server says "Hello", because the vendor's time is unknown there | Implemented | `7479e2b` | `components/dashboard/DashboardOverview.tsx`, `components/dashboard/useTimeOfDayGreeting.ts` (new) |
+| RV16 | The bag groups items by shop. Each shop has its own subtotal and an "Order from (shop) on WhatsApp" button that sends only its items to its own number (FX3). Hood Hub gets its own slug, `hood-hub` | Implemented | `827beb6` | `app/_components/MarketplaceBagDrawer.tsx`, `lib/marketplace.ts` |
+| RV17 | The location picker shows on phones: one line, "Shopping in All of Ghana", under the search box below 640px. Unchanged from 640px | Implemented | `89c11d2` | `app/_components/MarketplaceHeader.tsx` |
+| RV18 | En dashes replaced with "to" in the dev preview, code comments and this file. `AGENTS.md` is left alone, because `next dev` writes it | Implemented | `8fde3c1`, `768e67d` | `app/dev/components/page.tsx`, `app/dev/components/ModalPreview.tsx`, 6 files with comments, `DEVELOPMENT_PROGRESS.md` |
+| RV19 | Adjoa Beauty merged into Abena's Naturals (FX4) | Implemented | `d883c84` | `lib/marketplace.ts` |
+
 ## Later components (not yet scheduled)
 
 None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1 to 3.7.
@@ -1256,10 +1289,18 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | RA1: Five sample activities: a WhatsApp question, a product added, a visits milestone, a category created, a price changed. One icon per kind | Approved |
 | 2026-12-13 | RA2: Activity rows have a 32px grey round icon, the sentence and a 12px time in a time element, with thin lines between rows | Approved |
 | 2026-12-13 | DO1: The Overview (DashboardOverview) only places approved parts: the title, the figures, then the chart beside quick actions and recent activity beside the subscription (two thirds and one third from 1024px, one column below) | Approved |
+| 2026-12-14 | FX1: A product's status is set by the button used to save it (Save draft, Publish product, Save & publish), not by a separate Status control (RV12) | Approved |
+| 2026-12-14 | FX2: "Save changes" on an archived product keeps it archived; "Save & publish" publishes it (RV12) | Approved |
+| 2026-12-14 | FX3: Until real shop data exists, every marketplace shop's WhatsApp number is one test number, `testWhatsAppNumber` in `lib/marketplace.ts`, so test orders never reach a stranger. While it is empty, each shop shows "hasn't added a WhatsApp number yet" in place of its order button (RV16) | Approved |
+| 2026-12-14 | FX4: Adjoa Beauty's three products (Shea Butter, Brightening Face Cream, Shea Oil) belong to Abena's Naturals, the Accra natural skincare shop in the shop list (RV19) | Approved |
 
 ## Open items
 
-- Dashboard: the other dashboard pages (Products, Categories, Storefront, Analytics, Subscription, Settings), Help and the notifications list are not built yet (DA2, DH4). The dashboard is not behind a sign in yet.
+- Dashboard: Products and Categories now exist (added after Phase 7). Storefront, Analytics, Subscription, Settings, Help and the notifications list are not built yet (DA2, DH4). The dashboard is not behind a sign in yet.
+- Phase 7 and the work after it (RV1 to RV19) are merged into `master` (`d883c84`, 2026-12-14). The RV fixes are marked Implemented until the project owner approves them.
+- Marketplace WhatsApp orders: fill in `testWhatsAppNumber` in `lib/marketplace.ts` so the order buttons appear (FX3). Before launch, each shop needs its real number in `shopWhatsAppNumbers`.
+- Category product counts are worked out once, when the app loads (RV14). Adding or archiving a product in the forms doesn't change them until products are saved somewhere.
+- Not yet seen in a real browser: the bag grouped by shop (RV16), the phone location picker's spacing (RV17), the copy result and its announcement (RV8, RV9) and the greeting switching from "Hello" (RV15).
 - Dashboard profile picture is 40px, not the brief's 36px, unless a 36px size is added to the approved Avatar (DH8).
 - Next.js telemetry is still on. The project owner can turn it off with `npx next telemetry disable`.
 - Phase 1 (tasks 1.1 to 1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 tasks 2.0 to 2.8 are merged into `master` (commit `e440a4e`), and tasks 2.9 to 2.18 in the commit after it. Phase 2 work happened on the `phase-2-reusable-components` branch. Phase 3 (tasks 3.1 to 3.33) is merged into `master` from the `phase-3-landing-page` branch.
