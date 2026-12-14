@@ -56,7 +56,7 @@ export const dashboardPageGroups: DashboardPageGroup[] = [
       { key: "overview", label: "Overview", href: "/dashboard" },
       { key: "products", label: "Products", href: "/dashboard/products" },
       { key: "categories", label: "Categories", href: "/dashboard/categories" },
-      { key: "storefront", label: "Storefront", href: "/dashboard/storefront" },
+      { key: "storefront", label: "Storefront", href: "/dashboard/settings/branding" },
       { key: "analytics", label: "Analytics", href: "/dashboard/analytics" },
       { key: "subscription", label: "Subscription", href: "/dashboard/subscription" },
       { key: "settings", label: "Settings", href: "/dashboard/settings" },
@@ -68,7 +68,7 @@ export const dashboardPageGroups: DashboardPageGroup[] = [
 // "Log out" goes to the sign-in page until real accounts exist.
 export const dashboardAccountLinks = {
   help: "/help",
-  account: "/dashboard/settings",
+  account: "/dashboard/settings/account",
   subscription: "/dashboard/subscription",
   logOut: "/sign-in",
 };
@@ -337,7 +337,7 @@ export const quickActions: QuickAction[] = [
   {
     key: "editStorefront",
     label: "Customize storefront",
-    href: "/dashboard/storefront",
+    href: "/dashboard/settings/branding",
   },
   {
     key: "shareStore",
@@ -385,7 +385,7 @@ export const sampleStorefrontChecklist: ChecklistItem[] = [
     label: "Add a store logo",
     completed: true,
     actionLabel: "Update",
-    actionHref: "/dashboard/storefront",
+    actionHref: "/dashboard/settings/branding",
     actionContext: "store logo",
   },
   {
@@ -393,7 +393,7 @@ export const sampleStorefrontChecklist: ChecklistItem[] = [
     label: "Add a cover image",
     completed: true,
     actionLabel: "Change",
-    actionHref: "/dashboard/storefront",
+    actionHref: "/dashboard/settings/branding",
     actionContext: "cover image",
   },
   {

@@ -1,0 +1,123 @@
+import Image from "next/image";
+import { MapPin } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+
+// A small, read-only picture of the store page (12.10): the cover, the
+// logo, the name and place, and two sample product cards whose price and
+// button use the accent colour (ST3). It changes as the vendor edits the
+// Branding tab, before anything is saved.
+//
+// Nothing in it can be clicked or reached with the keyboard: it is a
+// picture of the page, not the page. Screen readers hear one sentence
+// describing it instead of its parts.
+//
+// Server Component: no state.
+
+type StorePreviewProps = {
+  storeName: string;
+  /** e.g. "Fashion · Accra". */
+  storeDetails: string;
+  /** The logo's address. Leave out to show initials. */
+  logoSrc?: string;
+  /** The cover's address. Leave out for the plain pale green band. */
+  coverSrc?: string;
+  /** The accent colour, e.g. "#113F36". */
+  accentColor: string;
+  /** For layout only (outer spacing). */
+  className?: string;
+};
+
+// ── Styles ───────────────────────────────────────────────────
+
+// The frame: a light edge, 12px corners, the page's background inside.
+const frameStyles = "overflow-hidden rounded-xl border border-border bg-background";
+
+// A thin bar across the top, like a browser window, with the caption.
+const captionStyles =
+  "border-b border-border bg-surface px-4 py-2 text-xs font-medium text-muted-foreground";
+
+// The cover: 96px tall, pale green when there is no picture.
+const coverStyles = "relative h-24 bg-primary-soft";
+
+// The store's details, the logo lifted over the cover's edge.
+const profileStyles = "px-4 pb-4";
+const avatarStyles = "-mt-6 inline-flex rounded-full bg-surface p-0.5 shadow-sm";
+const nameStyles = "mt-2 truncate font-heading text-base font-bold text-foreground";
+const detailsStyles = "mt-0.5 flex items-center gap-1 text-xs text-muted-foreground";
+
+// Two sample products side by side.
+const productsStyles = "grid grid-cols-2 gap-3 px-4 pb-4";
+const cardStyles = "rounded-lg border border-border bg-surface p-2";
+const photoStyles = "aspect-square rounded-md bg-muted";
+const productNameStyles = "mt-2 truncate text-xs font-medium text-foreground";
+const priceStyles = "mt-0.5 text-sm font-bold";
+
+// A pretend button: the accent colour with white text.
+const buttonStyles =
+  "mt-2 flex h-7 items-center justify-center rounded-md text-[11px] font-semibold text-surface";
+
+/** Two sample products, so the accent colour shows on a price and a button. */
+const sampleProducts = [
+  { name: "Ankara Dress", price: "GH₵248" },
+  { name: "Kente Top", price: "GH₵158" },
+];
+
+export function StorePreview({
+  storeName,
+  storeDetails,
+  logoSrc,
+  coverSrc,
+  accentColor,
+  className,
+}: StorePreviewProps) {
+  return (
+    <figure className={className}>
+      <div className={frameStyles}>
+        <p aria-hidden="true" className={captionStyles}>
+          Preview
+        </p>
+
+        {/* inert: nothing inside can be clicked or focused. aria-hidden: the
+            caption below describes it instead. */}
+        <div inert aria-hidden="true">
+          <div className={coverStyles}>
+            {coverSrc !== undefined && (
+              <Image src={coverSrc} alt="" fill unoptimized sizes="400px" className="object-cover" />
+            )}
+          </div>
+
+          <div className={profileStyles}>
+            <span className={avatarStyles}>
+              <Avatar name={storeName} src={logoSrc} size="lg" decorative />
+            </span>
+            <p className={nameStyles}>{storeName}</p>
+            <p className={detailsStyles}>
+              <MapPin className="size-3" />
+              {storeDetails}
+            </p>
+          </div>
+
+          <div className={productsStyles}>
+            {sampleProducts.map((product) => (
+              <div key={product.name} className={cardStyles}>
+                <div className={photoStyles} />
+                <p className={productNameStyles}>{product.name}</p>
+                <p className={priceStyles} style={{ color: accentColor }}>
+                  {product.price}
+                </p>
+                <span className={buttonStyles} style={{ backgroundColor: accentColor }}>
+                  Add to cart
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <figcaption className="sr-only">
+        A preview of {storeName}&apos;s store page with the chosen logo, cover and
+        accent colour {accentColor}.
+      </figcaption>
+    </figure>
+  );
+}

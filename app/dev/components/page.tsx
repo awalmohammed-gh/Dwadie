@@ -151,6 +151,7 @@ import { CategoryManagementPreviews } from "./CategoryManagementPreviews";
 import { DateRangeSelectorPreview } from "./DashboardPreviews";
 import { ProductManagementPreviews } from "./ProductManagementPreviews";
 import { CartPreviews } from "./CartPreviews";
+import { SettingsPreviews } from "./SettingsPreviews";
 import { StorefrontPreviews } from "./StorefrontPreviews";
 import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
 import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
@@ -2619,7 +2620,7 @@ export default function ComponentPreviewPage() {
             </SidebarNavigationGroup>
             <SidebarNavigationGroup label="Store">
               <li>
-                <SidebarNavigationItem label="Storefront" href="/dashboard/storefront" icon={<Store />} />
+                <SidebarNavigationItem label="Storefront" href="/dashboard/settings/branding" icon={<Store />} />
               </li>
             </SidebarNavigationGroup>
           </div>
@@ -2884,6 +2885,7 @@ export default function ComponentPreviewPage() {
       <CategoryManagementPreviews />
       <StorefrontPreviews />
       <CartPreviews />
+      <SettingsPreviews />
     </PageContainer>
     </main>
   );

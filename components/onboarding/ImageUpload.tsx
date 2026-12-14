@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
 import { useId, useRef, useState, type ChangeEvent } from "react";
 import { acceptedImageTypes, checkImageFile, type UploadedImage } from "@/lib/onboarding";
 
 // The picture box shared by the logo (6.12) and cover (6.13) uploads (IU1).
 // Empty: a dashed box with an icon and "Upload". Click it, or Tab to it and
 // press Enter or Space, to choose a picture on the device. Chosen: the
-// picture fills the box, its file name shows beside it, and a "Remove"
-// button clears it. Clicking the box again picks another picture.
+// picture fills the box, its file name shows beside it, a "Replace" button
+// picks another picture (as clicking the box does) and a "Remove" button
+// clears it. "Replace" was added for the settings editors (12.6, 12.7,
+// SET2), so changing a picture doesn't depend on knowing the box is
+// clickable.
 //
 // Pictures are checked here (IU3): PNG, JPG or WebP, and not too big. A
 // wrong file shows a red message and is not kept.
@@ -95,8 +98,17 @@ const errorStyles = "text-[0.8125rem] text-error";
 // on hover (5.30:1). Pulled 12px left so its text lines up with the lines
 // above it.
 const removeButtonStyles =
-  "-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium " +
+  "inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium " +
   "text-error-hover transition-colors hover:bg-error-soft";
+
+// "Replace": the same shape in dark green, a pale green behind it on hover.
+const replaceButtonStyles =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-medium " +
+  "text-primary transition-colors hover:bg-primary-soft";
+
+// The two buttons side by side, pulled 12px left so the first one's text
+// lines up with the lines above it.
+const buttonsRowStyles = "-ml-3 flex flex-wrap items-center";
 
 // What width the picture is shown at, so the browser picks a sensible size.
 const pictureSizes: Record<ImageUploadShape, string> = {
@@ -135,6 +147,11 @@ export function ImageUpload({
     if (problem === undefined) {
       onSelect(file);
     }
+  }
+
+  // Opens the device's picture picker, as clicking the box does.
+  function handleReplace() {
+    inputRef.current?.click();
   }
 
   function handleRemove() {
@@ -210,11 +227,18 @@ export function ImageUpload({
             </p>
           </div>
           {image && (
-            <button type="button" onClick={handleRemove} className={removeButtonStyles}>
-              <Trash2 aria-hidden="true" className="size-4" />
-              Remove
-              <span className="sr-only"> {noun}</span>
-            </button>
+            <div className={buttonsRowStyles}>
+              <button type="button" onClick={handleReplace} className={replaceButtonStyles}>
+                <RefreshCw aria-hidden="true" className="size-4" />
+                Replace
+                <span className="sr-only"> {noun}</span>
+              </button>
+              <button type="button" onClick={handleRemove} className={removeButtonStyles}>
+                <Trash2 aria-hidden="true" className="size-4" />
+                Remove
+                <span className="sr-only"> {noun}</span>
+              </button>
+            </div>
           )}
         </div>
       </div>
