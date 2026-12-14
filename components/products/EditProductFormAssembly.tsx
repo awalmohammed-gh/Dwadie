@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { Archive, ArrowLeft, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { DeleteProductDialog } from "@/components/products/DeleteProductDialog";
 import { DiscountPriceField } from "@/components/products/DiscountPriceField";
 import { ProductAvailabilityControl } from "@/components/products/ProductAvailabilityControl";
@@ -13,7 +13,6 @@ import { ProductImageGalleryEditor } from "@/components/products/ProductImageGal
 import { ProductNameField } from "@/components/products/ProductNameField";
 import { ProductPreview } from "@/components/products/ProductPreview";
 import { ProductPriceField } from "@/components/products/ProductPriceField";
-import { ProductPublishingControl } from "@/components/products/ProductPublishingControl";
 import { ProductSlugField } from "@/components/products/ProductSlugField";
 import { VariantNameField } from "@/components/products/VariantNameField";
 import { VariantRow } from "@/components/products/VariantRow";
@@ -128,11 +127,27 @@ export function EditProductFormAssembly({
 
     setValues(nextValues);
     onUpdated?.(nextValues);
-    setSavedNotice(
-      targetStatus === "published"
-        ? `Changes to “${nextValues.name.trim()}” have been published.`
-        : `“${nextValues.name.trim()}” has been saved as a draft.`,
-    );
+
+    const savedName = nextValues.name.trim();
+    let notice = `“${savedName}” has been saved as a draft.`;
+    if (targetStatus === "published") {
+      notice = `Changes to “${savedName}” have been published.`;
+    }
+    if (targetStatus === "archived") {
+      notice = `Changes to “${savedName}” have been saved. It is still archived.`;
+    }
+    setSavedNotice(notice);
+  }
+
+  // An archived product stays archived when saved: the first button says
+  // "Save changes" and keeps it archived, and only "Save & publish" brings
+  // it back. Anything else gets the usual "Save draft".
+  const isArchived = values.status === "archived";
+  let saveLabel = "Save draft";
+  let saveStatus: VendorProductStatus = "draft";
+  if (isArchived) {
+    saveLabel = "Save changes";
+    saveStatus = "archived";
   }
 
   if (isDeleted) {
@@ -180,6 +195,19 @@ export function EditProductFormAssembly({
           Delete product
         </button>
       </div>
+
+      {/* Archived products: say so, and what the buttons will do. */}
+      {isArchived && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted px-4 py-3 text-sm text-foreground">
+          <Archive aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-muted-foreground" />
+          <p>
+            <span className="font-semibold">This product is archived,</span> so
+            shoppers can&apos;t see it. &ldquo;Save changes&rdquo; keeps it
+            archived. &ldquo;Save &amp; publish&rdquo; shows it in your store
+            again.
+          </p>
+        </div>
+      )}
 
       {savedNotice && (
         <div
@@ -363,23 +391,26 @@ export function EditProductFormAssembly({
             )}
           </section>
 
-          <section className="grid grid-cols-1 gap-6 rounded-xl border border-border bg-surface p-5 sm:grid-cols-2 sm:p-6">
+          {/* Availability (8.24). There is no status control here: the
+              buttons below decide it, so the form can't say one thing and
+              do another. */}
+          <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <ProductAvailabilityControl
               value={values.availability}
               onChange={(availability) =>
                 updateField("availability", availability)
               }
             />
-            <ProductPublishingControl
-              value={values.status}
-              onChange={(status) => updateField("status", status)}
-            />
           </section>
 
+          {/* Form Actions (8.29): these set the status when saving.
+              The first button is "Save draft", or "Save changes" for an
+              archived product (see saveLabel above). */}
           <ProductFormActions
             cancelHref={backHref}
+            saveLabel={saveLabel}
             publishLabel="Save & publish"
-            onSaveDraft={() => submitWithStatus("draft")}
+            onSaveDraft={() => submitWithStatus(saveStatus)}
             onPublish={() => submitWithStatus("published")}
           />
         </div>

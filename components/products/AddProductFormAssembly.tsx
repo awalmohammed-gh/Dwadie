@@ -12,7 +12,6 @@ import { ProductImageGalleryEditor } from "@/components/products/ProductImageGal
 import { ProductNameField } from "@/components/products/ProductNameField";
 import { ProductPreview } from "@/components/products/ProductPreview";
 import { ProductPriceField } from "@/components/products/ProductPriceField";
-import { ProductPublishingControl } from "@/components/products/ProductPublishingControl";
 import { ProductSlugField } from "@/components/products/ProductSlugField";
 import { VariantNameField } from "@/components/products/VariantNameField";
 import { VariantRow } from "@/components/products/VariantRow";
@@ -341,21 +340,20 @@ export function AddProductFormAssembly({
             )}
           </section>
 
-          {/* Status & Availability Controls (8.24, 8.25) */}
-          <section className="grid grid-cols-1 gap-6 rounded-xl border border-border bg-surface p-5 sm:grid-cols-2 sm:p-6">
+          {/* Availability (8.24). There is no status control here: the
+              buttons below decide it. "Save draft" saves as a draft and
+              "Publish product" publishes, so the form can't say one thing
+              and do another. */}
+          <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <ProductAvailabilityControl
               value={values.availability}
               onChange={(availability) =>
                 updateField("availability", availability)
               }
             />
-            <ProductPublishingControl
-              value={values.status}
-              onChange={(status) => updateField("status", status)}
-            />
           </section>
 
-          {/* Form Actions (8.29) */}
+          {/* Form Actions (8.29): these set the status when saving. */}
           <ProductFormActions
             cancelHref={backHref}
             onSaveDraft={() => submitWithStatus("draft")}

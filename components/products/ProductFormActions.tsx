@@ -8,6 +8,9 @@ type ProductFormActionsProps = {
   onCancel?: () => void;
   onSaveDraft: () => void;
   onPublish: () => void;
+  /** The first button's words. "Save changes" on an archived product's
+      edit page, where saving keeps it archived. Defaults to "Save draft". */
+  saveLabel?: string;
   publishLabel?: string;
   disabled?: boolean;
 };
@@ -17,6 +20,7 @@ export function ProductFormActions({
   onCancel,
   onSaveDraft,
   onPublish,
+  saveLabel = "Save draft",
   publishLabel = "Publish product",
   disabled = false,
 }: ProductFormActionsProps) {
@@ -50,7 +54,7 @@ export function ProductFormActions({
           disabled={disabled}
           className="w-full sm:w-auto"
         >
-          Save draft
+          {saveLabel}
         </Button>
 
         <Button
