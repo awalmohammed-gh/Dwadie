@@ -209,7 +209,7 @@ const iconButtonExamples: { label: string; icon: ReactElement }[] = [
 
 // Placeholder content (preview only): sample radio options.
 const deliveryOptions = [
-  { value: "standard", label: "Standard", description: "3–5 working days" },
+  { value: "standard", label: "Standard", description: "3 to 5 working days" },
   { value: "express", label: "Express", description: "Next working day" },
   { value: "same-day", label: "Same day", description: "Order before 12:00" },
 ];
@@ -763,13 +763,13 @@ export default function ComponentPreviewPage() {
         <div className="mt-3 max-w-md">
           <Select label="Delivery time" placeholder="Choose a time">
             <optgroup label="Today">
-              <option value="today-afternoon">Afternoon (12:00–17:00)</option>
-              <option value="today-evening">Evening (17:00–21:00)</option>
+              <option value="today-afternoon">Afternoon (12:00 to 17:00)</option>
+              <option value="today-evening">Evening (17:00 to 21:00)</option>
             </optgroup>
             <optgroup label="Tomorrow">
-              <option value="tomorrow-morning">Morning (08:00–12:00)</option>
+              <option value="tomorrow-morning">Morning (08:00 to 12:00)</option>
               <option value="tomorrow-afternoon">
-                Afternoon (12:00–17:00)
+                Afternoon (12:00 to 17:00)
               </option>
             </optgroup>
           </Select>
