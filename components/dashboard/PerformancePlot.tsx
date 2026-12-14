@@ -7,9 +7,8 @@
 // Client Component: it measures its own width, so the text is never
 // stretched, and remembers which point the pointer is over.
 //
-// The tooltip is hidden from screen readers. They hear only the chart's name
-// (description). The table view that used to carry every figure is no
-// longer shown (see PerformanceChart).
+// The tooltip is a convenience only. Every figure is also in the table view
+// (PerformanceTable), so nothing is hidden behind hovering (CH4).
 
 import {
   useEffect,
@@ -33,7 +32,7 @@ type PerformancePlotProps = {
 
 // ── Sizes (CH5) ──────────────────────────────────────────────
 
-// 220px tall.
+// 220px tall. PerformanceTable uses the same height (h-55): change both together.
 const plotHeight = 220;
 
 // Room around the drawing area for the labels:
@@ -286,7 +285,7 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
           ))}
       </svg>
 
-      {/* Seen only: hidden from screen readers. */}
+      {/* Seen only: screen readers get the same figures from the table view. */}
       {hoveredPoint !== undefined && (
         <div aria-hidden="true" className={tooltipStyles} style={tooltipPosition}>
           <p className={tooltipTitleStyles}>{hoveredPoint.fullLabel}</p>

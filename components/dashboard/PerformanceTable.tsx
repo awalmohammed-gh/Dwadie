@@ -6,15 +6,16 @@ import { formatCount, performanceSeries, type PerformancePoint } from "@/lib/das
 
 type PerformanceTableProps = {
   points: PerformancePoint[];
-  /** Names the table, e.g. "Store views and product views, last 30 days". */
+  /** Names the table, e.g. "Product views and store visits, last 30 days". */
   caption: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The same 280px as the chart, so the card doesn't change height when
-// switching. Longer tables scroll inside it (CH7).
-const scrollArea = "h-70 overflow-y-auto rounded-lg border border-border";
+// The same 220px as the chart (PerformancePlot's plotHeight), so the card
+// doesn't change height when switching. Longer tables scroll inside it (CH7).
+// If the chart's height changes, change this too.
+const scrollArea = "h-55 overflow-y-auto rounded-lg border border-border";
 
 const tableStyles = "w-full border-collapse text-left text-sm";
 

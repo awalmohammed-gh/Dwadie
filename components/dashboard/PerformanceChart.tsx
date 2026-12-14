@@ -1,25 +1,28 @@
 "use client";
 
 // "Storefront performance" on the overview (7.19): product views and store
-// visits over time, in a white card with a period picker and a key.
+// visits over time, in a white card with a period picker, a key, and a
+// switch between the chart and a table of the same figures.
 //
-// Client Component: it can remember the chosen period itself, but on the
-// overview DashboardOverview passes value and onChange, so this picker and
-// the one at the top of the page always show the same period.
+// Client Component: it remembers whether the table is showing. It can
+// remember the chosen period itself too, but on the overview
+// DashboardOverview passes value and onChange, so this picker and the one
+// at the top of the page always show the same period.
 //
 // Built from:
 //   - DateRangeSelector (7.17) for the period
 //   - ChartLegend (7.18) for the key
 //   - PerformancePlot, the drawing itself
+//   - PerformanceTable, the same figures as a table (CH4)
 //
-// NOTE: the "View as table" switch and PerformanceTable are no longer shown,
-// so screen reader users can't reach the day by day figures (CH4). The
-// figures are also no longer labelled as sample data (DA1).
+// NOTE: the figures are no longer labelled as sample data (DA1).
 
 import { useId, useState } from "react";
+import { ChartLine, Table2 } from "lucide-react";
 import { ChartLegend } from "@/components/dashboard/ChartLegend";
 import { DateRangeSelector } from "@/components/dashboard/DateRangeSelector";
 import { PerformancePlot } from "@/components/dashboard/PerformancePlot";
+import { PerformanceTable } from "@/components/dashboard/PerformanceTable";
 import {
   dateRangeOptions,
   performanceSeries,
@@ -51,12 +54,24 @@ const descriptionStyles = "mt-0.5 text-[13px] text-muted-foreground";
 // The key sits between the heading and the chart.
 const legendSpacing = "mt-3.5 mb-2";
 
+// Under the chart: the switch, on the right.
+const footerRow = "mt-3 flex justify-end";
+
+// A text button with an icon. 44px tall for touch; dark green text,
+// underlined on hover (CH7). 13px, like the card's other small text.
+const switchButtonStyles =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-[13px] font-semibold " +
+  "text-primary underline-offset-4 hover:underline [&_svg]:size-4";
+
 export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
   const headingId = useId();
 
   // Used only when the parent doesn't pass value. Last 30 days at first,
   // matching the statistics cards.
   const [internalRange, setInternalRange] = useState<DateRangeKey>("30d");
+
+  // Chart first; the switch under it shows the table instead.
+  const [showTable, setShowTable] = useState(false);
 
   const range = value ?? internalRange;
 
@@ -72,10 +87,21 @@ export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
   const points = samplePerformance[range];
 
   // e.g. "Product views and store visits, last 30 days". Read to screen
-  // readers as the chart's name.
+  // readers as the chart's name, and as the table's caption.
   const rangeLabel =
     dateRangeOptions.find((option) => option.key === range)?.label ?? "";
   const description = `Product views and store visits, ${rangeLabel.toLowerCase()}`;
+
+  // What shows in the card, and what the switch offers instead.
+  let figures = <PerformancePlot points={points} description={description} />;
+  let switchLabel = "View as table";
+  let switchIcon = <Table2 aria-hidden="true" />;
+
+  if (showTable) {
+    figures = <PerformanceTable points={points} caption={description} />;
+    switchLabel = "View as chart";
+    switchIcon = <ChartLine aria-hidden="true" />;
+  }
 
   return (
     <section aria-labelledby={headingId} className={cardStyles}>
@@ -94,7 +120,18 @@ export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
         <ChartLegend series={performanceSeries} />
       </div>
 
-      <PerformancePlot points={points} description={description} />
+      {figures}
+
+      <div className={footerRow}>
+        <button
+          type="button"
+          onClick={() => setShowTable(!showTable)}
+          className={switchButtonStyles}
+        >
+          {switchIcon}
+          {switchLabel}
+        </button>
+      </div>
     </section>
   );
 }
