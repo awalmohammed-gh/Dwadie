@@ -1,0 +1,159 @@
+import Image from "next/image";
+import { MapPin } from "lucide-react";
+import type {
+  HomeBusiness,
+  HomeBusinessIconKind,
+} from "@/lib/types";
+
+type MarketplaceBusinessCardProps = {
+  business: HomeBusiness;
+  onVisitStore?: (businessName: string) => void;
+};
+
+function BusinessAvatarIcon({
+  kind,
+  color,
+}: {
+  kind: HomeBusinessIconKind;
+  color: string;
+}) {
+  switch (kind) {
+    case "monogram-a":
+      return (
+        <span
+          style={{ color }}
+          className="font-heading text-base font-extrabold leading-none"
+        >
+          A
+        </span>
+      );
+    case "monogram-k":
+      return (
+        <span
+          style={{ color }}
+          className="font-heading text-base font-extrabold leading-none"
+        >
+          K
+        </span>
+      );
+    case "bowl":
+      return (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          style={{ color }}
+          className="size-5 fill-current"
+        >
+          <path d="M9 4c0 1.2-.8 1.8-.8 2.8S9 8.2 9 9h1.5c0-1.2-.8-1.8-.8-2.8S10.5 4.8 10.5 4H9zm4 0c0 1.2-.8 1.8-.8 2.8S13 8.2 13 9h1.5c0-1.2-.8-1.8-.8-2.8S14.5 4.8 14.5 4H13zM4 11h16a8 8 0 0 1-16 0zm3 9h10v1.5H7V20z" />
+        </svg>
+      );
+    case "weave":
+    case "beads":
+      return (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          style={{ color }}
+          className="size-5 fill-none stroke-current stroke-[1.8]"
+        >
+          <path d="M12 3 21 12 12 21 3 12 12 3Z" />
+          <path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" />
+        </svg>
+      );
+    case "leaf":
+      return (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          style={{ color }}
+          className="size-5 fill-current"
+        >
+          <path d="M17 4C11 4 6 8.5 6 14.5c0 1.6.4 3.1 1.1 4.4l-2.1 2.1 1.4 1.4 2.2-2.2c1.2.5 2.5.8 3.9.8 6 0 10.5-5 10.5-11V4h-6zm1 8c-3.5 0-6.5 2-8.2 5-.3-.8-.5-1.6-.5-2.5C9.3 10.5 12.8 7 18 6.3V12z" />
+        </svg>
+      );
+    case "cocoa":
+      return (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          style={{ color }}
+          className="size-5 fill-none stroke-current stroke-[1.8]"
+        >
+          <path d="M19 5c-5.5 0-11 2.5-13.5 8-.8 1.8-.8 4.2 0 6 1.8.8 4.2.8 6 0 5.5-2.5 8-8 7.5-14Z" />
+          <path d="M6 18 18 6" />
+        </svg>
+      );
+    case "plantain":
+      return (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          style={{ color }}
+          className="size-5 fill-current"
+        >
+          <path d="M18.8 5.2c-.6-.4-1.4-.1-1.7.6-1.5 3.6-4.7 6.8-8.9 8.1-1.3.4-2.6.5-3.7.3-.7-.1-1.3.5-1.1 1.2.6 2 2.8 3.6 5.8 3.6 5.5 0 10.3-4.6 10.8-11.8.1-.9-.5-1.6-1.2-2z" />
+        </svg>
+      );
+  }
+}
+
+export function MarketplaceBusinessCard({
+  business,
+  onVisitStore,
+}: MarketplaceBusinessCardProps) {
+  return (
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-shadow hover:shadow-sm">
+      {/* Storefront Cover Photo */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+        <Image
+          src={business.coverImage}
+          alt={`${business.name} storefront`}
+          fill
+          sizes="(min-width: 1024px) 290px, (min-width: 640px) 46vw, 94vw"
+          className="object-cover"
+        />
+      </div>
+
+      {/* Store Identity */}
+      <div className="flex flex-1 flex-col justify-between p-3.5">
+        <div className="flex items-start gap-3">
+          <div
+            aria-hidden="true"
+            style={{ backgroundColor: business.avatarBg }}
+            className={
+              business.overlayAvatar
+                ? "relative z-10 -mt-7 flex size-10.5 shrink-0 items-center justify-center rounded-full ring-2 ring-surface"
+                : "flex size-10 shrink-0 items-center justify-center rounded-full"
+            }
+          >
+            <BusinessAvatarIcon
+              kind={business.iconKind}
+              color={business.avatarText}
+            />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate font-heading text-sm font-bold text-foreground">
+              {business.name}
+            </h3>
+            <p className="truncate text-xs text-muted-foreground">
+              {business.tagline}
+            </p>
+            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin aria-hidden="true" className="size-3 shrink-0" />
+              <span className="truncate">{business.location}</span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onVisitStore?.(business.name)}
+          className="mt-3.5 inline-flex h-8.5 w-full items-center justify-center rounded-lg border border-primary/45 bg-surface px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-surface"
+        >
+          Visit store
+        </button>
+      </div>
+    </article>
+  );
+}

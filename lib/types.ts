@@ -193,3 +193,58 @@ export type MarketplaceFilters = {
 
 /** The sorting choices (4.21). "recommended" keeps the list's own order. */
 export type ProductSort = "recommended" | "price-low-high" | "price-high-low";
+
+// ── Main Marketplace Homepage Showcase Types ─────────────────
+
+export type HomeCategoryId =
+  | "All"
+  | "Fashion"
+  | "Beauty"
+  | "Food & Drinks"
+  | "Groceries"
+  | "Electronics"
+  | "Home & Living"
+  | "Arts & Crafts";
+
+export type HomeBusinessIconKind =
+  | "monogram-a"
+  | "bowl"
+  | "monogram-k"
+  | "weave"
+  | "leaf"
+  | "cocoa"
+  | "beads"
+  | "plantain";
+
+export type HomeBusiness = {
+  id: string;
+  name: string;
+  tagline: string;
+  location: string;
+  category: Exclude<HomeCategoryId, "All">;
+  coverImage: string;
+  avatarBg: string;
+  avatarText: string;
+  iconKind: HomeBusinessIconKind;
+  overlayAvatar?: boolean;
+};
+
+export type HomeProduct = {
+  id: string;
+  name: string;
+  vendorName: string;
+  vendorSlug: string;
+  price: string;
+  numericPrice: number;
+  location: string;
+  category: Exclude<HomeCategoryId, "All">;
+  imageSrc: string;
+};
+
+export type HomeInterest = {
+  id: string;
+  titleLine1: string;
+  titleLine2: string;
+  category: Exclude<HomeCategoryId, "All">;
+  imageSrc: string;
+};

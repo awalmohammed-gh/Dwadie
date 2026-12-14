@@ -7,41 +7,34 @@ import type { NavLink } from "@/lib/types";
     and, later, the mobile menu (3.6).
     Placeholder addresses: these pages don't exist yet, so they show "page not found". */
 export const mainNavLinks: NavLink[] = [
-  { label: "Explore", href: "/explore" },
-  { label: "Businesses", href: "/businesses" },
-  { label: "Categories", href: "/categories" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Explore", href: "/" },
+  { label: "Businesses", href: "/#discover-businesses" },
+  { label: "Categories", href: "/marketplace" },
+  { label: "Pricing", href: "/start-selling#pricing" },
 ];
 
 /** The two account actions (NA2). Used by AuthActions in the desktop navbar (3.4)
     and the mobile menu (3.6).
-    Named entries instead of a list, because each action has its own look and position.
-    Placeholder addresses: these pages don't exist yet, so they show "page not found". */
+    Named entries instead of a list, because each action has its own look and position. */
 export const authLinks = {
   signIn: { label: "Sign in", href: "/sign-in" },
   startSelling: { label: "Start selling", href: "/sign-up" },
 };
 
-/** The hero's second action (HC3), used by HeroActions (3.11). Same address as
-    the "Businesses" main link above, with a longer label. If that address ever
-    changes, change both.
-    Placeholder address: the page doesn't exist yet, so it shows "page not found". */
+/** The seller landing hero's second action (HC3), used by HeroActions (3.11):
+    takes visitors back to the main marketplace homepage (/). */
 export const exploreBusinessesLink: NavLink = {
-  label: "Explore businesses",
-  href: "/businesses",
+  label: "Explore marketplace",
+  href: "/",
 };
 
-/** The homepage navbar's links (3.36, R2): each one jumps to a section of the
-    homepage. "/#…" (NBT3) is the same form as the footer's "/#how-it-works".
-    Each "#…" is the id on that section's <section> element, in
-    app/_components/. If a section's id changes, change its link here too.
-    They are never highlighted as the current page: isCurrentSection() below
-    only matches whole pages, and these are places on one page. */
+/** The seller landing page (/start-selling) navbar's section links (3.36, R2):
+    each one jumps to a section on /start-selling. */
 export const landingSectionLinks: NavLink[] = [
-  { label: "Features", href: "/#features" },
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "Pricing", href: "/#pricing" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "Features", href: "/start-selling#features" },
+  { label: "How it works", href: "/start-selling#how-it-works" },
+  { label: "Pricing", href: "/start-selling#pricing" },
+  { label: "FAQ", href: "/start-selling#faq" },
 ];
 
 /** True when `pathname` is the link's own page or a page inside it (NL3).
