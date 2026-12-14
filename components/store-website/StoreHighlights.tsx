@@ -1,5 +1,13 @@
 import type { ReactElement } from "react";
-import { BadgeCheck, MessageCircle, Scissors, Truck } from "lucide-react";
+import {
+  BadgeCheck,
+  Headphones,
+  MessageCircle,
+  Scissors,
+  Store,
+  Truck,
+  Zap,
+} from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import type { StoreHighlight, StoreHighlightIcon } from "@/lib/types";
 
@@ -23,9 +31,12 @@ type StoreHighlightsProps = {
 // content never names an icon library, so it is matched only here.
 const highlightIcons: Record<StoreHighlightIcon, ReactElement> = {
   delivery: <Truck aria-hidden="true" className="size-5" />,
+  pickup: <Store aria-hidden="true" className="size-5" />,
   handmade: <Scissors aria-hidden="true" className="size-5" />,
   whatsapp: <MessageCircle aria-hidden="true" className="size-5" />,
   quality: <BadgeCheck aria-hidden="true" className="size-5" />,
+  selection: <Zap aria-hidden="true" className="size-5" />,
+  support: <Headphones aria-hidden="true" className="size-5" />,
 };
 
 // ── Styles ───────────────────────────────────────────────────

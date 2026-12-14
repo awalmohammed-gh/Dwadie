@@ -154,10 +154,32 @@ const kojosGadgets = sampleStoreData(
     category: "Electronics",
     location: "Accra, Ghana",
     description:
-      "Phone and audio accessories at fair prices, tested before they leave " +
-      "the shop. Ask us on WhatsApp which one suits your phone.",
+      "Phones, laptops, audio gear and charging accessories in Accra, " +
+      "tested before they leave the shop. Chat with us on WhatsApp to check " +
+      "compatibility or arrange delivery.",
   },
-  [{ name: "Audio", slug: "audio", description: "Earbuds and speakers." }],
+  [
+    {
+      name: "Phones",
+      slug: "phones",
+      description: "Smartphones for work, study and everyday use.",
+    },
+    {
+      name: "Accessories",
+      slug: "accessories",
+      description: "Fast chargers, cables, cases and power banks.",
+    },
+    {
+      name: "Computers",
+      slug: "computers",
+      description: "Laptops and desk gear for work and study.",
+    },
+    {
+      name: "Audio",
+      slug: "audio",
+      description: "Headphones, wireless earbuds and speakers.",
+    },
+  ],
   [
     {
       slug: "wireless-earbuds",
@@ -166,8 +188,7 @@ const kojosGadgets = sampleStoreData(
       price: 350,
       imageSrc: `${photos}/prod-wireless-earbuds.jpg`,
       description:
-        "Bluetooth earbuds with a charging case, up to 20 hours of play. " +
-        "Works with Android phones and iPhones.",
+        "Bluetooth 5.3 wireless connection. Up to 20 hours play with charging case. Touch music and call controls.",
     },
     {
       slug: "bluetooth-speaker",
@@ -176,8 +197,34 @@ const kojosGadgets = sampleStoreData(
       price: 320,
       imageSrc: `${photos}/prod-bluetooth-speaker.jpg`,
       description:
-        "A small, loud speaker for the room or the beach, with about 12 " +
-        "hours of play on one charge.",
+        "Portable wireless room speaker. Clear 10W stereo sound. About 12 hours play on one charge.",
+    },
+    {
+      slug: "smart-phone-pro",
+      name: "Dual-SIM Smartphone (128GB)",
+      category: "Phones",
+      price: 1850,
+      imageSrc: `${photos}/biz-kojos-gadgets.jpg`,
+      description:
+        "6.6-inch bright HD display. 128GB storage with Dual SIM. All-day 5000mAh battery.",
+    },
+    {
+      slug: "usbc-fast-charger",
+      name: "20W USB-C Fast Charger",
+      category: "Accessories",
+      price: 95,
+      imageSrc: `${photos}/interest-electronics.jpg`,
+      description:
+        "20W USB-C Power Delivery output. Compact UK three-pin plug. Compatible with phones and tablets.",
+    },
+    {
+      slug: "everyday-work-laptop",
+      name: "14-Inch Everyday Laptop",
+      category: "Computers",
+      price: 4200,
+      imageSrc: `${photos}/biz-kojos-gadgets.jpg`,
+      description:
+        "14-inch Full HD anti-glare screen. 8GB RAM and 256GB SSD storage. Lightweight aluminium body.",
     },
   ],
 );

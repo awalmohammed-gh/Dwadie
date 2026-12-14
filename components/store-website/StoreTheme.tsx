@@ -1,50 +1,59 @@
 import type { CSSProperties, ReactNode } from "react";
-import { storeColours, storeThemeVariables } from "@/lib/store-colours";
-import type { StoreBrandColours } from "@/lib/types";
+import { storeThemeVariablesForTemplate } from "@/lib/store-colours";
+import { templateDefinitionFor } from "@/lib/store-templates";
+import type { StoreBrandColours, StoreTemplateId } from "@/lib/types";
 
-// The look of one store's website (16.5, VS16, 16.42): a wrapper round
-// every page of the website that
-//   1. sets the colour variables to the store's own colours, so everything
-//      inside that uses `bg-store-primary`, `bg-primary` and the like shows
-//      the store's colours instead of Dwadie's;
-//   2. points the heading font at the store's serif font, so every
-//      `font-heading` and every h1 to h6 inside is serif, while buttons and
-//      body text keep Inter;
-//   3. paints the page a warm cream.
+// The theme wrapper around every page of a vendor's website.
 //
-// The colours are checked first (lib/store-colours.ts): a colour that
-// would make text hard to read is replaced by Dwadie's (VS15).
+// Responsibilities:
+//   1. Resolves the active template's colour palette (Tech, Boutique, Fresh,
+//      Beauty or Artisan) blended with any contrast-checked custom colours
+//      chosen by the vendor, and exposes them as CSS variables.
+//   2. Points `--font-heading` at Plus Jakarta Sans for clean sans-serif
+//      templates (Tech, Fresh) or Fraunces for editorial serif templates
+//      (Boutique, Beauty, Artisan), while keeping Inter for body text.
+//   3. Applies the template's page background (`bg-store-page`) across the
+//      full viewport height so internal pages and footers align cleanly.
 //
-// Server Component: the colours are known when the page is built.
+// Server Component: no client JavaScript required.
 
 type StoreThemeProps = {
-  /** The vendor's chosen colours. Leave out for Dwadie's colours. */
+  /** Which of the five website templates this store uses. Defaults to
+      "artisan" so existing callers continue working without changes. */
+  templateId?: StoreTemplateId;
+  /** Optional vendor colour overrides (contrast-checked before use). */
   brandColours?: StoreBrandColours;
-  /** The class next/font gives the serif font. It creates the
-      --font-store-heading variable this wrapper points headings at. */
+  /** The next/font variable class for the Fraunces serif heading font. */
   headingFontClassName: string;
   children: ReactNode;
 };
 
-// Fills the page's height (the body is a column), on cream, so the footer
-// stays at the bottom of short pages.
-const themeStyles = "flex min-h-full flex-1 flex-col bg-cream";
+// Full-height flex column painted in the active template's page surface.
+const themeStyles = "flex min-h-full flex-1 flex-col bg-store-page text-foreground";
 
 export function StoreTheme({
+  templateId = "artisan",
   brandColours,
   headingFontClassName,
   children,
 }: StoreThemeProps) {
+  const definition = templateDefinitionFor(templateId);
+
+  // Tech and Fresh use crisp Plus Jakarta Sans headings; Boutique, Beauty
+  // and Artisan use the editorial Fraunces serif loaded by the store layout.
+  const headingFontVariable =
+    definition.headingFont === "sans"
+      ? "var(--font-plus-jakarta-sans)"
+      : "var(--font-store-heading)";
+
   const variables = {
-    ...storeThemeVariables(storeColours(brandColours)),
-    // The heading font of every heading inside this wrapper.
-    "--font-heading": "var(--font-store-heading)",
+    ...storeThemeVariablesForTemplate(templateId, brandColours),
+    "--font-heading": headingFontVariable,
   };
 
-  // React's style type doesn't list custom variables such as
-  // --color-store-primary, so the object is passed as CSS properties.
   return (
     <div
+      data-store-template={templateId}
       style={variables as CSSProperties}
       className={`${headingFontClassName} ${themeStyles}`}
     >

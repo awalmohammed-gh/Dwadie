@@ -23,9 +23,56 @@ import type {
 // lib/storefront.ts (VS11): only published products and active categories
 // that have products ever appear, the same rules as the store page.
 
+// ── Product metadata helpers ─────────────────────────────────
+
+/** Extracts a trailing or parenthesized unit, weight or volume from a
+    product name or description when actually stated (for example "5kg",
+    "250g", "250ml", "1L"), without inventing measurements. */
+function extractProductUnit(product: VendorProduct): string | undefined {
+  const unitPattern = /\b(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|oz|pack|pcs))\b/;
+  const fromName = product.name.match(unitPattern)?.[1];
+  if (fromName !== undefined) {
+    return fromName.replace(/\s+/g, "");
+  }
+  const fromDescription = product.description.match(unitPattern)?.[1];
+  if (fromDescription !== undefined) {
+    return fromDescription.replace(/\s+/g, "");
+  }
+  return undefined;
+}
+
+/** Extracts up to three concise specification lines from a product's real
+    description (split on sentences or semicolons) so the Tech template can
+    surface factual product details when available. */
+function extractProductSpecs(product: VendorProduct): string[] | undefined {
+  const parts = product.description
+    .split(/[.;]\s+/)
+    .map((line) => line.replace(/\.$/, "").trim())
+    .filter((line) => line.length >= 6 && line.length <= 58);
+
+  if (parts.length === 0) {
+    return undefined;
+  }
+  return parts.slice(0, 3);
+}
+
+/** Extracts available colour names when the vendor defined a Colour or
+    Color option group on the product. */
+function extractColourOptions(product: VendorProduct): string[] | undefined {
+  const colourGroup = product.optionGroups.find((group) => {
+    const normalized = group.name.trim().toLowerCase();
+    return normalized === "colour" || normalized === "color" || normalized === "colours" || normalized === "colors";
+  });
+  if (colourGroup === undefined || colourGroup.values.length === 0) {
+    return undefined;
+  }
+  return colourGroup.values;
+}
+
 // ── Product cards ────────────────────────────────────────────
 
-/** A product as the website's product card shows it. */
+/** A product as the website's product card shows it, derived strictly from
+    the vendor's real dashboard product entry. */
 export function toStoreProductCard(
   store: StorefrontStore,
   product: VendorProduct,
@@ -41,6 +88,9 @@ export function toStoreProductCard(
     outOfStock: product.availability === "out_of_stock",
     hasOptions: product.optionGroups.length > 0,
     cartItem: singleCartItem(product),
+    specs: extractProductSpecs(product),
+    unitLabel: extractProductUnit(product),
+    colourOptions: extractColourOptions(product),
   };
 }
 
@@ -96,6 +146,7 @@ function toCategoryLink(
     name: category.name,
     slug: category.slug,
     href: storeCollectionHref(store, category.slug),
+    description: category.description.trim() !== "" ? category.description : undefined,
     productCount: products.length,
     imageSrc,
   };

@@ -5,6 +5,7 @@ import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnounceme
 import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
 import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
 import { StoreTheme } from "@/components/store-website/StoreTheme";
+import { TechHeader } from "@/components/store-website/tech/TechHeader";
 import { storeCategoryLinks } from "@/lib/store-catalog";
 import { websiteFor } from "@/lib/store-website";
 import {
@@ -83,16 +84,36 @@ export default async function StoreWebsiteLayout({
 
   // Undefined when the store's number can't be used (11.18).
   const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
+  // Respect the vendor's optional announcement visibility flag.
+  const announcementEnabled = website.sectionVisibility?.announcement !== false;
   const showAnnouncementBar =
-    website.announcement !== undefined || whatsAppHref !== undefined;
+    announcementEnabled &&
+    (website.announcement !== undefined || whatsAppHref !== undefined);
 
   return (
-    <StoreTheme brandColours={website.brandColours} headingFontClassName={fraunces.variable}>
-      {showAnnouncementBar && (
-        <StoreAnnouncementBar message={website.announcement} whatsAppHref={whatsAppHref} />
+    <StoreTheme
+      templateId={website.templateId}
+      brandColours={website.brandColours}
+      headingFontClassName={fraunces.variable}
+    >
+      {website.templateId === "tech" ? (
+        <TechHeader
+          store={store}
+          categories={categories}
+          announcement={announcementEnabled ? website.announcement : undefined}
+          whatsAppHref={announcementEnabled ? whatsAppHref : undefined}
+        />
+      ) : (
+        <>
+          {showAnnouncementBar && (
+            <StoreAnnouncementBar
+              message={website.announcement}
+              whatsAppHref={whatsAppHref}
+            />
+          )}
+          <StoreSiteHeader store={store} categories={categories} />
+        </>
       )}
-
-      <StoreSiteHeader store={store} categories={categories} />
 
       {/* flex-1: short pages still push the footer to the bottom. */}
       <main className="flex-1">{children}</main>

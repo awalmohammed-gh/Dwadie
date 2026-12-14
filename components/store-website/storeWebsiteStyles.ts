@@ -6,14 +6,14 @@
 
 // ── Spacing ──────────────────────────────────────────────────
 
-/** Space above and below a page section: 48px on phones, 64px from
-    1024px (16.54: tighter, so a homepage reads as one page rather than
-    separate blocks). */
-export const sectionSpacing = "py-12 lg:py-16";
+/** Vertical breathing room above and below a major website section:
+    64px on mobile and 96px from 1024px, giving every template a spacious,
+    professional e-commerce rhythm. */
+export const sectionSpacing = "py-16 lg:py-24";
 
-/** Space between a section's heading row and its content: 24px, 32px
-    from 1024px. */
-export const sectionContentSpacing = "mt-6 lg:mt-8";
+/** Space between a section's heading row and its card grid:
+    32px on mobile and 40px from 1024px. */
+export const sectionContentSpacing = "mt-8 lg:mt-10";
 
 // ── Text (VS17) ──────────────────────────────────────────────
 // Headings use the heading font; the rest uses Inter. On a store website

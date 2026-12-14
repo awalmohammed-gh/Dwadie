@@ -58,20 +58,21 @@
      White text on it is 8.0:1. */
   --color-primary-light: #1e5a4d;
 
-  /* Store websites (Phase 16, 16.5, VS16). Dwadie's colours by default;
-     each store website's frame (StoreTheme) sets them to the vendor's
-     colours, worked out and checked in lib/store-colours.ts. Each creates
-     classes such as bg-store-primary and text-store-primary. The accent is
-     a text colour for prices and small details (16.43), so by default it
-     is Dwadie's forest green too. */
+  /* Store websites (Phase 16 & Multi-Template System).
+     Each store website's frame (StoreTheme) sets these CSS variables to
+     the active template's default palette or the vendor's contrast-checked
+     custom colours (lib/store-templates.ts, lib/store-colours.ts). */
+  --color-store-page: #faf6ec;
+  --color-store-band: #f3ede1;
   --color-store-primary: #113f36;
   --color-store-primary-hover: #0b3029;
   --color-store-primary-soft: #e5efe9;
+  --color-store-action: #113f36;
+  --color-store-action-hover: #0b3029;
+  --color-store-action-soft: #e5efe9;
   --color-store-accent: #113f36;
-  /* A deeper cream for bands on a store website's cream page (the cream
-     token), e.g. page titles and the highlights (16.42). Grey text on it
-     is 4.78:1, dark text 14.03:1. */
-  --color-store-band: #f3ede1;
+  --color-store-highlight: #113f36;
+  --color-store-footer: #113f36;
 
   /* Status */
   --color-success: #15803d;

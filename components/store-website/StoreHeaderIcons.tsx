@@ -42,11 +42,12 @@ const iconLinkStyles =
 // 22px icons.
 const iconStyles = "size-5.5";
 
-// The count: an 18px circle in the store's colour at the top right, white
-// 11px numbers, a white ring to part it from the icon.
+// The count: an 18px circle in the template's interactive action colour at
+// the top right (for example Electric Blue on Tech, Burgundy on Boutique,
+// Craft Green on Artisan), white 11px numbers, and a white ring.
 const countStyles =
   "absolute right-0.5 top-0.5 flex h-4.5 min-w-4.5 items-center justify-center " +
-  "rounded-full bg-store-primary px-1 text-[11px] leading-none font-semibold " +
+  "rounded-full bg-store-action px-1 text-[11px] leading-none font-semibold " +
   "text-surface tabular-nums ring-2 ring-surface";
 
 // Above this the count shows "99+".

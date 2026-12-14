@@ -4,6 +4,7 @@ import {
   businessTypeForCategory,
   businessTypeLabels,
 } from "@/lib/store-business-types";
+import { recommendedTemplateForCategory } from "@/lib/store-templates";
 import {
   productPhotos,
   storefrontCategoryDetails,
@@ -43,6 +44,7 @@ import type {
     stays in the store's data and is never printed on a page. */
 export const amasFashionWebsite: StoreWebsite = {
   storeSlug: sampleStoreSlug,
+  templateId: "boutique",
   businessType: "fashion",
   // Wine and ochre, to suit African prints. White text on the wine is
   // 8.0 to 1 (7.0 to 1 on its pale tint). The ochre is a text colour
@@ -312,6 +314,7 @@ export const amasFashionWebsite: StoreWebsite = {
     address is only a town and region. */
 export const bolgaWeaversWebsite: StoreWebsite = {
   storeSlug: "bolgaweavers",
+  templateId: "artisan",
   businessType: "arts-crafts",
   // Deep green and terracotta, the colours of the straw and clay. White
   // text on the green is 9.6 to 1 (8.4 to 1 on its pale tint). The
@@ -545,6 +548,202 @@ export const bolgaWeaversWebsite: StoreWebsite = {
   ],
 };
 
+// ── Kojo's Gadgets (Template 1: Tech) ───────────────────────
+
+/** SAMPLE DATA: the website of Kojo's Gadgets, showcasing the Tech
+    template for electronics, phones, computers and accessories. Reuses
+    only existing photographs from public/images/marketplace/. Does not
+    claim unconfigured warranties or guarantees. */
+export const kojosGadgetsWebsite: StoreWebsite = {
+  storeSlug: "kojosgadgets",
+  templateId: "tech",
+  businessType: "electronics",
+  tagline: "Phones, laptops, audio and everyday tech accessories in Accra",
+  announcement: "Same-day dispatch across Accra on WhatsApp orders placed before 2pm",
+
+  hero: {
+    heading: "Upgrade your everyday tech",
+    text:
+      "Phones, laptops, audio gear and charging accessories for work, " +
+      "study and life on the go.",
+    image: {
+      src: "/images/marketplace/interest-electronics.jpg",
+      alt: "Modern headphones and technology accessories on a clean desk",
+    },
+    overlayOpacity: 0.88,
+    action: { label: "Shop electronics", to: { page: "shop" } },
+  },
+
+  promotion: {
+    heading: "Power your productivity",
+    text:
+      "Reliable laptops and charging accessories for work, study and " +
+      "everyday tasks.",
+    action: {
+      label: "Shop computers",
+      to: { page: "collection", categorySlug: "computers" },
+    },
+    image: {
+      src: "/images/marketplace/biz-kojos-gadgets.jpg",
+      alt: "Inside the Kojo's Gadgets electronics storefront in Accra",
+    },
+  },
+
+  highlights: [
+    {
+      icon: "whatsapp",
+      title: "Order via WhatsApp",
+      description: "Quick and direct ordering",
+    },
+    {
+      icon: "quality",
+      title: "Tested Before Dispatch",
+      description: "Checked in our Accra shop",
+    },
+    {
+      icon: "selection",
+      title: "Wide Tech Selection",
+      description: "Phones, audio and laptops",
+    },
+    {
+      icon: "support",
+      title: "Friendly Tech Support",
+      description: "Ask us on WhatsApp",
+    },
+  ],
+
+  featuredCategorySlugs: ["phones", "accessories", "computers", "audio"],
+  featuredProductSlugs: [
+    "wireless-earbuds",
+    "bluetooth-speaker",
+    "smart-phone-pro",
+    "usbc-fast-charger",
+    "everyday-work-laptop",
+  ],
+
+  story: {
+    heading: "About Kojo's Gadgets",
+    paragraphs: [
+      "Kojo's Gadgets is an electronics shop in Accra offering phones, " +
+        "laptops, audio gear and charging accessories for work, study and " +
+        "everyday life.",
+      "Every item is checked in our shop before dispatch, and our team is " +
+        "available on WhatsApp to help you verify compatibility with your " +
+        "device before you order.",
+    ],
+    image: {
+      src: "/images/marketplace/biz-kojos-gadgets.jpg",
+      alt: "Kojo's Gadgets storefront display with phones and audio accessories",
+    },
+    foundedYear: 2021,
+    values: [
+      {
+        title: "Practical advice",
+        text: "Ask us which charger, cable or accessory fits your phone or laptop.",
+      },
+      {
+        title: "Checked before dispatch",
+        text: "We power on and inspect accessories before sending out your order.",
+      },
+      {
+        title: "Direct WhatsApp support",
+        text: "Reach a real person in our Accra shop whenever you need assistance.",
+      },
+    ],
+  },
+
+  contact: {
+    email: "kojosgadgets@example.com",
+    address: "Circle & Osu, Accra",
+    areaServed: "Greater Accra, and nationwide courier delivery on request",
+    openingHours: [
+      { days: "Monday to Saturday", hours: "9am to 6pm" },
+      { days: "Sunday", hours: "Closed" },
+    ],
+    responseTime: "We usually reply on WhatsApp within 30 minutes during shop hours.",
+  },
+
+  faqs: [
+    {
+      question: "How do I order from Kojo's Gadgets?",
+      answer:
+        "Add the items you want to your cart and select Order on WhatsApp. " +
+        "We confirm availability, delivery details and Mobile Money or cash payment directly with you.",
+    },
+    {
+      question: "Can I ask if an accessory fits my phone or laptop?",
+      answer:
+        "Yes. Send us your device model on WhatsApp before ordering and we will confirm compatibility.",
+    },
+    {
+      question: "Do you deliver outside Accra?",
+      answer:
+        "Yes. We deliver across Greater Accra by rider and send parcels to other regions via courier.",
+    },
+  ],
+
+  policies: [
+    {
+      key: "delivery",
+      title: "Delivery",
+      summary: "Rider delivery in Accra and courier dispatch to other regions.",
+      sections: [
+        {
+          heading: "Delivery options",
+          paragraphs: [
+            "Orders in Greater Accra are delivered by dispatch rider or collected at our shop. " +
+              "Orders outside Accra are sent by intercity courier after confirmation on WhatsApp.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "returns",
+      title: "Returns and exchanges",
+      summary: "How to report an issue or request an exchange.",
+      sections: [
+        {
+          heading: "Checking your order",
+          paragraphs: [
+            "Please test your item upon arrival and message us on WhatsApp within 48 hours " +
+              "if anything is not working as expected so we can arrange an inspection or exchange.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "payment",
+      title: "Payment",
+      summary: "Mobile Money and cash payment options.",
+      sections: [
+        {
+          heading: "How you pay",
+          paragraphs: [
+            "Payment is arranged directly on WhatsApp via Mobile Money or cash on delivery within Accra.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "privacy",
+      title: "Privacy",
+      summary: "How we handle your order contact details.",
+      sections: [
+        {
+          heading: "Customer details",
+          paragraphs: [
+            "We use your name, phone number and delivery location solely to fulfil your order and provide support.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+  ],
+};
+
 // ── Looking up a website ─────────────────────────────────────
 
 /** Every store that has its own website content. The others use the
@@ -552,6 +751,7 @@ export const bolgaWeaversWebsite: StoreWebsite = {
 export const sampleStoreWebsites: StoreWebsite[] = [
   amasFashionWebsite,
   bolgaWeaversWebsite,
+  kojosGadgetsWebsite,
 ];
 
 /** The website of the store with this address part, or undefined when the
@@ -615,6 +815,7 @@ export function defaultStoreWebsite(store: StorefrontStore): StoreWebsite {
 
   return {
     storeSlug: store.slug,
+    templateId: recommendedTemplateForCategory(store.category),
     businessType,
     tagline: `${businessTypeLabels[businessType]} in ${town}`,
     announcement: `${businessTypeLabels[businessType]} from ${store.location}`,

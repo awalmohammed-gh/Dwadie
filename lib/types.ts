@@ -396,12 +396,43 @@ export type StorefrontStore = {
   socialLinks: SocialLink[];
 };
 
-// ── Phase 16: Store websites ─────────────────────────────────
-// The content of a vendor's own website (16.1). Used by
-// lib/store-website.ts and, later, the website's pages and sections.
+// ── Phase 16 & Multi-Template Store Websites ─────────────────
+// The content and template settings of a vendor's own website.
 // The store's name, logo, location and products still come from
 // StorefrontStore and the dashboard data: these types hold only what a
 // website adds on top.
+
+/** The five reusable e-commerce website templates Dwadie offers.
+    "artisan" preserves the existing craft design alongside the four new
+    category-matched templates. */
+export type StoreTemplateId =
+  | "tech"
+  | "boutique"
+  | "fresh"
+  | "beauty"
+  | "artisan";
+
+/** Controls which optional sections appear on a vendor's homepage. Any
+    flag left undefined defaults to true (visible when it has content). */
+export type StoreSectionVisibility = {
+  announcement?: boolean;
+  highlights?: boolean;
+  categories?: boolean;
+  featuredProducts?: boolean;
+  promotionalCollections?: boolean;
+  promotion?: boolean;
+  story?: boolean;
+  whatsappHelp?: boolean;
+};
+
+/** An optional named product row on the homepage (for example "Fresh
+    arrivals" or "Pantry essentials" in the Fresh template). Rows with no
+    published matching products are hidden automatically. */
+export type StorePromotionalCollection = {
+  id: string;
+  title: string;
+  productSlugs: string[];
+};
 
 /** A photo and the words a screen reader says for it. */
 export type StoreWebsiteImage = {
@@ -438,8 +469,11 @@ export type StoreHeroContent = {
   heading: string;
   text: string;
   /** Leave out when the store has no photo: the hero then shows its words
-      alone on the cream page (16.36, 16.46). */
+      alone on the page (16.36, 16.46). */
   image?: StoreWebsiteImage;
+  /** Optional directional overlay strength from 0.4 to 0.95 so vendors
+      can tune contrast over brighter or darker banner photographs. */
+  overlayOpacity?: number;
   action: StoreWebsiteAction;
   /** A second, quieter button, e.g. "Our story" (16.46). Optional. */
   secondaryAction?: StoreWebsiteAction;
@@ -456,15 +490,26 @@ export type StorePromotion = {
   image?: StoreWebsiteImage;
 };
 
-/** The icons a highlight can use (16.16). Each name is matched to an icon
-    in one place in the component, so content never names an icon library. */
-export type StoreHighlightIcon = "delivery" | "handmade" | "whatsapp" | "quality";
+/** The icons a highlight or shopping benefit can use (16.16). Each name is
+    matched to an icon in one place in the component, so content never
+    names an icon library. */
+export type StoreHighlightIcon =
+  | "delivery"
+  | "pickup"
+  | "handmade"
+  | "whatsapp"
+  | "quality"
+  | "selection"
+  | "support";
 
-/** One short reason to buy, e.g. "Delivery across Accra". Only a few
-    words: the homepage shows highlights in one slim strip (16.47). */
+/** One short reason to buy or service offered, e.g. "Delivery across Accra".
+    Only services actually configured by the business should be listed. */
 export type StoreHighlight = {
   icon: StoreHighlightIcon;
   title: string;
+  /** Optional second line shown by templates with two-line benefit strips
+      (Tech, Fresh and Beauty). */
+  description?: string;
 };
 
 /** One thing the store stands for, on the About page (16.30). */
@@ -571,7 +616,8 @@ export type StoreBrandColours = {
 };
 
 /** One product as a store website's product card shows it (16.18).
-    Built by toStoreProductCard in lib/store-catalog.ts. */
+    Built by toStoreProductCard in lib/store-catalog.ts from the vendor's
+    real dashboard product data. */
 export type StoreProductCard = {
   /** The product's address part, e.g. "ankara-dress". */
   slug: string;
@@ -590,6 +636,15 @@ export type StoreProductCard = {
   hasOptions: boolean;
   /** What the card's add to cart button adds when there are no options. */
   cartItem: CartItem;
+  /** Short specification lines extracted from the product's real
+      description when available (used by the Tech template). */
+  specs?: string[];
+  /** Package weight, volume or unit when stated on the product, e.g.
+      "5kg" or "250ml" (used by the Fresh and Beauty templates). */
+  unitLabel?: string;
+  /** Available colour option names when the vendor configured a Colour
+      option group on the product (used by Boutique and Beauty). */
+  colourOptions?: string[];
 };
 
 /** A product card with the words the store's search looks in (16.24). */
@@ -605,6 +660,8 @@ export type StoreCategoryLink = {
   slug: string;
   /** The category's page, e.g. "/amasfashion/collections/dresses". */
   href: string;
+  /** Short category description written by the vendor in the dashboard. */
+  description?: string;
   /** How many of the store's visible products are in it. */
   productCount: number;
   /** The category's photo, or its first product's photo. */
@@ -619,12 +676,18 @@ export type WishlistsByStore = Record<string, string[]>;
 export type StoreWebsite = {
   /** The store it belongs to, e.g. "amasfashion". */
   storeSlug: string;
-  /** The kind of business, which picks the website's layout style (16.3). */
+  /** Which of the five website templates renders this store. Automatically
+      recommended from the store's category unless overridden. */
+  templateId: StoreTemplateId;
+  /** The kind of business, which picks photo framing defaults (16.3). */
   businessType: StoreBusinessType;
   /** A few words under the store's name, e.g. "African prints, made in Accra". */
   tagline: string;
-  /** The vendor's colours (16.4). Leave out to use Dwadie's colours. */
+  /** The vendor's custom colours (16.4). Leave out to use the selected
+      template's recommended default palette. */
   brandColours?: StoreBrandColours;
+  /** Optional toggles to show or hide homepage sections. */
+  sectionVisibility?: StoreSectionVisibility;
   /** The thin bar above the header (16.7). Leave out to hide the bar. */
   announcement?: string;
   hero: StoreHeroContent;
@@ -637,6 +700,8 @@ export type StoreWebsite = {
   /** Products shown on the homepage, by slug, in this order. Each must be
       one of the store's published products. */
   featuredProductSlugs: string[];
+  /** Optional named product shelves (used by Fresh; hidden when empty). */
+  promotionalCollections?: StorePromotionalCollection[];
   story: StoreStory;
   contact: StoreContactDetails;
   faqs: FaqEntry[];
