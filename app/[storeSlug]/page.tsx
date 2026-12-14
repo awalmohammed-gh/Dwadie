@@ -6,9 +6,14 @@ import { StoreHighlights } from "@/components/store-website/StoreHighlights";
 import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
 import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
+import { TechCategoryGrid } from "@/components/store-website/tech/TechCategoryGrid";
 import { TechHero } from "@/components/store-website/tech/TechHero";
 import { layoutStyleFor } from "@/lib/store-business-types";
-import { cardsForSlugs, categoryLinksForSlugs } from "@/lib/store-catalog";
+import {
+  cardsForSlugs,
+  categoryLinksForSlugs,
+  storeCategoryLinks,
+} from "@/lib/store-catalog";
 import {
   destinationHref,
   storeAboutHref,
@@ -63,6 +68,13 @@ export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]"
   // Undefined when the store's number can't be used (11.18).
   const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
 
+  // Resolve the vendor's pinned categories, falling back to all active
+  // populated categories belonging to this vendor.
+  const pinnedCategories = categoryLinksForSlugs(store, website.featuredCategorySlugs);
+  const categoriesToShow =
+    pinnedCategories.length > 0 ? pinnedCategories : storeCategoryLinks(store);
+  const visibility = website.sectionVisibility;
+
   return (
     <>
       {website.templateId === "tech" ? (
@@ -80,12 +92,23 @@ export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]"
         />
       )}
 
-      <StoreHighlights storeName={store.name} highlights={website.highlights} />
+      {visibility?.highlights !== false && (
+        <StoreHighlights
+          storeName={store.name}
+          highlights={website.highlights}
+          variant={website.templateId === "tech" ? "tech" : "default"}
+        />
+      )}
 
-      <StoreFeaturedCategories
-        categories={categoryLinksForSlugs(store, website.featuredCategorySlugs)}
-        shopHref={shopHref}
-      />
+      {visibility?.categories !== false &&
+        (website.templateId === "tech" ? (
+          <TechCategoryGrid categories={categoriesToShow} shopHref={shopHref} />
+        ) : (
+          <StoreFeaturedCategories
+            categories={categoriesToShow}
+            shopHref={shopHref}
+          />
+        ))}
 
       <StoreFeaturedProducts
         cards={cardsForSlugs(store, website.featuredProductSlugs)}

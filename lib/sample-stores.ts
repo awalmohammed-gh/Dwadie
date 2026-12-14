@@ -59,6 +59,8 @@ type SampleCategoryInput = {
   name: string;
   slug: string;
   description: string;
+  /** Optional dedicated category cover photograph. */
+  imageSrc?: string;
   /** Set when its products belong in another marketplace category than
       the store's own, e.g. a weaver's stools under "Home & Living". */
   marketplaceCategory?: string;
@@ -75,6 +77,7 @@ function sampleCategory(
     name: input.name,
     slug: input.slug,
     description: input.description,
+    imageSrc: input.imageSrc,
     status: "active",
     productCount: products.filter((product) => product.category === input.name).length,
     marketplaceCategory: input.marketplaceCategory,
@@ -162,22 +165,26 @@ const kojosGadgets = sampleStoreData(
     {
       name: "Phones",
       slug: "phones",
-      description: "Smartphones for work, study and everyday use.",
+      description: "Latest smartphones for work and play",
+      imageSrc: "/images/templates/tech/cat-phones.jpg",
     },
     {
       name: "Accessories",
       slug: "accessories",
-      description: "Fast chargers, cables, cases and power banks.",
+      description: "Cables, chargers, cases and more",
+      imageSrc: "/images/templates/tech/cat-accessories.jpg",
     },
     {
       name: "Computers",
       slug: "computers",
-      description: "Laptops and desk gear for work and study.",
+      description: "Laptops for work, study and creativity",
+      imageSrc: "/images/templates/tech/cat-computers.jpg",
     },
     {
       name: "Audio",
       slug: "audio",
-      description: "Headphones, wireless earbuds and speakers.",
+      description: "Headphones, earbuds and speakers",
+      imageSrc: "/images/templates/tech/cat-audio.jpg",
     },
   ],
   [
