@@ -124,6 +124,40 @@ export const moreBusinesses: HomeBusiness[] = [
   },
 ];
 
+// ── Ordering on WhatsApp ─────────────────────────────────────
+
+/** TEST NUMBER: fill this in. While the marketplace shows sample shops,
+    every shop's orders go to this one WhatsApp number, so test orders
+    reach you and never a stranger. Write it in international form, e.g.
+    "+233 24 123 4567" (spaces and the + are fine).
+    Left empty, the bag shows "hasn't added a WhatsApp number yet" in
+    place of the order buttons, and nothing can be sent. */
+export const testWhatsAppNumber = "";
+
+/** Each shop's WhatsApp number, by the shop's vendorSlug. All of them
+    use the test number for now: swap in each shop's real number when
+    real shop data arrives. */
+const shopWhatsAppNumbers: Record<string, string> = {
+  "amas-fashion": testWhatsAppNumber,
+  "amas-kitchen": testWhatsAppNumber,
+  "kojos-gadgets": testWhatsAppNumber,
+  "adjoa-beauty": testWhatsAppNumber,
+  "bolga-weavers": testWhatsAppNumber,
+  "hood-hub": testWhatsAppNumber,
+  "kofis-snacks": testWhatsAppNumber,
+  "naa-ks-beads": testWhatsAppNumber,
+  "gold-coast-chocolate": testWhatsAppNumber,
+};
+
+/** A shop's WhatsApp number, or "" when it has none. */
+export function whatsAppNumberForShop(vendorSlug: string): string {
+  const number = shopWhatsAppNumbers[vendorSlug];
+  if (number === undefined) {
+    return "";
+  }
+  return number;
+}
+
 export const shopProducts: HomeProduct[] = [
   {
     id: "ankara-dress",
@@ -162,7 +196,7 @@ export const shopProducts: HomeProduct[] = [
     id: "shea-butter",
     name: "Shea Butter",
     vendorName: "Adjoa Beauty",
-    vendorSlug: "abenas-naturals",
+    vendorSlug: "adjoa-beauty",
     price: "GH₵65",
     numericPrice: 65,
     location: "Accra",
@@ -184,7 +218,7 @@ export const shopProducts: HomeProduct[] = [
     id: "smock-shirt",
     name: "Smock Shirt",
     vendorName: "Hood Hub",
-    vendorSlug: "amas-fashion",
+    vendorSlug: "hood-hub",
     price: "GH₵220",
     numericPrice: 220,
     location: "Accra",
@@ -231,7 +265,7 @@ export const recentlyAddedProducts: HomeProduct[] = [
     id: "brightening-face-cream",
     name: "Brightening Face Cream",
     vendorName: "Adjoa Beauty",
-    vendorSlug: "abenas-naturals",
+    vendorSlug: "adjoa-beauty",
     price: "GH₵120",
     numericPrice: 120,
     location: "Accra",
@@ -253,7 +287,7 @@ export const recentlyAddedProducts: HomeProduct[] = [
     id: "kente-tunic",
     name: "Kente Tunic",
     vendorName: "Hood Hub",
-    vendorSlug: "amas-fashion",
+    vendorSlug: "hood-hub",
     price: "GH₵310",
     numericPrice: 310,
     location: "Accra",
@@ -378,7 +412,7 @@ export const moreProductsToExplore: HomeProduct[] = [
     id: "leather-sandals",
     name: "Leather Sandals",
     vendorName: "Hood Hub",
-    vendorSlug: "amas-fashion",
+    vendorSlug: "hood-hub",
     price: "GH₵195",
     numericPrice: 195,
     location: "Accra",
@@ -400,7 +434,7 @@ export const moreProductsToExplore: HomeProduct[] = [
     id: "shea-oil",
     name: "Shea Oil (250ml)",
     vendorName: "Adjoa Beauty",
-    vendorSlug: "abenas-naturals",
+    vendorSlug: "adjoa-beauty",
     price: "GH₵60",
     numericPrice: 60,
     location: "Accra",
