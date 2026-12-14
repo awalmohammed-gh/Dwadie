@@ -1,4 +1,5 @@
 import { sampleProducts, sampleStore } from "@/lib/sample-store";
+import { sampleVendorCategories } from "@/lib/vendor-categories";
 import type {
   ProductAvailabilityFilterValue,
   ProductFormErrors,
@@ -11,14 +12,13 @@ import type {
   VendorProductVariant,
 } from "@/lib/types";
 
-export const vendorStoreCategories = [
-  "Dresses",
-  "Tops & Blouses",
-  "Men's Wear",
-  "Jewellery & Accessories",
-  "Kente Collection",
-  "Bags & Footwear",
-] as const;
+/** The category names the products pages offer, in the categories page's
+    order. Read from the categories list (lib/vendor-categories.ts) so the
+    two can't drift apart: rename or add a category there, not here.
+    Inactive categories are included, so vendors can still file products
+    under a hidden category, e.g. "Kente Collection". */
+export const vendorStoreCategories: readonly string[] =
+  sampleVendorCategories.map((category) => category.name);
 
 export const productStatusLabels: Record<VendorProductStatus, string> = {
   published: "Published",

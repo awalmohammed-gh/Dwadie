@@ -126,8 +126,8 @@ export const sampleVendorCategories: VendorCategory[] = [
   },
   {
     id: "cat-kente-collection",
-    name: "Seasonal Kente",
-    slug: "seasonal-kente",
+    name: "Kente Collection",
+    slug: "kente-collection",
     description: "Limited ceremonial weaves reserved for festive collections.",
     status: "inactive",
     productCount: 0,
