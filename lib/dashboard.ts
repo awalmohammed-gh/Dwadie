@@ -179,8 +179,8 @@ export type PerformancePoint = {
 
 // The last day the sample data covers. Fixed, so the page can be built
 // ahead of time and every visitor sees the same dates (DA3).
-// 29 daily points from Nov 14 to Dec 12, so every 4th point reads:
-// Nov 14, Nov 18, Nov 22, Nov 26, Nov 30, Dec 4, Dec 8, Dec 12.
+// 30 daily points, Nov 13 to Dec 12. Counting every 4th back from the last
+// day, the chart's dates read Nov 14, Nov 18 ... Dec 8, Dec 12.
 const sampleLastDay = Date.UTC(2026, 11, 12);
 const oneDay = 24 * 60 * 60 * 1000;
 
@@ -197,18 +197,16 @@ const longDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-// Visits per day for the 29 days above, oldest first.
+// Visits per day for the last 30 days, oldest first.
 // They add up to the figure cards: 2,340 store visits and 5,810 product
 // views. If a card's number changes, change these so they still add up.
-// NOTE: the cards say "Last 30 days" but there are 29 days here, so the
-// last day lands on a date label (see sampleLastDay above).
 const dailyStoreViews = [
-  47, 65, 54, 52, 90, 85, 59, 69, 70, 67, 72, 99, 105, 65, 66,
-  78, 78, 62, 110, 104, 88, 86, 70, 81, 93, 120, 120, 87, 98,
+  43, 46, 64, 53, 51, 88, 83, 58, 68, 69, 66, 71, 97, 103, 64,
+  65, 77, 77, 61, 108, 102, 86, 84, 69, 79, 91, 118, 118, 85, 96,
 ];
 const dailyProductViews = [
-  144, 145, 172, 150, 188, 201, 162, 156, 195, 177, 189, 262, 205, 171, 189,
-  190, 188, 177, 292, 226, 194, 196, 221, 240, 214, 255, 280, 207, 224,
+  142, 141, 141, 168, 146, 183, 196, 158, 152, 190, 173, 184, 256, 200, 167,
+  184, 185, 183, 173, 285, 221, 189, 191, 216, 234, 209, 249, 273, 202, 219,
 ];
 
 // Visits per week for the last 13 weeks (about 90 days), oldest first.

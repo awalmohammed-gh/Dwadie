@@ -144,12 +144,14 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
   }
 
   // Show every date, or every second, third and so on, so they don't overlap.
+  // They are counted back from the last point, so the newest day always has
+  // its date (see the date labels below).
   const datesThatFit = Math.max(2, Math.floor(drawingWidth / minimumDateSpacing));
   let dateEvery = Math.ceil(points.length / datesThatFit);
 
-  // The 30-day view has 29 points. When 8 or more dates fit, show every 4th,
-  // so the dates read Nov 14, Nov 18 ... Dec 12 with the last day included.
-  if (points.length === 29 && datesThatFit >= 8) {
+  // The 30-day view: when 8 or more dates fit, show every 4th, so the dates
+  // read Nov 14, Nov 18 ... Dec 8, Dec 12.
+  if (points.length === 30 && datesThatFit >= 8) {
     dateEvery = 4;
   }
 
@@ -224,9 +226,12 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
           </g>
         ))}
 
-        {/* Dates underneath, centred on their points. */}
+        {/* Dates underneath, centred on their points. Counted back from the
+            last point: the last one always shows, then every dateEvery-th
+            before it. */}
         {points.map((point, index) => {
-          if (index % dateEvery !== 0) {
+          const stepsBeforeLast = points.length - 1 - index;
+          if (stepsBeforeLast % dateEvery !== 0) {
             return null;
           }
           return (
