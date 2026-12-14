@@ -374,6 +374,10 @@ export type ChecklistItem = {
   /** The small link on the right of the row, and where it goes. */
   actionLabel: string;
   actionHref: string;
+  /** Hidden words read after actionLabel, so a screen reader hears what the
+      link is about, e.g. "Update" + "store logo" → "Update store logo".
+      Leave out when actionLabel already says it, e.g. "Add product". */
+  actionContext?: string;
 };
 
 // The four steps, in the order the card lists them.
@@ -384,6 +388,7 @@ export const sampleStorefrontChecklist: ChecklistItem[] = [
     completed: true,
     actionLabel: "Update",
     actionHref: "/dashboard/storefront",
+    actionContext: "store logo",
   },
   {
     id: "cover",
@@ -391,6 +396,7 @@ export const sampleStorefrontChecklist: ChecklistItem[] = [
     completed: true,
     actionLabel: "Change",
     actionHref: "/dashboard/storefront",
+    actionContext: "cover image",
   },
   {
     id: "whatsapp",
@@ -398,6 +404,7 @@ export const sampleStorefrontChecklist: ChecklistItem[] = [
     completed: true,
     actionLabel: "Edit",
     actionHref: "/dashboard/settings",
+    actionContext: "WhatsApp contact",
   },
   {
     id: "publish",

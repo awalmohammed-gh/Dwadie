@@ -10,7 +10,8 @@ import { sampleStorefrontChecklist } from "@/lib/dashboard";
 //
 // The tick and the empty circle are hidden from screen readers. They hear
 // "Done:" or "Not done:" before each step instead, e.g. "Done: Add a store
-// logo", from text that is read out but not shown.
+// logo", from text that is read out but not shown. The same way, each link
+// says what it's about, e.g. "Update store logo" (actionContext).
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -95,6 +96,12 @@ export function StorefrontChecklistCard() {
 
               <Link href={item.actionHref} className={actionLinkStyles}>
                 {item.actionLabel}
+                {/* Heard, not shown: "Update" becomes "Update store logo".
+                    The visible word stays first, so voice control users can
+                    still say "click Update". */}
+                {item.actionContext && (
+                  <span className="sr-only"> {item.actionContext}</span>
+                )}
               </Link>
             </li>
           );
