@@ -3,11 +3,11 @@
 // The slim bar at the top of the overview: a green dot with "Your storefront
 // is live", the store address, and two buttons: "Copy link" and "View store".
 //
-// Client Component: it remembers for a moment that the link was copied, so
-// the button can say "Copied".
+// Client Component: it remembers for a moment whether copying worked, so
+// the button can say "Copied" or "Couldn't copy".
 
 import { useState } from "react";
-import { Check, Copy, ExternalLink, Link2 } from "lucide-react";
+import { Check, CircleAlert, Copy, ExternalLink, Link2 } from "lucide-react";
 import { sampleBusiness } from "@/lib/dashboard";
 
 // ── Styles ───────────────────────────────────────────────────
@@ -49,23 +49,61 @@ const viewStoreStyles =
   "inline-flex h-8.5 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 " +
   "text-xs font-semibold text-surface transition-colors hover:bg-primary-hover";
 
-// How long "Copied" shows before the button goes back to "Copy link".
-const copiedMessageMs = 1800;
+// How long "Copied" or "Couldn't copy" shows before the button goes back to
+// "Copy link".
+const copyMessageMs = 1800;
+
+// What the copy button shows:
+//   ready  → "Copy link"
+//   copied → "Copied", once the browser says the copy worked
+//   failed → "Couldn't copy", when the browser has no clipboard or refuses
+//            (some browsers only allow it on https pages or after asking)
+type CopyState = "ready" | "copied" | "failed";
 
 export function StorefrontStatusBar() {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>("ready");
 
-  // Copies the full address, with "https://", to the clipboard.
-  // NOTE: the button says "Copied" even when the browser has no clipboard or
-  // refuses to copy; the error is ignored.
+  // Shows a result on the button, then goes back to "Copy link".
+  function showCopyResult(result: CopyState) {
+    setCopyState(result);
+    setTimeout(() => setCopyState("ready"), copyMessageMs);
+  }
+
+  // Copies the full address, with "https://", to the clipboard. The result
+  // shows only once the browser has answered, so "Copied" is never a guess.
   function handleCopy() {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard
-        .writeText(`https://${sampleBusiness.storeDisplayLink}`)
-        .catch(() => {});
+    if (typeof navigator === "undefined" || !navigator.clipboard) {
+      showCopyResult("failed");
+      return;
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), copiedMessageMs);
+    navigator.clipboard
+      .writeText(`https://${sampleBusiness.storeDisplayLink}`)
+      .then(() => showCopyResult("copied"))
+      .catch(() => showCopyResult("failed"));
+  }
+
+  // The button's icon and words for each state.
+  let copyButtonContent = (
+    <>
+      <Copy aria-hidden="true" className="size-3.5 text-muted-foreground" />
+      Copy link
+    </>
+  );
+  if (copyState === "copied") {
+    copyButtonContent = (
+      <>
+        <Check aria-hidden="true" className="size-3.5 text-primary" />
+        Copied
+      </>
+    );
+  }
+  if (copyState === "failed") {
+    copyButtonContent = (
+      <>
+        <CircleAlert aria-hidden="true" className="size-3.5 text-error-hover" />
+        Couldn&apos;t copy
+      </>
+    );
   }
 
   return (
@@ -87,17 +125,7 @@ export function StorefrontStatusBar() {
 
       <div className={buttonGroup}>
         <button type="button" onClick={handleCopy} className={copyButtonStyles}>
-          {copied ? (
-            <>
-              <Check aria-hidden="true" className="size-3.5 text-primary" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy aria-hidden="true" className="size-3.5 text-muted-foreground" />
-              Copy link
-            </>
-          )}
+          {copyButtonContent}
         </button>
 
         {/* noopener: the store tab can't reach back into the dashboard tab. */}
