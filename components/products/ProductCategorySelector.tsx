@@ -1,5 +1,5 @@
 import { Select } from "@/components/ui/Select";
-import { vendorStoreCategories } from "@/lib/products";
+import { vendorStoreCategories } from "@/lib/vendor-categories";
 
 // 8.18 ProductCategorySelector: Approved select using business-specific categories.
 

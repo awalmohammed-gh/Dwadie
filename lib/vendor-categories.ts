@@ -1,3 +1,4 @@
+import { sampleVendorProducts } from "@/lib/products";
 import { sampleProducts, sampleStore } from "@/lib/sample-store";
 import type {
   CategoryFormErrors,
@@ -77,6 +78,17 @@ export function validateCategoryForm(
   return errors;
 }
 
+/** How many of the store's products are filed under a category name.
+    Every status counts (published, draft and archived), the same products
+    the delete dialog warns about, so the cards never claim more or fewer
+    products than the products page holds. */
+function countProductsInCategory(categoryName: string): number {
+  const productsInCategory = sampleVendorProducts.filter(
+    (product) => product.category === categoryName,
+  );
+  return productsInCategory.length;
+}
+
 /** Sample storefront categories for Ama's Fashion. */
 export const sampleVendorCategories: VendorCategory[] = [
   {
@@ -85,7 +97,7 @@ export const sampleVendorCategories: VendorCategory[] = [
     slug: "dresses",
     description: "Tailored Ankara wrap dresses, maxi gowns, and occasion wear.",
     status: "active",
-    productCount: 14,
+    productCount: countProductsInCategory("Dresses"),
     imageSrc: sampleProducts.ankaraDress.imageSrc,
   },
   {
@@ -94,7 +106,7 @@ export const sampleVendorCategories: VendorCategory[] = [
     slug: "tops-blouses",
     description: "Everyday woven Kente tops, peplum blouses, and crop shirts.",
     status: "active",
-    productCount: 11,
+    productCount: countProductsInCategory("Tops & Blouses"),
     imageSrc: sampleProducts.kenteTop.imageSrc,
   },
   {
@@ -103,7 +115,7 @@ export const sampleVendorCategories: VendorCategory[] = [
     slug: "mens-wear",
     description: "Kente-accented linen tunics, kaftans, and Northern smocks.",
     status: "active",
-    productCount: 9,
+    productCount: countProductsInCategory("Men's Wear"),
     imageSrc: sampleProducts.kenteTunic.imageSrc,
   },
   {
@@ -112,7 +124,7 @@ export const sampleVendorCategories: VendorCategory[] = [
     slug: "jewellery-accessories",
     description: "Handcrafted Adinkra brass earrings and Krobo glass beadwork.",
     status: "active",
-    productCount: 8,
+    productCount: countProductsInCategory("Jewellery & Accessories"),
     imageSrc: sampleProducts.adinkraEarrings.imageSrc,
   },
   {
@@ -121,7 +133,7 @@ export const sampleVendorCategories: VendorCategory[] = [
     slug: "bags-footwear",
     description: "Structured Kente handbags and artisan leather sandals.",
     status: "active",
-    productCount: 6,
+    productCount: countProductsInCategory("Bags & Footwear"),
     imageSrc: "/images/marketplace/prod-kente-handbag.jpg",
   },
   {
@@ -130,6 +142,14 @@ export const sampleVendorCategories: VendorCategory[] = [
     slug: "kente-collection",
     description: "Limited ceremonial weaves reserved for festive collections.",
     status: "inactive",
-    productCount: 0,
+    productCount: countProductsInCategory("Kente Collection"),
   },
 ];
+
+/** The category names the products pages offer, in the categories page's
+    order. Read from the categories list above so the two can't drift
+    apart: rename or add a category there. Inactive categories are
+    included, so vendors can still file products under a hidden category,
+    e.g. "Kente Collection". */
+export const vendorStoreCategories: readonly string[] =
+  sampleVendorCategories.map((category) => category.name);

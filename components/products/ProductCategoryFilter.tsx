@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
-import { vendorStoreCategories } from "@/lib/products";
+import { vendorStoreCategories } from "@/lib/vendor-categories";
 
 // 8.3 ProductCategoryFilter: 44px outlined select filter.
 
