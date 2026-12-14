@@ -4,7 +4,8 @@
 // is live", the store address, and two buttons: "Copy link" and "View store".
 //
 // Client Component: it remembers for a moment whether copying worked, so
-// the button can say "Copied" or "Couldn't copy".
+// the button can say "Copied" or "Couldn't copy", and screen readers hear
+// the same result.
 
 import { useState } from "react";
 import { Check, CircleAlert, Copy, ExternalLink, Link2 } from "lucide-react";
@@ -82,13 +83,15 @@ export function StorefrontStatusBar() {
       .catch(() => showCopyResult("failed"));
   }
 
-  // The button's icon and words for each state.
+  // The button's icon and words for each state, and what screen readers
+  // hear when the result arrives. Nothing is announced while it's "ready".
   let copyButtonContent = (
     <>
       <Copy aria-hidden="true" className="size-3.5 text-muted-foreground" />
       Copy link
     </>
   );
+  let announcement = "";
   if (copyState === "copied") {
     copyButtonContent = (
       <>
@@ -96,6 +99,7 @@ export function StorefrontStatusBar() {
         Copied
       </>
     );
+    announcement = "Store link copied";
   }
   if (copyState === "failed") {
     copyButtonContent = (
@@ -104,6 +108,7 @@ export function StorefrontStatusBar() {
         Couldn&apos;t copy
       </>
     );
+    announcement = "Couldn't copy the store link";
   }
 
   return (
@@ -127,6 +132,15 @@ export function StorefrontStatusBar() {
         <button type="button" onClick={handleCopy} className={copyButtonStyles}>
           {copyButtonContent}
         </button>
+
+        {/* Hidden status message. Screen readers read out new text that
+            appears in a role="status" element without moving focus, so they
+            hear the copy result. It stays on the page, empty, between copies:
+            some screen readers miss a status element that appears together
+            with its text. */}
+        <span role="status" className="sr-only">
+          {announcement}
+        </span>
 
         {/* noopener: the store tab can't reach back into the dashboard tab. */}
         <a
