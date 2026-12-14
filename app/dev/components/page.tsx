@@ -152,6 +152,7 @@ import { DateRangeSelectorPreview } from "./DashboardPreviews";
 import { ProductManagementPreviews } from "./ProductManagementPreviews";
 import { CartPreviews } from "./CartPreviews";
 import { SettingsPreviews } from "./SettingsPreviews";
+import { SubscriptionPreviews } from "./SubscriptionPreviews";
 import { StorefrontPreviews } from "./StorefrontPreviews";
 import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
 import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
@@ -2886,6 +2887,7 @@ export default function ComponentPreviewPage() {
       <StorefrontPreviews />
       <CartPreviews />
       <SettingsPreviews />
+      <SubscriptionPreviews />
     </PageContainer>
     </main>
   );
