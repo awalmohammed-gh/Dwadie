@@ -3,15 +3,8 @@
 import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import {
-  featuredBusinesses,
-  moreBusinesses,
-  moreProductsToExplore,
-  recentlyAddedProducts,
-  shopByInterests,
-  shopProducts,
-} from "@/lib/marketplace";
-import type { HomeCategoryId, HomeProduct } from "@/lib/types";
+import { shopByInterests } from "@/lib/marketplace";
+import type { HomeBusinessCard, HomeCategoryId, HomeProduct } from "@/lib/types";
 import { MarketplaceBagDrawer } from "./MarketplaceBagDrawer";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
 import { MarketplaceCategoryBar } from "./MarketplaceCategoryBar";
@@ -29,14 +22,23 @@ type BagEntry = {
   quantity: number;
 };
 
-const allBusinesses = [...featuredBusinesses, ...moreBusinesses];
-const allProducts = [
-  ...shopProducts,
-  ...recentlyAddedProducts,
-  ...moreProductsToExplore,
-];
+// The homepage's businesses and products, built from the stores' own data
+// on the server (app/page.tsx, lib/marketplace-listings.ts, 16.37).
+type MarketplaceClientProps = {
+  featuredBusinesses: HomeBusinessCard[];
+  moreBusinesses: HomeBusinessCard[];
+  shopProducts: HomeProduct[];
+  recentlyAddedProducts: HomeProduct[];
+  moreProductsToExplore: HomeProduct[];
+};
 
-export function MarketplaceClient() {
+export function MarketplaceClient({
+  featuredBusinesses,
+  moreBusinesses,
+  shopProducts,
+  recentlyAddedProducts,
+  moreProductsToExplore,
+}: MarketplaceClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("All of Ghana");
   const [selectedCategory, setSelectedCategory] =
@@ -51,6 +53,7 @@ export function MarketplaceClient() {
 
   const filteredBusinesses = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    const allBusinesses = [...featuredBusinesses, ...moreBusinesses];
     return allBusinesses.filter((biz) => {
       const matchesCategory =
         selectedCategory === "All" || biz.category === selectedCategory;
@@ -64,10 +67,15 @@ export function MarketplaceClient() {
         biz.location.toLowerCase().includes(query);
       return matchesCategory && matchesLocation && matchesQuery;
     });
-  }, [searchQuery, selectedCategory, selectedLocation]);
+  }, [featuredBusinesses, moreBusinesses, searchQuery, selectedCategory, selectedLocation]);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    const allProducts = [
+      ...shopProducts,
+      ...recentlyAddedProducts,
+      ...moreProductsToExplore,
+    ];
     return allProducts.filter((prod) => {
       const matchesCategory =
         selectedCategory === "All" || prod.category === selectedCategory;
@@ -81,7 +89,14 @@ export function MarketplaceClient() {
         prod.category.toLowerCase().includes(query);
       return matchesCategory && matchesLocation && matchesQuery;
     });
-  }, [searchQuery, selectedCategory, selectedLocation]);
+  }, [
+    shopProducts,
+    recentlyAddedProducts,
+    moreProductsToExplore,
+    searchQuery,
+    selectedCategory,
+    selectedLocation,
+  ]);
 
   const totalBagCount = bagItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -121,11 +136,6 @@ export function MarketplaceClient() {
     setSearchQuery("");
     setSelectedCategory("All");
     setSelectedLocation("All of Ghana");
-  }
-
-  function handleSelectVendor(vendorName: string) {
-    setSearchQuery(vendorName);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleSelectInterest(
@@ -174,7 +184,6 @@ export function MarketplaceClient() {
                     <MarketplaceBusinessCard
                       key={business.id}
                       business={business}
-                      onVisitStore={handleSelectVendor}
                     />
                   ))}
                 </div>
@@ -200,7 +209,6 @@ export function MarketplaceClient() {
                       key={product.id}
                       product={product}
                       onAddToBag={handleAddToBag}
-                      onSelectVendor={handleSelectVendor}
                     />
                   ))}
                 </div>
@@ -226,7 +234,6 @@ export function MarketplaceClient() {
                       key={product.id}
                       product={product}
                       onAddToBag={handleAddToBag}
-                      onSelectVendor={handleSelectVendor}
                     />
                   ))}
                 </div>
@@ -251,7 +258,6 @@ export function MarketplaceClient() {
                     <MarketplaceBusinessCard
                       key={business.id}
                       business={business}
-                      onVisitStore={handleSelectVendor}
                     />
                   ))}
                 </div>
@@ -295,7 +301,6 @@ export function MarketplaceClient() {
                       key={product.id}
                       product={product}
                       onAddToBag={handleAddToBag}
-                      onSelectVendor={handleSelectVendor}
                     />
                   ))}
                 </div>
@@ -366,7 +371,6 @@ export function MarketplaceClient() {
                       <MarketplaceBusinessCard
                         key={business.id}
                         business={business}
-                        onVisitStore={handleSelectVendor}
                       />
                     ))}
                   </div>
@@ -382,7 +386,6 @@ export function MarketplaceClient() {
                         key={product.id}
                         product={product}
                         onAddToBag={handleAddToBag}
-                        onSelectVendor={handleSelectVendor}
                       />
                     ))}
                   </div>

@@ -2,6 +2,7 @@ import { cartItemId } from "@/lib/cart";
 import { testWhatsAppNumber } from "@/lib/marketplace";
 import { sampleVendorProducts } from "@/lib/products";
 import { sampleStore, sampleStoreSlug } from "@/lib/sample-store";
+import { otherSampleStores } from "@/lib/sample-stores";
 import { sampleVendorCategories } from "@/lib/vendor-categories";
 import type {
   CartItem,
@@ -44,17 +45,26 @@ export const amasFashion: StorefrontStore = {
   socialLinks: [],
 };
 
-/** Every store that has a public page. */
-export const sampleStorefronts: StorefrontStore[] = [amasFashion];
+/** Every store that has a public page: Ama's Fashion first, then the
+    other marketplace businesses (Phase 16, 16.35, lib/sample-stores.ts). */
+export const sampleStorefronts: StorefrontStore[] = [
+  amasFashion,
+  ...otherSampleStores.map((sample) => sample.store),
+];
 
-/** Each store's products and categories, by the store's slug. Only Ama's
-    Fashion has dashboard data so far. */
+/** Each store's products and categories, by the store's slug. Ama's
+    Fashion's are the ones the dashboard manages; the other stores' come
+    from lib/sample-stores.ts. */
 const productsByStore: Record<string, VendorProduct[]> = {
   [sampleStoreSlug]: sampleVendorProducts,
 };
 const categoriesByStore: Record<string, VendorCategory[]> = {
   [sampleStoreSlug]: sampleVendorCategories,
 };
+for (const sample of otherSampleStores) {
+  productsByStore[sample.store.slug] = sample.products;
+  categoriesByStore[sample.store.slug] = sample.categories;
+}
 
 /** The store with this address part, or undefined when there is none. */
 export function findStorefront(slug: string): StorefrontStore | undefined {
@@ -107,23 +117,26 @@ export function findStorefrontProduct(
     least one visible product, in the categories page's order. An empty
     category would only lead to an empty grid. */
 export function storefrontCategories(store: StorefrontStore): string[] {
+  return storefrontCategoryDetails(store).map((category) => category.name);
+}
+
+/** The same categories as storefrontCategories, with all their details
+    (slug, description, photo), for the store website's category pages
+    (Phase 16). */
+export function storefrontCategoryDetails(store: StorefrontStore): VendorCategory[] {
   const categories = categoriesByStore[store.slug];
   if (categories === undefined) {
     return [];
   }
 
   const products = storefrontProducts(store);
-  const names: string[] = [];
-  for (const category of categories) {
+  return categories.filter((category) => {
     const isActive = category.status === "active";
     const hasProducts = products.some(
       (product) => product.category === category.name,
     );
-    if (isActive && hasProducts) {
-      names.push(category.name);
-    }
-  }
-  return names;
+    return isActive && hasProducts;
+  });
 }
 
 /** Up to `limit` other products from the same store (SV17): the same

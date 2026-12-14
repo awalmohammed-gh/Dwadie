@@ -1,0 +1,170 @@
+import { storeCollectionHref } from "@/lib/store-website";
+import {
+  productPhotos,
+  productPrice,
+  singleCartItem,
+  storefrontCategoryDetails,
+  storefrontProductHref,
+  storefrontProducts,
+} from "@/lib/storefront";
+import type {
+  SearchableStoreProduct,
+  StoreCategoryLink,
+  StorefrontStore,
+  StoreProductCard,
+  VendorCategory,
+  VendorProduct,
+} from "@/lib/types";
+
+// A store's products and categories as its website lists them (Phase 16,
+// 16.17 to 16.24).
+//
+// Everything here reads the store's dashboard data through
+// lib/storefront.ts (VS11): only published products and active categories
+// that have products ever appear, the same rules as the store page.
+
+// ── Product cards ────────────────────────────────────────────
+
+/** A product as the website's product card shows it. */
+export function toStoreProductCard(
+  store: StorefrontStore,
+  product: VendorProduct,
+): StoreProductCard {
+  const price = productPrice(product, undefined);
+  return {
+    slug: product.slug,
+    name: product.name,
+    href: storefrontProductHref(store, product.slug),
+    imageSrc: productPhotos(product)[0],
+    price: price.current,
+    originalPrice: price.original,
+    outOfStock: product.availability === "out_of_stock",
+    hasOptions: product.optionGroups.length > 0,
+    cartItem: singleCartItem(product),
+  };
+}
+
+/** Cards for every visible product of the store, in the store's order. */
+export function storeProductCards(store: StorefrontStore): StoreProductCard[] {
+  return storefrontProducts(store).map((product) => toStoreProductCard(store, product));
+}
+
+/** Cards for the products with these slugs, in the order given. A slug
+    that is not a visible product is skipped, so a removed product never
+    leaves a broken card on the homepage. */
+export function cardsForSlugs(
+  store: StorefrontStore,
+  slugs: string[],
+): StoreProductCard[] {
+  const products = storefrontProducts(store);
+  const cards: StoreProductCard[] = [];
+  for (const slug of slugs) {
+    const product = products.find((candidate) => candidate.slug === slug);
+    if (product !== undefined) {
+      cards.push(toStoreProductCard(store, product));
+    }
+  }
+  return cards;
+}
+
+// ── Categories ───────────────────────────────────────────────
+
+/** The store's visible products in one category. */
+function productsInCategory(
+  store: StorefrontStore,
+  category: VendorCategory,
+): VendorProduct[] {
+  return storefrontProducts(store).filter(
+    (product) => product.category === category.name,
+  );
+}
+
+/** A category as the website lists it, with its page, its product count
+    and a photo: its own, or else its first product's. */
+function toCategoryLink(
+  store: StorefrontStore,
+  category: VendorCategory,
+): StoreCategoryLink {
+  const products = productsInCategory(store, category);
+
+  let imageSrc = category.imageSrc;
+  if (imageSrc === undefined && products[0] !== undefined) {
+    imageSrc = productPhotos(products[0])[0];
+  }
+
+  return {
+    name: category.name,
+    slug: category.slug,
+    href: storeCollectionHref(store, category.slug),
+    productCount: products.length,
+    imageSrc,
+  };
+}
+
+/** Every category the website lists: active, with visible products, in
+    the dashboard's order. */
+export function storeCategoryLinks(store: StorefrontStore): StoreCategoryLink[] {
+  return storefrontCategoryDetails(store).map((category) =>
+    toCategoryLink(store, category),
+  );
+}
+
+/** The categories with these slugs, in the order given. A slug that is
+    not a listed category is skipped. */
+export function categoryLinksForSlugs(
+  store: StorefrontStore,
+  slugs: string[],
+): StoreCategoryLink[] {
+  const links = storeCategoryLinks(store);
+  const chosen: StoreCategoryLink[] = [];
+  for (const slug of slugs) {
+    const link = links.find((candidate) => candidate.slug === slug);
+    if (link !== undefined) {
+      chosen.push(link);
+    }
+  }
+  return chosen;
+}
+
+/** A listed category with this slug, or undefined. */
+export function findStoreCategory(
+  store: StorefrontStore,
+  categorySlug: string,
+): VendorCategory | undefined {
+  return storefrontCategoryDetails(store).find(
+    (category) => category.slug === categorySlug,
+  );
+}
+
+/** Cards for the visible products in one category. */
+export function categoryProductCards(
+  store: StorefrontStore,
+  category: VendorCategory,
+): StoreProductCard[] {
+  return productsInCategory(store, category).map((product) =>
+    toStoreProductCard(store, product),
+  );
+}
+
+/** The listed category a product belongs to, or undefined when its
+    category is hidden or has been removed. */
+export function categoryOfProduct(
+  store: StorefrontStore,
+  product: VendorProduct,
+): VendorCategory | undefined {
+  return storefrontCategoryDetails(store).find(
+    (category) => category.name === product.category,
+  );
+}
+
+// ── Search ───────────────────────────────────────────────────
+
+/** Every visible product's card with the words a search looks in: its
+    name, category and description, in small letters. The search page
+    matches them in the browser with matchingCards (lib/store-listing.ts). */
+export function searchableStoreProducts(store: StorefrontStore): SearchableStoreProduct[] {
+  return storefrontProducts(store).map((product) => ({
+    card: toStoreProductCard(store, product),
+    searchText: `${product.name} ${product.category} ${product.description}`.toLowerCase(),
+  }));
+}

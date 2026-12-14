@@ -11,9 +11,6 @@ import { DeliveryAreaField } from "@/components/cart/DeliveryAreaField";
 import { EmptyCart } from "@/components/cart/EmptyCart";
 import { useCart, useCartRestored } from "@/components/cart/useCart";
 import { WhatsAppCheckoutButton } from "@/components/cart/WhatsAppCheckoutButton";
-import { PageContainer } from "@/components/layout/PageContainer";
-import { StoreFooter } from "@/components/storefront/StoreFooter";
-import { StoreNavbar } from "@/components/storefront/StoreNavbar";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -29,8 +26,7 @@ import type { CheckoutDetails, StorefrontStore, VendorProduct } from "@/lib/type
 // A store's cart page, e.g. /amasfashion/cart (11.23, CA2): the approved
 // cart parts in order, and nothing new.
 //
-//   StoreNavbar      the store's header, its cart count included (10.3)
-//   Breadcrumbs      the store, then "Cart"
+//   Breadcrumbs      Home (the store's homepage), then "Cart"
 //   "Your cart"      the page's heading
 //   then one of:
 //     waiting        a spinner, while the saved cart is read (11.21)
@@ -39,7 +35,10 @@ import type { CheckoutDetails, StorefrontStore, VendorProduct } from "@/lib/type
 //                    totals (11.13), the shopper's details (11.14 to
 //                    11.16), the WhatsApp button (11.19) and the note
 //                    under it (11.20)
-//   StoreFooter      (10.27)
+//
+// Phase 16 (16.34): the store's header (with its cart count) and footer now
+// come from the store website's frame (app/[storeSlug]/layout.tsx), and the
+// page sets the width. "Home" in the breadcrumbs is the store's homepage.
 //
 // Only this store's items are here (CA1). The WhatsApp link is rebuilt as
 // the shopper types, so it always carries the latest cart and details.
@@ -87,9 +86,6 @@ const disclaimerSpacing = "mt-3";
 
 // Under the items: "Continue shopping" and "Clear cart", side by side.
 const listActions = "mt-4 flex flex-wrap items-center justify-between gap-3";
-
-// 64px between the page and the footer.
-const footerSpacing = "mt-16";
 
 /** No details typed yet. */
 const noDetails: CheckoutDetails = { customerName: "", deliveryArea: "", notes: "" };
@@ -223,25 +219,17 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
 
   return (
     <>
-      <StoreNavbar store={store} />
+      <Breadcrumbs
+        items={[{ label: "Home", href: storeHref }]}
+        current="Cart"
+        className={breadcrumbSpacing}
+      />
 
-      <main>
-        <PageContainer>
-          <Breadcrumbs
-            items={[{ label: store.name, href: storeHref }]}
-            current="Cart"
-            className={breadcrumbSpacing}
-          />
+      <h1 ref={headingRef} tabIndex={-1} className={headingStyles}>
+        Your cart
+      </h1>
 
-          <h1 ref={headingRef} tabIndex={-1} className={headingStyles}>
-            Your cart
-          </h1>
-
-          {content}
-        </PageContainer>
-      </main>
-
-      <StoreFooter store={store} className={footerSpacing} />
+      {content}
 
       {/* Always on the page, so screen readers read each new message. */}
       <p role="status" className="sr-only">

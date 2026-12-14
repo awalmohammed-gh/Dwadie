@@ -49,6 +49,16 @@
      White text on it is 8.0:1. */
   --color-primary-light: #1e5a4d;
 
+  /* Store websites (Phase 16, 16.5, VS16). Dwadie's colours by default;
+     each store website's frame (StoreTheme) sets them to the vendor's
+     colours, worked out and checked in lib/store-colours.ts. Each creates
+     classes such as bg-store-primary and text-store-primary. */
+  --color-store-primary: #113f36;
+  --color-store-primary-hover: #0b3029;
+  --color-store-primary-soft: #e5efe9;
+  --color-store-accent: #d6f36b;
+  --color-store-accent-hover: #c5e356;
+
   /* Status */
   --color-success: #15803d;
   --color-warning: #b45309;
@@ -67,6 +77,10 @@
 
   /* Third-party brand */
   --color-whatsapp: #25d366;
+  /* The words on WhatsApp green buttons: Dwadie's forest green, 5.9:1.
+     Its own token, because a store website points the primary tokens at
+     the vendor's colour (16.5), which might not be readable on green. */
+  --color-on-whatsapp: #113f36;
   /* The sent-message bubble in the drawn WhatsApp chat on the homepage (3.34, CGT3). */
   --color-whatsapp-bubble: #daf7c9;
   /* The Facebook share icon on the homepage (3.34). */

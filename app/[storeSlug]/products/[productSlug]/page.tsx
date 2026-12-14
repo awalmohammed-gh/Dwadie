@@ -1,20 +1,32 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { ProductDetailsAssembly } from "@/components/storefront/ProductDetailsAssembly";
+import { categoryOfProduct } from "@/lib/store-catalog";
+import { storeCollectionHref } from "@/lib/store-website";
 import {
   findStorefront,
   findStorefrontProduct,
   relatedProducts,
   sampleStorefronts,
+  storefrontHref,
   storefrontProducts,
 } from "@/lib/storefront";
+import type { StoreMenuLink } from "@/lib/types";
 
 // A product's page in a store, for example /amasfashion/products/ankara-dress
 // (10.29, SV2). A Server Component: it finds the store and the product and
 // hands them to ProductDetailsAssembly, which runs in the browser.
+//
+// Phase 16: the page sits inside the store website's frame (16.34), and
+// its breadcrumbs show Home, then the product's category when it is listed
+// (16.25), e.g. "Home > Dresses > Ankara Dress".
 
 // The most related products shown under the product (SV17).
 const relatedProductCount = 4;
+
+// 64px under the related products, before the footer.
+const pageSpacing = "pb-16";
 
 // Builds a page for every published product of every sample store ahead of
 // time. Drafts and archived products have no page (SV1).
@@ -27,7 +39,8 @@ export function generateStaticParams() {
   );
 }
 
-// The browser tab reads "Ankara Dress | Ama's Fashion | Dwadie".
+// The browser tab reads "Ankara Dress | Ama's Fashion": the website's
+// layout adds the store's name.
 export async function generateMetadata({
   params,
 }: PageProps<"/[storeSlug]/products/[productSlug]">): Promise<Metadata> {
@@ -43,7 +56,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${product.name} | ${store.name}`,
+    title: product.name,
     description: product.description,
   };
 }
@@ -63,14 +76,27 @@ export default async function StoreProductPage({
     notFound();
   }
 
+  // Home, then the product's category when the website lists it.
+  const breadcrumbItems: StoreMenuLink[] = [{ label: "Home", href: storefrontHref(store) }];
+  const category = categoryOfProduct(store, product);
+  if (category !== undefined) {
+    breadcrumbItems.push({
+      label: category.name,
+      href: storeCollectionHref(store, category.slug),
+    });
+  }
+
   // key: a new product starts with its own options and a quantity of 1,
   // instead of keeping the last product's choices.
   return (
-    <ProductDetailsAssembly
-      key={product.slug}
-      store={store}
-      product={product}
-      related={relatedProducts(store, product, relatedProductCount)}
-    />
+    <StoreContainer className={pageSpacing}>
+      <ProductDetailsAssembly
+        key={product.slug}
+        store={store}
+        product={product}
+        related={relatedProducts(store, product, relatedProductCount)}
+        breadcrumbItems={breadcrumbItems}
+      />
+    </StoreContainer>
   );
 }

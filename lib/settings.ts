@@ -319,7 +319,7 @@ export function tidyHexColor(text: string): string | undefined {
 /** How bright a colour looks, from 0 (black) to 1 (white), by the WCAG
     formula: each of red, green and blue is turned from 0 to 255 into a
     light amount, then weighted by how sensitive eyes are to it. */
-function relativeLuminance(hex: string): number {
+export function relativeLuminance(hex: string): number {
   const channels = [1, 3, 5].map((start) => {
     const value = parseInt(hex.slice(start, start + 2), 16) / 255;
     if (value <= 0.03928) {

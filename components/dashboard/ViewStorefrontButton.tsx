@@ -9,7 +9,7 @@ import { ExternalLink } from "lucide-react";
 // (DH2).
 
 type ViewStorefrontButtonProps = {
-  /** The public store address, e.g. https://dwadie.co/amasfashion. */
+  /** The store's website, e.g. /amasfashion (16.41). */
   href: string;
 };
 

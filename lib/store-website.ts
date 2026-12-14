@@ -1,11 +1,24 @@
 import { startSellingPageHref } from "@/lib/marketplace";
 import { sampleProducts, sampleStoreSlug } from "@/lib/sample-store";
-import { storefrontHref, storefrontProductHref } from "@/lib/storefront";
+import {
+  businessTypeForCategory,
+  businessTypeLabels,
+  layoutStyleFor,
+} from "@/lib/store-business-types";
+import {
+  productPhotos,
+  storefrontCategoryDetails,
+  storefrontHref,
+  storefrontProductHref,
+  storefrontProducts,
+} from "@/lib/storefront";
 import type {
   StorefrontStore,
+  StoreMenuLink,
   StorePolicyKey,
   StoreWebsite,
   StoreWebsiteDestination,
+  StoreWebsiteImage,
 } from "@/lib/types";
 
 // The content of each vendor's own website (Phase 16, 16.1).
@@ -31,6 +44,11 @@ import type {
     stays in the store's data and is never printed on a page. */
 export const amasFashionWebsite: StoreWebsite = {
   storeSlug: sampleStoreSlug,
+  businessType: "fashion",
+  // Wine and gold, to suit African prints. White text on the wine is
+  // 8.0 to 1 (7.0 to 1 on its pale tint) and dark text on the gold 9.8
+  // to 1 (VS15).
+  brandColours: { primary: "#9F1239", accent: "#F4C152" },
   tagline: "African prints, cut and sewn in Accra",
   announcement: "Free delivery in Accra on orders over GH₵300",
 
@@ -300,6 +318,182 @@ export function findStoreWebsite(storeSlug: string): StoreWebsite | undefined {
   return sampleStoreWebsites.find((website) => website.storeSlug === storeSlug);
 }
 
+/** The website a store shows: its own written content when it has some,
+    otherwise one built from its store data (16.36). Every store therefore
+    has a complete website from the day it opens. */
+export function websiteFor(store: StorefrontStore): StoreWebsite {
+  return findStoreWebsite(store.slug) ?? defaultStoreWebsite(store);
+}
+
+// ── A website built from store data (16.36) ──────────────────
+// For a store that has not written its own website content yet. Only
+// facts the store already gave are used (its name, description, town,
+// photos, categories and products); everything else is worded so it is
+// true for any store that orders on WhatsApp, and nothing is promised on
+// the store's behalf (no prices, times or opening hours).
+
+/** The date the default policies were last worded. */
+const defaultPoliciesDate = "2026-12-01";
+
+/** The town part of a location: "Kumasi" from "Kumasi, Ghana". Also used
+    by the marketplace's lists (lib/marketplace-listings.ts). */
+export function townOf(location: string): string {
+  return location.split(",")[0]?.trim() ?? location;
+}
+
+/** The website content for a store with none of its own. */
+export function defaultStoreWebsite(store: StorefrontStore): StoreWebsite {
+  const businessType = businessTypeForCategory(store.category);
+  const style = layoutStyleFor(businessType);
+  const town = townOf(store.location);
+  const products = storefrontProducts(store);
+
+  // The cover photo, or else the first product's photo, for the hero.
+  let heroImage: StoreWebsiteImage | undefined;
+  const firstProduct = products[0];
+  if (store.coverSrc !== undefined) {
+    heroImage = { src: store.coverSrc, alt: `The ${store.name} shop` };
+  } else if (firstProduct !== undefined && productPhotos(firstProduct)[0] !== undefined) {
+    heroImage = { src: productPhotos(firstProduct)[0] ?? "", alt: firstProduct.name };
+  }
+
+  // As many featured products as fill one row on desktop.
+  const featuredProductSlugs = products
+    .slice(0, style.desktopColumns)
+    .map((product) => product.slug);
+
+  // At most four categories, the dashboard's first.
+  const featuredCategorySlugs = storefrontCategoryDetails(store)
+    .slice(0, 4)
+    .map((category) => category.slug);
+
+  return {
+    storeSlug: store.slug,
+    businessType,
+    tagline: `${businessTypeLabels[businessType]} in ${town}`,
+    hero: {
+      eyebrow: town,
+      heading: `Welcome to ${store.name}`,
+      text: store.description,
+      image: heroImage,
+      action: { label: "Shop now", to: { page: "shop" } },
+    },
+    highlights: [
+      {
+        icon: "whatsapp",
+        title: "Order on WhatsApp",
+        text: "Send your order and the store replies to arrange the rest.",
+      },
+      {
+        icon: "delivery",
+        title: "Delivery or pickup",
+        text: `Agreed with you on WhatsApp, from ${town}.`,
+      },
+    ],
+    featuredCategorySlugs,
+    featuredProductSlugs,
+    story: {
+      heading: `About ${store.name}`,
+      paragraphs: [store.description],
+      image: heroImage,
+      values: [],
+    },
+    contact: {
+      address: store.location,
+      areaServed: `${town} and nearby areas. Ask on WhatsApp about other places.`,
+      openingHours: [],
+      responseTime: "The store replies on WhatsApp as soon as it can.",
+    },
+    faqs: [
+      {
+        question: "How do I place an order?",
+        answer:
+          "Add what you like to your cart and choose Order on WhatsApp. " +
+          "Your order opens as a message to the store, which replies to " +
+          "confirm the price, delivery and payment.",
+      },
+      {
+        question: "How does delivery work?",
+        answer:
+          "The store agrees delivery or pickup with you on WhatsApp, and " +
+          "tells you any delivery cost before you pay.",
+      },
+      {
+        question: "How do I pay?",
+        answer:
+          "Payment is agreed with the store on WhatsApp, for example by " +
+          "Mobile Money or in cash on delivery.",
+      },
+    ],
+    policies: [
+      {
+        key: "delivery",
+        title: "Delivery",
+        summary: "How delivery and pickup are arranged.",
+        sections: [
+          {
+            heading: "How it works",
+            paragraphs: [
+              "After you order on WhatsApp, the store agrees delivery or " +
+                "pickup with you. It tells you the cost and the expected " +
+                "time before you pay.",
+            ],
+          },
+        ],
+        updatedOn: defaultPoliciesDate,
+      },
+      {
+        key: "returns",
+        title: "Returns and exchanges",
+        summary: "How to ask about a return or an exchange.",
+        sections: [
+          {
+            heading: "Asking for a return",
+            paragraphs: [
+              "Message the store on WhatsApp as soon as possible with your " +
+                "order details. The store explains what can be returned or " +
+                "exchanged and how.",
+            ],
+          },
+        ],
+        updatedOn: defaultPoliciesDate,
+      },
+      {
+        key: "payment",
+        title: "Payment",
+        summary: "How payment is agreed.",
+        sections: [
+          {
+            heading: "Ways to pay",
+            paragraphs: [
+              "Payment is agreed with the store on WhatsApp once it " +
+                "confirms your order, for example by Mobile Money or in cash " +
+                "on delivery. Never share card details or passwords in a chat.",
+            ],
+          },
+        ],
+        updatedOn: defaultPoliciesDate,
+      },
+      {
+        key: "privacy",
+        title: "Privacy",
+        summary: "What the store keeps about you.",
+        sections: [
+          {
+            heading: "Your details",
+            paragraphs: [
+              "The store keeps the name, phone number and delivery area you " +
+                "send on WhatsApp only to deliver your order and answer your " +
+                "questions.",
+            ],
+          },
+        ],
+        updatedOn: defaultPoliciesDate,
+      },
+    ],
+  };
+}
+
 // ── Addresses (16.2) ─────────────────────────────────────────
 // Every page of a store's website sits under the store's own address
 // (decision VS1). Pages and buttons always ask these helpers for an
@@ -387,6 +581,39 @@ export function destinationHref(
   }
 }
 
+// ── Menu links (16.8, 16.10) ─────────────────────────────────
+
+/** The main links of a store's website, in order. The categories are
+    listed separately, under "Collections". */
+export function storeMenuLinks(store: StorefrontStore): StoreMenuLink[] {
+  return [
+    { label: "Home", href: storefrontHref(store) },
+    { label: "Shop", href: storeShopHref(store) },
+    { label: "About", href: storeAboutHref(store) },
+    { label: "Contact", href: storeContactHref(store) },
+  ];
+}
+
+/** Whether a menu link is the page being shown, so it can be marked.
+    Home only on the homepage itself; any other link also on the pages
+    under it, e.g. Shop stays marked on /amasfashion/shop?sort=... */
+export function isCurrentLink(
+  store: StorefrontStore,
+  pathname: string,
+  href: string,
+): boolean {
+  if (href === storefrontHref(store)) {
+    return pathname === href;
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** The address part that all category pages share, so "Collections" can
+    be marked on any of them. */
+export function storeCollectionsHref(store: StorefrontStore): string {
+  return `${storefrontHref(store)}/collections`;
+}
+
 // ── The Dwadie credit ────────────────────────────────────────
 
 /** The subtle Dwadie attribution in a store website's footer (decision
@@ -395,4 +622,11 @@ export function destinationHref(
 export const dwadieWebsiteCredit = {
   label: "Powered by Dwadie",
   href: startSellingPageHref,
+};
+
+/** The small link back to the Dwadie marketplace in a store website's
+    footer (VS9), beside the credit. The marketplace is Dwadie's homepage. */
+export const dwadieMarketplaceLink = {
+  label: "Browse the Dwadie marketplace",
+  href: "/",
 };

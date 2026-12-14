@@ -219,6 +219,9 @@ export type HomeBusinessIconKind =
 
 export type HomeBusiness = {
   id: string;
+  /** The store website this card opens, by its slug, e.g. "amasfashion"
+      (Phase 16, 16.38). */
+  storeSlug: string;
   name: string;
   tagline: string;
   location: string;
@@ -230,11 +233,27 @@ export type HomeBusiness = {
   overlayAvatar?: boolean;
 };
 
+/** A business card on the marketplace homepage, with the address of its
+    store website (16.38). Built by lib/marketplace-listings.ts. */
+export type HomeBusinessCard = HomeBusiness & {
+  storeHref: string;
+};
+
+/** A product card on the marketplace homepage. Built from the store's own
+    product by lib/marketplace-listings.ts (16.37), so the price, photo and
+    name are the ones the vendor manages. */
 export type HomeProduct = {
+  /** Unique across stores, e.g. "amasfashion-ankara-dress". */
   id: string;
   name: string;
   vendorName: string;
+  /** The store's slug, e.g. "amasfashion". The bag groups orders by it. */
   vendorSlug: string;
+  /** The product's marketplace page, e.g.
+      "/marketplace/amasfashion/ankara-dress" (16.39, 16.40). */
+  productHref: string;
+  /** The store's website, e.g. "/amasfashion" (16.40). */
+  vendorHref: string;
   price: string;
   numericPrice: number;
   location: string;
@@ -331,6 +350,10 @@ export type VendorCategory = {
   status: VendorCategoryStatus;
   productCount: number;
   imageSrc?: string;
+  /** The marketplace category this category's products are listed under,
+      e.g. "Home & Living" (Phase 16, 16.37). Leave out to use the store's
+      own category. */
+  marketplaceCategory?: string;
 };
 
 export type CategoryFormValues = {
@@ -396,6 +419,12 @@ export type StoreWebsiteDestination =
   | { page: "collection"; categorySlug: string }
   | { page: "product"; productSlug: string };
 
+/** A link in a store website's menu (16.8, 16.10): its words and address. */
+export type StoreMenuLink = {
+  label: string;
+  href: string;
+};
+
 /** A button: its words and the page it opens. */
 export type StoreWebsiteAction = {
   label: string;
@@ -408,7 +437,9 @@ export type StoreHeroContent = {
   eyebrow?: string;
   heading: string;
   text: string;
-  image: StoreWebsiteImage;
+  /** Leave out when the store has no photo: the hero then shows its words
+      on the store's colour (16.36). */
+  image?: StoreWebsiteImage;
   action: StoreWebsiteAction;
 };
 
@@ -444,7 +475,8 @@ export type StoreStory = {
   heading: string;
   /** The homepage shows only the first paragraph. */
   paragraphs: string[];
-  image: StoreWebsiteImage;
+  /** Leave out when the store has no photo. */
+  image?: StoreWebsiteImage;
   /** The year the store started. Optional. */
   foundedYear?: number;
   values: StoreValue[];
@@ -460,7 +492,9 @@ export type StoreOpeningHours = {
     stays in StorefrontStore and is only ever used inside a WhatsApp link,
     never printed on a page. */
 export type StoreContactDetails = {
-  email: string;
+  /** Leave out when the store has no email: the page then offers only
+      WhatsApp (16.36). */
+  email?: string;
   /** A general area, not a full street address, e.g. "Osu, Accra". */
   address: string;
   /** Where the store delivers, e.g. "All of Greater Accra". */
@@ -491,12 +525,102 @@ export type StorePolicy = {
   updatedOn: string;
 };
 
+/** The nine kinds of business a website can be styled for (16.3, VS19).
+    Used by lib/store-business-types.ts. */
+export type StoreBusinessType =
+  | "fashion"
+  | "food"
+  | "electronics"
+  | "beauty"
+  | "groceries"
+  | "furniture"
+  | "appliances"
+  | "arts-crafts"
+  | "general";
+
+/** The few layout choices that make websites of different kinds of
+    business look different (16.3, VS19). Plain words only: the components
+    that draw the hero and the product photos turn them into classes. */
+export type StoreLayoutStyle = {
+  /** "beside": the hero photo sits beside the text. "full-width": the
+      photo spans the page with the text over it. */
+  heroLayout: "beside" | "full-width";
+  /** Product photo frames: "tall" is 4 to 5, "square" is 1 to 1, "wide"
+      is 4 to 3. */
+  productPhotoShape: "tall" | "square" | "wide";
+  /** "fill": the photo fills its frame and may be trimmed at the edges.
+      "whole-item": the whole item shows on white, nothing trimmed. */
+  productPhotoFit: "fill" | "whole-item";
+  /** Product grid columns on desktop. */
+  desktopColumns: 3 | 4;
+};
+
+/** The colours a vendor chose for its website (16.4, VS8). Either may be
+    left out, and one that is not readable is not used (VS15): Dwadie's
+    colour shows instead. HEX colours, e.g. "#9F1239". */
+export type StoreBrandColours = {
+  /** Buttons, links, active navigation and selected options. White text
+      sits on it. */
+  primary?: string;
+  /** Small highlights and the announcement bar. Dark text sits on it. */
+  accent?: string;
+};
+
+/** One product as a store website's product card shows it (16.18).
+    Built by toStoreProductCard in lib/store-catalog.ts. */
+export type StoreProductCard = {
+  /** The product's address part, e.g. "ankara-dress". */
+  slug: string;
+  name: string;
+  /** The product's page on the store's website. */
+  href: string;
+  /** The main photo. Leave out to show the "No photo" stand-in. */
+  imageSrc?: string;
+  /** The price now, in cedis. */
+  price: number;
+  /** The price before a discount, in cedis, shown crossed out. */
+  originalPrice?: number;
+  outOfStock: boolean;
+  /** Sizes or colours to choose first: the card then opens the product's
+      page instead of adding to the cart. */
+  hasOptions: boolean;
+  /** What the card's add to cart button adds when there are no options. */
+  cartItem: CartItem;
+};
+
+/** A product card with the words the store's search looks in (16.24). */
+export type SearchableStoreProduct = {
+  card: StoreProductCard;
+  /** Name, category and description in small letters. */
+  searchText: string;
+};
+
+/** A store category as the website lists it (16.17, 16.23). */
+export type StoreCategoryLink = {
+  name: string;
+  slug: string;
+  /** The category's page, e.g. "/amasfashion/collections/dresses". */
+  href: string;
+  /** How many of the store's visible products are in it. */
+  productCount: number;
+  /** The category's photo, or its first product's photo. */
+  imageSrc?: string;
+};
+
+/** Every product a shopper saved on each store's website, by the store's
+    address name (16.26). Kept in the browser, like the cart (VS6). */
+export type WishlistsByStore = Record<string, string[]>;
+
 /** Everything a store's website shows that its store page did not (16.1). */
 export type StoreWebsite = {
   /** The store it belongs to, e.g. "amasfashion". */
   storeSlug: string;
+  /** The kind of business, which picks the website's layout style (16.3). */
+  businessType: StoreBusinessType;
   /** A few words under the store's name, e.g. "African prints, made in Accra". */
   tagline: string;
+  /** The vendor's colours (16.4). Leave out to use Dwadie's colours. */
+  brandColours?: StoreBrandColours;
   /** The thin bar above the header (16.7). Leave out to hide the bar. */
   announcement?: string;
   hero: StoreHeroContent;

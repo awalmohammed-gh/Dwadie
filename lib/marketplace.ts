@@ -2,7 +2,6 @@ import type {
   HomeBusiness,
   HomeCategoryId,
   HomeInterest,
-  HomeProduct,
 } from "@/lib/types";
 
 export const startSellingPageHref = "/start-selling";
@@ -29,6 +28,7 @@ export const ghanaLocations = [
 export const featuredBusinesses: HomeBusiness[] = [
   {
     id: "amas-fashion",
+    storeSlug: "amasfashion",
     name: "Ama's Fashion",
     tagline: "Fashion boutique",
     location: "Accra",
@@ -40,6 +40,7 @@ export const featuredBusinesses: HomeBusiness[] = [
   },
   {
     id: "amas-kitchen",
+    storeSlug: "amaskitchen",
     name: "Ama's Kitchen",
     tagline: "Ghanaian food",
     location: "Kumasi",
@@ -51,6 +52,7 @@ export const featuredBusinesses: HomeBusiness[] = [
   },
   {
     id: "kojos-gadgets",
+    storeSlug: "kojosgadgets",
     name: "Kojo's Gadgets",
     tagline: "Electronics accessories",
     location: "Accra",
@@ -62,6 +64,7 @@ export const featuredBusinesses: HomeBusiness[] = [
   },
   {
     id: "bolga-weavers",
+    storeSlug: "bolgaweavers",
     name: "Bolga Weavers",
     tagline: "Artisan baskets",
     location: "Bolgatanga",
@@ -76,6 +79,7 @@ export const featuredBusinesses: HomeBusiness[] = [
 export const moreBusinesses: HomeBusiness[] = [
   {
     id: "abenas-naturals",
+    storeSlug: "abenasnaturals",
     name: "Abena's Naturals",
     tagline: "Natural skincare & oils",
     location: "Accra",
@@ -88,6 +92,7 @@ export const moreBusinesses: HomeBusiness[] = [
   },
   {
     id: "gold-coast-chocolate",
+    storeSlug: "goldcoastchocolate",
     name: "Gold Coast Chocolate",
     tagline: "Ghanaian chocolate & cocoa",
     location: "Eastern Region",
@@ -100,6 +105,7 @@ export const moreBusinesses: HomeBusiness[] = [
   },
   {
     id: "naa-ks-beads",
+    storeSlug: "naaksbeads",
     name: "Naa K's Beads",
     tagline: "Handmade bead jewellery",
     location: "Kumasi",
@@ -112,6 +118,7 @@ export const moreBusinesses: HomeBusiness[] = [
   },
   {
     id: "kofis-snacks",
+    storeSlug: "kofissnacks",
     name: "Kofi's Snacks",
     tagline: "Ghanaian snacks & treats",
     location: "Accra",
@@ -135,19 +142,20 @@ export const moreBusinesses: HomeBusiness[] = [
     place of the order buttons, and nothing can be sent. */
 export const testWhatsAppNumber = "+233 20 125 9784";
 
-/** Each shop's WhatsApp number, by the shop's vendorSlug. All of them
-    use the test number for now: swap in each shop's real number when
-    real shop data arrives. */
+/** Each shop's WhatsApp number, by the store's slug (the bag's
+    vendorSlug, e.g. "amasfashion", Phase 16). All of them use the test
+    number for now: swap in each shop's real number when real shop data
+    arrives. */
 const shopWhatsAppNumbers: Record<string, string> = {
-  "amas-fashion": testWhatsAppNumber,
-  "amas-kitchen": testWhatsAppNumber,
-  "kojos-gadgets": testWhatsAppNumber,
-  "abenas-naturals": testWhatsAppNumber,
-  "bolga-weavers": testWhatsAppNumber,
-  "hood-hub": testWhatsAppNumber,
-  "kofis-snacks": testWhatsAppNumber,
-  "naa-ks-beads": testWhatsAppNumber,
-  "gold-coast-chocolate": testWhatsAppNumber,
+  amasfashion: testWhatsAppNumber,
+  amaskitchen: testWhatsAppNumber,
+  kojosgadgets: testWhatsAppNumber,
+  abenasnaturals: testWhatsAppNumber,
+  bolgaweavers: testWhatsAppNumber,
+  hoodhub: testWhatsAppNumber,
+  kofissnacks: testWhatsAppNumber,
+  naaksbeads: testWhatsAppNumber,
+  goldcoastchocolate: testWhatsAppNumber,
 };
 
 /** A shop's WhatsApp number, or "" when it has none. */
@@ -159,143 +167,9 @@ export function whatsAppNumberForShop(vendorSlug: string): string {
   return number;
 }
 
-export const shopProducts: HomeProduct[] = [
-  {
-    id: "ankara-dress",
-    name: "Ankara Dress",
-    vendorName: "Ama's Fashion",
-    vendorSlug: "amas-fashion",
-    price: "GH₵248",
-    numericPrice: 248,
-    location: "Accra",
-    category: "Fashion",
-    imageSrc: "/images/landing/product-ankara-dress.jpg",
-  },
-  {
-    id: "jollof-party-pack",
-    name: "Jollof Party Pack",
-    vendorName: "Ama's Kitchen",
-    vendorSlug: "amas-kitchen",
-    price: "GH₵180",
-    numericPrice: 180,
-    location: "Kumasi",
-    category: "Food & Drinks",
-    imageSrc: "/images/marketplace/prod-jollof-pack.jpg",
-  },
-  {
-    id: "wireless-earbuds",
-    name: "Wireless Earbuds",
-    vendorName: "Kojo's Gadgets",
-    vendorSlug: "kojos-gadgets",
-    price: "GH₵350",
-    numericPrice: 350,
-    location: "Accra",
-    category: "Electronics",
-    imageSrc: "/images/marketplace/prod-wireless-earbuds.jpg",
-  },
-  {
-    id: "shea-butter",
-    name: "Shea Butter",
-    vendorName: "Abena's Naturals",
-    vendorSlug: "abenas-naturals",
-    price: "GH₵65",
-    numericPrice: 65,
-    location: "Accra",
-    category: "Beauty",
-    imageSrc: "/images/marketplace/prod-shea-butter.jpg",
-  },
-  {
-    id: "woven-basket",
-    name: "Woven Basket",
-    vendorName: "Bolga Weavers",
-    vendorSlug: "bolga-weavers",
-    price: "GH₵185",
-    numericPrice: 185,
-    location: "Bolgatanga",
-    category: "Arts & Crafts",
-    imageSrc: "/images/marketplace/prod-woven-basket.jpg",
-  },
-  {
-    id: "smock-shirt",
-    name: "Smock Shirt",
-    vendorName: "Hood Hub",
-    vendorSlug: "hood-hub",
-    price: "GH₵220",
-    numericPrice: 220,
-    location: "Accra",
-    category: "Fashion",
-    imageSrc: "/images/marketplace/prod-smock-shirt.jpg",
-  },
-];
-
-export const recentlyAddedProducts: HomeProduct[] = [
-  {
-    id: "adinkra-earrings",
-    name: "Adinkra Earrings",
-    vendorName: "Ama's Fashion",
-    vendorSlug: "amas-fashion",
-    price: "GH₵160",
-    numericPrice: 160,
-    location: "Accra",
-    category: "Fashion",
-    imageSrc: "/images/landing/product-gold-earrings.jpg",
-  },
-  {
-    id: "kente-top",
-    name: "Kente Top",
-    vendorName: "Ama's Fashion",
-    vendorSlug: "amas-fashion",
-    price: "GH₵158",
-    numericPrice: 158,
-    location: "Accra",
-    category: "Fashion",
-    imageSrc: "/images/landing/product-kente-top.jpg",
-  },
-  {
-    id: "wooden-utensil-set",
-    name: "Wooden Utensil Set",
-    vendorName: "Bolga Weavers",
-    vendorSlug: "bolga-weavers",
-    price: "GH₵95",
-    numericPrice: 95,
-    location: "Bolgatanga",
-    category: "Home & Living",
-    imageSrc: "/images/marketplace/prod-wooden-utensils.jpg",
-  },
-  {
-    id: "brightening-face-cream",
-    name: "Brightening Face Cream",
-    vendorName: "Abena's Naturals",
-    vendorSlug: "abenas-naturals",
-    price: "GH₵120",
-    numericPrice: 120,
-    location: "Accra",
-    category: "Beauty",
-    imageSrc: "/images/marketplace/prod-face-cream.jpg",
-  },
-  {
-    id: "woven-fan",
-    name: "Woven Fan",
-    vendorName: "Bolga Weavers",
-    vendorSlug: "bolga-weavers",
-    price: "GH₵45",
-    numericPrice: 45,
-    location: "Bolgatanga",
-    category: "Arts & Crafts",
-    imageSrc: "/images/marketplace/prod-woven-fan.jpg",
-  },
-  {
-    id: "kente-tunic",
-    name: "Kente Tunic",
-    vendorName: "Hood Hub",
-    vendorSlug: "hood-hub",
-    price: "GH₵310",
-    numericPrice: 310,
-    location: "Accra",
-    category: "Fashion",
-    imageSrc: "/images/landing/product-kente-tunic.jpg",
-  },
-];
+// The homepage's product lists ("Shop products", "Recently added
+// products" and "More products to explore") are built from the stores'
+// own products in lib/marketplace-listings.ts (Phase 16, 16.37).
 
 export const shopByInterests: HomeInterest[] = [
   {
@@ -339,140 +213,5 @@ export const shopByInterests: HomeInterest[] = [
     titleLine2: "& Living",
     category: "Home & Living",
     imageSrc: "/images/marketplace/interest-home.jpg",
-  },
-];
-
-export const moreProductsToExplore: HomeProduct[] = [
-  {
-    id: "kente-handbag",
-    name: "Kente Handbag",
-    vendorName: "Bolga Weavers",
-    vendorSlug: "bolga-weavers",
-    price: "GH₵275",
-    numericPrice: 275,
-    location: "Bolgatanga",
-    category: "Fashion",
-    imageSrc: "/images/marketplace/prod-kente-handbag.jpg",
-  },
-  {
-    id: "gari-5kg",
-    name: "Gari (5kg)",
-    vendorName: "Kofi's Snacks",
-    vendorSlug: "kofis-snacks",
-    price: "GH₵75",
-    numericPrice: 75,
-    location: "Accra",
-    category: "Groceries",
-    imageSrc: "/images/marketplace/prod-gari.jpg",
-  },
-  {
-    id: "woven-stool",
-    name: "Woven Stool",
-    vendorName: "Bolga Weavers",
-    vendorSlug: "bolga-weavers",
-    price: "GH₵240",
-    numericPrice: 240,
-    location: "Bolgatanga",
-    category: "Home & Living",
-    imageSrc: "/images/marketplace/prod-woven-stool.jpg",
-  },
-  {
-    id: "sobolo-drink",
-    name: "Sobolo Drink (1L)",
-    vendorName: "Ama's Kitchen",
-    vendorSlug: "amas-kitchen",
-    price: "GH₵25",
-    numericPrice: 25,
-    location: "Kumasi",
-    category: "Food & Drinks",
-    imageSrc: "/images/marketplace/prod-sobolo.jpg",
-  },
-  {
-    id: "beaded-necklace",
-    name: "Beaded Necklace",
-    vendorName: "Naa K's Beads",
-    vendorSlug: "naa-ks-beads",
-    price: "GH₵130",
-    numericPrice: 130,
-    location: "Kumasi",
-    category: "Arts & Crafts",
-    imageSrc: "/images/marketplace/prod-beaded-necklace.jpg",
-  },
-  {
-    id: "cocoa-powder",
-    name: "Cocoa Powder (500g)",
-    vendorName: "Gold Coast Chocolate",
-    vendorSlug: "gold-coast-chocolate",
-    price: "GH₵90",
-    numericPrice: 90,
-    location: "Eastern Region",
-    category: "Groceries",
-    imageSrc: "/images/marketplace/prod-cocoa-powder.jpg",
-  },
-  {
-    id: "leather-sandals",
-    name: "Leather Sandals",
-    vendorName: "Hood Hub",
-    vendorSlug: "hood-hub",
-    price: "GH₵195",
-    numericPrice: 195,
-    location: "Accra",
-    category: "Fashion",
-    imageSrc: "/images/marketplace/prod-leather-sandals.jpg",
-  },
-  {
-    id: "earthenware-pot",
-    name: "Earthenware Pot",
-    vendorName: "Bolga Weavers",
-    vendorSlug: "bolga-weavers",
-    price: "GH₵110",
-    numericPrice: 110,
-    location: "Bolgatanga",
-    category: "Home & Living",
-    imageSrc: "/images/marketplace/prod-earthenware-pot.jpg",
-  },
-  {
-    id: "shea-oil",
-    name: "Shea Oil (250ml)",
-    vendorName: "Abena's Naturals",
-    vendorSlug: "abenas-naturals",
-    price: "GH₵60",
-    numericPrice: 60,
-    location: "Accra",
-    category: "Beauty",
-    imageSrc: "/images/marketplace/prod-shea-oil.jpg",
-  },
-  {
-    id: "kente-cushion",
-    name: "Kente Cushion",
-    vendorName: "Bolga Weavers",
-    vendorSlug: "bolga-weavers",
-    price: "GH₵85",
-    numericPrice: 85,
-    location: "Bolgatanga",
-    category: "Home & Living",
-    imageSrc: "/images/marketplace/prod-kente-cushion.jpg",
-  },
-  {
-    id: "bluetooth-speaker",
-    name: "Bluetooth Speaker",
-    vendorName: "Kojo's Gadgets",
-    vendorSlug: "kojos-gadgets",
-    price: "GH₵320",
-    numericPrice: 320,
-    location: "Accra",
-    category: "Electronics",
-    imageSrc: "/images/marketplace/prod-bluetooth-speaker.jpg",
-  },
-  {
-    id: "plantain-chips",
-    name: "Plantain Chips (250g)",
-    vendorName: "Kofi's Snacks",
-    vendorSlug: "kofis-snacks",
-    price: "GH₵35",
-    numericPrice: 35,
-    location: "Accra",
-    category: "Groceries",
-    imageSrc: "/images/marketplace/prod-plantain-chips.jpg",
   },
 ];

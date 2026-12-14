@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { MarketplaceView } from "@/components/marketplace/MarketplaceView";
-import { sampleMarketplaceProducts } from "@/lib/sample-marketplace";
+import {
+  marketplaceProducts,
+  marketplaceSuggestionSource,
+} from "@/lib/marketplace-listings";
 import { sampleProducts } from "@/lib/sample-store";
-import { sampleSuggestionSource } from "@/lib/search-suggestions";
 
 // The marketplace page, /marketplace (4.27). A Server Component: it only
-// hands the sample data to MarketplaceView, which runs in the browser and
+// hands the products to MarketplaceView, which runs in the browser and
 // keeps the shopper's choices (MA1).
 //
-// Sample data for now (MA9): when products come from the database, this file
-// loads them and passes them in the same way.
+// Phase 16 (16.37): the products are every store's published products,
+// read from the stores' own data (lib/marketplace-listings.ts), and each
+// card opens the product's marketplace page (16.39). When products come
+// from the database, this file loads them and passes them in the same way.
 
 // The browser tab reads "Marketplace | Dwadie" (the root layout adds the
 // brand name).
@@ -21,8 +25,8 @@ export const metadata: Metadata = {
 export default function MarketplacePage() {
   return (
     <MarketplaceView
-      products={sampleMarketplaceProducts}
-      suggestionSource={sampleSuggestionSource}
+      products={marketplaceProducts()}
+      suggestionSource={marketplaceSuggestionSource()}
       bannerImageSrc={sampleProducts.ankaraDress.imageSrc}
     />
   );

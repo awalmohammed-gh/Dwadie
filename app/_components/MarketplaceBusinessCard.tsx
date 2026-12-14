@@ -1,13 +1,19 @@
 import Image from "next/image";
+import Link from "next/link";
 import { MapPin } from "lucide-react";
 import type {
-  HomeBusiness,
+  HomeBusinessCard,
   HomeBusinessIconKind,
 } from "@/lib/types";
 
+// A business on the marketplace homepage. Phase 16 (16.38): the card opens
+// the business's own website. Its name is the card's link, stretched over
+// the whole card, so the photo and the empty space open it too; "Visit
+// store" is a second link to the same place, for people who look for a
+// button.
+
 type MarketplaceBusinessCardProps = {
-  business: HomeBusiness;
-  onVisitStore?: (businessName: string) => void;
+  business: HomeBusinessCard;
 };
 
 function BusinessAvatarIcon({
@@ -97,12 +103,10 @@ function BusinessAvatarIcon({
   }
 }
 
-export function MarketplaceBusinessCard({
-  business,
-  onVisitStore,
-}: MarketplaceBusinessCardProps) {
+export function MarketplaceBusinessCard({ business }: MarketplaceBusinessCardProps) {
+  // relative: the name's stretched link covers the card.
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-shadow hover:shadow-sm">
+    <article className="relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-shadow hover:shadow-sm">
       {/* Storefront Cover Photo */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
         <Image
@@ -134,7 +138,13 @@ export function MarketplaceBusinessCard({
 
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-heading text-sm font-bold text-foreground">
-              {business.name}
+              {/* after:absolute after:inset-0 stretches the link over the card. */}
+              <Link
+                href={business.storeHref}
+                className="rounded-xs after:absolute after:inset-0 after:content-[''] hover:underline hover:underline-offset-2"
+              >
+                {business.name}
+              </Link>
             </h3>
             <p className="truncate text-xs text-muted-foreground">
               {business.tagline}
@@ -146,13 +156,17 @@ export function MarketplaceBusinessCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onVisitStore?.(business.name)}
-          className="mt-3.5 inline-flex h-8.5 w-full items-center justify-center rounded-lg border border-primary/45 bg-surface px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-surface"
+        {/* relative z-10: above the name's stretched link. Left out of the
+            keyboard order and hidden from screen readers, because the name
+            is already a link to the same page. */}
+        <Link
+          href={business.storeHref}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="relative z-10 mt-3.5 inline-flex h-8.5 w-full items-center justify-center rounded-lg border border-primary/45 bg-surface px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-surface"
         >
           Visit store
-        </button>
+        </Link>
       </div>
     </article>
   );

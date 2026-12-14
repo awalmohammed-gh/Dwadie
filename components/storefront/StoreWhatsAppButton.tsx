@@ -24,7 +24,7 @@ type StoreWhatsAppButtonProps = {
 // semibold text and a 20px icon 8px before it. Slightly lighter on hover.
 const buttonStyles =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 " +
-  "bg-whatsapp text-[15px] font-semibold text-primary " +
+  "bg-whatsapp text-[15px] font-semibold text-on-whatsapp " +
   "transition-colors duration-150 hover:bg-whatsapp/85";
 
 const iconStyles = "size-5 shrink-0";

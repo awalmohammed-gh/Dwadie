@@ -28,7 +28,7 @@ type WhatsAppCheckoutButtonProps = {
 // 10px corners; a little lighter on hover or press.
 const buttonStyles =
   "inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-control px-5 " +
-  "bg-whatsapp text-base font-semibold text-primary transition-colors duration-150 " +
+  "bg-whatsapp text-base font-semibold text-on-whatsapp transition-colors duration-150 " +
   "hover:bg-whatsapp/85 active:bg-whatsapp/85";
 
 // 22px icon.

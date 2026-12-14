@@ -7,7 +7,7 @@
 // SAMPLE DATA (DA1): every figure, date and activity below is invented, to
 // show the dashboard's direction. The real numbers will come from the backend.
 
-import { sampleProducts, sampleStore } from "@/lib/sample-store";
+import { sampleProducts, sampleStore, sampleStoreSlug } from "@/lib/sample-store";
 
 // ── Pages ────────────────────────────────────────────────────
 
@@ -85,9 +85,11 @@ export const sampleBusiness = {
       "https://". The Copy button there adds "https://" in front.
       Placeholder domain until it's confirmed (R9). */
   storeDisplayLink: "dwadie.example/store/amas-fashion",
-  /** The public store address the "View storefront" and "View store"
-      buttons open. Placeholder domain until it's confirmed (R9). */
-  storeUrl: sampleStore.url,
+  /** The store's website the "View storefront" and "View store" buttons
+      open: /amasfashion on this site (Phase 16, 16.41), the same address
+      storefrontHref() gives. Built from the slug here, so the dashboard's
+      browser code does not load every store's data. */
+  storeUrl: `/${sampleStoreSlug}`,
   /** How many notifications haven't been read yet. */
   unreadNotifications: 3,
 };
