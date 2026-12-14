@@ -1,10 +1,5 @@
 import { Avatar } from "@/components/ui/Avatar";
 
-// The vendor's business, under the logo in the sidebar (7.2): a 40px
-// picture, the business name and its category.
-// Server Component: no state. Avatar itself runs in the browser, which is fine
-// because it only receives text.
-
 type BusinessWorkspaceProps = {
   /** e.g. "Ama's Fashion". */
   name: string;
@@ -14,28 +9,38 @@ type BusinessWorkspaceProps = {
   logoSrc?: string;
 };
 
-// ── Styles ───────────────────────────────────────────────────
+function getInitials(name: string): string {
+  const [first, second] = name
+    .replace(/[^a-zA-Z0-9\s]/g, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!first) return "S";
+  if (!second) return first.slice(0, 2).toUpperCase();
+  return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
+}
 
-// A pale box with the picture on the left and two lines of text (WS1).
-// mx-4 lines its edges up with the navigation rows below.
-const workspaceBox = "mx-4 flex items-center gap-3 rounded-lg bg-muted p-3";
-
-// min-w-0 lets a long name shrink, so truncate can end it with "…".
-const textColumn = "min-w-0";
-
-// 14px name and 12px grey category, as the brief asks.
-const nameStyles = "truncate text-sm font-semibold text-foreground";
-const categoryStyles = "truncate text-xs text-muted-foreground";
-
-export function BusinessWorkspace({ name, category, logoSrc }: BusinessWorkspaceProps) {
+export function BusinessWorkspace({
+  name,
+  category,
+  logoSrc,
+}: BusinessWorkspaceProps) {
   return (
-    <div className={workspaceBox}>
-      {/* decorative: the name is printed right next to it (WS2). */}
-      <Avatar name={name} src={logoSrc} size="md" decorative />
+    <div className="mx-3.5 mt-4 flex items-center gap-3 rounded-xl bg-[#f2f5f2] p-2.5">
+      {logoSrc ? (
+        <Avatar name={name} src={logoSrc} size="md" decorative />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="inline-flex size-9.5 shrink-0 items-center justify-center rounded-full bg-[#e0ece4] font-heading text-xs font-bold text-primary"
+        >
+          {getInitials(name)}
+        </span>
+      )}
 
-      <div className={textColumn}>
-        <p className={nameStyles}>{name}</p>
-        <p className={categoryStyles}>{category}</p>
+      <div className="min-w-0">
+        <p className="truncate text-[13px] font-bold text-foreground">{name}</p>
+        <p className="truncate text-xs text-muted-foreground">{category}</p>
       </div>
     </div>
   );

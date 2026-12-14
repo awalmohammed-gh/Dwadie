@@ -1,12 +1,12 @@
 import type { ReactElement } from "react";
 import {
-  ChartColumn,
+  ChartNoAxesColumn,
   CreditCard,
-  LayoutDashboard,
+  LayoutGrid,
   Package,
   Settings,
   Store,
-  Tags,
+  Tag,
 } from "lucide-react";
 import { BusinessWorkspace } from "@/components/dashboard/BusinessWorkspace";
 import { SidebarBrand } from "@/components/dashboard/SidebarBrand";
@@ -19,47 +19,37 @@ import {
   type DashboardPageKey,
 } from "@/lib/dashboard";
 
-// Everything inside the dashboard sidebar, top to bottom: logo, business,
-// pages and footer (SN6). Server Component: no state.
-//
-// Drawn twice on the page, once by DesktopSidebar (7.6) and once by
-// MobileSidebarDrawer (7.7), so both always show the same links. Only one is
-// ever visible: the other is hidden from everyone, screen readers included.
-
 type SidebarContentProps = {
   /** The page being shown. Its link is highlighted. */
   currentPage: DashboardPageKey;
 };
 
-// One icon per page (SN1).
 const pageIcons: Record<DashboardPageKey, ReactElement> = {
-  overview: <LayoutDashboard />,
+  overview: <LayoutGrid />,
   products: <Package />,
-  categories: <Tags />,
+  categories: <Tag />,
   storefront: <Store />,
-  analytics: <ChartColumn />,
+  analytics: <ChartNoAxesColumn />,
   subscription: <CreditCard />,
   settings: <Settings />,
 };
 
-// ── Styles ───────────────────────────────────────────────────
-
-// A full-height column, so the footer can sit at the bottom.
-const columnStyles = "flex min-h-full flex-col";
-
-// 24px between the business box and the pages, and between the two groups.
-const navigationStyles = "flex flex-col gap-6 px-4 pt-6 pb-6";
-
 export function SidebarContent({ currentPage }: SidebarContentProps) {
   return (
-    <div className={columnStyles}>
+    <div className="flex min-h-full flex-col">
       <SidebarBrand />
 
-      <BusinessWorkspace name={sampleBusiness.name} category={sampleBusiness.category} />
+      <BusinessWorkspace
+        name={sampleBusiness.name}
+        category={sampleBusiness.category}
+      />
 
-      <nav aria-label="Dashboard" className={navigationStyles}>
+      <nav aria-label="Dashboard" className="flex flex-col gap-5 px-3.5 pt-5 pb-6">
         {dashboardPageGroups.map((group, groupIndex) => (
-          <SidebarNavigationGroup key={group.label ?? groupIndex} label={group.label}>
+          <SidebarNavigationGroup
+            key={group.label ?? groupIndex}
+            label={group.label}
+          >
             {group.pages.map((page) => (
               <li key={page.key}>
                 <SidebarNavigationItem
