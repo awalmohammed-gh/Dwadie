@@ -463,7 +463,7 @@ Each vendor's store page grows into a complete website of its own: a marketing h
 | # | Component | Status | Files | Roadmap brief |
 |---|---|---|---|---|
 | 16.1 | Store website content | Approved by project owner | `lib/store-website.ts` (new), `lib/types.ts` (`StoreWebsite` and its parts) | Tagline, announcement, homepage content, story, contact details, FAQ and policies as sample data |
-| 16.2 | Address helpers | Not started | | One place that turns a website page into its address |
+| 16.2 | Address helpers | Approved by project owner | `lib/store-website.ts` (address helpers and `destinationHref`) | One place that turns a website page into its address |
 | 16.3 | Business types and styles | Not started | | The nine business types and each one's hero, photo shape and column choices |
 | 16.4 | Store colours and checks | Not started | | Primary and accent colours, their readability checks and the fallback to Dwadie's colours |
 | 16.5 | Store theme tokens | Not started | | `store-primary` and `store-accent` tokens and a wrapper that sets them per store |
@@ -1707,6 +1707,10 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-14 | VSC2: Buttons in the content name a page (`{ page: "collection", categorySlug }`), not an address, so 16.2 owns every address rule. Highlights name an icon by a plain word (delivery, handmade, whatsapp, quality), so the content never depends on an icon library | Approved |
 | 2026-12-14 | VSC3: The contact details hold an example.com email and a neighbourhood only (Osu, Accra), never a phone number; the WhatsApp number stays in the store's data. FAQ entries reuse the existing `FaqEntry` type. Photos reuse the store's existing pictures, each with its own description | Approved |
 | 2026-12-14 | VSC4: Checks: type check and lint pass; a Node check confirmed every featured category is active with products, every featured product and button target is published, the policies are four with unique keys, every photo exists and has a description, and the content has no dashes, no emojis, no test WhatsApp number, only example.com emails and no Dwadie mention outside the credit | Approved |
+| 2026-12-14 | VSA1: The address helpers live in a new Addresses section of `lib/store-website.ts`: `storeShopHref`, `storeCollectionHref`, `storeSearchHref`, `storeWishlistHref`, `storeAboutHref`, `storeContactHref`, `storeFaqHref` and `storePolicyHref`, each taking the store like the existing helpers. They build on `storefrontHref`; the existing home, product and cart helpers in `lib/storefront.ts` are reused and unchanged | Approved |
+| 2026-12-14 | VSA2: The search address carries the words in `?q=`, trimmed and encoded with `URLSearchParams` (so "&" and "?" are safe); with no words it is the plain search page. A policy's key is its address part | Approved |
+| 2026-12-14 | VSA3: `destinationHref` turns a content destination (VSC2) into its address with one `switch`, one case per kind of page. With no `default`, adding a new kind of page without its case is a type error, so none can be forgotten | Approved |
+| 2026-12-14 | VSA4: Checks: type check and lint pass; a Node test checked every helper, every kind of destination, the sample hero and promotion buttons, an empty and a spaces only search, and searches with "&", "?" and the cedi sign, including reading the words back from the address. The addresses do not open yet: their pages come in later tasks | Approved |
 
 ## Open items
 
@@ -1720,7 +1724,7 @@ Later components will be added here once the project owner agrees on them.
 - Phase 13 subscriptions: tasks 13.1 to 13.12 are approved (2026-12-14, BATCH5) and merged into `master` (`21fc4ee`).
 - Phase 14 analytics: tasks 14.1 to 14.12 are approved (2026-12-14, BATCH6) and merged into `master` (`0959e0a`).
 - Phase 15 super admin: tasks 15.1 to 15.30 are built on `phase-15-super-admin` and approved by the project owner (2026-12-14, BATCH7) and merged into `master` (`74aef6c`).
-- Phase 16 vendor websites: in progress on `phase-16-vendor-websites`, one task at a time. 16.1 is approved by the project owner (2026-12-14); 16.2 to 16.41 are not started.
+- Phase 16 vendor websites: in progress on `phase-16-vendor-websites`, one task at a time. 16.1 is approved by the project owner (2026-12-14) and committed (`9282bb9`); 16.2 is approved by the project owner (2026-12-14); 16.3 to 16.41 are not started.
 - Marketplace and stores today (found when planning 16.35 to 16.40): the two marketplace pages keep their own hand typed product lists, business cards and product cards only filter the page, and Ama's Fashion has two ids ("amas-fashion" in the marketplace, "amasfashion" for its store). 16.35 to 16.40 fix these.
 - Store website content is sample data (VS7). Vendors cannot edit their tagline, homepage, story, contact details, FAQ or policies yet; that needs a dashboard editor and the backend.
 - Admin access (ADM4): nothing stops anyone from opening `/admin`. Before launch the server must check, for every admin page and every admin action, that the person is signed in as an administrator; a check in the browser alone would not be security.

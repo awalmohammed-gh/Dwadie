@@ -1,6 +1,12 @@
 import { startSellingPageHref } from "@/lib/marketplace";
 import { sampleProducts, sampleStoreSlug } from "@/lib/sample-store";
-import type { StoreWebsite } from "@/lib/types";
+import { storefrontHref, storefrontProductHref } from "@/lib/storefront";
+import type {
+  StorefrontStore,
+  StorePolicyKey,
+  StoreWebsite,
+  StoreWebsiteDestination,
+} from "@/lib/types";
 
 // The content of each vendor's own website (Phase 16, 16.1).
 //
@@ -292,6 +298,93 @@ export const sampleStoreWebsites: StoreWebsite[] = [amasFashionWebsite];
     store has none. */
 export function findStoreWebsite(storeSlug: string): StoreWebsite | undefined {
   return sampleStoreWebsites.find((website) => website.storeSlug === storeSlug);
+}
+
+// ── Addresses (16.2) ─────────────────────────────────────────
+// Every page of a store's website sits under the store's own address
+// (decision VS1). Pages and buttons always ask these helpers for an
+// address and never type one by hand, so changing an address means
+// changing one line here. The homepage, product and cart addresses already
+// exist in lib/storefront.ts and are reused, not repeated.
+
+/** Every product, e.g. "/amasfashion/shop". */
+export function storeShopHref(store: StorefrontStore): string {
+  return `${storefrontHref(store)}/shop`;
+}
+
+/** One category's products, e.g. "/amasfashion/collections/dresses". The
+    same form the dashboard's category links already use. */
+export function storeCollectionHref(
+  store: StorefrontStore,
+  categorySlug: string,
+): string {
+  return `${storefrontHref(store)}/collections/${categorySlug}`;
+}
+
+/** The search page, e.g. "/amasfashion/search?q=kente+top". With no words
+    (or only spaces) it is the plain search page, without "?q=".
+    URLSearchParams encodes the words, so a "&" or "?" in them cannot break
+    the address. */
+export function storeSearchHref(store: StorefrontStore, query = ""): string {
+  const searchPageHref = `${storefrontHref(store)}/search`;
+  const words = query.trim();
+  if (words === "") {
+    return searchPageHref;
+  }
+  const searchParams = new URLSearchParams({ q: words });
+  return `${searchPageHref}?${searchParams.toString()}`;
+}
+
+/** The shopper's saved products, e.g. "/amasfashion/wishlist". */
+export function storeWishlistHref(store: StorefrontStore): string {
+  return `${storefrontHref(store)}/wishlist`;
+}
+
+/** The store's story, e.g. "/amasfashion/about". */
+export function storeAboutHref(store: StorefrontStore): string {
+  return `${storefrontHref(store)}/about`;
+}
+
+/** How to reach the store, e.g. "/amasfashion/contact". */
+export function storeContactHref(store: StorefrontStore): string {
+  return `${storefrontHref(store)}/contact`;
+}
+
+/** Questions and answers, e.g. "/amasfashion/faq". */
+export function storeFaqHref(store: StorefrontStore): string {
+  return `${storefrontHref(store)}/faq`;
+}
+
+/** One policy, e.g. "/amasfashion/policies/returns". The policy's key is
+    also its address part. */
+export function storePolicyHref(
+  store: StorefrontStore,
+  policyKey: StorePolicyKey,
+): string {
+  return `${storefrontHref(store)}/policies/${policyKey}`;
+}
+
+/** The address of a page named in the website's content, such as a
+    button's `{ page: "product", productSlug: "kente-top" }` (decision VSC2).
+    Each kind of page has its own case. */
+export function destinationHref(
+  store: StorefrontStore,
+  destination: StoreWebsiteDestination,
+): string {
+  switch (destination.page) {
+    case "shop":
+      return storeShopHref(store);
+    case "about":
+      return storeAboutHref(store);
+    case "contact":
+      return storeContactHref(store);
+    case "faq":
+      return storeFaqHref(store);
+    case "collection":
+      return storeCollectionHref(store, destination.categorySlug);
+    case "product":
+      return storefrontProductHref(store, destination.productSlug);
+  }
 }
 
 // ── The Dwadie credit ────────────────────────────────────────
