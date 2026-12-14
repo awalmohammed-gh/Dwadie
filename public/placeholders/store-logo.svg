@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Placeholder (SFT6): stands in for a vendor's own logo on the preview
+       page only. Plain shapes, not any real brand. A real store's logo
+       comes from the vendor (onboarding, 6.12). -->
+
+  <!-- Background: #113F36 (primary), square like an onboarding upload -->
+  <rect width="120" height="120" fill="#113f36"/>
+
+  <!-- A simple shop tag in #D6F36B (accent) -->
+  <path d="M38 46 L60 30 L82 46 L82 84 L38 84 Z" fill="#d6f36b"/>
+  <circle cx="60" cy="50" r="6" fill="#113f36"/>
+  <rect x="48" y="64" width="24" height="5" rx="2.5" fill="#113f36"/>
+  <rect x="52" y="74" width="16" height="5" rx="2.5" fill="#113f36"/>
+</svg>

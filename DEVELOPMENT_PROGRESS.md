@@ -292,6 +292,42 @@ A review of those commits on 2026-12-14 found the problems below. Each was fixed
 | RV18 | En dashes replaced with "to" in the dev preview, code comments and this file. `AGENTS.md` is left alone, because `next dev` writes it | Approved by project owner | `8fde3c1`, `768e67d` | `app/dev/components/page.tsx`, `app/dev/components/ModalPreview.tsx`, 6 files with comments, `DEVELOPMENT_PROGRESS.md` |
 | RV19 | Adjoa Beauty merged into Abena's Naturals (FX4) | Approved by project owner | `d883c84` | `lib/marketplace.ts` |
 
+## Phase 10: Public vendor storefront
+
+A vendor's public store page, where shoppers browse one business's products and order on WhatsApp, and a product details page. Each numbered item is a separate task. The components live in `components/storefront/` and are shown on `/dev/components` under "Phase 10: Public storefront" (from `app/dev/components/StorefrontPreviews.tsx`, SFT7). The brief spells the brand "Dwade"; it is written Dwadie (LG1). Phase 10 work happens on the `phase-10-public-storefront` branch, created from `master` at `c597f7e`; the project owner merges it.
+
+| # | Component | Status | Files | Roadmap brief |
+|---|---|---|---|---|
+| 10.1 | StoreLogo | Implemented | `components/storefront/StoreLogo.tsx`, `public/placeholders/store-logo.svg`, `app/dev/components/StorefrontPreviews.tsx`, `app/dev/components/page.tsx` | Vendor-owned image, 40px navbar display, fallback initials |
+| 10.2 | StoreNavigationLinks | Not started | | 14px product and business navigation links |
+| 10.3 | StoreNavbar | Not started | | White 68px desktop and 60px mobile header |
+| 10.4 | StoreCover | Not started | | 300px desktop height, 180px mobile height, vendor-provided image |
+| 10.5 | StoreProfileAvatar | Not started | | 88px desktop, 64px mobile, white surrounding border |
+| 10.6 | StoreName | Not started | | 28 to 32px desktop heading and 24px mobile heading |
+| 10.7 | StoreVerificationBadge | Not started | | Compact verified icon only when supported by data |
+| 10.8 | StoreLocation | Not started | | Small location icon and 13px location text |
+| 10.9 | StoreDescription | Not started | | 14 to 16px supporting text, maximum readable width |
+| 10.10 | StoreWhatsAppButton | Not started | | Green 44 to 48px button, dark readable text and WhatsApp icon |
+| 10.11 | StoreProfileHeader | Not started | | Combine approved profile elements with mobile stacking |
+| 10.12 | StoreCategoryList | Not started | | Business-specific category pills with horizontal scrolling |
+| 10.13 | StoreProductSearch | Not started | | 46px search input scoped to the current business |
+| 10.14 | StoreProductsGrid | Not started | | Reuse approved ProductCard and ProductGrid |
+| 10.15 | ProductMainImage | Not started | | Large square image, 16px radius and responsive sizing |
+| 10.16 | ProductThumbnail | Not started | | 64 by 64px image, selected green border |
+| 10.17 | ProductGallery | Not started | | Main image and approved thumbnails, mobile horizontal navigation |
+| 10.18 | ProductDetailTitle | Not started | | 30 to 36px desktop and 24 to 28px mobile |
+| 10.19 | ProductDetailPrice | Not started | | 28px green price, original price when relevant |
+| 10.20 | ProductDetailDescription | Not started | | 15px text with 1.7 line height |
+| 10.21 | VariantOption | Not started | | 40px selectable chip, green selected border and unavailable state |
+| 10.22 | VariantSelector | Not started | | Grouped approved option controls with clear labels |
+| 10.23 | QuantityControl | Not started | | 44px control, minus and plus buttons and centred quantity |
+| 10.24 | ProductDetailActions | Not started | | Add to cart and WhatsApp order actions |
+| 10.25 | RelatedProducts | Not started | | Responsive grid using approved product cards from the same business |
+| 10.26 | StoreSocialLink | Not started | | 40px icon target and accessible platform label |
+| 10.27 | StoreFooter | Not started | | Neutral background, contact details and subtle Dwadie branding |
+| 10.28 | StorefrontAssembly | Not started | | Compose approved storefront components |
+| 10.29 | ProductDetailsAssembly | Not started | | Compose approved product details components |
+
 ## Later components (not yet scheduled)
 
 None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1 to 3.7.
@@ -1293,10 +1329,24 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-14 | FX2: "Save changes" on an archived product keeps it archived; "Save & publish" publishes it (RV12) | Approved |
 | 2026-12-14 | FX3: Until real shop data exists, every marketplace shop's WhatsApp number is one test number, `testWhatsAppNumber` in `lib/marketplace.ts`, so test orders never reach a stranger. While it is empty, each shop shows "hasn't added a WhatsApp number yet" in place of its order button (RV16) | Approved |
 | 2026-12-14 | FX4: Adjoa Beauty's three products (Shea Butter, Brightening Face Cream, Shea Oil) belong to Abena's Naturals, the Accra natural skincare shop in the shop list (RV19) | Approved |
+| 2026-12-14 | SF1: The store logo reuses the approved Avatar at 40px (md), unchanged: a circle with a 1px light ring, the vendor's image cropped to the centre and never stretched, as business logos appear on the business card (BU3) and in the dashboard workspace (WS2) | Approved |
+| 2026-12-14 | SF2: No logo, or a logo that fails to load, shows the store's initials ("HH" for Hood Hub), dark green on pale grey (AV3); initials also show while the logo loads (AV5) | Approved |
+| 2026-12-14 | SF3: The store's name sits beside the logo, 16px semibold heading font, dark green, 10px from the logo, like the "HOOD HUB" mark in the wireframe. A long name ends with dots after about 180px on phones | Approved |
+| 2026-12-14 | SF4: The logo and the name are one link to the store's home page, like the sidebar logo (SN2), with the standard green focus outline. Screen readers hear the store's name once (AV6) | Approved |
+| 2026-12-14 | SF5: The preview shows Hood Hub with initials, a store with a placeholder logo, a logo that fails to load, and a long name, under a new "Phase 10: Public storefront" heading | Approved |
+| 2026-12-14 | SFT1: StoreLogo is a named export in `components/storefront/StoreLogo.tsx`; storefront parts get their own folder, like `components/dashboard/` | Approved |
+| 2026-12-14 | SFT2: StoreLogo is a Server Component; the Avatar inside already runs in the browser to notice when the logo loads or fails (AVT1) | Approved |
+| 2026-12-14 | SFT3: StoreLogo props are `name` (required), `logoSrc`, `href` (required) and `className` (outer spacing only), named like the `Business` type. A shared store data type waits for the page assembly (10.28) | Approved |
+| 2026-12-14 | SFT4: One `next/link` holding the approved Avatar (`size="md"`, `decorative`, unchanged) and a span with the name, so the link's name is the printed store name | Approved |
+| 2026-12-14 | SFT5: Grouped, named styles: the link is at least 44px tall with 10px between logo and name and small rounded corners for the focus outline, like the approved Logo; the name ends with dots past 180px on phones and past 320px from 640px | Approved |
+| 2026-12-14 | SFT6: `public/placeholders/store-logo.svg` is a marked placeholder of plain shapes, not any real brand, used only on the preview page (AVT5) | Approved |
+| 2026-12-14 | SFT7: The Phase 10 previews live in `app/dev/components/StorefrontPreviews.tsx`; `page.tsx` only gains one line. Preview links point back at their own section while the store's address is open | Approved |
+| 2026-12-14 | SFT8: Checks: type check, lint, production build, and the preview on a development server (the owner's on port 3000 when it is running, left running) | Approved |
 
 ## Open items
 
 - Dashboard: Products and Categories now exist (added after Phase 7). Storefront, Analytics, Subscription, Settings, Help and the notifications list are not built yet (DA2, DH4). The dashboard is not behind a sign in yet.
+- Phase 10 storefront: two questions for the navbar (10.3) and the page assembly (10.28): which sample store the storefront shows (the wireframe shows Hood Hub; the dashboard's View storefront points at Ama's Fashion, `dwadie.co/amasfashion`), and the page's address.
 - Phase 7 and the work after it (RV1 to RV19) are merged into `master` (`d883c84`, 2026-12-14). The project owner approved the RV fixes on 2026-12-14.
 - Marketplace WhatsApp orders: the project owner's test number is set in `testWhatsAppNumber` in `lib/marketplace.ts` (2026-12-14, `a862da7`), so every sample shop's order button sends its order there (FX3). It must keep its country code (+233), because WhatsApp links don't accept a local "0..." number. Before launch, each shop needs its real number in `shopWhatsAppNumbers`.
 - Category product counts are worked out once, when the app loads (RV14). Adding or archiving a product in the forms doesn't change them until products are saved somewhere.

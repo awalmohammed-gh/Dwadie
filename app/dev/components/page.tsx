@@ -150,6 +150,7 @@ import {
 import { CategoryManagementPreviews } from "./CategoryManagementPreviews";
 import { DateRangeSelectorPreview } from "./DashboardPreviews";
 import { ProductManagementPreviews } from "./ProductManagementPreviews";
+import { StorefrontPreviews } from "./StorefrontPreviews";
 import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
 import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
 import { SortingControlPreview } from "./SortingControlPreview";
@@ -2880,6 +2881,7 @@ export default function ComponentPreviewPage() {
 
       <ProductManagementPreviews />
       <CategoryManagementPreviews />
+      <StorefrontPreviews />
     </PageContainer>
     </main>
   );
