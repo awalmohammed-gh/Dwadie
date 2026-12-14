@@ -1,6 +1,11 @@
 // Everything the vendor dashboard (Phase 7) shows: its pages, the business,
 // the figures, the chart, the top products, the quick actions, the
 // subscription, the storefront checklist and the recent activity.
+// Each fact lives here once, so the sidebar, the header and the overview
+// always agree.
+//
+// SAMPLE DATA (DA1): every figure, date and activity below is invented, to
+// show the dashboard's direction. The real numbers will come from the backend.
 
 import { sampleProducts, sampleStore } from "@/lib/sample-store";
 
@@ -28,6 +33,8 @@ type DashboardPageGroup = {
   pages: DashboardPage[];
 };
 
+// Each page's name, shown in the header next to the menu button
+// (DashboardLayout passes it to DashboardHeader as pageLabel).
 export const dashboardPageLabels: Record<DashboardPageKey, string> = {
   overview: "Overview",
   products: "Products",
@@ -38,7 +45,11 @@ export const dashboardPageLabels: Record<DashboardPageKey, string> = {
   settings: "Settings",
 };
 
-// Unified sidebar navigation list matching the dashboard design.
+// The sidebar's pages, in the design's order (SN1): one group with no
+// heading. The old "Account" group was folded in, so Subscription and
+// Settings now sit under Analytics. Only /dashboard, /dashboard/products and
+// /dashboard/categories exist so far: the other addresses show "page not
+// found" until their phases are built (DA2).
 export const dashboardPageGroups: DashboardPageGroup[] = [
   {
     pages: [
@@ -53,7 +64,8 @@ export const dashboardPageGroups: DashboardPageGroup[] = [
   },
 ];
 
-// The account links used by the sidebar footer and the profile menu.
+// The account links used by the sidebar footer and the profile menu (DA2).
+// "Log out" goes to the sign-in page until real accounts exist.
 export const dashboardAccountLinks = {
   help: "/help",
   account: "/dashboard/settings",
@@ -69,9 +81,12 @@ export const sampleBusiness = {
   category: "Fashion",
   ownerFirstName: sampleStore.ownerFirstName,
   ownerName: `${sampleStore.ownerFirstName} Mensah`,
-  /** Display URL shown in the live storefront status bar. */
+  /** The store address as written in the storefront status bar, without
+      "https://". The Copy button there adds "https://" in front.
+      Placeholder domain until it's confirmed (R9). */
   storeDisplayLink: "dwadie.example/store/amas-fashion",
-  /** Public store address opened by "View storefront" / "View store". */
+  /** The public store address the "View storefront" and "View store"
+      buttons open. Placeholder domain until it's confirmed (R9). */
   storeUrl: sampleStore.url,
   /** How many notifications haven't been read yet. */
   unreadNotifications: 3,
@@ -79,6 +94,8 @@ export const sampleBusiness = {
 
 // ── Numbers ──────────────────────────────────────────────────
 
+// Whole numbers with thousands commas: 5810 → "5,810".
+// One fixed locale, so the server and the browser always print the same.
 const countFormat = new Intl.NumberFormat("en-GB");
 
 export function formatCount(value: number): string {
@@ -101,6 +118,8 @@ type Statistic = {
   note?: string;
 };
 
+// The four figure cards. "Live products" has no note: it is a count right
+// now, not a total over a period.
 export const sampleStatistics: Statistic[] = [
   { key: "products", label: "Live products", value: 48 },
   {
@@ -136,6 +155,9 @@ export const dateRangeOptions: { key: DateRangeKey; label: string }[] = [
 /** The two lines on the chart. */
 export type PerformanceSeriesKey = "productViews" | "storeViews";
 
+// The lines' colours (CH3): the brand green for product views and an olive
+// green for store visits. Product views comes first, so it is drawn first
+// and listed first in the legend.
 export const performanceSeries: {
   key: PerformanceSeriesKey;
   label: string;
@@ -155,11 +177,14 @@ export type PerformancePoint = {
   productViews: number;
 };
 
-// 29 daily points from Nov 14 to Dec 12 so every 4th point reads:
+// The last day the sample data covers. Fixed, so the page can be built
+// ahead of time and every visitor sees the same dates (DA3).
+// 29 daily points from Nov 14 to Dec 12, so every 4th point reads:
 // Nov 14, Nov 18, Nov 22, Nov 26, Nov 30, Dec 4, Dec 8, Dec 12.
 const sampleLastDay = Date.UTC(2026, 11, 12);
 const oneDay = 24 * 60 * 60 * 1000;
 
+// US style dates, month first: "Nov 14" and "Sat, Nov 14".
 const shortDate = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -172,6 +197,9 @@ const longDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+// Visits per day for the 29 days above, oldest first.
+// NOTE: these no longer add up to the figure cards. They total 2,100 store
+// visits and 5,583 product views; the cards say 2,340 and 5,810.
 const dailyStoreViews = [
   42, 58, 48, 47, 81, 76, 53, 62, 63, 60, 65, 89, 94, 58, 59,
   70, 70, 56, 99, 93, 79, 77, 63, 73, 83, 108, 108, 78, 88,
@@ -181,6 +209,7 @@ const dailyProductViews = [
   183, 181, 170, 281, 217, 186, 188, 212, 231, 206, 245, 269, 199, 215,
 ];
 
+// Visits per week for the last 13 weeks (about 90 days), oldest first.
 const weeklyStoreViews = [
   376, 416, 443, 409, 518, 472, 548, 532, 549, 546, 561, 609, 671,
 ];
@@ -188,6 +217,7 @@ const weeklyProductViews = [
   989, 1129, 1023, 1178, 1137, 1170, 1234, 1435, 1515, 1239, 1584, 1300, 1487,
 ];
 
+// Turns the daily lists into chart points, ending on the last sample day.
 function buildDailyPoints(): PerformancePoint[] {
   const firstDay = sampleLastDay - (dailyStoreViews.length - 1) * oneDay;
 
@@ -202,6 +232,7 @@ function buildDailyPoints(): PerformancePoint[] {
   });
 }
 
+// Turns the weekly lists into chart points. Each week is named by its first day.
 function buildWeeklyPoints(): PerformancePoint[] {
   const oneWeek = 7 * oneDay;
   const lastWeekStart = sampleLastDay - 6 * oneDay;
@@ -230,15 +261,22 @@ export const samplePerformance: Record<DateRangeKey, PerformancePoint[]> = {
 
 // ── Top performing products ──────────────────────────────────
 
+/** One row of the "Top performing products" panel. */
 export type TopProductRow = {
   id: string;
   name: string;
+  /** Photo address for the 40px thumbnail. */
   imageSrc: string;
+  /** Product views in the last 30 days. */
   views: number;
+  /** WhatsApp clicks in the last 30 days. */
   whatsappClicks: number;
+  /** Shown as a green badge. NOTE: the badge is green for both values. */
   availability: "In stock" | "Out of stock";
 };
 
+// The four most viewed products, most views first. The panel shows them in
+// this order; it does not sort them itself.
 export const sampleTopProducts: TopProductRow[] = [
   {
     id: "top-ankara-dress",
@@ -288,6 +326,7 @@ type QuickAction = {
   href: string;
 };
 
+// Pages that don't exist yet show "page not found" for now (DA2).
 export const quickActions: QuickAction[] = [
   { key: "addProduct", label: "Add product", href: "/dashboard/products/new" },
   {
@@ -309,9 +348,11 @@ export const quickActions: QuickAction[] = [
 
 // ── Subscription (US1) ───────────────────────────────────────
 
+// The Growth plan from the pricing section (lib/pricing.ts): up to 100 products.
 export const sampleSubscription = {
   planName: "Growth",
   status: "Active",
+  /** ISO date for the <time> element, and the same date written out. */
   renewsOn: "2027-01-12",
   renewsOnLabel: "12 January 2027",
   productsUsed: 48,
@@ -320,15 +361,20 @@ export const sampleSubscription = {
 
 // ── Storefront checklist ─────────────────────────────────────
 
+/** One step in the "Complete your storefront" card. */
 export type ChecklistItem = {
   id: string;
   label: string;
+  /** Optional small grey line under the label, e.g. "48 products live". */
   note?: string;
+  /** Done steps get a filled green tick; open ones an empty circle. */
   completed: boolean;
+  /** The small link on the right of the row, and where it goes. */
   actionLabel: string;
   actionHref: string;
 };
 
+// The four steps, in the order the card lists them.
 export const sampleStorefrontChecklist: ChecklistItem[] = [
   {
     id: "logo",
@@ -363,13 +409,18 @@ export const sampleStorefrontChecklist: ChecklistItem[] = [
 
 // ── Recent activity (RA1) ────────────────────────────────────
 
+// What happened. Each kind has its own icon in ActivityItem.
+// "whatsapp" and "product" are not used by the sample list any more, but
+// ActivityItem still draws them, so real data can use them.
 export type ActivityKind = "edit" | "add" | "category" | "views" | "whatsapp" | "product";
 
 type Activity = {
   id: string;
   kind: ActivityKind;
   description: string;
+  /** ISO time for the <time> element. */
   time: string;
+  /** How long ago, as shown. Fixed text while the data is a sample (DA3). */
   timeLabel: string;
 };
 

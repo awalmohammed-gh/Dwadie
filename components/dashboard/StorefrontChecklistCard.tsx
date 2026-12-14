@@ -3,61 +3,85 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { sampleStorefrontChecklist } from "@/lib/dashboard";
 
+// "Storefront checklist" on the overview: the steps that make a store look
+// finished (logo, cover, WhatsApp, products), each with a tick or an empty
+// circle and a small link to where it's done.
+// Server Component: no state.
+//
+// NOTE: the tick and the empty circle are hidden from screen readers, so they
+// don't hear which steps are done yet.
+
+// ── Styles ───────────────────────────────────────────────────
+
+// The same white card as the others.
+const cardStyles = "rounded-xl border border-border bg-surface p-5";
+
+const titleStyles = "font-heading text-base font-bold text-foreground";
+
+// 12px grey line under the heading.
+const introStyles = "mt-1 text-xs leading-relaxed text-muted-foreground";
+
+// A thin light grey line between steps.
+const listStyles = "mt-3 divide-y divide-border/75";
+
+// One step: tick and text on the left, the link on the right; 12px above
+// and below.
+const rowStyles = "flex items-center justify-between gap-3 py-3";
+
+// Tick and text, 10px apart. min-w-0 lets a long label shrink.
+const leftGroup = "flex min-w-0 items-start gap-2.5";
+
+// Done: a 20px filled dark green circle with a white tick.
+const doneMarkStyles =
+  "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full " +
+  "bg-primary text-surface";
+
+// Not done: a 20px empty circle with a grey outline.
+const openMarkStyles =
+  "mt-0.5 inline-block size-5 shrink-0 rounded-full border-[1.75px] border-input";
+
+const textColumn = "min-w-0";
+
+// 13.5px label on one line, and an optional 12px grey note under it.
+const labelStyles = "truncate text-[13.5px] font-medium text-foreground";
+const noteStyles = "mt-0.5 text-xs text-muted-foreground";
+
+// 12px dark green text link, underlined on hover.
+const actionLinkStyles =
+  "shrink-0 rounded-xs text-xs font-semibold text-primary underline-offset-4 hover:underline";
+
 export function StorefrontChecklistCard() {
+  // A unique id, so the heading can name the section.
   const headingId = useId();
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-xl border border-border bg-surface p-5"
-    >
-      <h2
-        id={headingId}
-        className="font-heading text-base font-bold text-foreground"
-      >
+    <section aria-labelledby={headingId} className={cardStyles}>
+      <h2 id={headingId} className={titleStyles}>
         Storefront checklist
       </h2>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+      <p className={introStyles}>
         Complete these essentials to keep your storefront professional.
       </p>
 
-      <ul className="mt-3 divide-y divide-border/75">
+      <ul className={listStyles}>
         {sampleStorefrontChecklist.map((item) => (
-          <li
-            key={item.id}
-            className="flex items-center justify-between gap-3 py-3"
-          >
-            <div className="flex min-w-0 items-start gap-2.5">
+          <li key={item.id} className={rowStyles}>
+            <div className={leftGroup}>
               {item.completed ? (
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-surface"
-                >
+                <span aria-hidden="true" className={doneMarkStyles}>
                   <Check className="size-3 stroke-[2.75]" />
                 </span>
               ) : (
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 inline-block size-5 shrink-0 rounded-full border-[1.75px] border-input"
-                />
+                <span aria-hidden="true" className={openMarkStyles} />
               )}
 
-              <div className="min-w-0">
-                <p className="truncate text-[13.5px] font-medium text-foreground">
-                  {item.label}
-                </p>
-                {item.note && (
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {item.note}
-                  </p>
-                )}
+              <div className={textColumn}>
+                <p className={labelStyles}>{item.label}</p>
+                {item.note && <p className={noteStyles}>{item.note}</p>}
               </div>
             </div>
 
-            <Link
-              href={item.actionHref}
-              className="shrink-0 rounded-xs text-xs font-semibold text-primary underline-offset-4 hover:underline"
-            >
+            <Link href={item.actionHref} className={actionLinkStyles}>
               {item.actionLabel}
             </Link>
           </li>

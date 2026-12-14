@@ -19,11 +19,19 @@ import {
   type DashboardPageKey,
 } from "@/lib/dashboard";
 
+// Everything inside the dashboard sidebar, top to bottom: logo, business,
+// pages and footer (SN6). Server Component: no state.
+//
+// Drawn twice on the page, once by DesktopSidebar (7.6) and once by
+// MobileSidebarDrawer (7.7), so both always show the same links. Only one is
+// ever visible: the other is hidden from everyone, screen readers included.
+
 type SidebarContentProps = {
   /** The page being shown. Its link is highlighted. */
   currentPage: DashboardPageKey;
 };
 
+// One icon per page (SN1).
 const pageIcons: Record<DashboardPageKey, ReactElement> = {
   overview: <LayoutGrid />,
   products: <Package />,
@@ -34,9 +42,18 @@ const pageIcons: Record<DashboardPageKey, ReactElement> = {
   settings: <Settings />,
 };
 
+// ── Styles ───────────────────────────────────────────────────
+
+// A full-height column, so the footer can sit at the bottom.
+const columnStyles = "flex min-h-full flex-col";
+
+// 14px from the sidebar's sides, 20px above the pages, 24px below them, and
+// 20px between groups if there is ever more than one.
+const navigationStyles = "flex flex-col gap-5 px-3.5 pt-5 pb-6";
+
 export function SidebarContent({ currentPage }: SidebarContentProps) {
   return (
-    <div className="flex min-h-full flex-col">
+    <div className={columnStyles}>
       <SidebarBrand />
 
       <BusinessWorkspace
@@ -44,7 +61,7 @@ export function SidebarContent({ currentPage }: SidebarContentProps) {
         category={sampleBusiness.category}
       />
 
-      <nav aria-label="Dashboard" className="flex flex-col gap-5 px-3.5 pt-5 pb-6">
+      <nav aria-label="Dashboard" className={navigationStyles}>
         {dashboardPageGroups.map((group, groupIndex) => (
           <SidebarNavigationGroup
             key={group.label ?? groupIndex}

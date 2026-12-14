@@ -1,5 +1,17 @@
 "use client";
 
+// The dashboard's Overview page content (7.26). Puts the dashboard pieces in
+// order, plus the greeting row with the period picker and "Add product".
+//
+// Client Component: it holds the chosen period, so the picker at the top
+// and the one on the chart always show the same period.
+//
+//   phones and tablets → everything in one column
+//   1024px+            → a wide column (8 of 12) and a narrow one (4 of 12):
+//                          chart             | quick actions
+//                          top products      | subscription
+//                          recent activity   | storefront checklist
+
 import { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -15,48 +27,70 @@ import { SubscriptionStatusCard } from "@/components/dashboard/SubscriptionStatu
 import { TopPerformingProductsPanel } from "@/components/dashboard/TopPerformingProductsPanel";
 import { sampleBusiness, type DateRangeKey } from "@/lib/dashboard";
 
+// ── Styles ───────────────────────────────────────────────────
+
+// 20px between the greeting row, the status bar, the figures and the columns.
+const pageStack = "flex flex-col gap-5";
+
+// Greeting on the left, controls on the right; stacked below 640px.
+const greetingRow =
+  "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between";
+
+// The period picker and "Add product", 10px apart.
+const greetingControls = "flex flex-wrap items-center gap-2.5";
+
+// "Add product": 38px tall, solid dark green, the same height as the picker.
+const addProductStyles =
+  "inline-flex h-9.5 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 " +
+  "text-[13px] font-semibold text-surface transition-colors hover:bg-primary-hover";
+
+// One column, then 12 columns from 1024px, 20px apart. items-start: each
+// column is only as tall as its own cards.
+const columnsGrid = "grid grid-cols-1 items-start gap-5 lg:grid-cols-12";
+
+// The wide column takes 8 of the 12, the narrow one the other 4.
+const wideColumn = "flex flex-col gap-5 lg:col-span-8";
+const narrowColumn = "flex flex-col gap-5 lg:col-span-4";
+
 export function DashboardOverview() {
+  // Last 30 days at first, matching the statistics cards.
   const [range, setRange] = useState<DateRangeKey>("30d");
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Row 1: Greeting + Date Range + Add Product CTA */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className={pageStack}>
+      {/* Row 1: greeting, period picker and "Add product".
+          NOTE: it always says "Good morning", whatever the time of day. */}
+      <div className={greetingRow}>
         <DashboardPageTitle
           title={`Good morning, ${sampleBusiness.ownerFirstName}`}
           description="Here's how your storefront is performing."
         />
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className={greetingControls}>
           <DateRangeSelector value={range} onChange={setRange} />
 
-          <Link
-            href="/dashboard/products/new"
-            className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-surface transition-colors hover:bg-primary-hover"
-          >
+          <Link href="/dashboard/products/new" className={addProductStyles}>
             <Plus aria-hidden="true" className="size-4" />
             Add product
           </Link>
         </div>
       </div>
 
-      {/* Row 2: Live Storefront Status Bar */}
+      {/* Row 2: "Your storefront is live" with the store link */}
       <StorefrontStatusBar />
 
-      {/* Row 3: 4 KPI Metric Cards */}
+      {/* Row 3: the four figure cards */}
       <StatisticsGrid />
 
-      {/* Row 4: Two-Column Main Dashboard Grid */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-        {/* Left Column (2/3 width): Chart, Top Products, Recent Activity */}
-        <div className="flex flex-col gap-5 lg:col-span-8">
+      {/* Row 4: the two columns */}
+      <div className={columnsGrid}>
+        <div className={wideColumn}>
           <PerformanceChart value={range} onChange={setRange} />
           <TopPerformingProductsPanel />
           <RecentActivityPanel />
         </div>
 
-        {/* Right Column (1/3 width): Quick Actions, Subscription, Checklist */}
-        <div className="flex flex-col gap-5 lg:col-span-4">
+        <div className={narrowColumn}>
           <QuickActionsPanel />
           <SubscriptionStatusCard />
           <StorefrontChecklistCard />
