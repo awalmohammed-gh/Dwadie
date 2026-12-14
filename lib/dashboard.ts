@@ -198,15 +198,17 @@ const longDate = new Intl.DateTimeFormat("en-US", {
 });
 
 // Visits per day for the 29 days above, oldest first.
-// NOTE: these no longer add up to the figure cards. They total 2,100 store
-// visits and 5,583 product views; the cards say 2,340 and 5,810.
+// They add up to the figure cards: 2,340 store visits and 5,810 product
+// views. If a card's number changes, change these so they still add up.
+// NOTE: the cards say "Last 30 days" but there are 29 days here, so the
+// last day lands on a date label (see sampleLastDay above).
 const dailyStoreViews = [
-  42, 58, 48, 47, 81, 76, 53, 62, 63, 60, 65, 89, 94, 58, 59,
-  70, 70, 56, 99, 93, 79, 77, 63, 73, 83, 108, 108, 78, 88,
+  47, 65, 54, 52, 90, 85, 59, 69, 70, 67, 72, 99, 105, 65, 66,
+  78, 78, 62, 110, 104, 88, 86, 70, 81, 93, 120, 120, 87, 98,
 ];
 const dailyProductViews = [
-  138, 139, 165, 144, 181, 193, 156, 150, 187, 170, 182, 252, 197, 164, 182,
-  183, 181, 170, 281, 217, 186, 188, 212, 231, 206, 245, 269, 199, 215,
+  144, 145, 172, 150, 188, 201, 162, 156, 195, 177, 189, 262, 205, 171, 189,
+  190, 188, 177, 292, 226, 194, 196, 221, 240, 214, 255, 280, 207, 224,
 ];
 
 // Visits per week for the last 13 weeks (about 90 days), oldest first.
