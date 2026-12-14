@@ -148,6 +148,7 @@ import {
   WhatsAppPreview,
 } from "./OnboardingPreviews";
 import { DateRangeSelectorPreview } from "./DashboardPreviews";
+import { ProductManagementPreviews } from "./ProductManagementPreviews";
 import { PriceRangeFilterPreview } from "./PriceRangeFilterPreview";
 import { SearchSuggestionsPreview } from "./SearchSuggestionsPreview";
 import { SortingControlPreview } from "./SortingControlPreview";
@@ -2875,6 +2876,8 @@ export default function ComponentPreviewPage() {
           Open the dashboard overview
         </ButtonLink>
       </PreviewSection>
+
+      <ProductManagementPreviews />
     </PageContainer>
     </main>
   );

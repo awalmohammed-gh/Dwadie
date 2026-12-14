@@ -248,3 +248,72 @@ export type HomeInterest = {
   category: Exclude<HomeCategoryId, "All">;
   imageSrc: string;
 };
+
+// ── Phase 8: Product Management Types ────────────────────────
+
+export type VendorProductStatus = "published" | "draft" | "archived";
+
+export type VendorProductAvailability = "in_stock" | "out_of_stock";
+
+export type ProductStatusFilterValue = "all" | VendorProductStatus;
+
+export type ProductAvailabilityFilterValue = "all" | VendorProductAvailability;
+
+export type VendorProductImage = {
+  id: string;
+  url: string;
+  fileName?: string;
+  isPrimary?: boolean;
+};
+
+export type VendorProductOptionGroup = {
+  id: string;
+  name: string;
+  values: string[];
+};
+
+export type VendorProductVariant = {
+  id: string;
+  name: string;
+  price: number;
+  available: boolean;
+};
+
+export type VendorProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  category: string;
+  price: number;
+  discountPrice?: number;
+  status: VendorProductStatus;
+  availability: VendorProductAvailability;
+  images: VendorProductImage[];
+  optionGroups: VendorProductOptionGroup[];
+  variants: VendorProductVariant[];
+  updatedAt: string;
+};
+
+export type ProductFormValues = {
+  name: string;
+  slug: string;
+  description: string;
+  category: string;
+  price: string;
+  discountPrice: string;
+  status: VendorProductStatus;
+  availability: VendorProductAvailability;
+  images: VendorProductImage[];
+  optionGroups: VendorProductOptionGroup[];
+  variants: VendorProductVariant[];
+};
+
+export type ProductFormErrors = {
+  name?: string;
+  slug?: string;
+  description?: string;
+  category?: string;
+  price?: string;
+  discountPrice?: string;
+};
