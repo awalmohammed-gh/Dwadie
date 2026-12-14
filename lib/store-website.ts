@@ -564,13 +564,12 @@ export const kojosGadgetsWebsite: StoreWebsite = {
   hero: {
     heading: "Upgrade your everyday tech",
     text:
-      "Phones, laptops, audio gear and charging accessories for work, " +
-      "study and life on the go.",
+      "Phones, laptops, audio and accessories for work, study and life on the go.",
     image: {
-      src: "/images/marketplace/interest-electronics.jpg",
-      alt: "Modern headphones and technology accessories on a clean desk",
+      src: "/images/templates/tech/hero-banner.jpg",
+      alt: "Wireless headphones, smartphone and laptop with blue displays on a wooden desk",
     },
-    overlayOpacity: 0.88,
+    overlayOpacity: 0.78,
     action: { label: "Shop electronics", to: { page: "shop" } },
   },
 

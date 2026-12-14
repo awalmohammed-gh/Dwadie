@@ -6,6 +6,7 @@ import { StoreHighlights } from "@/components/store-website/StoreHighlights";
 import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
 import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
+import { TechHero } from "@/components/store-website/tech/TechHero";
 import { layoutStyleFor } from "@/lib/store-business-types";
 import { cardsForSlugs, categoryLinksForSlugs } from "@/lib/store-catalog";
 import {
@@ -64,12 +65,20 @@ export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]"
 
   return (
     <>
-      <StoreHero
-        hero={website.hero}
-        actionHref={destinationHref(store, website.hero.action.to)}
-        secondaryActionHref={secondaryActionHref}
-        layout={layoutStyle.heroLayout}
-      />
+      {website.templateId === "tech" ? (
+        <TechHero
+          hero={website.hero}
+          actionHref={destinationHref(store, website.hero.action.to)}
+          secondaryActionHref={secondaryActionHref}
+        />
+      ) : (
+        <StoreHero
+          hero={website.hero}
+          actionHref={destinationHref(store, website.hero.action.to)}
+          secondaryActionHref={secondaryActionHref}
+          layout={layoutStyle.heroLayout}
+        />
+      )}
 
       <StoreHighlights storeName={store.name} highlights={website.highlights} />
 
