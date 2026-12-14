@@ -373,6 +373,149 @@ export type StorefrontStore = {
   socialLinks: SocialLink[];
 };
 
+// ── Phase 16: Store websites ─────────────────────────────────
+// The content of a vendor's own website (16.1). Used by
+// lib/store-website.ts and, later, the website's pages and sections.
+// The store's name, logo, location and products still come from
+// StorefrontStore and the dashboard data: these types hold only what a
+// website adds on top.
+
+/** A photo and the words a screen reader says for it. */
+export type StoreWebsiteImage = {
+  /** Photo address, e.g. "/images/marketplace/biz-amas-fashion.jpg". */
+  src: string;
+  /** What the photo shows, for people who cannot see it. */
+  alt: string;
+};
+
+/** A page of the store's website a button can lead to. Kept as a page
+    name, not an address, so the address rules live in one place (16.2)
+    and the content never holds a link that could go stale. */
+export type StoreWebsiteDestination =
+  | { page: "shop" | "about" | "contact" | "faq" }
+  | { page: "collection"; categorySlug: string }
+  | { page: "product"; productSlug: string };
+
+/** A button: its words and the page it opens. */
+export type StoreWebsiteAction = {
+  label: string;
+  to: StoreWebsiteDestination;
+};
+
+/** The large opening section of the homepage (16.14). */
+export type StoreHeroContent = {
+  /** A short line above the heading, e.g. "New season". Optional. */
+  eyebrow?: string;
+  heading: string;
+  text: string;
+  image: StoreWebsiteImage;
+  action: StoreWebsiteAction;
+};
+
+/** One promotion on the homepage (16.15), e.g. a new collection. */
+export type StorePromotion = {
+  heading: string;
+  text: string;
+  action: StoreWebsiteAction;
+  /** Optional: without a photo the banner shows colour only. */
+  image?: StoreWebsiteImage;
+};
+
+/** The icons a highlight can use (16.16). Each name is matched to an icon
+    in one place in the component, so content never names an icon library. */
+export type StoreHighlightIcon = "delivery" | "handmade" | "whatsapp" | "quality";
+
+/** One short reason to buy, e.g. "Delivery across Accra". */
+export type StoreHighlight = {
+  icon: StoreHighlightIcon;
+  title: string;
+  text: string;
+};
+
+/** One thing the store stands for, on the About page (16.30). */
+export type StoreValue = {
+  title: string;
+  text: string;
+};
+
+/** The store's story: a short preview on the homepage (16.19) and the
+    full About page (16.30). */
+export type StoreStory = {
+  heading: string;
+  /** The homepage shows only the first paragraph. */
+  paragraphs: string[];
+  image: StoreWebsiteImage;
+  /** The year the store started. Optional. */
+  foundedYear?: number;
+  values: StoreValue[];
+};
+
+/** One line of opening hours, e.g. "Monday to Friday", "9am to 6pm". */
+export type StoreOpeningHours = {
+  days: string;
+  hours: string;
+};
+
+/** How to reach the store (16.31). The WhatsApp number is not here: it
+    stays in StorefrontStore and is only ever used inside a WhatsApp link,
+    never printed on a page. */
+export type StoreContactDetails = {
+  email: string;
+  /** A general area, not a full street address, e.g. "Osu, Accra". */
+  address: string;
+  /** Where the store delivers, e.g. "All of Greater Accra". */
+  areaServed: string;
+  openingHours: StoreOpeningHours[];
+  /** e.g. "We usually reply on WhatsApp within an hour". */
+  responseTime: string;
+};
+
+/** The four policy pages every store website has (16.33). */
+export type StorePolicyKey = "delivery" | "returns" | "payment" | "privacy";
+
+/** One titled part of a policy. */
+export type StorePolicySection = {
+  heading: string;
+  paragraphs: string[];
+};
+
+/** One policy page, e.g. the returns policy. */
+export type StorePolicy = {
+  key: StorePolicyKey;
+  /** e.g. "Returns and exchanges". */
+  title: string;
+  /** One sentence shown under the title and in the footer's list. */
+  summary: string;
+  sections: StorePolicySection[];
+  /** When the policy last changed, as "YYYY-MM-DD". */
+  updatedOn: string;
+};
+
+/** Everything a store's website shows that its store page did not (16.1). */
+export type StoreWebsite = {
+  /** The store it belongs to, e.g. "amasfashion". */
+  storeSlug: string;
+  /** A few words under the store's name, e.g. "African prints, made in Accra". */
+  tagline: string;
+  /** The thin bar above the header (16.7). Leave out to hide the bar. */
+  announcement?: string;
+  hero: StoreHeroContent;
+  /** Leave out to hide the promotion banner. */
+  promotion?: StorePromotion;
+  highlights: StoreHighlight[];
+  /** Categories shown on the homepage, by slug, in this order. Each must be
+      one of the store's active categories with products. */
+  featuredCategorySlugs: string[];
+  /** Products shown on the homepage, by slug, in this order. Each must be
+      one of the store's published products. */
+  featuredProductSlugs: string[];
+  story: StoreStory;
+  contact: StoreContactDetails;
+  faqs: FaqEntry[];
+  /** One of each policy key, in the order the footer lists them. */
+  policies: StorePolicy[];
+};
+
 // The cart (Phase 11, 11.1). One cart per business, never mixed (CA1).
 
 /** One product and option in a shopper's cart (CT1). Two sizes of the same

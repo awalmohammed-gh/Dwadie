@@ -456,6 +456,54 @@ The platform administrators' workspace, designed apart from the vendor dashboard
 | 15.29 | AdminSubscriptionTable | Approved by project owner | `components/admin/AdminSubscriptionTable.tsx`, `app/admin/subscriptions/page.tsx` (new) | Responsive table with approved filters |
 | 15.30 | PlatformSettingsPanel | Approved by project owner | `components/admin/PlatformSettingsPanel.tsx`, `app/admin/settings/page.tsx` (new), `app/dev/components/AdminPreviews.tsx` (new), `app/dev/components/page.tsx` | Grouped approved settings controls |
 
+## Phase 16: Vendor websites
+
+Each vendor's store page grows into a complete website of its own: a marketing homepage, a shop, category, search and wishlist pages, the existing product, cart and WhatsApp checkout, About, Contact, FAQ and policy pages, with the store's own header, footer and colours. Dwadie stays in the background. The existing marketplace is not rebuilt and unrelated pages are not redesigned. Each numbered item is a separate task: it is specified, approved, built, explained and reviewed before the next one starts. Phase 16 work happens on the `phase-16-vendor-websites` branch, created from `master` at `74aef6c`; the project owner merges it.
+
+| # | Component | Status | Files | Roadmap brief |
+|---|---|---|---|---|
+| 16.1 | Store website content | Approved by project owner | `lib/store-website.ts` (new), `lib/types.ts` (`StoreWebsite` and its parts) | Tagline, announcement, homepage content, story, contact details, FAQ and policies as sample data |
+| 16.2 | Address helpers | Not started | | One place that turns a website page into its address |
+| 16.3 | Business types and styles | Not started | | The nine business types and each one's hero, photo shape and column choices |
+| 16.4 | Store colours and checks | Not started | | Primary and accent colours, their readability checks and the fallback to Dwadie's colours |
+| 16.5 | Store theme tokens | Not started | | `store-primary` and `store-accent` tokens and a wrapper that sets them per store |
+| 16.6 | Store layout and text styles | Not started | | 1320px container, section spacing and shared heading styles |
+| 16.7 | Announcement bar | Not started | | Thin bar above the header with the store's message |
+| 16.8 | Main navigation | Not started | | Links to Home, Shop, categories, About and Contact |
+| 16.9 | Header icons | Not started | | Search, wishlist and cart, with counts |
+| 16.10 | Phone menu | Not started | | The navigation in a drawer on small screens |
+| 16.11 | Site header | Not started | | Store logo or name, navigation and icons |
+| 16.12 | Site footer | Not started | | Store links, policies, contact, social links, a small marketplace link and "Powered by Dwadie" |
+| 16.13 | Shared frame | Not started | | One layout giving every store page the header and footer |
+| 16.14 | Hero | Not started | | Large opening section with photo, heading and button |
+| 16.15 | Promotion banner | Not started | | One promotion with photo and button |
+| 16.16 | Highlights strip | Not started | | Short reasons to buy, each with an icon |
+| 16.17 | Featured categories | Not started | | Category tiles leading to category pages |
+| 16.18 | Featured products | Not started | | A row of chosen products |
+| 16.19 | Story preview | Not started | | The first part of the store's story, leading to About |
+| 16.20 | Homepage assembly | Not started | | Combine the homepage sections at `/<store>` |
+| 16.21 | Shop toolbar | Not started | | Product count and sorting |
+| 16.22 | Shop page | Not started | | Every product at `/<store>/shop` |
+| 16.23 | Category page | Not started | | One category at `/<store>/collections/<category>` |
+| 16.24 | Search page | Not started | | Search the store's products at `/<store>/search` |
+| 16.25 | Product breadcrumbs | Not started | | Home, category and product trail on product pages |
+| 16.26 | Wishlist state | Not started | | Saved products per store in browser storage |
+| 16.27 | Wishlist heart button | Not started | | Save and unsave a product |
+| 16.28 | Wishlist page | Not started | | Saved products at `/<store>/wishlist` |
+| 16.29 | Page title band | Not started | | Shared heading area for information pages |
+| 16.30 | About page | Not started | | The store's story and values |
+| 16.31 | Contact page | Not started | | Email, area, hours and a WhatsApp button |
+| 16.32 | FAQ page | Not started | | The store's questions and answers |
+| 16.33 | Policy pages | Not started | | Delivery, returns, payment and privacy |
+| 16.34 | Product and cart pages in the frame | Not started | | The existing pages inside the new header and footer |
+| 16.35 | Sample stores for every business | Not started | | The other marketplace businesses get store data and dashboard products |
+| 16.36 | Default website content | Not started | | A website built from store data when a store has written none |
+| 16.37 | Marketplace reads store data | Not started | | Both marketplace pages, categories and search built from stores' published products |
+| 16.38 | Business cards lead to websites | Not started | | Card, business name and "Visit store" open the vendor's website |
+| 16.39 | Marketplace product page | Not started | | Dwadie-branded product details at `/marketplace/<store>/<product>` with a "Sold by" panel |
+| 16.40 | Product cards lead to it | Not started | | Product name and photo open the marketplace product page; the vendor's name opens its website |
+| 16.41 | Dashboard "View storefront" | Not started | | Opens the vendor's website in this app |
+
 ## Later components (not yet scheduled)
 
 None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1 to 3.7.
@@ -1634,6 +1682,31 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-14 | ADT5: `app/admin/layout.tsx` sets the tab title ("Businesses | Dwadie admin") and the `noindex` request and draws nothing; each page wraps itself in AdminLayout. The 24 business pages are built ahead of time; an unknown id shows the not found page with a 404 status | Approved |
 | 2026-12-14 | ADT6: The create and edit forms share PlanFormDialog. Each opening gets a fresh form, and the edit form stays in place after closing, so the keyboard goes back to the Edit button pressed | Approved |
 | 2026-12-14 | ADT7: Checks: type check, lint and production build pass; `lib/admin.ts` was tested with Node (18 groups: the data, dates, statuses, figures, reading and writing the address, filters, pages, every form check and plan conversions); every admin page was used in a headless Edge browser on a production server (port 3100, stopped afterwards): search, filters, pages and Back, suspend and restore with focus, plan create and edit with mistakes, settings, and a 375px phone (no sideways scrolling on any admin page; the forest drawer opens, closes and follows links), with no console errors. `/dev/components` on the owner's server on port 3000 (left running) has every Phase 15 section and no repeated ids; its only console messages are the two known older ones | Approved |
+| 2026-12-14 | VS1: Every page of a store's website sits under the store's address: `/amasfashion` (homepage), `/shop`, `/collections/<category>` (as the dashboard's `buildCategoryPublicUrl` already uses), `/search?q=`, `/wishlist`, `/about`, `/contact`, `/faq` and `/policies/<policy>` (delivery, returns, payment, privacy). `/products/<product>` and `/cart` stay where they are | Approved |
+| 2026-12-14 | VS2: `/amasfashion` becomes the store's marketing homepage and today's product list moves to `/shop`. This changes approved 10.28 | Approved |
+| 2026-12-14 | VS3: One shared frame (a layout) for every store page, with the store's own header and footer. The browser tab shows only the business name, without "\| Dwadie" | Approved |
+| 2026-12-14 | VS4: The vendor's accent colour styles their website only when it passes the existing readability check (`readableWithWhite` in `lib/settings.ts`) | Replaced by VS8 |
+| 2026-12-14 | VS5: Dwadie stays in the background: its only mention is a small "Website by Dwadie" line in the footer | Replaced by VS9 |
+| 2026-12-14 | VS6: The wishlist is kept per store in the browser's storage, like the cart | Approved |
+| 2026-12-14 | VS7: Website content is sample data in a new `lib/store-website.ts`; editing it in the dashboard comes in a later phase | Approved |
+| 2026-12-14 | VS8: Each website has a primary colour and an accent colour, and each is used only when it passes the existing readability check (`readableWithWhite`). Both are kept in the website content for now, as the dashboard's branding settings hold only an accent colour; editing them in the dashboard comes later | Approved |
+| 2026-12-14 | VS9: Dwadie stays in the background on a vendor's website: the footer has only a small "Browse the Dwadie marketplace" link and a subtle "Powered by Dwadie" line. The marketplace keeps Dwadie's own branding | Approved |
+| 2026-12-14 | VS10: The marketplace stays the main place to discover shops. Every marketplace business gets a sample store and a website (16.32, 16.33), so its card, name and "Visit store" open the vendor's website | Approved |
+| 2026-12-14 | VS11: One source for products: a product is added once in the dashboard and appears on the store's website and, when published, in the marketplace, its categories and search. Both marketplace pages (`/` and `/marketplace`) read the stores' data (16.34), so price, description, photo and stock changes show everywhere | Approved |
+| 2026-12-14 | VS12: A marketplace product opens a Dwadie-branded product page at `/marketplace/<store>/<product>` showing the full details and the vendor selling it, with a "Visit store" link to the vendor's website. `/marketplace` is Dwadie's own address, so it cannot clash with a store's name | Approved |
+| 2026-12-14 | VS13: The roadmap grows to 38 tasks: 16.32 and 16.33 are replaced by the marketplace connection block (16.32 to 16.37), and the dashboard's "View storefront" becomes 16.38. 16.3 covers both colours and 16.9 the two Dwadie lines | Approved |
+| 2026-12-14 | VS14: Store websites default to the existing Dwadie colour tokens (primary #113F36, accent #D6F36B, background #FFFFFF and #F7F8F2, text #17221E and #5B6C63, borders #E2E8E3, and the existing success, warning and error colours). The brief's table differs only slightly; the existing secondary text is the more readable one (5.2 to 1 against 4.6 to 1) | Approved |
+| 2026-12-14 | VS15: A vendor's primary and accent colours control primary buttons, links, active navigation, selected product options, interactive elements, the promotion banner and small highlights. Page backgrounds and text stay neutral. The primary colour must carry white text at 4.5 to 1 or more (so it also reads as link text on white); the accent must carry the dark text colour at 4.5 to 1 or more. A colour that fails falls back to Dwadie's default. Hover shades are worked out from the vendor's colour | Approved |
+| 2026-12-14 | VS16: New `store-primary` and `store-accent` colour tokens in `app/globals.css`, defaulting to Dwadie's colours. Each website's frame sets them to the vendor's colours, so components use them like any other colour (`bg-store-primary`). This adds tokens to approved code; no existing token changes | Approved |
+| 2026-12-14 | VS17: Store website text uses the existing fonts (Plus Jakarta Sans for headings, Inter for the rest). Sizes, phone then desktop: hero heading 36px and 56px; page heading 32px and 40px; section heading 24px and 30px; product title 14px and 16px; body 16px (14px where space is tight); supporting text 13px | Approved |
+| 2026-12-14 | VS18: Store websites get their own container, leaving the shared PageContainer (1280px) unchanged: at most 1320px wide, with 16px side padding on phones, 20px from 640px, 32px from 1024px and 48px from 1280px. Sections are 56px apart on phones and 80px on desktop; product cards have 16px gaps on phones and 24px on desktop. 1px borders, 12px card corners, the existing 10px control corners, and shadows only on menus and drawers | Approved |
+| 2026-12-14 | VS19: Each website has one of nine business types, each with its own layout choices so stores do not look identical. Fashion: hero photo beside the text, tall 4 to 5 product photos, 4 columns. Restaurants and food: full width hero, wide 4 to 3 photos, 3 columns. Electronics: beside, square photos showing the whole item on white, 4 columns. Beauty and skincare: beside, tall, 4. Groceries: beside, square, 4. Furniture: full width, wide, 3. Appliances: beside, square whole item on white, 4. Arts and crafts: full width, square, 3. General merchandise: beside, square, 4. Vendors may choose differently in the dashboard later | Approved |
+| 2026-12-14 | VS20: The roadmap grows to 41 tasks: 16.3 "Store colours" is replaced by four foundation tasks (16.3 Business types and styles, 16.4 Store colours and checks, 16.5 Store theme tokens, 16.6 Store layout and text styles), and every later task moves up by three (the frame starts at 16.7; "View storefront" is 16.41). The task numbers in the 16.1 code comments were updated to match. 16.3 and 16.4 will add a business type and colours to the 16.1 content type | Approved |
+| 2026-12-14 | VSC5: Following VS9, the 16.1 credit reads "Powered by Dwadie" (was "Website by Dwadie"); it still links to the start selling page | Approved |
+| 2026-12-14 | VSC1: 16.1 adds only what a website needs on top of the store's data (tagline, announcement, hero, promotion, highlights, featured categories and products by slug, story, contact details, FAQ and the four policies). The store's name, logo, products and categories still come from `lib/storefront.ts`, so nothing is kept twice | Approved |
+| 2026-12-14 | VSC2: Buttons in the content name a page (`{ page: "collection", categorySlug }`), not an address, so 16.2 owns every address rule. Highlights name an icon by a plain word (delivery, handmade, whatsapp, quality), so the content never depends on an icon library | Approved |
+| 2026-12-14 | VSC3: The contact details hold an example.com email and a neighbourhood only (Osu, Accra), never a phone number; the WhatsApp number stays in the store's data. FAQ entries reuse the existing `FaqEntry` type. Photos reuse the store's existing pictures, each with its own description | Approved |
+| 2026-12-14 | VSC4: Checks: type check and lint pass; a Node check confirmed every featured category is active with products, every featured product and button target is published, the policies are four with unique keys, every photo exists and has a description, and the content has no dashes, no emojis, no test WhatsApp number, only example.com emails and no Dwadie mention outside the credit | Approved |
 
 ## Open items
 
@@ -1646,7 +1719,10 @@ Later components will be added here once the project owner agrees on them.
 - Phase 12 settings: tasks 12.1 to 12.16 are approved (2026-12-14, BATCH4) and merged into `master` (`6c71206`).
 - Phase 13 subscriptions: tasks 13.1 to 13.12 are approved (2026-12-14, BATCH5) and merged into `master` (`21fc4ee`).
 - Phase 14 analytics: tasks 14.1 to 14.12 are approved (2026-12-14, BATCH6) and merged into `master` (`0959e0a`).
-- Phase 15 super admin: tasks 15.1 to 15.30 are built on `phase-15-super-admin` and approved by the project owner (2026-12-14, BATCH7). Not yet committed or merged into `master`.
+- Phase 15 super admin: tasks 15.1 to 15.30 are built on `phase-15-super-admin` and approved by the project owner (2026-12-14, BATCH7) and merged into `master` (`74aef6c`).
+- Phase 16 vendor websites: in progress on `phase-16-vendor-websites`, one task at a time. 16.1 is approved by the project owner (2026-12-14); 16.2 to 16.41 are not started.
+- Marketplace and stores today (found when planning 16.35 to 16.40): the two marketplace pages keep their own hand typed product lists, business cards and product cards only filter the page, and Ama's Fashion has two ids ("amas-fashion" in the marketplace, "amasfashion" for its store). 16.35 to 16.40 fix these.
+- Store website content is sample data (VS7). Vendors cannot edit their tagline, homepage, story, contact details, FAQ or policies yet; that needs a dashboard editor and the backend.
 - Admin access (ADM4): nothing stops anyone from opening `/admin`. Before launch the server must check, for every admin page and every admin action, that the person is signed in as an administrator; a check in the browser alone would not be security.
 - Admin actions are pretend (ADM6): suspending, restoring, plan changes and platform settings are lost on reload and change nothing for vendors or shoppers. Real versions need the backend, an audit record of who did what, and a decision on what suspension does to a store's page and its owner's dashboard.
 - Admin figures, businesses, users and subscriptions are samples (ADM5), measured from a fixed date (ADT1). Real ones need the backend.
