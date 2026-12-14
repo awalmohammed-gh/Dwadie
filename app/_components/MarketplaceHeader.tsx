@@ -31,17 +31,6 @@ export function MarketplaceHeader({
   bagCount,
   onOpenBag,
 }: MarketplaceHeaderProps) {
-  const [locationMenuOpen, setLocationMenuOpen] = useState(false);
-  const locationButtonRef = useRef<HTMLButtonElement>(null);
-
-  // Escape closes the location menu and puts focus back on its button.
-  function handleLocationKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && locationMenuOpen) {
-      setLocationMenuOpen(false);
-      locationButtonRef.current?.focus();
-    }
-  }
-
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/95 backdrop-blur-md">
       <PageContainer className="py-3">
@@ -50,72 +39,13 @@ export function MarketplaceHeader({
           <div className="flex shrink-0 items-center gap-3 sm:gap-5">
             <Logo size="sm" />
 
-            <div
-              className="relative hidden sm:block"
-              onKeyDown={handleLocationKeyDown}
-            >
-              <button
-                ref={locationButtonRef}
-                type="button"
-                aria-expanded={locationMenuOpen}
-                onClick={() => setLocationMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted"
-              >
-                <MapPin
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-muted-foreground"
-                />
-                <div>
-                  <span className="block text-[10.5px] leading-none text-muted-foreground">
-                    Shopping in
-                  </span>
-                  <span className="mt-0.5 flex items-center gap-1 text-xs font-bold leading-none text-foreground">
-                    {selectedLocation}
-                    <ChevronDown
-                      aria-hidden="true"
-                      className="size-3.5 text-muted-foreground"
-                    />
-                  </span>
-                </div>
-              </button>
-
-              {locationMenuOpen && (
-                <>
-                  <div
-                    aria-hidden="true"
-                    onClick={() => setLocationMenuOpen(false)}
-                    className="fixed inset-0 z-30"
-                  />
-                  <ul
-                    aria-label="Shopping location"
-                    className="absolute top-full left-0 z-40 mt-1.5 w-44 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
-                  >
-                    {ghanaLocations.map((loc) => {
-                      const active = loc === selectedLocation;
-                      return (
-                        <li key={loc}>
-                          <button
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => {
-                              onLocationChange(loc);
-                              setLocationMenuOpen(false);
-                            }}
-                            className={
-                              active
-                                ? "flex w-full items-center rounded-lg bg-primary-soft px-3 py-2 text-left text-xs font-semibold text-primary"
-                                : "flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                            }
-                          >
-                            {loc}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </>
-              )}
-            </div>
+            {/* From 640px: the two-line picker beside the logo */}
+            <LocationPicker
+              layout="stacked"
+              selectedLocation={selectedLocation}
+              onLocationChange={onLocationChange}
+              className="hidden sm:block"
+            />
           </div>
 
           {/* Center: Desktop Search Input */}
@@ -210,7 +140,159 @@ export function MarketplaceHeader({
             )}
           </label>
         </div>
+
+        {/* Phones (below 640px): the top row has no room, so the picker
+            gets its own slim line under the search box */}
+        <LocationPicker
+          layout="inline"
+          selectedLocation={selectedLocation}
+          onLocationChange={onLocationChange}
+          className="mt-1.5 sm:hidden"
+        />
       </PageContainer>
     </header>
+  );
+}
+
+// ── Location picker ──────────────────────────────────────────
+
+type LocationPickerProps = {
+  /** "stacked": "Shopping in" above the place, for the top row.
+      "inline": "Shopping in All of Ghana" on one line, for phones. */
+  layout: "stacked" | "inline";
+  selectedLocation: string;
+  onLocationChange: (location: string) => void;
+  /** Where it shows, e.g. "hidden sm:block". */
+  className?: string;
+};
+
+// The button that opens the menu: a soft grey background on hover.
+const pickerButtonStyles =
+  "flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted";
+
+// On phones: pulled 8px left so the pin lines up with the search box's edge.
+const inlineButtonStyles = "-ml-2";
+
+// "Shopping in", small and grey.
+const stackedCaptionStyles =
+  "block text-[10.5px] leading-none text-muted-foreground";
+const inlineCaptionStyles = "text-xs text-muted-foreground";
+
+// The chosen place, bold, with the small arrow after it.
+const stackedPlaceStyles =
+  "mt-0.5 flex items-center gap-1 text-xs font-bold leading-none text-foreground";
+const inlinePlaceStyles =
+  "inline-flex items-center gap-1 text-xs font-bold text-foreground";
+
+// The menu: a 176px white card under the button. The see-through layer
+// behind it covers the page, so a tap anywhere else closes the menu.
+const menuBackdropStyles = "fixed inset-0 z-30";
+const menuStyles =
+  "absolute top-full left-0 z-40 mt-1.5 w-44 rounded-xl border border-border " +
+  "bg-surface p-1.5 shadow-lg";
+
+// Each place in the menu: the chosen one green, the others grey on hover.
+const optionShape =
+  "flex w-full items-center rounded-lg px-3 py-2 text-left text-xs";
+const chosenOptionColours = "bg-primary-soft font-semibold text-primary";
+const otherOptionColours =
+  "font-medium text-foreground transition-colors hover:bg-muted";
+
+// "Shopping in All of Ghana" with a pin and a menu of places. Each copy
+// keeps its own open or closed state.
+function LocationPicker({
+  layout,
+  selectedLocation,
+  onLocationChange,
+  className,
+}: LocationPickerProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the menu and puts focus back on its button.
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && menuOpen) {
+      setMenuOpen(false);
+      buttonRef.current?.focus();
+    }
+  }
+
+  function chooseLocation(location: string) {
+    onLocationChange(location);
+    setMenuOpen(false);
+  }
+
+  const arrow = (
+    <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
+  );
+
+  // The words on the button: two lines in the top row, one line on phones.
+  let label = (
+    <div>
+      <span className={stackedCaptionStyles}>Shopping in</span>
+      <span className={stackedPlaceStyles}>
+        {selectedLocation}
+        {arrow}
+      </span>
+    </div>
+  );
+  let buttonStyles = pickerButtonStyles;
+  if (layout === "inline") {
+    label = (
+      <span>
+        <span className={inlineCaptionStyles}>Shopping in </span>
+        <span className={inlinePlaceStyles}>
+          {selectedLocation}
+          {arrow}
+        </span>
+      </span>
+    );
+    buttonStyles = `${pickerButtonStyles} ${inlineButtonStyles}`;
+  }
+
+  return (
+    <div className={`relative ${className ?? ""}`} onKeyDown={handleKeyDown}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((wasOpen) => !wasOpen)}
+        className={buttonStyles}
+      >
+        <MapPin aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        {label}
+      </button>
+
+      {menuOpen && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMenuOpen(false)}
+            className={menuBackdropStyles}
+          />
+          <ul aria-label="Shopping location" className={menuStyles}>
+            {ghanaLocations.map((location) => {
+              const chosen = location === selectedLocation;
+              let optionColours = otherOptionColours;
+              if (chosen) {
+                optionColours = chosenOptionColours;
+              }
+              return (
+                <li key={location}>
+                  <button
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => chooseLocation(location)}
+                    className={`${optionShape} ${optionColours}`}
+                  >
+                    {location}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </div>
   );
 }
