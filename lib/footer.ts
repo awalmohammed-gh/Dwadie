@@ -1,7 +1,7 @@
 import { authLinks, mainNavLinks } from "@/lib/navigation";
 import type { FooterLink, FooterLinkGroupData, SocialLink } from "@/lib/types";
 
-// Footer data (3.29–3.32). Kept here so the footer's parts stay data-driven.
+// Footer data (3.29 to 3.32). Kept here so the footer's parts stay data-driven.
 
 /** The three link columns, in display order.
     "Explore" reuses the main navigation, so the two always match.

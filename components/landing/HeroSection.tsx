@@ -7,7 +7,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 
 // Server Component (HST1): no state or browser code, so it adds no JavaScript.
 // The whole hero at the top of the landing page. It only arranges the five
-// approved hero parts (3.8–3.12) inside PageContainer; it adds nothing new and
+// approved hero parts (3.8 to 3.12) inside PageContainer; it adds nothing new and
 // changes none of them (HS1). Spacing is passed in through each part's
 // existing `className` prop (HST2).
 
@@ -22,7 +22,7 @@ type HeroSectionProps = {
 //                    keeps it wherever it's placed
 //   py-10          → phones: 40px top and bottom padding (HS3)
 //   md:py-16       → from 768px: 64px
-//   lg:py-20       → from 1024px: 80px, the low end of the brief's 80–96px,
+//   lg:py-20       → from 1024px: 80px, the low end of the brief's 80 to 96px,
 //                    so the hero fits on a typical laptop screen
 const sectionStyles = "bg-background py-10 md:py-16 lg:py-20";
 

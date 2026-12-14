@@ -74,7 +74,7 @@ export function ModalPreview() {
         }
       >
         <p className="text-base text-foreground">
-          The buyer will be refunded in 3–5 working days.
+          The buyer will be refunded in 3 to 5 working days.
         </p>
       </Modal>
 

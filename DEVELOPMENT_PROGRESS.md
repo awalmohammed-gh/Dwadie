@@ -29,7 +29,7 @@ Each numbered item is a separate task. Work stops after every task, including co
 | 1.3 | Folder structure | Approved by project owner | `PROJECT_STRUCTURE.md` | The conventions are written down. No empty folders are created; each folder appears with its first file |
 | 1.4 | Global color tokens | Approved by project owner | `app/globals.css` | The 14 brand colours as Tailwind `@theme` tokens, with the default palette removed (former stage 3) |
 | 1.5 | Typography configuration | Approved by project owner | `app/layout.tsx`, `app/globals.css` | Inter (body), Plus Jakarta Sans (headings), using `next/font/google` (former stage 4) |
-| 1.6 | Global styles | Approved by project owner | `app/globals.css` | Already done and approved in former stages 3–4: page background and text colour, `color-scheme: light`, automatic heading font. This task covers anything else that is needed |
+| 1.6 | Global styles | Approved by project owner | `app/globals.css` | Already done and approved in former stages 3 to 4: page background and text colour, `color-scheme: light`, automatic heading font. This task covers anything else that is needed |
 | 1.7 | Root layout | Approved by project owner | `app/layout.tsx`, `app/page.tsx`, `public/*.svg` | Fonts are already loaded here (1.5). Includes the starter cleanup moved from former stage 5: replace the demo homepage and delete the 5 demo SVGs. Placeholder homepage approved as L2 |
 | 1.8 | Reusable page container | Approved by project owner | `components/layout/PageContainer.tsx` | |
 | 1.9 | Default page metadata | Approved by project owner | `app/layout.tsx` | Moved from former stage 5. Title "Dwadie" with the template "%s \| Dwadie". No description for now. Browser bar colour and link previews deferred |
@@ -54,7 +54,7 @@ Each numbered item is a separate task. For each component, the specification exp
 | 2.3 | Input | Approved by project owner | `components/ui/Input.tsx`, `app/globals.css`, `app/dev/components/page.tsx` | 48px height, white surface, neutral 1px border, green focus ring, label and optional helper text |
 | 2.4 | Textarea | Approved by project owner | `components/ui/Textarea.tsx`, `app/dev/components/page.tsx` | Minimum 120px height, adjustable height, character count when necessary, same styling as Input |
 | 2.5 | Select | Approved by project owner | `components/ui/Select.tsx`, `app/dev/components/page.tsx` | 48px height, right-aligned chevron, visible selected value, keyboard support |
-| 2.6 | Checkbox | Approved by project owner | `components/ui/Checkbox.tsx`, `app/dev/components/page.tsx` | 18–20px indicator, green checked state, readable label, enlarged touch area |
+| 2.6 | Checkbox | Approved by project owner | `components/ui/Checkbox.tsx`, `app/dev/components/page.tsx` | 18 to 20px indicator, green checked state, readable label, enlarged touch area |
 | 2.7 | Radio | Approved by project owner | `components/ui/RadioGroup.tsx`, `app/dev/components/page.tsx` | Circular 20px control, green selected indicator, clear label |
 | 2.8 | Switch | Approved by project owner | `components/ui/Switch.tsx`, `app/dev/components/page.tsx` | 44 × 24px track, white thumb, green enabled state, muted disabled state |
 | 2.9 | Badge | Approved by project owner | `components/ui/Badge.tsx`, `lib/types.ts`, `app/globals.css`, `app/dev/components/page.tsx` | 24px height, 12px medium text, pill-shaped, semantic background and text colours (for example Active, Pending, Expired) |
@@ -65,9 +65,9 @@ Each numbered item is a separate task. For each component, the specification exp
 | 2.13b | Dropdown, stage b: arrow keys, Home/End, type to jump | Approved by project owner | `components/ui/Dropdown.tsx`, `app/dev/components/page.tsx` | Split from 2.13 by decision DD8 |
 | 2.14 | Modal | Approved by project owner | `components/ui/Modal.tsx`, `app/dev/components/ModalPreview.tsx`, `app/globals.css`, `app/dev/components/page.tsx` | 440px maximum width, white background, 16px radius, 24px padding, dark translucent overlay |
 | 2.15 | EmptyState | Approved by project owner | `components/ui/EmptyState.tsx`, `app/dev/components/page.tsx` | 48px icon, 18px heading, 14px description, optional action |
-| 2.16 | Pagination | Approved by project owner | `components/ui/Pagination.tsx`, `app/dev/components/page.tsx` | 36–40px page controls, primary green active state, simplified on mobile |
+| 2.16 | Pagination | Approved by project owner | `components/ui/Pagination.tsx`, `app/dev/components/page.tsx` | 36 to 40px page controls, primary green active state, simplified on mobile |
 | 2.17 | Breadcrumbs | Approved by project owner | `components/ui/Breadcrumbs.tsx`, `app/dev/components/page.tsx` | 13px text, muted parent links, chevron separators, darker current-page label |
-| 2.18 | SectionHeading | Approved by project owner | `components/ui/SectionHeading.tsx`, `app/dev/components/page.tsx` | 28–36px heading, 14–16px description, optional right-aligned action |
+| 2.18 | SectionHeading | Approved by project owner | `components/ui/SectionHeading.tsx`, `app/dev/components/page.tsx` | 28 to 36px heading, 14 to 16px description, optional right-aligned action |
 
 ## Phase 3: Public landing page
 
@@ -76,42 +76,42 @@ Added from the project owner's Phase 3 brief. Each numbered item is a separate t
 | # | Component | Status | Files | Roadmap brief |
 |---|---|---|---|---|
 | 3.1 | Brand logo (Logo.tsx) | Approved by project owner | `components/layout/Logo.tsx`, `app/dev/components/page.tsx` | Lowercase "dwadie." wordmark, #113F36, about 120px wide on desktop and 100px on mobile, links to the homepage |
-| 3.2 | Desktop navigation links | Approved by project owner | `lib/navigation.ts`, `components/layout/DesktopNavLinks.tsx`, `app/dev/components/page.tsx` | Explore, Businesses, Categories, Pricing; 14px/500, #64756C, hover #113F36, active route green with optional 2px underline, 28–32px gap |
-| 3.3 | Navbar authentication actions | Approved by project owner | `lib/navigation.ts`, `components/layout/AuthActions.tsx`, `app/dev/components/page.tsx` | Sign in (text or ghost) and Start selling (solid green), 44px tall, 12–16px gap, reuses Button |
+| 3.2 | Desktop navigation links | Approved by project owner | `lib/navigation.ts`, `components/layout/DesktopNavLinks.tsx`, `app/dev/components/page.tsx` | Explore, Businesses, Categories, Pricing; 14px/500, #64756C, hover #113F36, active route green with optional 2px underline, 28 to 32px gap |
+| 3.3 | Navbar authentication actions | Approved by project owner | `lib/navigation.ts`, `components/layout/AuthActions.tsx`, `app/dev/components/page.tsx` | Sign in (text or ghost) and Start selling (solid green), 44px tall, 12 to 16px gap, reuses Button |
 | 3.4 | Desktop navbar container | Approved by project owner | `components/layout/DesktopNavbar.tsx`, `app/dev/components/page.tsx` | 76px tall, white, #E2E8E3 bottom border, 1280px max width, 32px padding; logo, links, actions; hidden below the desktop breakpoint. Combines approved parts only |
 | 3.5 | Mobile menu button | Approved by project owner | `components/layout/MobileMenuButton.tsx`, `app/dev/components/MobileMenuButtonPreview.tsx`, `app/dev/components/page.tsx` | 44 × 44px, 24px green hamburger icon, neutral hover, open/close labels |
 | 3.6 | Mobile navigation panel | Approved by project owner | `components/layout/MobileNavPanel.tsx`, `app/globals.css`, `app/dev/components/MobileNavPanelPreview.tsx`, `app/dev/components/page.tsx` | White, full width, below the mobile header, 48px rows, 16px padding, actions at the bottom, about 200ms transition |
 | 3.7 | Mobile navbar container | Approved by project owner | `components/layout/MobileNavbar.tsx`, `app/dev/components/page.tsx` (preview section) | 64px tall, white, logo and menu button; no duplicate desktop navigation |
 | 3.8 | Hero introduction badge | Approved by project owner | `components/landing/HeroBadge.tsx`, `app/globals.css`, `app/dev/components/page.tsx` | #E5EFE9 pill, #113F36 12px/600 text, 8px 12px padding: Built for growing businesses |
-| 3.9 | Hero heading | Approved by project owner | `components/landing/HeroHeading.tsx`, `app/dev/components/page.tsx` | Plus Jakarta Sans 700, #113F36; 60px desktop, 44–48px tablet, 34–38px mobile; about 600px wide |
-| 3.10 | Hero description | Approved by project owner | `components/landing/HeroDescription.tsx`, `app/dev/components/page.tsx` | 17–18px desktop, 15–16px mobile, line height 1.65, #64756C, 500px max; storefront and WhatsApp ordering value |
+| 3.9 | Hero heading | Approved by project owner | `components/landing/HeroHeading.tsx`, `app/dev/components/page.tsx` | Plus Jakarta Sans 700, #113F36; 60px desktop, 44 to 48px tablet, 34 to 38px mobile; about 600px wide |
+| 3.10 | Hero description | Approved by project owner | `components/landing/HeroDescription.tsx`, `app/dev/components/page.tsx` | 17 to 18px desktop, 15 to 16px mobile, line height 1.65, #64756C, 500px max; storefront and WhatsApp ordering value |
 | 3.11 | Hero call-to-action group | Approved by project owner | `components/landing/HeroActions.tsx`, `lib/navigation.ts`, `app/dev/components/page.tsx` | Start selling and Explore businesses, 48px tall, 12px gap; row on desktop, stacked on mobile when needed |
 | 3.12 | Hero visual | Approved by project owner | `components/landing/HeroVisual.tsx`, `public/placeholders/hero-photo.svg`, `app/dev/components/page.tsx` | Ghanaian small-business imagery with a storefront/product illustration, about 4:3, 20px radius, optimised, no overflow |
-| 3.13 | Hero section container | Approved by project owner | `components/landing/HeroSection.tsx`, `app/dev/components/page.tsx` | #F7F8F2; two columns with 48px gap and 80–96px padding on desktop; stacked with 40px padding on mobile. Combines approved parts only |
-| 3.14 | Category card | Approved by project owner | `components/landing/CategoryCard.tsx`, `public/placeholders/category-photo.svg`, `app/dev/components/page.tsx` | Square or circular image (110–140px desktop, 88–100px mobile), 14px semibold centred name, 10px gap, hover scale about 1.03, whole card links |
-| 3.15 | Category list | Approved by project owner | `components/landing/CategoryList.tsx`, `lib/categories.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | Six to eight across on desktop, horizontal scrolling on mobile, 16–24px gap, uses CategoryCard |
-| 3.16 | Business card | Approved by project owner | `components/landing/BusinessCard.tsx`, `lib/businesses.ts`, `lib/types.ts`, `public/placeholders/business-cover.svg`, `app/dev/components/page.tsx` | 16:9 cover, white, 14px radius, 1px border, 44px avatar, 16px name, 13px category, 12–13px location, 40px store action, 16px padding, verification badge only with data |
+| 3.13 | Hero section container | Approved by project owner | `components/landing/HeroSection.tsx`, `app/dev/components/page.tsx` | #F7F8F2; two columns with 48px gap and 80 to 96px padding on desktop; stacked with 40px padding on mobile. Combines approved parts only |
+| 3.14 | Category card | Approved by project owner | `components/landing/CategoryCard.tsx`, `public/placeholders/category-photo.svg`, `app/dev/components/page.tsx` | Square or circular image (110 to 140px desktop, 88 to 100px mobile), 14px semibold centred name, 10px gap, hover scale about 1.03, whole card links |
+| 3.15 | Category list | Approved by project owner | `components/landing/CategoryList.tsx`, `lib/categories.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | Six to eight across on desktop, horizontal scrolling on mobile, 16 to 24px gap, uses CategoryCard |
+| 3.16 | Business card | Approved by project owner | `components/landing/BusinessCard.tsx`, `lib/businesses.ts`, `lib/types.ts`, `public/placeholders/business-cover.svg`, `app/dev/components/page.tsx` | 16:9 cover, white, 14px radius, 1px border, 44px avatar, 16px name, 13px category, 12 to 13px location, 40px store action, 16px padding, verification badge only with data |
 | 3.17 | Featured business grid | Approved by project owner | `components/landing/FeaturedBusinessGrid.tsx`, `lib/businesses.ts`, `app/dev/components/page.tsx` | Four columns desktop, two or three on tablet, one column or scrolling on mobile, 20px gap, uses BusinessCard |
 | 3.18 | Feature item | Approved by project owner | `components/landing/FeatureItem.tsx`, `app/dev/components/page.tsx` | 24px outline icon in a 44px soft-green box, 16px semibold heading, 14px muted description, icon beside text |
 | 3.19 | Platform benefits section | Approved by project owner | `components/landing/PlatformBenefitsSection.tsx`, `public/placeholders/benefits-photo.svg`, `app/dev/components/page.tsx` | Two columns (business-owner image and feature items), 48px gap, white or cream, stacked on mobile |
-| 3.20 | How-it-works step card | Approved by project owner | `components/landing/StepCard.tsx`, `app/dev/components/page.tsx` | 40px #D6F36B number circle with green number, 20px heading, 14–15px description, 24px padding, optional small image |
+| 3.20 | How-it-works step card | Approved by project owner | `components/landing/StepCard.tsx`, `app/dev/components/page.tsx` | 40px #D6F36B number circle with green number, 20px heading, 14 to 15px description, 24px padding, optional small image |
 | 3.21 | How-it-works section | Approved by project owner | `components/landing/HowItWorksSection.tsx`, `app/dev/components/page.tsx` | Three step cards (register, publish products, WhatsApp orders); three columns desktop, vertical on mobile |
 | 3.22 | Pricing card | Approved by project owner | `components/landing/PricingCard.tsx`, `lib/pricing.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | White, 16px radius, 28px padding, 20px plan name, 40px bold price, 14px period and features, green checks, full-width button |
 | 3.23 | Recommended plan badge | Approved by project owner | `components/landing/RecommendedPlanBadge.tsx`, `app/dev/components/page.tsx` | Lime pill, green 12px semibold text, at the top of the recommended plan without covering content |
 | 3.24 | Pricing grid | Approved by project owner | `components/landing/PricingGrid.tsx`, `app/dev/components/page.tsx` | Three columns desktop, one on mobile, equal heights where practical, aligned features, mock pricing only |
-| 3.25 | FAQ accordion item | Approved by project owner | `components/landing/FaqItem.tsx`, `lib/faqs.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | White, bottom border, 16px semibold question, 20px chevron, 20px vertical padding, 14–15px answer, accessible expanded state |
+| 3.25 | FAQ accordion item | Approved by project owner | `components/landing/FaqItem.tsx`, `lib/faqs.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | White, bottom border, 16px semibold question, 20px chevron, 20px vertical padding, 14 to 15px answer, accessible expanded state |
 | 3.26 | FAQ accordion group | Approved by project owner | `components/landing/FaqGroup.tsx`, `app/dev/components/page.tsx` | 800px max, centred, reuses FAQ items; explain where the open/closed state lives |
-| 3.27 | Final call-to-action section | Approved by project owner | `components/landing/FinalCtaSection.tsx`, `app/dev/components/page.tsx` | #113F36, white 36–44px heading, lime button, 64px padding desktop / 32px mobile, centred, little text |
+| 3.27 | Final call-to-action section | Approved by project owner | `components/landing/FinalCtaSection.tsx`, `app/dev/components/page.tsx` | #113F36, white 36 to 44px heading, lime button, 64px padding desktop / 32px mobile, centred, little text |
 | 3.28 | Footer brand block | Approved by project owner | `components/layout/FooterBrand.tsx`, `app/dev/components/page.tsx` | White logo, muted light-green 14px description, 280px max |
 | 3.29 | Footer link group | Approved by project owner | `components/layout/FooterLinkGroup.tsx`, `lib/footer.ts`, `lib/types.ts`, `app/dev/components/page.tsx` | 14px semibold heading, 14px links, 12px spacing, white underline on hover, data-driven |
 | 3.30 | Footer social links | Approved by project owner | `components/layout/FooterSocialLinks.tsx`, `app/dev/components/page.tsx` | Outline icons, 40px targets, platform labels, no links to accounts that don't exist |
-| 3.31 | Footer copyright section | Approved by project owner | `components/layout/FooterCopyright.tsx`, `app/dev/components/page.tsx` | Subtle top divider, 12–13px text, copyright and legal links, wraps on small screens |
+| 3.31 | Footer copyright section | Approved by project owner | `components/layout/FooterCopyright.tsx`, `app/dev/components/page.tsx` | Subtle top divider, 12 to 13px text, copyright and legal links, wraps on small screens |
 | 3.32 | Footer container | Approved by project owner | `components/layout/Footer.tsx`, `app/dev/components/page.tsx` | Forest-green, four columns desktop, stacked mobile. Combines approved footer parts only |
 | 3.33 | Landing page assembly | Approved by project owner | `app/page.tsx`, `app/layout.tsx`, `app/dev/components/page.tsx` | Arranges the approved components in order. No new components |
 
-### Landing page redesign: fixes (3.34–3.44)
+### Landing page redesign: fixes (3.34 to 3.44)
 
-On 2026-12-13 the 3.33 homepage was replaced in the working copy by a new design: 9 components in `app/_components/`, 5 photos in `public/images/landing/`, and changes to `app/page.tsx`, `app/layout.tsx` and `app/globals.css`. The project owner chose to keep the new design. These tasks fix it without changing how it looks, except where a fix needs a visible change (contrast, touch targets, content that can't ship). The project owner approved the recommended options for R1–R8 on 2026-12-13 (see Decisions). R9 (content claims) and R10 (photo source and licence) are still open.
+On 2026-12-13 the 3.33 homepage was replaced in the working copy by a new design: 9 components in `app/_components/`, 5 photos in `public/images/landing/`, and changes to `app/page.tsx`, `app/layout.tsx` and `app/globals.css`. The project owner chose to keep the new design. These tasks fix it without changing how it looks, except where a fix needs a visible change (contrast, touch targets, content that can't ship). The project owner approved the recommended options for R1 to R8 on 2026-12-13 (see Decisions). R9 (content claims) and R10 (photo source and licence) are still open.
 
 | # | Task | Status | Files | Notes |
 |---|---|---|---|---|
@@ -261,7 +261,7 @@ The vendor's dashboard at `/dashboard`: a 248px sidebar (a drawer below 1024px),
 
 ## Later components (not yet scheduled)
 
-None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1–3.7.
+None at the moment. The Navbar stages that were listed here are now Phase 3 tasks 3.1 to 3.7.
 
 Later components will be added here once the project owner agrees on them.
 
@@ -275,14 +275,14 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-12 | D1: Remove Tailwind's default colour palette, so only the 14 brand colour tokens exist | Approved |
 | 2026-12-12 | D2: Lock the browser to light mode (`color-scheme: light`) | Approved |
 | 2026-12-12 | F1: Load only the `latin` character set for both fonts | Approved |
-| 2026-12-12 | F2: Apply the heading font to `h1`–`h6` automatically. The `font-heading` class stays available | Approved |
+| 2026-12-12 | F2: Apply the heading font to `h1` to `h6` automatically. The `font-heading` class stays available | Approved |
 | 2026-12-12 | F3: Remove Geist Mono. `font-mono` uses the computer's own monospace font | Approved |
 | 2026-12-12 | Fonts confirmed again: Inter for body text, Plus Jakarta Sans for headings | Approved |
 | 2026-12-12 | The brand name is spelled "Dwadie" | Approved |
-| 2026-12-12 | Follow the Phase 1 roadmap (tasks 1.1–1.9). Former stage 5 is split into 1.7 (starter cleanup) and 1.9 (metadata) | Approved |
+| 2026-12-12 | Follow the Phase 1 roadmap (tasks 1.1 to 1.9). Former stage 5 is split into 1.7 (starter cleanup) and 1.9 (metadata) | Approved |
 | 2026-12-12 | S1: Write the folder conventions in `PROJECT_STRUCTURE.md` instead of creating empty folders | Approved |
 | 2026-12-12 | S2: Components used by only one route go in a private `_components/` folder next to that route | Approved |
-| 2026-12-12 | N1–N6: PascalCase component files; kebab-case for other files and all folders; one component per file; named exports (except `page.tsx` and `layout.tsx`); `@/` imports between folders; no barrel `index.ts` files | Approved |
+| 2026-12-12 | N1 to N6: PascalCase component files; kebab-case for other files and all folders; one component per file; named exports (except `page.tsx` and `layout.tsx`); `@/` imports between folders; no barrel `index.ts` files | Approved |
 | 2026-12-12 | G1: Keyboard focus ring: 2px solid `primary` outline with a 2px gap. Components on `primary` backgrounds switch to an `accent` ring | Approved |
 | 2026-12-12 | G2: Hand cursor on enabled buttons and `role="button"` elements | Approved |
 | 2026-12-12 | G3: Animations and transitions finish instantly when the visitor asks for reduced motion | Approved |
@@ -348,7 +348,7 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-12 | TA1: Textarea grows from 120px to 320px as you type (CSS `field-sizing: content`), then scrolls, and can be dragged vertically | Approved |
 | 2026-12-12 | TA2: The character counter appears only when `maxLength` is set; hard limit; amber at 90% | Approved |
 | 2026-12-12 | TA3: The counter is read on focus; one polite "Character limit reached" announcement | Approved |
-| 2026-12-12 | TA4: Textarea matches Input (IN1–IN5) for border, focus, error, required, 16px text and disabled | Approved |
+| 2026-12-12 | TA4: Textarea matches Input (IN1 to IN5) for border, focus, error, required, 16px text and disabled | Approved |
 | 2026-12-12 | TAT1: Textarea is a Client Component (`"use client"`) so the counter updates live | Approved |
 | 2026-12-12 | TAT2: Textarea copies Input's field classes with a "keep in step" comment; combining shared form styles can be a separate task after Select | Approved |
 | 2026-12-12 | TAT3: The 320px maximum also caps dragging (drag works between 120px and 320px) | Approved |
@@ -357,7 +357,7 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-12 | SE1: Select is a native `<select>` with a branded closed field; the open list is drawn by the device | Approved |
 | 2026-12-12 | SE2: Optional grey placeholder; disabled (can't be re-chosen) when the field is required, acts as "clear" when optional | Approved |
 | 2026-12-12 | SE3: Static 20px lucide `ChevronDown` in `muted-foreground`, 44px right padding, hidden from screen readers | Approved |
-| 2026-12-12 | SE4: Select matches Input (IN1–IN5) for everything else | Approved |
+| 2026-12-12 | SE4: Select matches Input (IN1 to IN5) for everything else | Approved |
 | 2026-12-12 | SE5: Single choice only; `multiple` and `size` excluded | Approved |
 | 2026-12-12 | SET1: Select is server-compatible (no `"use client"`, only `useId`) | Approved |
 | 2026-12-12 | SET2: Options are passed as `<option>` / `<optgroup>` children; `placeholder` prop adds the first option | Approved |
@@ -404,7 +404,7 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-12 | BA2: Six badge variants: `neutral` (default), `success`, `warning`, `error`, `info`, `brand` | Approved |
 | 2026-12-12 | BA3: Badge text uses darker shades (at least 5.30:1); 7 colour tokens added to `globals.css` | Approved |
 | 2026-12-12 | BA4: Badge meaning comes from the words, no dot or icon; a transparent border shows as an outline in high contrast | Approved |
-| 2026-12-12 | BA5: Badge labels are short (1–3 words); text does not wrap and is not cut off | Approved |
+| 2026-12-12 | BA5: Badge labels are short (1 to 3 words); text does not wrap and is not cut off | Approved |
 | 2026-12-12 | BA6: Badge dots or icons, removable or clickable badges, counts, sizes and a solid style are out of scope | Approved |
 | 2026-12-12 | BAT1: Badge is a Server Component rendering a `<span>`, no hooks and no client code | Approved |
 | 2026-12-12 | BAT2: Badge props are `variant` (default `neutral`), `children: string` and `className` (layout only) | Approved |
@@ -449,7 +449,7 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-12 | SKT5: The Skeleton preview shows text, a list item, a product card and an `aria-busy` loading area (placeholder content) | Approved |
 | 2026-12-12 | DD1: Dropdown is an action menu opened by a button; not for form values or navigation bars | Approved |
 | 2026-12-12 | DD2: Dropdown rows are actions or links, with an optional 16px icon; separators; disabled rows | Approved |
-| 2026-12-12 | DD3: Dropdown panel is white, 1px edge, 12px corners, soft shadow, 180–280px wide; 40px rows (44px on touch screens); grey hover; green focus outline inside the row | Approved |
+| 2026-12-12 | DD3: Dropdown panel is white, 1px edge, 12px corners, soft shadow, 180 to 280px wide; 40px rows (44px on touch screens); grey hover; green focus outline inside the row | Approved |
 | 2026-12-12 | DD4: Destructive dropdown rows use red #B91C1C text and a pale red hover (5.30:1) | Approved |
 | 2026-12-12 | DD5: Dropdown opens below, left-aligned by default or right-aligned; flips above when there isn't room; never wider than the screen | Approved |
 | 2026-12-12 | DD6: Dropdown follows the WAI-ARIA menu-button keyboard pattern | Approved |
@@ -748,7 +748,7 @@ Later components will be added here once the project owner agrees on them.
 | 2026-12-13 | FBT5: A "Featured business grid" preview after "Business card" | Approved |
 | 2026-12-13 | FBT6: Tracker open items updated for the featured business grid (`sizes` check closed, businesses item says four) | Approved |
 | 2026-12-13 | FBT7: FeaturedBusinessGrid files and checks as in the technical specification | Approved |
-| 2026-12-13 | BATCH: The project owner approved tasks 3.18–3.33 in advance ("implement and code to 3.33"). Their design and technical choices below were made by Claude Code following the brief and the earlier decisions, and are recorded here for review; each task stayed "Under code review" until the owner reviewed the code, then approved all of them on 2026-12-13 | Approved |
+| 2026-12-13 | BATCH: The project owner approved tasks 3.18 to 3.33 in advance ("implement and code to 3.33"). Their design and technical choices below were made by Claude Code following the brief and the earlier decisions, and are recorded here for review; each task stayed "Under code review" until the owner reviewed the code, then approved all of them on 2026-12-13 | Approved |
 | 2026-12-13 | 3.18: FeatureItem: lucide outline icon (24px) in a 44px #E5EFE9 box with #113F36 icon, beside an h3 (16px/600) and a 14px #64756C description; icon decorative; props `icon`, `title`, `description`, `className` | Approved |
 | 2026-12-13 | 3.19: PlatformBenefitsSection: white section (64px, 96px from 1024px), photo left / text right from 1024px with 48px gap, stacked photo-first below; marked placeholder photo `benefits-photo.svg` (4:3, 20px corners, lazy, same `sizes` as the hero); SectionHeading + 4 FeatureItems with placeholder copy; section named by its heading | Approved |
 | 2026-12-13 | 3.20: StepCard: white card, 1px border, 16px corners, 24px padding; 40px lime number circle (hidden from screen readers) and an h3 (20px/600) starting with hidden "Step N:"; 15px description; the optional image is left out (none exists) | Approved |
@@ -1262,7 +1262,7 @@ Later components will be added here once the project owner agrees on them.
 - Dashboard: the other dashboard pages (Products, Categories, Storefront, Analytics, Subscription, Settings), Help and the notifications list are not built yet (DA2, DH4). The dashboard is not behind a sign in yet.
 - Dashboard profile picture is 40px, not the brief's 36px, unless a 36px size is added to the approved Avatar (DH8).
 - Next.js telemetry is still on. The project owner can turn it off with `npx next telemetry disable`.
-- Phase 1 (tasks 1.1–1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 tasks 2.0–2.8 are merged into `master` (commit `e440a4e`), and tasks 2.9–2.18 in the commit after it. Phase 2 work happened on the `phase-2-reusable-components` branch. Phase 3 (tasks 3.1–3.33) is merged into `master` from the `phase-3-landing-page` branch.
+- Phase 1 (tasks 1.1 to 1.9) is merged into `master` (commit `e8f3bf8`). Phase 2 tasks 2.0 to 2.8 are merged into `master` (commit `e440a4e`), and tasks 2.9 to 2.18 in the commit after it. Phase 2 work happened on the `phase-2-reusable-components` branch. Phase 3 (tasks 3.1 to 3.33) is merged into `master` from the `phase-3-landing-page` branch.
 - Search description: waiting for the wording from the project owner (M2).
 - Link previews (Open Graph): need a preview image and the site's domain (M4).
 - `npm install` shows an existing peer warning: `eslint-plugin-import` (inside `eslint-config-next`) lists eslint up to v9, and the project uses eslint 10. Linting works. Not caused by lucide-react.

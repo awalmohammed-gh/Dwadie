@@ -6,7 +6,7 @@
 //   - closing on a click outside and on Esc
 //   - returning focus to the trigger button when it closes
 // Stage 2.13a: panel, rows, opening and closing.
-// Stage 2.13b: arrow keys, Home/End and type-to-jump (DD6, DDB1–DDB4).
+// Stage 2.13b: arrow keys, Home/End and type-to-jump (DD6, DDB1 to DDB4).
 
 import {
   useId,

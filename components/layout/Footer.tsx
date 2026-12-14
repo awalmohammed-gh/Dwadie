@@ -47,7 +47,7 @@ export function Footer() {
             <FooterSocialLinks links={officialSocialLinks} className={socialSpacing} />
           </div>
 
-          {/* Columns 2–4: one per link group. Titles are unique, so they're keys. */}
+          {/* Columns 2 to 4: one per link group. Titles are unique, so they're keys. */}
           {footerLinkGroups.map((group) => (
             <FooterLinkGroup key={group.title} title={group.title} links={group.links} />
           ))}

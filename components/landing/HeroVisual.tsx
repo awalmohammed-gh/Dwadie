@@ -5,7 +5,7 @@ import { Avatar } from "@/components/ui/Avatar";
 // Server Component (HVT1): no state or browser code of its own.
 // next/image and the icon work on the server; Avatar is already its own
 // Client Component and is reused unchanged.
-// The picture beside the hero text (HV1–HV6): a photo with a small
+// The picture beside the hero text (HV1 to HV6): a photo with a small
 // "storefront" card over its bottom-left corner, showing Dwadie in use.
 
 type HeroVisualProps = {

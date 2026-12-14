@@ -3,7 +3,7 @@ import type { BadgeVariant } from "@/lib/types";
 type BadgeProps = {
   /** Colour meaning. Defaults to "neutral". */
   variant?: BadgeVariant;
-  /** The label, 1–3 words, e.g. "Active". Text only, so nothing clickable can go inside (BA1). */
+  /** The label, 1 to 3 words, e.g. "Active". Text only, so nothing clickable can go inside (BA1). */
   children: string;
   /** For layout only (outer spacing). */
   className?: string;
