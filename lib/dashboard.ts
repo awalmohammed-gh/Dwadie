@@ -273,7 +273,7 @@ export type TopProductRow = {
   views: number;
   /** WhatsApp clicks in the last 30 days. */
   whatsappClicks: number;
-  /** Shown as a green badge. NOTE: the badge is green for both values. */
+  /** Shown as a badge: green for in stock, grey for out of stock. */
   availability: "In stock" | "Out of stock";
 };
 

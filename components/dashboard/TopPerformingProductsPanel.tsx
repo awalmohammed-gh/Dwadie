@@ -48,10 +48,17 @@ const productCellContent = "flex items-center gap-3";
 const thumbnailStyles = "relative h-8.5 w-11 shrink-0 overflow-hidden rounded-md bg-muted";
 const productNameStyles = "font-medium text-foreground";
 
-// Availability: a light green pill (#E6F3D8) with dark green text (#2C6619).
-const availabilityPillStyles =
-  "inline-flex items-center rounded-full bg-[#e6f3d8] px-2.5 py-0.5 " +
-  "text-xs font-medium text-[#2c6619]";
+// Availability: a small round pill. Its shape is the same for both values;
+// only the colours change.
+const availabilityPillShape =
+  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium";
+
+// In stock: a light green pill (#E6F3D8) with dark green text (#2C6619).
+const inStockColours = "bg-[#e6f3d8] text-[#2c6619]";
+
+// Out of stock: a light grey pill with grey text, the same grey the
+// products page uses for "Out of stock".
+const outOfStockColours = "bg-muted text-muted-foreground";
 
 export function TopPerformingProductsPanel() {
   // A unique id, so the heading can name the section.
@@ -89,32 +96,41 @@ export function TopPerformingProductsPanel() {
             </tr>
           </thead>
           <tbody className={bodyStyles}>
-            {sampleTopProducts.map((product) => (
-              <tr key={product.id} className={productRowStyles}>
-                <td className={cellStyles}>
-                  <div className={productCellContent}>
-                    {/* alt="": the name is printed right next to the photo. */}
-                    <div className={thumbnailStyles}>
-                      <Image
-                        src={product.imageSrc}
-                        alt=""
-                        fill
-                        sizes="44px"
-                        className="object-cover"
-                      />
+            {sampleTopProducts.map((product) => {
+              let availabilityColours = inStockColours;
+              if (product.availability === "Out of stock") {
+                availabilityColours = outOfStockColours;
+              }
+
+              return (
+                <tr key={product.id} className={productRowStyles}>
+                  <td className={cellStyles}>
+                    <div className={productCellContent}>
+                      {/* alt="": the name is printed right next to the photo. */}
+                      <div className={thumbnailStyles}>
+                        <Image
+                          src={product.imageSrc}
+                          alt=""
+                          fill
+                          sizes="44px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <span className={productNameStyles}>{product.name}</span>
                     </div>
-                    <span className={productNameStyles}>{product.name}</span>
-                  </div>
-                </td>
-                <td className={numberCellStyles}>{formatCount(product.views)}</td>
-                <td className={numberCellStyles}>
-                  {formatCount(product.whatsappClicks)}
-                </td>
-                <td className={lastCellStyles}>
-                  <span className={availabilityPillStyles}>{product.availability}</span>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className={numberCellStyles}>{formatCount(product.views)}</td>
+                  <td className={numberCellStyles}>
+                    {formatCount(product.whatsappClicks)}
+                  </td>
+                  <td className={lastCellStyles}>
+                    <span className={`${availabilityPillShape} ${availabilityColours}`}>
+                      {product.availability}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
