@@ -8,8 +8,9 @@ import { sampleStorefrontChecklist } from "@/lib/dashboard";
 // circle and a small link to where it's done.
 // Server Component: no state.
 //
-// NOTE: the tick and the empty circle are hidden from screen readers, so they
-// don't hear which steps are done yet.
+// The tick and the empty circle are hidden from screen readers. They hear
+// "Done:" or "Not done:" before each step instead, e.g. "Done: Add a store
+// logo", from text that is read out but not shown.
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -64,28 +65,40 @@ export function StorefrontChecklistCard() {
       </p>
 
       <ul className={listStyles}>
-        {sampleStorefrontChecklist.map((item) => (
-          <li key={item.id} className={rowStyles}>
-            <div className={leftGroup}>
-              {item.completed ? (
-                <span aria-hidden="true" className={doneMarkStyles}>
-                  <Check className="size-3 stroke-[2.75]" />
-                </span>
-              ) : (
-                <span aria-hidden="true" className={openMarkStyles} />
-              )}
+        {sampleStorefrontChecklist.map((item) => {
+          // Read out before the label, so the step's state comes first.
+          let stateForScreenReaders = "Not done: ";
+          if (item.completed) {
+            stateForScreenReaders = "Done: ";
+          }
 
-              <div className={textColumn}>
-                <p className={labelStyles}>{item.label}</p>
-                {item.note && <p className={noteStyles}>{item.note}</p>}
+          return (
+            <li key={item.id} className={rowStyles}>
+              <div className={leftGroup}>
+                {item.completed ? (
+                  <span aria-hidden="true" className={doneMarkStyles}>
+                    <Check className="size-3 stroke-[2.75]" />
+                  </span>
+                ) : (
+                  <span aria-hidden="true" className={openMarkStyles} />
+                )}
+
+                <div className={textColumn}>
+                  <p className={labelStyles}>
+                    {/* sr-only: read by screen readers, not shown on screen. */}
+                    <span className="sr-only">{stateForScreenReaders}</span>
+                    {item.label}
+                  </p>
+                  {item.note && <p className={noteStyles}>{item.note}</p>}
+                </div>
               </div>
-            </div>
 
-            <Link href={item.actionHref} className={actionLinkStyles}>
-              {item.actionLabel}
-            </Link>
-          </li>
-        ))}
+              <Link href={item.actionHref} className={actionLinkStyles}>
+                {item.actionLabel}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
