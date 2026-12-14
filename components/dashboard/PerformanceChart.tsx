@@ -14,8 +14,6 @@
 //   - ChartLegend (7.18) for the key
 //   - PerformancePlot, the drawing itself
 //   - PerformanceTable, the same figures as a table (CH4)
-//
-// NOTE: the figures are no longer labelled as sample data (DA1).
 
 import { useId, useState } from "react";
 import { ChartLine, Table2 } from "lucide-react";
@@ -54,8 +52,12 @@ const descriptionStyles = "mt-0.5 text-[13px] text-muted-foreground";
 // The key sits between the heading and the chart.
 const legendSpacing = "mt-3.5 mb-2";
 
-// Under the chart: the switch, on the right.
-const footerRow = "mt-3 flex justify-end";
+// Under the chart: the sample-data note on the left, the switch on the right.
+// They stack if the card is too narrow for both.
+const footerRow = "mt-3 flex flex-wrap items-center justify-between gap-2";
+
+// 12px grey note.
+const sampleNoteStyles = "text-xs text-muted-foreground";
 
 // A text button with an icon. 44px tall for touch; dark green text,
 // underlined on hover (CH7). 13px, like the card's other small text.
@@ -123,6 +125,10 @@ export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
       {figures}
 
       <div className={footerRow}>
+        {/* The figures are invented for now; the chart says so itself (DA1).
+            Remove this once the numbers come from the backend. */}
+        <p className={sampleNoteStyles}>Sample data for illustration.</p>
+
         <button
           type="button"
           onClick={() => setShowTable(!showTable)}
