@@ -126,13 +126,14 @@ export const moreBusinesses: HomeBusiness[] = [
 
 // ── Ordering on WhatsApp ─────────────────────────────────────
 
-/** TEST NUMBER: fill this in. While the marketplace shows sample shops,
-    every shop's orders go to this one WhatsApp number, so test orders
-    reach you and never a stranger. Write it in international form, e.g.
-    "+233 24 123 4567" (spaces and the + are fine).
+/** TEST NUMBER: the project owner's test number. While the marketplace
+    shows sample shops, every shop's orders go to this one WhatsApp
+    number, so test orders reach the owner and never a stranger. Keep it
+    in international form with the country code, e.g. "+233 24 123 4567"
+    (spaces and the + are fine; a local "024..." number won't work).
     Left empty, the bag shows "hasn't added a WhatsApp number yet" in
     place of the order buttons, and nothing can be sent. */
-export const testWhatsAppNumber = "";
+export const testWhatsAppNumber = "+233 20 125 9784";
 
 /** Each shop's WhatsApp number, by the shop's vendorSlug. All of them
     use the test number for now: swap in each shop's real number when
