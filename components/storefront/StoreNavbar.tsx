@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { Search, ShoppingBag } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { StoreCartDialog } from "@/components/storefront/StoreCartDialog";
-import { useStoreCart } from "@/components/storefront/StoreCartProvider";
+import { useCart } from "@/components/cart/useCart";
 import { StoreLogo } from "@/components/storefront/StoreLogo";
 import { StoreNavigationLinks } from "@/components/storefront/StoreNavigationLinks";
-import { storefrontHref } from "@/lib/storefront";
+import { storefrontCartHref, storefrontHref } from "@/lib/storefront";
 import type { StorefrontStore } from "@/lib/types";
 
 // The store's own header (10.3, SV4): white, 60px tall on phones and 68px
@@ -15,12 +14,12 @@ import type { StorefrontStore } from "@/lib/types";
 //
 //   left   the store's logo and name (10.1), linking to its home page
 //   middle Products, About, Contact (10.2), from 768px
-//   right  a search link to the store's search box, and the cart button
+//   right  a search link to the store's search box, and the cart link
 //
-// Shoppers see the store's brand here, not Dwadie's (SF). The cart button
-// opens the cart dialog (SV11).
+// Shoppers see the store's brand here, not Dwadie's (SF). The cart link
+// opens the store's cart page (CA3), with the number of items on it.
 //
-// Client Component: it reads the cart's count and opens the cart.
+// Client Component: it reads this store's cart for the count.
 
 type StoreNavbarProps = {
   store: StorefrontStore;
@@ -39,10 +38,10 @@ const rowStyles =
 // The links are hidden on phones, where the page is one short scroll.
 const linksStyles = "hidden md:block";
 
-// The search link and the cart button, side by side.
+// The search link and the cart link, side by side.
 const actionsStyles = "flex shrink-0 items-center gap-1";
 
-// Both actions: a 44px square tap area with 10px corners, grey on hover,
+// Both links: a 44px square tap area with 10px corners, grey on hover,
 // like the approved IconButton and CartIcon. relative: the count sits on it.
 const actionStyles =
   "relative inline-flex size-11 items-center justify-center rounded-control " +
@@ -61,7 +60,7 @@ const countStyles =
 // Above this the count shows "99+", like the approved CartIcon (CI3).
 const largestShownCount = 99;
 
-// What screen readers hear for the cart button: "Cart, empty",
+// What screen readers hear for the cart link: "Cart, empty",
 // "Cart, 1 item", "Cart, 3 items", like the approved CartIcon (CI4).
 function cartLabel(count: number): string {
   if (count < 1) {
@@ -82,7 +81,7 @@ function countText(count: number): string {
 }
 
 export function StoreNavbar({ store }: StoreNavbarProps) {
-  const cart = useStoreCart();
+  const cart = useCart(store.slug);
   const storeHref = storefrontHref(store);
 
   return (
@@ -104,11 +103,9 @@ export function StoreNavbar({ store }: StoreNavbarProps) {
               <Search aria-hidden="true" className={iconStyles} />
             </Link>
 
-            <button
-              type="button"
-              onClick={cart.openCart}
+            <Link
+              href={storefrontCartHref(store)}
               aria-label={cartLabel(cart.itemCount)}
-              aria-haspopup="dialog"
               className={actionStyles}
             >
               <ShoppingBag aria-hidden="true" className={iconStyles} />
@@ -117,12 +114,10 @@ export function StoreNavbar({ store }: StoreNavbarProps) {
                   {countText(cart.itemCount)}
                 </span>
               )}
-            </button>
+            </Link>
           </div>
         </div>
       </PageContainer>
-
-      <StoreCartDialog store={store} />
     </header>
   );
 }

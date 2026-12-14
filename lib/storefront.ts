@@ -1,11 +1,11 @@
-import { formatCedis } from "@/lib/format-price";
+import { cartItemId } from "@/lib/cart";
 import { testWhatsAppNumber } from "@/lib/marketplace";
 import { sampleVendorProducts } from "@/lib/products";
 import { sampleStore, sampleStoreSlug } from "@/lib/sample-store";
 import { sampleVendorCategories } from "@/lib/vendor-categories";
 import type {
+  CartItem,
   MarketplaceProduct,
-  StorefrontCartLine,
   StorefrontStore,
   VendorCategory,
   VendorProduct,
@@ -74,6 +74,11 @@ export function storefrontProductHref(
   productSlug: string,
 ): string {
   return `/${store.slug}/products/${productSlug}`;
+}
+
+/** The store's cart page, e.g. "/amasfashion/cart" (CA2). */
+export function storefrontCartHref(store: StorefrontStore): string {
+  return `/${store.slug}/cart`;
 }
 
 // ── Products and categories ──────────────────────────────────
@@ -248,65 +253,13 @@ export function isValueAvailable(
   return variant.available;
 }
 
-// ── Cart ─────────────────────────────────────────────────────
-
-/** The most of one product and option a shopper can add (SV16). */
-export const largestQuantity = 10;
-
-/** A cart line's id: the product and its option, so each size is its own
-    line, e.g. "ankara-dress:M". */
-export function cartLineId(productSlug: string, variantName: string): string {
-  return `${productSlug}:${variantName}`;
-}
-
-/** What one cart line costs. */
-export function lineTotal(line: StorefrontCartLine): number {
-  return line.unitPrice * line.quantity;
-}
-
-/** A line's name in a message or a list: "Ankara Dress (M)", or just the
-    product's name when it has no options. */
-export function lineName(line: StorefrontCartLine): string {
-  if (line.variantName === "") {
-    return line.productName;
-  }
-  return `${line.productName} (${line.variantName})`;
-}
-
-// ── WhatsApp ─────────────────────────────────────────────────
-
-/** A link that opens WhatsApp with a chat to the number and the message
-    already written. wa.me wants digits only: "+233 24 123 4567" becomes
-    "233241234567". */
-export function whatsAppLink(number: string, message: string): string {
-  const digitsOnly = number.replace(/\D/g, "");
-  return `https://wa.me/${digitsOnly}?text=${encodeURIComponent(message)}`;
-}
+// ── WhatsApp messages ────────────────────────────────────────
+// The store's own short messages. Orders, and the links that open
+// WhatsApp, are built in lib/whatsapp.ts (CA4).
 
 /** The first message from the store page's WhatsApp button (10.10). */
 export function storeGreetingMessage(store: StorefrontStore): string {
   return `Hello ${store.name}! I found your store on Dwadie and I have a question.`;
-}
-
-/** An order for some cart lines (10.24): each line, then the total. */
-export function orderMessage(
-  store: StorefrontStore,
-  lines: StorefrontCartLine[],
-): string {
-  let total = 0;
-  const lineTexts: string[] = [];
-  for (const line of lines) {
-    total += lineTotal(line);
-    lineTexts.push(
-      `• ${line.quantity} x ${lineName(line)}: ${formatCedis(lineTotal(line))}`,
-    );
-  }
-
-  return [
-    `Hello ${store.name}! I'd like to order from your store on Dwadie:`,
-    ...lineTexts,
-    `Total: ${formatCedis(total)}`,
-  ].join("\n");
 }
 
 /** A question about a product that is out of stock (10.24). */
@@ -330,11 +283,11 @@ export function productForCard(
   );
 }
 
-/** One of a product with no options, as a cart line: what a card's add to
+/** One of a product with no options, as a cart item: what a card's add to
     cart button adds (SV9). */
-export function singleItemLine(product: VendorProduct): StorefrontCartLine {
+export function singleCartItem(product: VendorProduct): CartItem {
   return {
-    id: cartLineId(product.slug, ""),
+    id: cartItemId(product.slug, ""),
     productSlug: product.slug,
     productName: product.name,
     variantName: "",
@@ -342,4 +295,34 @@ export function singleItemLine(product: VendorProduct): StorefrontCartLine {
     quantity: 1,
     imageSrc: productPhotos(product)[0],
   };
+}
+
+/** A cart item's option in words, with the product's group names: "Size: M",
+    or "Size: M, Colour: Red" (11.5). The option alone ("M") when the
+    product is no longer in the store, and "" when there is no option. */
+export function cartOptionText(
+  product: VendorProduct | undefined,
+  variantName: string,
+): string {
+  if (variantName === "") {
+    return "";
+  }
+  if (product === undefined) {
+    return variantName;
+  }
+
+  // The option's name is its values in group order, joined with " / ".
+  const values = variantName.split(" / ");
+  const parts: string[] = [];
+  product.optionGroups.forEach((group, index) => {
+    const value = values[index];
+    if (value !== undefined) {
+      parts.push(`${group.name}: ${value}`);
+    }
+  });
+
+  if (parts.length === 0) {
+    return variantName;
+  }
+  return parts.join(", ");
 }

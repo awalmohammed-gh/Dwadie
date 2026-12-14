@@ -4,7 +4,8 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
 import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
 import { startSellingPageHref } from "@/lib/marketplace";
-import { storeGreetingMessage, whatsAppLink } from "@/lib/storefront";
+import { storeGreetingMessage } from "@/lib/storefront";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { StorefrontStore } from "@/lib/types";
 
 // The bottom of a store's pages (10.27, SV12): a light grey band with the
@@ -60,24 +61,29 @@ export function StoreFooter({ store, className }: StoreFooterProps) {
     footerClasses = `${footerStyles} ${className}`;
   }
 
+  // No WhatsApp line when the store's number can't be used (11.18).
+  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
+
   return (
     <footer id="contact" className={footerClasses}>
       <PageContainer>
         <p className={nameStyles}>{store.name}</p>
 
         <ul role="list" className={contactList}>
-          <li className={contactRow}>
-            <SocialPlatformIcon platform="whatsapp" className={contactIconStyles} />
-            <a
-              href={whatsAppLink(store.whatsAppNumber, storeGreetingMessage(store))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={contactLinkStyles}
-            >
-              Chat with {store.name} on WhatsApp
-              <span className="sr-only"> (opens WhatsApp in a new tab)</span>
-            </a>
-          </li>
+          {whatsAppHref !== undefined && (
+            <li className={contactRow}>
+              <SocialPlatformIcon platform="whatsapp" className={contactIconStyles} />
+              <a
+                href={whatsAppHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={contactLinkStyles}
+              >
+                Chat with {store.name} on WhatsApp
+                <span className="sr-only"> (opens WhatsApp in a new tab)</span>
+              </a>
+            </li>
+          )}
           <li className={contactRow}>
             <MapPin aria-hidden="true" className={contactIconStyles} />
             <span>{store.location}</span>

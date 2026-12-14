@@ -4,7 +4,8 @@ import { StoreName } from "@/components/storefront/StoreName";
 import { StoreProfileAvatar } from "@/components/storefront/StoreProfileAvatar";
 import { StoreVerificationBadge } from "@/components/storefront/StoreVerificationBadge";
 import { StoreWhatsAppButton } from "@/components/storefront/StoreWhatsAppButton";
-import { storeGreetingMessage, whatsAppLink } from "@/lib/storefront";
+import { storeGreetingMessage } from "@/lib/storefront";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { StorefrontStore } from "@/lib/types";
 
 // The store's introduction under its cover (10.11, SV5): its picture
@@ -52,6 +53,9 @@ export function StoreProfileHeader({ store, className }: StoreProfileHeaderProps
     sectionClasses = `scroll-mt-20 ${className}`;
   }
 
+  // No button when the store's number can't be used (11.18).
+  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
+
   return (
     // scroll-mt-20: when the About link jumps here, the sticky navbar
     // doesn't cover the top.
@@ -75,10 +79,9 @@ export function StoreProfileHeader({ store, className }: StoreProfileHeaderProps
           </div>
         </div>
 
-        <StoreWhatsAppButton
-          href={whatsAppLink(store.whatsAppNumber, storeGreetingMessage(store))}
-          className={buttonWidth}
-        />
+        {whatsAppHref !== undefined && (
+          <StoreWhatsAppButton href={whatsAppHref} className={buttonWidth} />
+        )}
       </div>
 
       <StoreDescription className="mt-4">{store.description}</StoreDescription>

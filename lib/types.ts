@@ -373,10 +373,13 @@ export type StorefrontStore = {
   socialLinks: SocialLink[];
 };
 
-/** One line in a shopper's cart on a store page (10.24). */
-export type StorefrontCartLine = {
-  /** The product and its chosen option together, e.g.
-      "ankara-dress:M", so each size is its own line. */
+// The cart (Phase 11, 11.1). One cart per business, never mixed (CA1).
+
+/** One product and option in a shopper's cart (CT1). Two sizes of the same
+    product are two items. */
+export type CartItem = {
+  /** The product and its chosen option together, e.g. "ankara-dress:M",
+      so each size is its own item (cartItemId in lib/cart.ts). */
   id: string;
   /** The product's page address part, e.g. "ankara-dress". */
   productSlug: string;
@@ -384,9 +387,32 @@ export type StorefrontCartLine = {
   /** The chosen option, e.g. "M" or "M / Red". Empty when the product has
       no options. */
   variantName: string;
-  /** The price of one, in cedis. */
+  /** The price of one, in cedis, as it was when added (CT4). */
   unitPrice: number;
+  /** A whole number from 1 to 10 (CT5). The cart's actions keep it there. */
   quantity: number;
   /** The product's main photo, if it has one. */
   imageSrc?: string;
+};
+
+/** One business's cart (CT2): the store it belongs to and its items, in
+    the order they were first added. The store's name and WhatsApp number
+    are not kept here: they are looked up from the store's data when shown
+    or sent, so a saved cart never sends to an old number. */
+export type BusinessCart = {
+  /** The store's address name, e.g. "amasfashion". */
+  storeSlug: string;
+  items: CartItem[];
+};
+
+/** Every business's cart, found by the store's address name (CT3). A store
+    with nothing in its cart has no entry at all. */
+export type CartsByStore = Record<string, BusinessCart>;
+
+/** What the shopper may add at checkout (11.14 to 11.16, CT6). Kept apart
+    from the cart and never saved. Each is "" when left empty. */
+export type CheckoutDetails = {
+  customerName: string;
+  deliveryArea: string;
+  notes: string;
 };

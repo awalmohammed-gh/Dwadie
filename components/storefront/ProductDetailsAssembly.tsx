@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCart } from "@/components/cart/useCart";
 import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { ProductDetailActions } from "@/components/storefront/ProductDetailActions";
@@ -11,20 +12,18 @@ import { ProductDetailTitle } from "@/components/storefront/ProductDetailTitle";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { RelatedProducts } from "@/components/storefront/RelatedProducts";
-import { useStoreCart } from "@/components/storefront/StoreCartProvider";
 import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { StoreNavbar } from "@/components/storefront/StoreNavbar";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { cartItemId, largestQuantity } from "@/lib/cart";
 import {
-  cartLineId,
   firstSelection,
   isValueAvailable,
-  largestQuantity,
   productForCard,
   productPhotos,
   productPrice,
-  singleItemLine,
+  singleCartItem,
   storefrontHref,
   toProductCard,
   variantForSelection,
@@ -32,7 +31,7 @@ import {
 } from "@/lib/storefront";
 import type {
   MarketplaceProduct,
-  StorefrontCartLine,
+  CartItem,
   StorefrontStore,
   VendorProduct,
 } from "@/lib/types";
@@ -96,7 +95,7 @@ export function ProductDetailsAssembly({
   related,
 }: ProductDetailsAssemblyProps) {
   const router = useRouter();
-  const cart = useStoreCart();
+  const cart = useCart(store.slug);
 
   const [selection, setSelection] = useState<OptionSelection>(() =>
     firstSelection(product),
@@ -126,8 +125,8 @@ export function ProductDetailsAssembly({
   }
 
   // The item as it would go in the cart.
-  const line: StorefrontCartLine = {
-    id: cartLineId(product.slug, variantName),
+  const line: CartItem = {
+    id: cartItemId(product.slug, variantName),
     productSlug: product.slug,
     productName: product.name,
     variantName,
@@ -158,7 +157,7 @@ export function ProductDetailsAssembly({
       router.push(card.href);
       return;
     }
-    cart.addLine(singleItemLine(relatedProduct));
+    cart.addItem(singleCartItem(relatedProduct));
   }
 
   return (

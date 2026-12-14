@@ -10,7 +10,7 @@ import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
 // Server Component: no state. A plain link: it goes to another website.
 
 type StoreWhatsAppButtonProps = {
-  /** The wa.me link, from whatsAppLink() in lib/storefront.ts. */
+  /** The wa.me link, from buildWhatsAppUrl() in lib/whatsapp.ts. */
   href: string;
   /** The words on the button. Defaults to "Chat on WhatsApp". */
   children?: string;

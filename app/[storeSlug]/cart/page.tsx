@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { CartPageAssembly } from "@/components/cart/CartPageAssembly";
+import { findStorefront, sampleStorefronts, storefrontProducts } from "@/lib/storefront";
+
+// A store's cart page, for example /amasfashion/cart (11.23, CA2). A Server
+// Component: it finds the store and hands it to CartPageAssembly, which
+// runs in the browser, where the shopper's saved cart is (11.21).
+
+// Builds the cart page of each sample store ahead of time, empty: the
+// cart itself is filled in the browser. Cache Components needs at least
+// one (SVT4).
+export function generateStaticParams() {
+  return sampleStorefronts.map((store) => ({ storeSlug: store.slug }));
+}
+
+// The browser tab reads "Your cart | Ama's Fashion | Dwadie". Search engines
+// are asked not to list it: a cart is different for every shopper.
+export async function generateMetadata({
+  params,
+}: PageProps<"/[storeSlug]/cart">): Promise<Metadata> {
+  const { storeSlug } = await params;
+  const store = findStorefront(storeSlug);
+
+  if (store === undefined) {
+    return { title: "Store not found" };
+  }
+
+  return {
+    title: `Your cart | ${store.name}`,
+    robots: { index: false },
+  };
+}
+
+export default async function StoreCartPage({
+  params,
+}: PageProps<"/[storeSlug]/cart">) {
+  const { storeSlug } = await params;
+  const store = findStorefront(storeSlug);
+
+  if (store === undefined) {
+    notFound();
+  }
+
+  return <CartPageAssembly store={store} products={storefrontProducts(store)} />;
+}

@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { allCategories } from "@/components/marketplace/MarketplaceCategories";
 import { ResultsSummary } from "@/components/marketplace/ResultsSummary";
+import { useCart } from "@/components/cart/useCart";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { useStoreCart } from "@/components/storefront/StoreCartProvider";
 import { StoreCategoryList } from "@/components/storefront/StoreCategoryList";
 import { StoreCover } from "@/components/storefront/StoreCover";
 import { StoreFooter } from "@/components/storefront/StoreFooter";
@@ -15,7 +15,7 @@ import { StoreProductsGrid } from "@/components/storefront/StoreProductsGrid";
 import { StoreProfileHeader } from "@/components/storefront/StoreProfileHeader";
 import {
   productForCard,
-  singleItemLine,
+  singleCartItem,
   toProductCard,
 } from "@/lib/storefront";
 import type {
@@ -87,7 +87,7 @@ export function StorefrontAssembly({
   categories,
 }: StorefrontAssemblyProps) {
   const router = useRouter();
-  const cart = useStoreCart();
+  const cart = useCart(store.slug);
 
   const [category, setCategory] = useState(allCategories);
   const [query, setQuery] = useState("");
@@ -116,7 +116,7 @@ export function StorefrontAssembly({
       return;
     }
 
-    cart.addLine(singleItemLine(product));
+    cart.addItem(singleCartItem(product));
     setAddedMessage(`Added ${product.name} to your cart.`);
   }
 

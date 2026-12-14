@@ -20,9 +20,9 @@ import {
   storeGreetingMessage,
   storefrontHref,
   storefrontProductHref,
-  whatsAppLink,
 } from "@/lib/storefront";
 import type { SocialLink, StorefrontStore } from "@/lib/types";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { StorefrontInteractivePreviews } from "./StorefrontInteractivePreviews";
 import {
   caseLabelStyles,
@@ -109,6 +109,12 @@ const sampleDescription =
   "Tailored flared wrap dress in 100% cotton Ghanaian wax print.\n\n" +
   "Adjustable waist tie and side pockets. Hand wash cold and dry in the " +
   "shade to keep the colours bright.";
+
+// The WhatsApp button's link, with the store's greeting.
+const greetingHref = buildWhatsAppUrl(
+  amasFashion.whatsAppNumber,
+  storeGreetingMessage(amasFashion),
+);
 
 export function StorefrontPreviews() {
   return (
@@ -260,14 +266,11 @@ export function StorefrontPreviews() {
           with the store in a new tab, with a greeting already typed. The
           sample store uses the test number.
         </p>
-        <div className="mt-6">
-          <StoreWhatsAppButton
-            href={whatsAppLink(
-              amasFashion.whatsAppNumber,
-              storeGreetingMessage(amasFashion),
-            )}
-          />
-        </div>
+        {greetingHref !== undefined && (
+          <div className="mt-6">
+            <StoreWhatsAppButton href={greetingHref} />
+          </div>
+        )}
       </section>
 
       <section id="store-profile-header" className={sectionStyles}>

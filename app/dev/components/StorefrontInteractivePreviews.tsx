@@ -4,18 +4,18 @@
 //
 // The Phase 10 parts that keep state, on /dev/components: the navbar and its
 // cart, categories, search, the product grid, the gallery, options,
-// quantity, the buttons and related products. All of them share one cart
-// (StoreCartProvider), as on the real pages, so adding from any preview
-// below updates the navbar's count and the cart.
+// quantity, the buttons and related products. They all use Ama's Fashion's
+// real cart (useCart, Phase 11), saved in this browser, so adding from any
+// preview below updates the navbar's count and shows on /amasfashion/cart.
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCart } from "@/components/cart/useCart";
 import { ProductDetailActions } from "@/components/storefront/ProductDetailActions";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { ProductThumbnail } from "@/components/storefront/ProductThumbnail";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { RelatedProducts } from "@/components/storefront/RelatedProducts";
-import { StoreCartProvider, useStoreCart } from "@/components/storefront/StoreCartProvider";
 import { StoreCategoryList } from "@/components/storefront/StoreCategoryList";
 import { StoreNavbar } from "@/components/storefront/StoreNavbar";
 import { StoreProductSearch } from "@/components/storefront/StoreProductSearch";
@@ -23,18 +23,17 @@ import { StoreProductsGrid } from "@/components/storefront/StoreProductsGrid";
 import { VariantOption } from "@/components/storefront/VariantOption";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
 import { Button } from "@/components/ui/Button";
+import { cartItemId, largestQuantity } from "@/lib/cart";
 import {
   amasFashion,
-  cartLineId,
   findStorefrontProduct,
   firstSelection,
   isValueAvailable,
-  largestQuantity,
   productForCard,
   productPhotos,
   productPrice,
   relatedProducts,
-  singleItemLine,
+  singleCartItem,
   storefrontCategories,
   storefrontProducts,
   toProductCard,
@@ -43,7 +42,7 @@ import {
 } from "@/lib/storefront";
 import type {
   MarketplaceProduct,
-  StorefrontCartLine,
+  CartItem,
   VendorProduct,
 } from "@/lib/types";
 import {
@@ -108,17 +107,8 @@ const relatedCards = relatedProducts(amasFashion, ankaraDress, 4).map(
 );
 
 export function StorefrontInteractivePreviews() {
-  return (
-    <StoreCartProvider>
-      <PreviewSections />
-    </StoreCartProvider>
-  );
-}
-
-// Inside the provider, so every preview below shares the cart.
-function PreviewSections() {
   const router = useRouter();
-  const cart = useStoreCart();
+  const cart = useCart(amasFashion.slug);
 
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
@@ -135,8 +125,8 @@ function PreviewSections() {
   const variantName =
     variant?.name ??
     ankaraDress.optionGroups.map((group) => selection[group.name]).join(" / ");
-  const dressLine: StorefrontCartLine = {
-    id: cartLineId(ankaraDress.slug, variantName),
+  const dressLine: CartItem = {
+    id: cartItemId(ankaraDress.slug, variantName),
     productSlug: ankaraDress.slug,
     productName: ankaraDress.name,
     variantName,
@@ -165,14 +155,14 @@ function PreviewSections() {
       router.push(card.href);
       return;
     }
-    cart.addLine(singleItemLine(product));
+    cart.addItem(singleCartItem(product));
   }
 
   // Fills the cart with two items, to see the count and the cart.
   function addSampleItems() {
     const earrings = sampleProduct("adinkra-earrings");
-    cart.addLine(singleItemLine(earrings));
-    cart.addLine({ ...dressLine, quantity: 2 });
+    cart.addItem(singleCartItem(earrings));
+    cart.addItem({ ...dressLine, quantity: 2 });
   }
 
   return (
@@ -182,8 +172,9 @@ function PreviewSections() {
         <p className={sectionDescriptionStyles}>
           White, 60px tall on phones and 68px from 1024px, and stays at the
           top while scrolling. The logo, the links from 768px, a search link
-          and the cart with its count. The cart opens in a dialog and sends the
-          order on WhatsApp. Every preview below adds to this cart.
+          and the cart link with its count, which opens the cart page. Every
+          preview below adds to Ama&apos;s Fashion&apos;s real cart, saved in
+          this browser.
         </p>
         <div className={wideFrame}>
           <StoreNavbar store={amasFashion} />
@@ -368,7 +359,7 @@ function PreviewSections() {
             <span className={caseLabelStyles}>Out of stock (Leather Sandals)</span>
             <ProductDetailActions
               store={amasFashion}
-              line={singleItemLine(leatherSandals)}
+              line={singleCartItem(leatherSandals)}
               unavailableReason="Out of stock"
             />
           </div>
