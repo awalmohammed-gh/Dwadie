@@ -1298,7 +1298,7 @@ Later components will be added here once the project owner agrees on them.
 
 - Dashboard: Products and Categories now exist (added after Phase 7). Storefront, Analytics, Subscription, Settings, Help and the notifications list are not built yet (DA2, DH4). The dashboard is not behind a sign in yet.
 - Phase 7 and the work after it (RV1 to RV19) are merged into `master` (`d883c84`, 2026-12-14). The project owner approved the RV fixes on 2026-12-14.
-- Marketplace WhatsApp orders: fill in `testWhatsAppNumber` in `lib/marketplace.ts` so the order buttons appear (FX3). Before launch, each shop needs its real number in `shopWhatsAppNumbers`.
+- Marketplace WhatsApp orders: the project owner's test number is set in `testWhatsAppNumber` in `lib/marketplace.ts` (2026-12-14, `a862da7`), so every sample shop's order button sends its order there (FX3). It must keep its country code (+233), because WhatsApp links don't accept a local "0..." number. Before launch, each shop needs its real number in `shopWhatsAppNumbers`.
 - Category product counts are worked out once, when the app loads (RV14). Adding or archiving a product in the forms doesn't change them until products are saved somewhere.
 - Not yet seen in a real browser: the bag grouped by shop (RV16), the phone location picker's spacing (RV17), the copy result and its announcement (RV8, RV9) and the greeting switching from "Hello" (RV15).
 - Dashboard profile picture is 40px, not the brief's 36px, unless a 36px size is added to the approved Avatar (DH8).
