@@ -25,6 +25,7 @@ import { StorefrontChecklistCard } from "@/components/dashboard/StorefrontCheckl
 import { StorefrontStatusBar } from "@/components/dashboard/StorefrontStatusBar";
 import { SubscriptionStatusCard } from "@/components/dashboard/SubscriptionStatusCard";
 import { TopPerformingProductsPanel } from "@/components/dashboard/TopPerformingProductsPanel";
+import { useTimeOfDayGreeting } from "@/components/dashboard/useTimeOfDayGreeting";
 import { sampleBusiness, type DateRangeKey } from "@/lib/dashboard";
 
 // ── Styles ───────────────────────────────────────────────────
@@ -56,13 +57,16 @@ export function DashboardOverview() {
   // Last 30 days at first, matching the statistics cards.
   const [range, setRange] = useState<DateRangeKey>("30d");
 
+  // "Good morning", "Good afternoon" or "Good evening" from the vendor's
+  // clock; "Hello" until the page is running in the browser.
+  const greeting = useTimeOfDayGreeting();
+
   return (
     <div className={pageStack}>
-      {/* Row 1: greeting, period picker and "Add product".
-          NOTE: it always says "Good morning", whatever the time of day. */}
+      {/* Row 1: greeting, period picker and "Add product" */}
       <div className={greetingRow}>
         <DashboardPageTitle
-          title={`Good morning, ${sampleBusiness.ownerFirstName}`}
+          title={`${greeting}, ${sampleBusiness.ownerFirstName}`}
           description="Here's how your storefront is performing."
         />
 
