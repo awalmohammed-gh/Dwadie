@@ -5,6 +5,7 @@ import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnounceme
 import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
 import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
 import { StoreTheme } from "@/components/store-website/StoreTheme";
+import { TechFooter } from "@/components/store-website/tech/TechFooter";
 import { TechHeader } from "@/components/store-website/tech/TechHeader";
 import { storeCategoryLinks } from "@/lib/store-catalog";
 import { websiteFor } from "@/lib/store-website";
@@ -118,7 +119,19 @@ export default async function StoreWebsiteLayout({
       {/* flex-1: short pages still push the footer to the bottom. */}
       <main className="flex-1">{children}</main>
 
-      <StoreSiteFooter store={store} website={website} categories={categories} />
+      {website.templateId === "tech" ? (
+        <TechFooter
+          store={store}
+          website={website}
+          categories={categories}
+        />
+      ) : (
+        <StoreSiteFooter
+          store={store}
+          website={website}
+          categories={categories}
+        />
+      )}
     </StoreTheme>
   );
 }

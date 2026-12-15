@@ -6,6 +6,7 @@ import { StoreHighlights } from "@/components/store-website/StoreHighlights";
 import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
 import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
+import { TechBrandIntro } from "@/components/store-website/tech/TechBrandIntro";
 import { TechCategoryGrid } from "@/components/store-website/tech/TechCategoryGrid";
 import { TechHero } from "@/components/store-website/tech/TechHero";
 import { TechPromoBanner } from "@/components/store-website/tech/TechPromoBanner";
@@ -135,9 +136,28 @@ export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]"
           />
         ))}
 
-      <StoreStoryPreview story={website.story} aboutHref={storeAboutHref(store)} />
+      {website.templateId === "tech" ? (
+        <TechBrandIntro
+          story={website.story}
+          aboutHref={storeAboutHref(store)}
+          whatsAppHref={whatsAppHref}
+          showStory={visibility?.story !== false}
+          showWhatsAppHelp={visibility?.whatsappHelp !== false}
+        />
+      ) : (
+        <>
+          {visibility?.story !== false && (
+            <StoreStoryPreview
+              story={website.story}
+              aboutHref={storeAboutHref(store)}
+            />
+          )}
 
-      <StoreWhatsAppHelp whatsAppHref={whatsAppHref} />
+          {visibility?.whatsappHelp !== false && (
+            <StoreWhatsAppHelp whatsAppHref={whatsAppHref} />
+          )}
+        </>
+      )}
     </>
   );
 }
