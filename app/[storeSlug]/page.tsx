@@ -8,6 +8,7 @@ import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview"
 import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
 import { TechCategoryGrid } from "@/components/store-website/tech/TechCategoryGrid";
 import { TechHero } from "@/components/store-website/tech/TechHero";
+import { TechPromoBanner } from "@/components/store-website/tech/TechPromoBanner";
 import { layoutStyleFor } from "@/lib/store-business-types";
 import {
   cardsForSlugs,
@@ -120,12 +121,19 @@ export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]"
         />
       )}
 
-      {website.promotion !== undefined && (
-        <StorePromotionBanner
-          promotion={website.promotion}
-          actionHref={destinationHref(store, website.promotion.action.to)}
-        />
-      )}
+      {visibility?.promotion !== false &&
+        website.promotion !== undefined &&
+        (website.templateId === "tech" ? (
+          <TechPromoBanner
+            promotion={website.promotion}
+            actionHref={destinationHref(store, website.promotion.action.to)}
+          />
+        ) : (
+          <StorePromotionBanner
+            promotion={website.promotion}
+            actionHref={destinationHref(store, website.promotion.action.to)}
+          />
+        ))}
 
       <StoreStoryPreview story={website.story} aboutHref={storeAboutHref(store)} />
 

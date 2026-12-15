@@ -576,15 +576,14 @@ export const kojosGadgetsWebsite: StoreWebsite = {
   promotion: {
     heading: "Power your productivity",
     text:
-      "Reliable laptops and charging accessories for work, study and " +
-      "everyday tasks.",
+      "Reliable laptops and accessories for work, study and more.",
     action: {
       label: "Shop computers",
       to: { page: "collection", categorySlug: "computers" },
     },
     image: {
-      src: "/images/marketplace/biz-kojos-gadgets.jpg",
-      alt: "Inside the Kojo's Gadgets electronics storefront in Accra",
+      src: "/images/templates/tech/promo-productivity.jpg",
+      alt: "Modern laptop with glowing blue screen, coffee mug and notebook on a wooden desk",
     },
   },
 
