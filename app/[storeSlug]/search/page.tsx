@@ -52,6 +52,7 @@ export default async function StoreSearchPage({ params }: PageProps<"/[storeSlug
             searchHref={storeSearchHref(store)}
             products={searchableStoreProducts(store)}
             layoutStyle={layoutStyleFor(website.businessType)}
+            templateId={website.templateId}
           />
         </Suspense>
       </StoreContainer>

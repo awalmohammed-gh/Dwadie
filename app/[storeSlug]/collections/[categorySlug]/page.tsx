@@ -96,6 +96,7 @@ export default async function StoreCategoryPage({
           cards={categoryProductCards(store, category)}
           storeSlug={store.slug}
           layoutStyle={layoutStyleFor(website.businessType)}
+          templateId={website.templateId}
           label={category.name}
         />
       </StoreContainer>

@@ -4,7 +4,12 @@ import { useState } from "react";
 import { StoreProductGrid } from "@/components/store-website/StoreProductGrid";
 import { StoreShopToolbar } from "@/components/store-website/StoreShopToolbar";
 import { sortStoreProductCards } from "@/lib/store-listing";
-import type { ProductSort, StoreLayoutStyle, StoreProductCard } from "@/lib/types";
+import type {
+  ProductSort,
+  StoreLayoutStyle,
+  StoreProductCard,
+  StoreTemplateId,
+} from "@/lib/types";
 
 // A store's products with the toolbar above them (16.21, 16.22): the
 // count and the order, then the grid in that order. Used by the shop,
@@ -17,6 +22,8 @@ type StoreProductListingProps = {
   cards: StoreProductCard[];
   storeSlug: string;
   layoutStyle: StoreLayoutStyle;
+  /** Active template ID forwarded to StoreProductGrid. */
+  templateId?: StoreTemplateId;
   /** What screen readers call the grid, e.g. "Dresses". */
   label: string;
   emptyTitle?: string;
@@ -30,6 +37,7 @@ export function StoreProductListing({
   cards,
   storeSlug,
   layoutStyle,
+  templateId,
   label,
   emptyTitle,
   emptyDescription,
@@ -43,6 +51,7 @@ export function StoreProductListing({
         cards={sortStoreProductCards(cards, sort)}
         storeSlug={storeSlug}
         layoutStyle={layoutStyle}
+        templateId={templateId}
         label={label}
         emptyTitle={emptyTitle}
         emptyDescription={emptyDescription}

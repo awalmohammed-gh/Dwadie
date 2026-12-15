@@ -32,6 +32,8 @@ type SampleProductInput = {
   category: string;
   /** In cedis. */
   price: number;
+  /** Optional genuine discounted price in cedis (must be below `price`). */
+  discountPrice?: number;
   imageSrc: string;
   description: string;
 };
@@ -45,6 +47,7 @@ function sampleProduct(storeSlug: string, input: SampleProductInput): VendorProd
     description: input.description,
     category: input.category,
     price: input.price,
+    discountPrice: input.discountPrice,
     status: "published",
     availability: "in_stock",
     images: [{ id: `img-${storeSlug}-${input.slug}`, url: input.imageSrc, isPrimary: true }],
@@ -204,32 +207,42 @@ const kojosGadgets = sampleStoreData(
       price: 320,
       imageSrc: `${photos}/prod-bluetooth-speaker.jpg`,
       description:
-        "Portable wireless room speaker. Clear 10W stereo sound. About 12 hours play on one charge.",
+        "Bluetooth 5.0 wireless audio. Clear 10W stereo sound. Up to 12 hours playback.",
     },
     {
-      slug: "smart-phone-pro",
-      name: "Dual-SIM Smartphone (128GB)",
-      category: "Phones",
-      price: 1850,
-      imageSrc: `${photos}/biz-kojos-gadgets.jpg`,
+      slug: "smartwatch",
+      name: "Smartwatch",
+      category: "Accessories",
+      price: 480,
+      discountPrice: 420,
+      imageSrc: "/images/templates/tech/prod-smartwatch.jpg",
       description:
-        "6.6-inch bright HD display. 128GB storage with Dual SIM. All-day 5000mAh battery.",
+        "1.96-inch bright HD display. Heart rate and activity tracking. Up to 7 days battery life.",
     },
     {
       slug: "usbc-fast-charger",
       name: "20W USB-C Fast Charger",
       category: "Accessories",
       price: 95,
-      imageSrc: `${photos}/interest-electronics.jpg`,
+      imageSrc: "/images/templates/tech/prod-charger.jpg",
       description:
-        "20W USB-C Power Delivery output. Compact UK three-pin plug. Compatible with phones and tablets.",
+        "20W fast charging output. USB-C Power Delivery. Compact UK three-pin plug.",
+    },
+    {
+      slug: "smart-phone-pro",
+      name: "Dual-SIM Smartphone (128GB)",
+      category: "Phones",
+      price: 1850,
+      imageSrc: "/images/templates/tech/prod-smartphone.jpg",
+      description:
+        "6.6-inch bright HD display. 128GB storage with Dual SIM. All-day 5000mAh battery.",
     },
     {
       slug: "everyday-work-laptop",
       name: "14-Inch Everyday Laptop",
       category: "Computers",
       price: 4200,
-      imageSrc: `${photos}/biz-kojos-gadgets.jpg`,
+      imageSrc: "/images/templates/tech/prod-laptop.jpg",
       description:
         "14-inch Full HD anti-glare screen. 8GB RAM and 256GB SSD storage. Lightweight aluminium body.",
     },

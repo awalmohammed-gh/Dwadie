@@ -5,7 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { StoreProductListing } from "@/components/store-website/StoreProductListing";
 import { matchingCards } from "@/lib/store-listing";
-import type { SearchableStoreProduct, StoreLayoutStyle } from "@/lib/types";
+import type {
+  SearchableStoreProduct,
+  StoreLayoutStyle,
+  StoreTemplateId,
+} from "@/lib/types";
 
 // The search box and results on a store's search page (16.24).
 //
@@ -29,6 +33,7 @@ type StoreSearchResultsProps = {
   searchHref: string;
   products: SearchableStoreProduct[];
   layoutStyle: StoreLayoutStyle;
+  templateId?: StoreTemplateId;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -62,6 +67,7 @@ export function StoreSearchResults({
   searchHref,
   products,
   layoutStyle,
+  templateId,
 }: StoreSearchResultsProps) {
   const searchParams = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim();
@@ -107,6 +113,7 @@ export function StoreSearchResults({
             cards={results}
             storeSlug={storeSlug}
             layoutStyle={layoutStyle}
+            templateId={templateId}
             label={`Results for ${query}`}
             emptyTitle="No products match"
             emptyDescription="Check the spelling, or try a shorter word."

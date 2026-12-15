@@ -615,9 +615,9 @@ export const kojosGadgetsWebsite: StoreWebsite = {
   featuredProductSlugs: [
     "wireless-earbuds",
     "bluetooth-speaker",
-    "smart-phone-pro",
+    "smartwatch",
     "usbc-fast-charger",
-    "everyday-work-laptop",
+    "smart-phone-pro",
   ],
 
   story: {

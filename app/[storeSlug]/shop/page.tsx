@@ -50,6 +50,7 @@ export default async function StoreShopPage({ params }: PageProps<"/[storeSlug]/
           cards={storeProductCards(store)}
           storeSlug={store.slug}
           layoutStyle={layoutStyleFor(website.businessType)}
+          templateId={website.templateId}
           label={`${store.name} products`}
         />
       </StoreContainer>

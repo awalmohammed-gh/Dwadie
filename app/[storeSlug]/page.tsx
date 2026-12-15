@@ -110,12 +110,15 @@ export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]"
           />
         ))}
 
-      <StoreFeaturedProducts
-        cards={cardsForSlugs(store, website.featuredProductSlugs)}
-        storeSlug={store.slug}
-        layoutStyle={layoutStyle}
-        shopHref={shopHref}
-      />
+      {visibility?.featuredProducts !== false && (
+        <StoreFeaturedProducts
+          cards={cardsForSlugs(store, website.featuredProductSlugs)}
+          storeSlug={store.slug}
+          layoutStyle={layoutStyle}
+          templateId={website.templateId}
+          shopHref={shopHref}
+        />
+      )}
 
       {website.promotion !== undefined && (
         <StorePromotionBanner

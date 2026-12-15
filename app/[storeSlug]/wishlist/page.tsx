@@ -48,6 +48,7 @@ export default async function StoreWishlistPage({ params }: PageProps<"/[storeSl
           cards={storeProductCards(store)}
           shopHref={storeShopHref(store)}
           layoutStyle={layoutStyleFor(website.businessType)}
+          templateId={website.templateId}
         />
       </StoreContainer>
     </>

@@ -8,7 +8,11 @@ import { useWishlist, useWishlistRestored } from "@/components/store-website/use
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
-import type { StoreLayoutStyle, StoreProductCard } from "@/lib/types";
+import type {
+  StoreLayoutStyle,
+  StoreProductCard,
+  StoreTemplateId,
+} from "@/lib/types";
 
 // The saved products on a store's wishlist page (16.28).
 //
@@ -30,6 +34,7 @@ type StoreWishlistViewProps = {
   cards: StoreProductCard[];
   shopHref: string;
   layoutStyle: StoreLayoutStyle;
+  templateId?: StoreTemplateId;
 };
 
 // The spinner, centred with 64px above and below.
@@ -43,6 +48,7 @@ export function StoreWishlistView({
   cards,
   shopHref,
   layoutStyle,
+  templateId,
 }: StoreWishlistViewProps) {
   const wishlist = useWishlist(storeSlug);
   const restored = useWishlistRestored();
@@ -92,6 +98,7 @@ export function StoreWishlistView({
         cards={shownCards}
         storeSlug={storeSlug}
         layoutStyle={layoutStyle}
+        templateId={templateId}
         label="Saved products"
       />
       <p className={noteStyles}>
