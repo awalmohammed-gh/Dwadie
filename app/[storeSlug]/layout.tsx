@@ -5,6 +5,12 @@ import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnounceme
 import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
 import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
 import { StoreTheme } from "@/components/store-website/StoreTheme";
+import { BeautyFooter } from "@/components/store-website/beauty/BeautyFooter";
+import { BeautyHeader } from "@/components/store-website/beauty/BeautyHeader";
+import { BoutiqueFooter } from "@/components/store-website/boutique/BoutiqueFooter";
+import { BoutiqueHeader } from "@/components/store-website/boutique/BoutiqueHeader";
+import { FreshFooter } from "@/components/store-website/fresh/FreshFooter";
+import { FreshHeader } from "@/components/store-website/fresh/FreshHeader";
 import { TechFooter } from "@/components/store-website/tech/TechFooter";
 import { TechHeader } from "@/components/store-website/tech/TechHeader";
 import { storeCategoryLinks } from "@/lib/store-catalog";
@@ -16,34 +22,23 @@ import {
 } from "@/lib/storefront";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-// The frame of a store's website (16.13, VS3): every page under the
-// store's address (/amasfashion, /amasfashion/shop, its product and cart
-// pages, ...) sits inside it, so they all share:
+// The shared frame around every page of a vendor's website (16.13, VS3):
+// wraps `/[storeSlug]` and all internal pages (`/shop`, `/collections/*`,
+// `/products/*`, `/search`, `/wishlist`, `/cart`, `/about`, `/contact`,
+// `/faq` and `/policies/*`) in the vendor's active website template
+// (Tech, Boutique, Fresh, Beauty or Artisan).
 //
-//   StoreTheme            the store's colours, serif headings, cream (16.5)
-//   StoreAnnouncementBar  the store's message and WhatsApp link (16.44)
-//   StoreSiteHeader       logo, main links, search, wishlist, cart (16.11)
-//   main                  the page itself
-//   StoreSiteFooter       links, contact, the two small Dwadie links (16.12)
+// Browser tab title omits "| Dwadie" (VS3): shows the store name on its
+// homepage and "Page | Store" on internal pages.
 //
-// The browser tab shows the store's name only, without "| Dwadie" (VS3):
-// "Ama's Fashion" on the homepage, "Shop | Ama's Fashion" on the others.
-//
-// Server Component: it finds the store once for all its pages.
+// Server Component: resolves the store and template once per request.
 
-// The serif heading font of every store website (16.42). Loaded here, not
-// in the root layout, so Dwadie's own pages never download it. Fraunces
-// is a variable font, so every weight comes in one file. next/font serves
-// it from this website, with no request to Google from the visitor.
 const fraunces = Fraunces({
   variable: "--font-store-heading",
   subsets: ["latin"],
   display: "swap",
 });
 
-// Builds every sample store's frame ahead of time. Cache Components needs
-// at least one. Any other address is checked when it is asked for, and
-// shows the not found page if no store has it.
 export function generateStaticParams() {
   return sampleStorefronts.map((store) => ({ storeSlug: store.slug }));
 }
@@ -58,8 +53,6 @@ export async function generateMetadata({
     return { title: "Store not found" };
   }
 
-  // absolute: the root layout's "| Dwadie" is not added (VS3).
-  // template: each page's own title is followed by the store's name.
   return {
     title: {
       absolute: store.name,
@@ -83,11 +76,16 @@ export default async function StoreWebsiteLayout({
   const website = websiteFor(store);
   const categories = storeCategoryLinks(store);
 
-  // Undefined when the store's number can't be used (11.18).
-  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
-  // Respect the vendor's optional announcement visibility flag.
+  const whatsAppHref = buildWhatsAppUrl(
+    store.whatsAppNumber,
+    storeGreetingMessage(store),
+  );
   const announcementEnabled = website.sectionVisibility?.announcement !== false;
-  const showAnnouncementBar =
+  const announcementMessage = announcementEnabled
+    ? website.announcement
+    : undefined;
+  const announcementWhatsApp = announcementEnabled ? whatsAppHref : undefined;
+  const showArtisanAnnouncement =
     announcementEnabled &&
     (website.announcement !== undefined || whatsAppHref !== undefined);
 
@@ -97,16 +95,46 @@ export default async function StoreWebsiteLayout({
       brandColours={website.brandColours}
       headingFontClassName={fraunces.variable}
     >
-      {website.templateId === "tech" ? (
+      {website.templateId === "tech" && (
         <TechHeader
           store={store}
           categories={categories}
-          announcement={announcementEnabled ? website.announcement : undefined}
-          whatsAppHref={announcementEnabled ? whatsAppHref : undefined}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
         />
-      ) : (
+      )}
+
+      {website.templateId === "boutique" && (
+        <BoutiqueHeader
+          store={store}
+          categories={categories}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
+      )}
+
+      {website.templateId === "fresh" && (
+        <FreshHeader
+          store={store}
+          categories={categories}
+          tagline={website.tagline}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
+      )}
+
+      {website.templateId === "beauty" && (
+        <BeautyHeader
+          store={store}
+          categories={categories}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
+      )}
+
+      {website.templateId === "artisan" && (
         <>
-          {showAnnouncementBar && (
+          {showArtisanAnnouncement && (
             <StoreAnnouncementBar
               message={website.announcement}
               whatsAppHref={whatsAppHref}
@@ -116,16 +144,42 @@ export default async function StoreWebsiteLayout({
         </>
       )}
 
-      {/* flex-1: short pages still push the footer to the bottom. */}
+      {/* flex-1 keeps the footer anchored at the bottom even on short pages. */}
       <main className="flex-1">{children}</main>
 
-      {website.templateId === "tech" ? (
+      {website.templateId === "tech" && (
         <TechFooter
           store={store}
           website={website}
           categories={categories}
         />
-      ) : (
+      )}
+
+      {website.templateId === "boutique" && (
+        <BoutiqueFooter
+          store={store}
+          website={website}
+          categories={categories}
+        />
+      )}
+
+      {website.templateId === "fresh" && (
+        <FreshFooter
+          store={store}
+          website={website}
+          categories={categories}
+        />
+      )}
+
+      {website.templateId === "beauty" && (
+        <BeautyFooter
+          store={store}
+          website={website}
+          categories={categories}
+        />
+      )}
+
+      {website.templateId === "artisan" && (
         <StoreSiteFooter
           store={store}
           website={website}

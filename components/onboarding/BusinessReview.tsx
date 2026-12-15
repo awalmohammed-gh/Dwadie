@@ -6,6 +6,10 @@ import {
   type OnboardingStepId,
   type OnboardingValues,
 } from "@/lib/onboarding";
+import {
+  recommendedTemplateForCategory,
+  templateDefinitionFor,
+} from "@/lib/store-templates";
 
 // Everything the vendor filled in, before the store is created (6.16): a
 // white card holding one approved ReviewItem (6.15) per detail, in the
@@ -62,6 +66,14 @@ export function BusinessReview({ values, onEdit, className }: BusinessReviewProp
     storeLinkText = storeLink(values.storeSlug);
   }
 
+  const chosenTemplate = templateDefinitionFor(values.templateId);
+  const isRecommendedTemplate =
+    values.category !== "" &&
+    recommendedTemplateForCategory(values.category) === values.templateId;
+  const templateLabel = isRecommendedTemplate
+    ? `${chosenTemplate.label} (Recommended for ${values.category})`
+    : chosenTemplate.label;
+
   return (
     <div className={cardClasses}>
       <dl className={listStyles}>
@@ -79,6 +91,11 @@ export function BusinessReview({ values, onEdit, className }: BusinessReviewProp
         />
         <ReviewItem label="WhatsApp number" value={whatsappNumber} onEdit={editStep("contact")} />
         <ReviewItem label="Location" value={location} onEdit={editStep("contact")} />
+        <ReviewItem
+          label="Website template"
+          value={templateLabel}
+          onEdit={editStep("branding")}
+        />
         <ReviewItem
           label="Logo"
           value={

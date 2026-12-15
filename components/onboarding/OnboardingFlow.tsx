@@ -163,7 +163,11 @@ export function OnboardingFlow() {
           <ContactStep values={values} errors={shownErrors} onChange={onboarding.updateValue} />
         )}
         {currentStep.id === "branding" && (
-          <BrandingStep values={values} onImageChange={onboarding.updateImage} />
+          <BrandingStep
+            values={values}
+            onTemplateChange={onboarding.updateTemplate}
+            onImageChange={onboarding.updateImage}
+          />
         )}
         {currentStep.id === "review" && <BusinessReview values={values} onEdit={handleEdit} />}
 

@@ -1,5 +1,5 @@
 import { startSellingPageHref } from "@/lib/marketplace";
-import { sampleProducts, sampleStoreSlug } from "@/lib/sample-store";
+import { sampleStoreSlug } from "@/lib/sample-store";
 import {
   businessTypeForCategory,
   businessTypeLabels,
@@ -46,40 +46,36 @@ export const amasFashionWebsite: StoreWebsite = {
   storeSlug: sampleStoreSlug,
   templateId: "boutique",
   businessType: "fashion",
-  // Wine and ochre, to suit African prints. White text on the wine is
-  // 8.0 to 1 (7.0 to 1 on its pale tint). The ochre is a text colour
-  // (prices, 16.43): 5.9 to 1 on white and 5.1 to 1 on the deeper cream
-  // band (VS15).
-  brandColours: { primary: "#9F1239", accent: "#8A5A12" },
-  tagline: "African prints, cut and sewn in Accra",
+  tagline: "Contemporary Ghanaian fashion for everyday style",
   announcement: "Free delivery in Accra on orders over GH₵300",
 
   hero: {
     eyebrow: "New season",
-    heading: "Bold prints for every day and every celebration",
+    heading: "Find your everyday statement",
     text:
-      "Ankara dresses, woven Kente and handmade accessories, made in " +
-      "our Accra workshop and delivered to your door.",
+      "Contemporary Ghanaian fashion, tailored Ankara, woven Kente and " +
+      "accessories made in our Accra workshop.",
     image: {
-      src: sampleProducts.ankaraDress.imageSrc,
-      alt: "A woman wearing a yellow and brown Ankara wrap dress with flutter sleeves",
+      src: "/images/templates/boutique/hero-banner.jpg",
+      alt: "Two Ghanaian fashion models wearing contemporary Ankara print and minimalist streetwear",
     },
-    action: { label: "Shop the collection", to: { page: "shop" } },
+    overlayOpacity: 0.76,
+    action: { label: "Shop Collection", to: { page: "shop" } },
     secondaryAction: { label: "Our story", to: { page: "about" } },
   },
 
   promotion: {
-    heading: "Woven Kente, ready for the festive season",
+    heading: "The Season Edit",
     text:
-      "Our Kente Top pairs bright woven cloth with a simple, fitted cut. " +
-      "Wear it to church, a wedding or a night out.",
+      "Fresh tailored looks and woven Kente pieces crafted for celebrations " +
+      "and everyday confidence.",
     action: {
-      label: "See the Kente Top",
-      to: { page: "product", productSlug: "kente-top" },
+      label: "Shop the Edit",
+      to: { page: "shop" },
     },
     image: {
-      src: sampleProducts.kenteTop.imageSrc,
-      alt: "A short sleeved top in gold and black woven Kente cloth",
+      src: "/images/templates/boutique/campaign-banner.jpg",
+      alt: "Editorial portrait of a woman in burgundy evening wear with warm palm shadows",
     },
   },
 
@@ -132,8 +128,8 @@ export const amasFashionWebsite: StoreWebsite = {
         "will help you find the right piece.",
     ],
     image: {
-      src: "/images/marketplace/biz-amas-fashion.jpg",
-      alt: "The front of the Ama's Fashion shop, with print dresses on mannequins in the window",
+      src: "/images/templates/boutique/story-atelier.jpg",
+      alt: "Ama smiling at her sewing table in her Accra fashion workshop with print garments behind her",
     },
     foundedYear: 2019,
     values: [
@@ -742,6 +738,397 @@ export const kojosGadgetsWebsite: StoreWebsite = {
   ],
 };
 
+// ── Kofi's Snacks (Template 3: Fresh) ────────────────────────
+
+/** SAMPLE DATA: the website of Kofi's Snacks, showcasing the Fresh grocery
+    and provisions template with prominent search, configurable shopping
+    benefits, compact aisle categories, package-size pricing and optional
+    promotional shelves. */
+export const kofisSnacksWebsite: StoreWebsite = {
+  storeSlug: "kofissnacks",
+  templateId: "fresh",
+  businessType: "groceries",
+  tagline: "Fresh produce, staples and snacks for your home",
+  announcement: "Same-day delivery across Accra and easy shop pickup available",
+
+  hero: {
+    heading: "Fresh essentials for every day",
+    text:
+      "Farm-fresh tomatoes, seasonal fruits, clean gari, cocoa and crunchy " +
+      "Ghanaian snacks packed daily for your kitchen.",
+    image: {
+      src: "/images/templates/fresh/hero-banner.jpg",
+      alt: "Woven baskets of fresh tomatoes, leafy greens, carrots, grains, fruits and eggs",
+    },
+    overlayOpacity: 0.86,
+    action: { label: "Shop Groceries", to: { page: "shop" } },
+  },
+
+  highlights: [
+    {
+      icon: "delivery",
+      title: "Delivery Available",
+      description: "Get your groceries to your doorstep",
+    },
+    {
+      icon: "pickup",
+      title: "Store Pickup",
+      description: "Order ahead and collect in Accra",
+    },
+    {
+      icon: "whatsapp",
+      title: "Order via WhatsApp",
+      description: "Chat with us to place your order",
+    },
+  ],
+
+  featuredCategorySlugs: [
+    "fruits",
+    "vegetables",
+    "staples",
+    "pantry",
+    "snacks",
+    "drinks",
+  ],
+  featuredProductSlugs: [
+    "fresh-tomatoes-1kg",
+    "gari-5kg",
+    "tropical-fruit-box",
+    "plantain-chips",
+    "natural-cocoa-tin",
+  ],
+
+  promotionalCollections: [
+    {
+      id: "pantry-essentials",
+      title: "Pantry & Snack Essentials",
+      productSlugs: [
+        "gari-5kg",
+        "natural-cocoa-tin",
+        "plantain-chips",
+        "chilled-sobolo-1l",
+      ],
+    },
+  ],
+
+  promotion: {
+    heading: "Farm-Fresh Produce",
+    text: "Crisp vegetables and ripe seasonal fruits sorted fresh each morning.",
+    action: {
+      label: "Shop Fresh Produce",
+      to: { page: "collection", categorySlug: "vegetables" },
+    },
+    image: {
+      src: "/images/templates/fresh/promo-produce.jpg",
+      alt: "Fresh green lettuce, ripe red tomatoes, green bell peppers and carrots",
+    },
+  },
+
+  story: {
+    heading: "About Kofi's Snacks & Groceries",
+    paragraphs: [
+      "Kofi's Snacks started with freshly packed plantain chips and clean " +
+        "gari in Accra, and grew into an everyday neighbourhood grocery for " +
+        "fresh produce, pantry staples and local drinks.",
+      "Order your weekly basket on WhatsApp and we will pack everything " +
+        "neatly for rider delivery or quick pickup.",
+    ],
+    image: {
+      src: "/images/templates/fresh/intro-basket.jpg",
+      alt: "A green grocery basket filled with fresh vegetables, bread, grains and cooking oil",
+    },
+    values: [
+      {
+        title: "Freshly sorted daily",
+        text: "Fruits, vegetables and staples checked every morning",
+      },
+      {
+        title: "Clear package weights",
+        text: "Honest kilogram, gram and litre portions for your home",
+      },
+      {
+        title: "Pickup or doorstep delivery",
+        text: "Convenient rider dispatch across Greater Accra",
+      },
+    ],
+  },
+
+  contact: {
+    email: "kofissnacks@example.com",
+    address: "East Legon & Madina, Accra",
+    areaServed: "Greater Accra",
+    openingHours: [
+      { days: "Monday to Saturday", hours: "7:30am to 7pm" },
+      { days: "Sunday", hours: "Closed" },
+    ],
+    responseTime: "We usually confirm grocery orders on WhatsApp within 20 minutes.",
+  },
+
+  faqs: [
+    {
+      question: "How do I order groceries?",
+      answer:
+        "Add items to your cart, adjust quantities as needed, and choose Order on WhatsApp. " +
+        "We confirm availability, delivery fee and payment right away.",
+    },
+    {
+      question: "Can I pick up my grocery order in person?",
+      answer:
+        "Yes. Let us know on WhatsApp and we will pack your basket ready for pickup.",
+    },
+  ],
+
+  policies: [
+    {
+      key: "delivery",
+      title: "Delivery & Pickup",
+      summary: "Same-day rider delivery in Accra and store pickup.",
+      sections: [
+        {
+          heading: "Delivery schedule",
+          paragraphs: [
+            "Grocery orders confirmed before 3pm are dispatched the same day within Greater Accra, or prepared for store pickup.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "returns",
+      title: "Returns and replacements",
+      summary: "Checking fresh produce on arrival.",
+      sections: [
+        {
+          heading: "Freshness check",
+          paragraphs: [
+            "Please check your basket on delivery and message us on WhatsApp the same day if any item was damaged in transit.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "payment",
+      title: "Payment",
+      summary: "Mobile Money and cash options.",
+      sections: [
+        {
+          heading: "Ways to pay",
+          paragraphs: [
+            "Pay easily via Mobile Money upon order confirmation or in cash when collecting in Accra.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "privacy",
+      title: "Privacy",
+      summary: "How we use your delivery details.",
+      sections: [
+        {
+          heading: "Customer details",
+          paragraphs: [
+            "We keep your contact and delivery address only to deliver your groceries and answer questions.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+  ],
+};
+
+// ── Abena's Naturals (Template 4: Beauty) ────────────────────
+
+/** SAMPLE DATA: the website of Abena's Naturals, showcasing the Beauty
+    template for skincare, haircare and botanicals. Free of unsupported
+    medical claims or fabricated benefits. */
+export const abenasNaturalsWebsite: StoreWebsite = {
+  storeSlug: "abenasnaturals",
+  templateId: "beauty",
+  businessType: "beauty",
+  tagline: "Gentle shea skincare and haircare essentials made in Ghana",
+  announcement: "Handcrafted in small batches with unrefined northern Ghana shea",
+
+  hero: {
+    heading: "Care for the skin you're in",
+    text:
+      "Thoughtful shea butters, botanical oils and daily cleansers for " +
+      "soft, healthy-looking skin and hair.",
+    image: {
+      src: "/images/templates/beauty/hero-banner.jpg",
+      alt: "Radiant woman beside frosted glass skincare bottles, cream jar, spa towel and hibiscus flower",
+    },
+    overlayOpacity: 0.80,
+    action: { label: "Explore Collection", to: { page: "shop" } },
+  },
+
+  highlights: [
+    {
+      icon: "delivery",
+      title: "Delivery Across Ghana",
+      description: "Rider dispatch & courier",
+    },
+    {
+      icon: "quality",
+      title: "Northern Ghana Shea",
+      description: "Small-batch botanical care",
+    },
+    {
+      icon: "whatsapp",
+      title: "Order via WhatsApp",
+      description: "Simple & direct checkout",
+    },
+    {
+      icon: "support",
+      title: "Product Guidance",
+      description: "Ask before you order",
+    },
+  ],
+
+  featuredCategorySlugs: [
+    "face-care",
+    "hair-care",
+    "body-care",
+    "natural-oils",
+  ],
+  featuredProductSlugs: [
+    "shea-butter",
+    "shea-oil",
+    "gentle-botanical-cleanser",
+    "brightening-face-cream",
+    "curl-nourish-butter",
+  ],
+
+  promotion: {
+    heading: "Your Beauty Routine, Simplified",
+    text:
+      "Build a gentle everyday routine with our cleanser, pressed shea oil " +
+      "and whipped body butter.",
+    action: {
+      label: "Shop the Routine",
+      to: { page: "shop" },
+    },
+    image: {
+      src: "/images/templates/beauty/promo-routine.jpg",
+      alt: "Minimalist glass cleanser, golden body oil, cream jar and folded spa towel on stone",
+    },
+  },
+
+  story: {
+    heading: "Our Story",
+    paragraphs: [
+      "Abena's Naturals is a Ghanaian beauty brand inspired by simple, " +
+        "everyday self-care using unrefined shea butter sourced from women's " +
+        "cooperatives in northern Ghana.",
+      "Every jar and bottle is blended in small batches in Accra without " +
+        "heavy synthetic perfume, so your daily routine feels calm and nourishing.",
+    ],
+    image: {
+      src: "/images/marketplace/prod-shea-butter.jpg",
+      alt: "Bowl of unrefined creamy shea butter beside natural shea nuts and green leaves",
+    },
+    foundedYear: 2020,
+    values: [
+      {
+        title: "Unrefined northern shea",
+        text: "Sourced directly from Ghanaian shea cooperatives.",
+      },
+      {
+        title: "Small-batch blending",
+        text: "Prepared fresh in Accra with clear ingredient lists.",
+      },
+      {
+        title: "Personal guidance",
+        text: "Message us on WhatsApp to find the right texture for your routine.",
+      },
+    ],
+  },
+
+  contact: {
+    email: "abenasnaturals@example.com",
+    address: "Labone, Accra",
+    areaServed: "Greater Accra and nationwide courier delivery across Ghana",
+    openingHours: [
+      { days: "Monday to Saturday", hours: "9am to 6pm" },
+      { days: "Sunday", hours: "Closed" },
+    ],
+    responseTime: "We reply to skincare and order questions on WhatsApp within an hour.",
+  },
+
+  faqs: [
+    {
+      question: "Can I ask which product suits my routine before ordering?",
+      answer:
+        "Yes. Send us a message on WhatsApp and tell us whether you are looking for face, body or hair moisture, and we will guide you.",
+    },
+    {
+      question: "How should I store unrefined shea products?",
+      answer:
+        "Keep jars and oils in a cool, shaded spot away from direct sunlight.",
+    },
+  ],
+
+  policies: [
+    {
+      key: "delivery",
+      title: "Delivery",
+      summary: "Accra rider delivery and nationwide parcel dispatch.",
+      sections: [
+        {
+          heading: "Where we send orders",
+          paragraphs: [
+            "We deliver across Greater Accra within one to two working days and send parcels across Ghana by courier.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "returns",
+      title: "Returns and exchanges",
+      summary: "Unopened items and transit issues.",
+      sections: [
+        {
+          heading: "Hygiene and returns",
+          paragraphs: [
+            "For hygiene reasons opened skincare jars cannot be returned, but unopened items or any jar damaged in transit can be exchanged within seven days.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "payment",
+      title: "Payment",
+      summary: "Mobile Money and cash on delivery in Accra.",
+      sections: [
+        {
+          heading: "How to pay",
+          paragraphs: [
+            "We confirm payment with you on WhatsApp via Mobile Money or cash on delivery in Accra.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+    {
+      key: "privacy",
+      title: "Privacy",
+      summary: "Keeping your consultation and delivery details private.",
+      sections: [
+        {
+          heading: "Your privacy",
+          paragraphs: [
+            "We use your contact details solely to answer product questions and deliver your orders.",
+          ],
+        },
+      ],
+      updatedOn: "2026-12-01",
+    },
+  ],
+};
+
 // ── Looking up a website ─────────────────────────────────────
 
 /** Every store that has its own website content. The others use the
@@ -750,6 +1137,8 @@ export const sampleStoreWebsites: StoreWebsite[] = [
   amasFashionWebsite,
   bolgaWeaversWebsite,
   kojosGadgetsWebsite,
+  kofisSnacksWebsite,
+  abenasNaturalsWebsite,
 ];
 
 /** The website of the store with this address part, or undefined when the

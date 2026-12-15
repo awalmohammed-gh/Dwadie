@@ -6,6 +6,23 @@ import { StoreHighlights } from "@/components/store-website/StoreHighlights";
 import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
 import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
+import { BeautyCollections } from "@/components/store-website/beauty/BeautyCollections";
+import { BeautyHero } from "@/components/store-website/beauty/BeautyHero";
+import { BeautyHighlights } from "@/components/store-website/beauty/BeautyHighlights";
+import { BeautyRoutineBanner } from "@/components/store-website/beauty/BeautyRoutineBanner";
+import { BeautyStoryAndConsult } from "@/components/store-website/beauty/BeautyStoryAndConsult";
+import { BoutiqueCampaignBanner } from "@/components/store-website/boutique/BoutiqueCampaignBanner";
+import { BoutiqueCollections } from "@/components/store-website/boutique/BoutiqueCollections";
+import { BoutiqueHero } from "@/components/store-website/boutique/BoutiqueHero";
+import { BoutiqueStorySection } from "@/components/store-website/boutique/BoutiqueStorySection";
+import { FreshBannerAndIntro } from "@/components/store-website/fresh/FreshBannerAndIntro";
+import { FreshBenefits } from "@/components/store-website/fresh/FreshBenefits";
+import { FreshCategoryGrid } from "@/components/store-website/fresh/FreshCategoryGrid";
+import { FreshHero } from "@/components/store-website/fresh/FreshHero";
+import {
+  FreshPromoCollections,
+  type ResolvedFreshShelf,
+} from "@/components/store-website/fresh/FreshPromoCollections";
 import { TechBrandIntro } from "@/components/store-website/tech/TechBrandIntro";
 import { TechCategoryGrid } from "@/components/store-website/tech/TechCategoryGrid";
 import { TechHero } from "@/components/store-website/tech/TechHero";
@@ -15,6 +32,7 @@ import {
   cardsForSlugs,
   categoryLinksForSlugs,
   storeCategoryLinks,
+  storeProductCards,
 } from "@/lib/store-catalog";
 import {
   destinationHref,
@@ -29,27 +47,22 @@ import {
 } from "@/lib/storefront";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-// A store's homepage, for example /amasfashion (16.20, VS2): the store's
-// marketing page, inside the website's frame (the layout). The product
-// list that used to be here is now the shop (/amasfashion/shop, 16.22).
+// A vendor's marketing homepage, e.g. /kojosgadgets, /amasfashion,
+// /kofissnacks, /abenasnaturals or /bolgaweavers.
 //
-//   StoreHero                heading, sentence, buttons, photo (16.46)
-//   StoreHighlights          reasons to buy, one slim strip (16.47)
-//   StoreFeaturedCategories  the chosen collections (16.48)
-//   StoreFeaturedProducts    the chosen products (16.18)
-//   StorePromotionBanner     the promotion, when there is one (16.50)
-//   StoreStoryPreview        the start of the store's story (16.51)
-//   StoreWhatsAppHelp        "Need help choosing?", when WhatsApp works (16.52)
+// Dispatches the homepage sections to the vendor's active website template
+// (Tech, Boutique, Fresh, Beauty or Artisan) while reading the single
+// shared source of products, categories, prices and WhatsApp contact data.
 //
-// The browser tab shows only the store's name (the layout's title).
-//
-// Server Component: it reads the store's content and data.
+// Server Component: builds cards and links on the server.
 
 export function generateStaticParams() {
   return sampleStorefronts.map((store) => ({ storeSlug: store.slug }));
 }
 
-export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]">) {
+export default async function StoreHomePage({
+  params,
+}: PageProps<"/[storeSlug]">) {
   const { storeSlug } = await params;
   const store = findStorefront(storeSlug);
 
@@ -60,104 +73,315 @@ export default async function StoreHomePage({ params }: PageProps<"/[storeSlug]"
   const website = websiteFor(store);
   const layoutStyle = layoutStyleFor(website.businessType);
   const shopHref = storeShopHref(store);
-
-  // The hero's second button, when it has one.
-  let secondaryActionHref: string | undefined;
-  if (website.hero.secondaryAction !== undefined) {
-    secondaryActionHref = destinationHref(store, website.hero.secondaryAction.to);
-  }
-
-  // Undefined when the store's number can't be used (11.18).
-  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
-
-  // Resolve the vendor's pinned categories, falling back to all active
-  // populated categories belonging to this vendor.
-  const pinnedCategories = categoryLinksForSlugs(store, website.featuredCategorySlugs);
-  const categoriesToShow =
-    pinnedCategories.length > 0 ? pinnedCategories : storeCategoryLinks(store);
+  const aboutHref = storeAboutHref(store);
   const visibility = website.sectionVisibility;
 
-  return (
-    <>
-      {website.templateId === "tech" ? (
+  const heroActionHref = destinationHref(store, website.hero.action.to);
+  const secondaryActionHref =
+    website.hero.secondaryAction !== undefined
+      ? destinationHref(store, website.hero.secondaryAction.to)
+      : undefined;
+
+  const promotionHref =
+    website.promotion !== undefined
+      ? destinationHref(store, website.promotion.action.to)
+      : undefined;
+
+  const whatsAppHref = buildWhatsAppUrl(
+    store.whatsAppNumber,
+    storeGreetingMessage(store),
+  );
+
+  // Only display categories and products actually owned and published by this vendor.
+  const pinnedCategories = categoryLinksForSlugs(
+    store,
+    website.featuredCategorySlugs,
+  );
+  const categoriesToShow =
+    pinnedCategories.length > 0 ? pinnedCategories : storeCategoryLinks(store);
+
+  const pinnedCards = cardsForSlugs(store, website.featuredProductSlugs);
+  const featuredCards =
+    pinnedCards.length > 0 ? pinnedCards : storeProductCards(store).slice(0, 5);
+
+  const showHighlights = visibility?.highlights !== false;
+  const showCategories = visibility?.categories !== false;
+  const showFeaturedProducts = visibility?.featuredProducts !== false;
+  const showPromoCollections = visibility?.promotionalCollections !== false;
+  const showPromotion =
+    visibility?.promotion !== false &&
+    website.promotion !== undefined &&
+    promotionHref !== undefined;
+  const showStory = visibility?.story !== false;
+  const showWhatsAppHelp = visibility?.whatsappHelp !== false;
+
+  // ── Template 1: Tech ─────────────────────────────────────────
+  if (website.templateId === "tech") {
+    return (
+      <>
         <TechHero
           hero={website.hero}
-          actionHref={destinationHref(store, website.hero.action.to)}
+          actionHref={heroActionHref}
           secondaryActionHref={secondaryActionHref}
         />
-      ) : (
-        <StoreHero
-          hero={website.hero}
-          actionHref={destinationHref(store, website.hero.action.to)}
-          secondaryActionHref={secondaryActionHref}
-          layout={layoutStyle.heroLayout}
-        />
-      )}
 
-      {visibility?.highlights !== false && (
-        <StoreHighlights
-          storeName={store.name}
-          highlights={website.highlights}
-          variant={website.templateId === "tech" ? "tech" : "default"}
-        />
-      )}
+        {showHighlights && (
+          <StoreHighlights
+            storeName={store.name}
+            highlights={website.highlights}
+            variant="tech"
+          />
+        )}
 
-      {visibility?.categories !== false &&
-        (website.templateId === "tech" ? (
+        {showCategories && (
           <TechCategoryGrid categories={categoriesToShow} shopHref={shopHref} />
-        ) : (
-          <StoreFeaturedCategories
+        )}
+
+        {showFeaturedProducts && (
+          <StoreFeaturedProducts
+            cards={featuredCards}
+            storeSlug={store.slug}
+            layoutStyle={layoutStyle}
+            templateId="tech"
+            shopHref={shopHref}
+          />
+        )}
+
+        {showPromotion &&
+          website.promotion !== undefined &&
+          promotionHref !== undefined && (
+            <TechPromoBanner
+              promotion={website.promotion}
+              actionHref={promotionHref}
+            />
+          )}
+
+        <TechBrandIntro
+          story={website.story}
+          aboutHref={aboutHref}
+          whatsAppHref={whatsAppHref}
+          showStory={showStory}
+          showWhatsAppHelp={showWhatsAppHelp}
+        />
+      </>
+    );
+  }
+
+  // ── Template 2: Boutique ─────────────────────────────────────
+  if (website.templateId === "boutique") {
+    return (
+      <>
+        <BoutiqueHero
+          hero={website.hero}
+          actionHref={heroActionHref}
+          secondaryActionHref={secondaryActionHref}
+        />
+
+        {showCategories && (
+          <BoutiqueCollections
             categories={categoriesToShow}
             shopHref={shopHref}
           />
-        ))}
+        )}
 
-      {visibility?.featuredProducts !== false && (
-        <StoreFeaturedProducts
-          cards={cardsForSlugs(store, website.featuredProductSlugs)}
-          storeSlug={store.slug}
-          layoutStyle={layoutStyle}
-          templateId={website.templateId}
+        {showFeaturedProducts && (
+          <StoreFeaturedProducts
+            cards={featuredCards}
+            storeSlug={store.slug}
+            layoutStyle={layoutStyle}
+            templateId="boutique"
+            shopHref={shopHref}
+          />
+        )}
+
+        {showPromotion &&
+          website.promotion !== undefined &&
+          promotionHref !== undefined && (
+            <BoutiqueCampaignBanner
+              promotion={website.promotion}
+              actionHref={promotionHref}
+            />
+          )}
+
+        <BoutiqueStorySection
+          story={website.story}
+          aboutHref={aboutHref}
+          whatsAppHref={whatsAppHref}
+          showStory={showStory}
+          showWhatsAppHelp={showWhatsAppHelp}
+        />
+      </>
+    );
+  }
+
+  // ── Template 3: Fresh ────────────────────────────────────────
+  if (website.templateId === "fresh") {
+    const resolvedShelves: ResolvedFreshShelf[] = (
+      website.promotionalCollections ?? []
+    ).map((shelf) => ({
+      id: shelf.id,
+      title: shelf.title,
+      cards: cardsForSlugs(store, shelf.productSlugs),
+    }));
+
+    return (
+      <>
+        <FreshHero
+          hero={website.hero}
+          actionHref={heroActionHref}
+          secondaryActionHref={secondaryActionHref}
+        />
+
+        {showHighlights && (
+          <FreshBenefits
+            storeName={store.name}
+            benefits={website.highlights}
+          />
+        )}
+
+        {showCategories && (
+          <FreshCategoryGrid
+            categories={categoriesToShow}
+            shopHref={shopHref}
+          />
+        )}
+
+        {showFeaturedProducts && (
+          <StoreFeaturedProducts
+            cards={featuredCards}
+            storeSlug={store.slug}
+            layoutStyle={layoutStyle}
+            templateId="fresh"
+            shopHref={shopHref}
+          />
+        )}
+
+        {showPromoCollections && resolvedShelves.length > 0 && (
+          <FreshPromoCollections
+            shelves={resolvedShelves}
+            storeSlug={store.slug}
+            layoutStyle={layoutStyle}
+            shopHref={shopHref}
+          />
+        )}
+
+        <FreshBannerAndIntro
+          storeName={store.name}
+          promotion={website.promotion}
+          promotionHref={promotionHref}
+          story={website.story}
+          aboutHref={aboutHref}
+          whatsAppHref={whatsAppHref}
+          showPromotion={showPromotion}
+          showStory={showStory}
+          showWhatsAppHelp={showWhatsAppHelp}
+        />
+      </>
+    );
+  }
+
+  // ── Template 4: Beauty ───────────────────────────────────────
+  if (website.templateId === "beauty") {
+    return (
+      <>
+        <BeautyHero
+          hero={website.hero}
+          actionHref={heroActionHref}
+          secondaryActionHref={secondaryActionHref}
+        />
+
+        {showHighlights && (
+          <BeautyHighlights
+            storeName={store.name}
+            highlights={website.highlights}
+          />
+        )}
+
+        {showCategories && (
+          <BeautyCollections
+            categories={categoriesToShow}
+            shopHref={shopHref}
+          />
+        )}
+
+        {showFeaturedProducts && (
+          <StoreFeaturedProducts
+            cards={featuredCards}
+            storeSlug={store.slug}
+            layoutStyle={layoutStyle}
+            templateId="beauty"
+            shopHref={shopHref}
+          />
+        )}
+
+        {showPromotion &&
+          website.promotion !== undefined &&
+          promotionHref !== undefined && (
+            <BeautyRoutineBanner
+              promotion={website.promotion}
+              actionHref={promotionHref}
+            />
+          )}
+
+        <BeautyStoryAndConsult
+          story={website.story}
+          aboutHref={aboutHref}
+          whatsAppHref={whatsAppHref}
+          showStory={showStory}
+          showWhatsAppHelp={showWhatsAppHelp}
+        />
+      </>
+    );
+  }
+
+  // ── Template 5: Artisan (existing craft design) ──────────────
+  return (
+    <>
+      <StoreHero
+        hero={website.hero}
+        actionHref={heroActionHref}
+        secondaryActionHref={secondaryActionHref}
+        layout={layoutStyle.heroLayout}
+      />
+
+      {showHighlights && (
+        <StoreHighlights
+          storeName={store.name}
+          highlights={website.highlights}
+        />
+      )}
+
+      {showCategories && (
+        <StoreFeaturedCategories
+          categories={categoriesToShow}
           shopHref={shopHref}
         />
       )}
 
-      {visibility?.promotion !== false &&
+      {showFeaturedProducts && (
+        <StoreFeaturedProducts
+          cards={featuredCards}
+          storeSlug={store.slug}
+          layoutStyle={layoutStyle}
+          templateId="artisan"
+          shopHref={shopHref}
+        />
+      )}
+
+      {showPromotion &&
         website.promotion !== undefined &&
-        (website.templateId === "tech" ? (
-          <TechPromoBanner
-            promotion={website.promotion}
-            actionHref={destinationHref(store, website.promotion.action.to)}
-          />
-        ) : (
+        promotionHref !== undefined && (
           <StorePromotionBanner
             promotion={website.promotion}
-            actionHref={destinationHref(store, website.promotion.action.to)}
+            actionHref={promotionHref}
           />
-        ))}
+        )}
 
-      {website.templateId === "tech" ? (
-        <TechBrandIntro
-          story={website.story}
-          aboutHref={storeAboutHref(store)}
-          whatsAppHref={whatsAppHref}
-          showStory={visibility?.story !== false}
-          showWhatsAppHelp={visibility?.whatsappHelp !== false}
-        />
-      ) : (
-        <>
-          {visibility?.story !== false && (
-            <StoreStoryPreview
-              story={website.story}
-              aboutHref={storeAboutHref(store)}
-            />
-          )}
-
-          {visibility?.whatsappHelp !== false && (
-            <StoreWhatsAppHelp whatsAppHref={whatsAppHref} />
-          )}
-        </>
+      {showStory && (
+        <StoreStoryPreview story={website.story} aboutHref={aboutHref} />
       )}
+
+      {showWhatsAppHelp && <StoreWhatsAppHelp whatsAppHref={whatsAppHref} />}
     </>
   );
 }

@@ -11,6 +11,8 @@ import {
   type OnboardingValues,
   type UploadedImage,
 } from "@/lib/onboarding";
+import { recommendedTemplateForCategory } from "@/lib/store-templates";
+import type { StoreTemplateId } from "@/lib/types";
 
 // The onboarding state (6.19): which step the vendor is on, what they have
 // filled in, and whether the store is created. Kept apart from the screens
@@ -28,6 +30,9 @@ export function useOnboardingState() {
   // True once the vendor types their own store link (SL2). Until then the
   // link follows the business name.
   const [hasTypedStoreLink, setHasTypedStoreLink] = useState(false);
+  // True once the vendor manually picks a template in Branding; until then
+  // selecting a business category automatically assigns the matching template.
+  const [hasPickedTemplate, setHasPickedTemplate] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
 
   const lastStepIndex = onboardingSteps.length - 1;
@@ -45,7 +50,23 @@ export function useOnboardingState() {
       updateStoreSlug(value);
       return;
     }
+    if (field === "category") {
+      setValues((previous) => ({
+        ...previous,
+        category: value,
+        templateId: hasPickedTemplate
+          ? previous.templateId
+          : recommendedTemplateForCategory(value),
+      }));
+      return;
+    }
     setValues((previous) => ({ ...previous, [field]: value }));
+  }
+
+  /** Explicitly choose one of the five website templates. */
+  function updateTemplate(templateId: StoreTemplateId) {
+    setHasPickedTemplate(true);
+    setValues((previous) => ({ ...previous, templateId }));
   }
 
   // The business name also fills in the store link, until the vendor types
@@ -113,6 +134,7 @@ export function useOnboardingState() {
     values,
     isComplete,
     updateValue,
+    updateTemplate,
     updateImage,
     goToNextStep,
     goToPreviousStep,

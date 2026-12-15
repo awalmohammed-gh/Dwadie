@@ -10,7 +10,8 @@ import {
   type UploadedImage,
 } from "@/lib/onboarding";
 import { amasFashion } from "@/lib/storefront";
-import type { SocialPlatform } from "@/lib/types";
+import { recommendedTemplateForCategory } from "@/lib/store-templates";
+import type { SocialPlatform, StoreTemplateId } from "@/lib/types";
 
 // Everything the dashboard settings (Phase 12) know apart from how they
 // look: the tabs, the starting values, the accent colours and the checks.
@@ -58,8 +59,9 @@ export type BusinessSettingsValues = {
   city: string;
 };
 
-/** The Branding tab (12.6, 12.7, 12.9). */
+/** The Branding tab (12.6, 12.7, 12.9) plus website template selection. */
 export type BrandingSettingsValues = {
+  templateId: StoreTemplateId;
   logo: UploadedImage | null;
   cover: UploadedImage | null;
   /** A HEX colour, e.g. "#113F36". */
@@ -96,11 +98,12 @@ export const initialBusinessSettings: BusinessSettingsValues = {
   city: "Accra",
 };
 
-/** No logo yet (like the store page), its cover, and Dwadie's green. */
+/** No logo yet (like the store page), its cover, recommended template and accent colour. */
 export const initialBrandingSettings: BrandingSettingsValues = {
+  templateId: recommendedTemplateForCategory(amasFashion.category),
   logo: null,
   cover: amasFashion.coverSrc === undefined ? null : existingImage(amasFashion.coverSrc),
-  accentColor: "#113F36",
+  accentColor: "#783143",
 };
 
 /** No social accounts: only real, official accounts belong there (3.30). */

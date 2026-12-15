@@ -1,4 +1,6 @@
 import { sampleCategories } from "@/lib/categories";
+import { recommendedTemplateForCategory } from "@/lib/store-templates";
+import type { StoreTemplateId } from "@/lib/types";
 
 // Everything the vendor onboarding (Phase 6) knows apart from how it looks:
 // the steps, the choices in the lists, the starting values and the checks.
@@ -36,8 +38,9 @@ export const onboardingSteps: OnboardingStep[] = [
   {
     id: "branding",
     label: "Branding",
-    title: "Add your logo and cover",
-    description: "Both are optional. You can add or change them later.",
+    title: "Choose your template and branding",
+    description:
+      "We recommended a website design for your category. Add your logo and cover now or later.",
   },
   {
     id: "review",
@@ -70,6 +73,9 @@ export type OnboardingValues = {
   businessName: string;
   storeSlug: string;
   category: string;
+  /** Website template automatically recommended from `category` or chosen
+      in Branding. */
+  templateId: StoreTemplateId;
   description: string;
   dialCode: string;
   whatsappNumber: string;
@@ -80,7 +86,10 @@ export type OnboardingValues = {
 };
 
 /** The values that are typed or chosen as text. */
-export type OnboardingTextField = Exclude<keyof OnboardingValues, "logo" | "cover">;
+export type OnboardingTextField = Exclude<
+  keyof OnboardingValues,
+  "logo" | "cover" | "templateId"
+>;
 
 /** The values that are pictures. */
 export type OnboardingImageField = "logo" | "cover";
@@ -147,6 +156,7 @@ export const initialOnboardingValues: OnboardingValues = {
   businessName: "",
   storeSlug: "",
   category: "",
+  templateId: recommendedTemplateForCategory(""),
   description: "",
   dialCode: ghanaDialCode,
   whatsappNumber: "",

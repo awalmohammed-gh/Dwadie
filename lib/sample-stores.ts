@@ -258,12 +258,34 @@ const abenasNaturals = sampleStoreData(
     category: "Beauty",
     location: "Accra, Ghana",
     description:
-      "Natural skincare made with shea from northern Ghana. Gentle on skin, " +
-      "free from strong perfume.",
+      "Natural skincare and haircare made with unrefined shea from northern " +
+      "Ghana. Gentle daily essentials free from harsh synthetic fragrance.",
   },
   [
-    { name: "Body Care", slug: "body-care", description: "Shea butters and oils for skin and hair." },
-    { name: "Face Care", slug: "face-care", description: "Creams for everyday face care." },
+    {
+      name: "Face Care",
+      slug: "face-care",
+      description: "Gentle daily face creams and cleansers.",
+      imageSrc: "/images/templates/beauty/col-skincare.jpg",
+    },
+    {
+      name: "Body Care",
+      slug: "body-care",
+      description: "Rich shea butters and body moisturisers.",
+      imageSrc: `${photos}/prod-shea-butter.jpg`,
+    },
+    {
+      name: "Natural Oils",
+      slug: "natural-oils",
+      description: "Nourishing botanical and shea oils.",
+      imageSrc: `${photos}/prod-shea-oil.jpg`,
+    },
+    {
+      name: "Hair Care",
+      slug: "hair-care",
+      description: "Moisture-sealing oils and butters for natural curls.",
+      imageSrc: `${photos}/biz-abenas-naturals.jpg`,
+    },
   ],
   [
     {
@@ -280,15 +302,31 @@ const abenasNaturals = sampleStoreData(
       category: "Face Care",
       price: 120,
       imageSrc: `${photos}/prod-face-cream.jpg`,
-      description: "A light daily cream with shea and vitamin C. 50ml.",
+      description: "A light daily moisturising cream with shea. 50ml jar.",
     },
     {
       slug: "shea-oil",
       name: "Shea Oil (250ml)",
-      category: "Body Care",
+      category: "Natural Oils",
       price: 60,
       imageSrc: `${photos}/prod-shea-oil.jpg`,
-      description: "Light shea oil for skin, hair and massage.",
+      description: "Light pressed shea oil for skin, hair and massage. 250ml.",
+    },
+    {
+      slug: "gentle-botanical-cleanser",
+      name: "Gentle Botanical Cleanser (200ml)",
+      category: "Face Care",
+      price: 95,
+      imageSrc: "/images/templates/beauty/col-skincare.jpg",
+      description: "Mild daily foaming wash formulated for soft, refreshed skin. 200ml.",
+    },
+    {
+      slug: "curl-nourish-butter",
+      name: "Curl Nourish Hair Butter (200g)",
+      category: "Hair Care",
+      price: 85,
+      imageSrc: `${photos}/biz-abenas-naturals.jpg`,
+      description: "Whipped shea and baobab oil blend for soft coils and braids. 200g.",
     },
   ],
 );
@@ -392,12 +430,32 @@ const hoodHub = sampleStoreData(
     category: "Fashion",
     location: "Accra, Ghana",
     description:
-      "Streetwear with a Ghanaian touch: smocks, shirts and sandals for " +
-      "everyday wear in the city.",
+      "Contemporary streetwear with a Ghanaian touch: smocks, shirts, " +
+      "sneakers, bags and leather sandals for everyday wear in the city.",
   },
   [
-    { name: "Shirts", slug: "shirts", description: "Smocks and shirts." },
-    { name: "Footwear", slug: "footwear", description: "Sandals made in Ghana." },
+    {
+      name: "Shirts",
+      slug: "shirts",
+      description: "Smocks and tailored streetwear shirts.",
+    },
+    {
+      name: "Sneakers",
+      slug: "sneakers",
+      description: "Clean leather and canvas everyday sneakers.",
+      imageSrc: "/images/templates/boutique/col-sneakers.jpg",
+    },
+    {
+      name: "Bags",
+      slug: "bags",
+      description: "Structured leather and woven bags.",
+      imageSrc: "/images/templates/boutique/col-bags.jpg",
+    },
+    {
+      name: "Footwear",
+      slug: "footwear",
+      description: "Handcrafted sandals made in Ghana.",
+    },
   ],
   [
     {
@@ -407,6 +465,22 @@ const hoodHub = sampleStoreData(
       price: 220,
       imageSrc: `${photos}/prod-smock-shirt.jpg`,
       description: "A hand woven northern smock, cut short to wear as a shirt.",
+    },
+    {
+      slug: "classic-low-sneakers",
+      name: "Classic Leather Sneakers",
+      category: "Sneakers",
+      price: 320,
+      imageSrc: "/images/templates/boutique/col-sneakers.jpg",
+      description: "Clean white leather low-top sneakers with burgundy heel detail.",
+    },
+    {
+      slug: "structured-city-bag",
+      name: "Structured Leather Bag",
+      category: "Bags",
+      price: 290,
+      imageSrc: "/images/templates/boutique/col-bags.jpg",
+      description: "Deep burgundy top-handle bag with gold hardware.",
     },
     {
       slug: "leather-sandals",
@@ -427,13 +501,57 @@ const kofisSnacks = sampleStoreData(
     coverSrc: `${photos}/biz-kofis-snacks.jpg`,
     category: "Groceries",
     location: "Accra, Ghana",
-    description: "Ghanaian snacks and kitchen staples, packed fresh in Accra.",
+    description:
+      "Fresh produce, kitchen staples, grains and crunchy Ghanaian snacks " +
+      "packed daily in Accra for home delivery or store pickup.",
   },
   [
-    { name: "Staples", slug: "staples", description: "Everyday kitchen staples." },
-    { name: "Snacks", slug: "snacks", description: "Crunchy local snacks." },
+    {
+      name: "Fruits",
+      slug: "fruits",
+      description: "Fresh tropical and everyday fruits.",
+      imageSrc: "/images/templates/fresh/cat-fruits.jpg",
+    },
+    {
+      name: "Vegetables",
+      slug: "vegetables",
+      description: "Crisp tomatoes, greens, peppers and carrots.",
+      imageSrc: "/images/templates/fresh/cat-vegetables.jpg",
+    },
+    {
+      name: "Staples",
+      slug: "staples",
+      description: "Everyday grains, gari and kitchen staples.",
+      imageSrc: `${photos}/prod-gari.jpg`,
+    },
+    {
+      name: "Snacks",
+      slug: "snacks",
+      description: "Crunchy plantain chips and local snacks.",
+      imageSrc: `${photos}/prod-plantain-chips.jpg`,
+    },
+    {
+      name: "Pantry",
+      slug: "pantry",
+      description: "Cocoa, cooking essentials and dry provisions.",
+      imageSrc: `${photos}/prod-cocoa-powder.jpg`,
+    },
+    {
+      name: "Drinks",
+      slug: "drinks",
+      description: "Chilled natural juices and local drinks.",
+      imageSrc: `${photos}/prod-sobolo.jpg`,
+    },
   ],
   [
+    {
+      slug: "fresh-tomatoes-1kg",
+      name: "Fresh Vine Tomatoes (1kg)",
+      category: "Vegetables",
+      price: 24,
+      imageSrc: "/images/templates/fresh/cat-vegetables.jpg",
+      description: "Firm ripe farm tomatoes for stews and salads. 1kg basket.",
+    },
     {
       slug: "gari-5kg",
       name: "Gari (5kg)",
@@ -443,12 +561,36 @@ const kofisSnacks = sampleStoreData(
       description: "Fine white gari, dry and clean, in a 5kg bag.",
     },
     {
+      slug: "tropical-fruit-box",
+      name: "Fresh Fruit Pack (2kg)",
+      category: "Fruits",
+      price: 45,
+      imageSrc: "/images/templates/fresh/cat-fruits.jpg",
+      description: "Seasonal sweet bananas, oranges and pineapple. 2kg pack.",
+    },
+    {
       slug: "plantain-chips",
       name: "Plantain Chips (250g)",
       category: "Snacks",
       price: 35,
       imageSrc: `${photos}/prod-plantain-chips.jpg`,
-      description: "Thin, crunchy plantain chips, lightly salted.",
+      description: "Thin, crunchy plantain chips, lightly salted. 250g pack.",
+    },
+    {
+      slug: "natural-cocoa-tin",
+      name: "Natural Cocoa Powder (500g)",
+      category: "Pantry",
+      price: 85,
+      imageSrc: `${photos}/prod-cocoa-powder.jpg`,
+      description: "Pure Ghanaian cocoa powder for breakfast drinks and baking. 500g.",
+    },
+    {
+      slug: "chilled-sobolo-1l",
+      name: "Chilled Ginger Sobolo (1L)",
+      category: "Drinks",
+      price: 25,
+      imageSrc: `${photos}/prod-sobolo.jpg`,
+      description: "Refreshing hibiscus drink brewed with ginger. 1L bottle.",
     },
   ],
 );

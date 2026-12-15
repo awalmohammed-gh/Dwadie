@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { WebsiteTemplateSelector } from "@/components/onboarding/WebsiteTemplateSelector";
 import { AccentColorSelector } from "@/components/settings/AccentColorSelector";
 import { CoverEditor } from "@/components/settings/CoverEditor";
 import { LogoEditor } from "@/components/settings/LogoEditor";
@@ -14,6 +15,7 @@ import {
   initialBrandingSettings,
   initialBusinessSettings,
 } from "@/lib/settings";
+import { recommendedTemplateForCategory } from "@/lib/store-templates";
 
 // The Branding tab (ST1): the logo (12.6), the cover (12.7) and the accent
 // colour (12.9), with the store preview (12.10) beside them from 1024px
@@ -87,13 +89,29 @@ export function BrandingSettingsForm() {
     form.updateValue(field, null);
   }
 
-  const { logo, cover, accentColor } = form.values;
+  const { templateId, logo, cover, accentColor } = form.values;
   const storeDetails = `${initialBusinessSettings.category} · ${initialBusinessSettings.city}`;
+  const recommendedTemplateId = recommendedTemplateForCategory(
+    initialBusinessSettings.category,
+  );
 
   return (
     <form noValidate onSubmit={form.save}>
       <div className={layoutStyles}>
         <div className={panelsStyles}>
+          <SettingsSection
+            title="Website template"
+            description="Switch your store's website layout at any time without losing your products, categories or orders."
+          >
+            <WebsiteTemplateSelector
+              value={templateId}
+              recommendedId={recommendedTemplateId}
+              name="settings-website-template"
+              onChange={(nextTemplate) =>
+                form.updateValue("templateId", nextTemplate)
+              }
+            />
+          </SettingsSection>
           <LogoEditor
             image={logo}
             savedImage={form.savedValues.logo}

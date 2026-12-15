@@ -1,5 +1,8 @@
 import { ShoppingBag } from "lucide-react";
 import { StoreProductCard } from "@/components/store-website/StoreProductCard";
+import { BeautyProductCard } from "@/components/store-website/beauty/BeautyProductCard";
+import { BoutiqueProductCard } from "@/components/store-website/boutique/BoutiqueProductCard";
+import { FreshProductCard } from "@/components/store-website/fresh/FreshProductCard";
 import { TechProductCard } from "@/components/store-website/tech/TechProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type {
@@ -15,10 +18,10 @@ import type {
 //   from 1024px  4 across (laptops)
 //   from 1280px  5 across (wide desktops)
 //
-// Dispatches each card to the active template's product card component
-// (for example TechProductCard on Tech stores, StoreProductCard on Artisan
-// stores) so homepage featured grids, Shop, Collections, Search and
-// Wishlist pages all share one consistent visual identity.
+// Dispatches each product card to the active template's card design
+// (Tech, Boutique, Fresh, Beauty or Artisan) so homepage featured rows,
+// Shop, Collections, Search and Wishlist pages all share one cohesive
+// visual identity per vendor.
 //
 // Server Component: individual product cards run as Client Components.
 
@@ -26,7 +29,7 @@ type StoreProductGridProps = {
   cards: CardData[];
   storeSlug: string;
   layoutStyle: StoreLayoutStyle;
-  /** Active template ID so the matching product card design is rendered. */
+  /** Active template ID selecting the matching product card component. */
   templateId?: StoreTemplateId;
   /** Accessible name for the product list, e.g. "Featured products". */
   label: string;
@@ -41,18 +44,65 @@ type StoreProductGridProps = {
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Responsive 2 -> 3 -> 4 -> 5 column product grid with generous gaps.
 const gridStyles =
   "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5";
 
-// Responsive image `sizes` hint matching the column counts above.
 const photoSizes =
   "(min-width: 1320px) 240px, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, " +
   "(min-width: 768px) 33vw, 50vw";
 
-// Responsive visibility classes keeping `oneRow` strictly one full row at
-// desktop/tablet breakpoints (two rows of two on mobile phones).
 const oneRowVisibility = ["", "", "", "md:max-lg:hidden", "hidden xl:block"];
+
+function renderTemplateCard(
+  templateId: StoreTemplateId,
+  card: CardData,
+  storeSlug: string,
+  layoutStyle: StoreLayoutStyle,
+) {
+  switch (templateId) {
+    case "tech":
+      return (
+        <TechProductCard
+          card={card}
+          storeSlug={storeSlug}
+          imageSizes={photoSizes}
+        />
+      );
+    case "boutique":
+      return (
+        <BoutiqueProductCard
+          card={card}
+          storeSlug={storeSlug}
+          imageSizes={photoSizes}
+        />
+      );
+    case "fresh":
+      return (
+        <FreshProductCard
+          card={card}
+          storeSlug={storeSlug}
+          imageSizes={photoSizes}
+        />
+      );
+    case "beauty":
+      return (
+        <BeautyProductCard
+          card={card}
+          storeSlug={storeSlug}
+          imageSizes={photoSizes}
+        />
+      );
+    case "artisan":
+      return (
+        <StoreProductCard
+          card={card}
+          storeSlug={storeSlug}
+          layoutStyle={layoutStyle}
+          imageSizes={photoSizes}
+        />
+      );
+  }
+}
 
 export function StoreProductGrid({
   cards,
@@ -86,20 +136,7 @@ export function StoreProductGrid({
           key={card.slug}
           className={oneRow ? oneRowVisibility[index] : undefined}
         >
-          {templateId === "tech" ? (
-            <TechProductCard
-              card={card}
-              storeSlug={storeSlug}
-              imageSizes={photoSizes}
-            />
-          ) : (
-            <StoreProductCard
-              card={card}
-              storeSlug={storeSlug}
-              layoutStyle={layoutStyle}
-              imageSizes={photoSizes}
-            />
-          )}
+          {renderTemplateCard(templateId, card, storeSlug, layoutStyle)}
         </li>
       ))}
     </ul>
