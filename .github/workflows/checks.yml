@@ -1,0 +1,40 @@
+# Checks every push: types, code style, and the automated tests (README.md,
+# "Testing"). A red cross beside a commit on GitHub means one of them failed.
+name: Checks
+
+on: push
+
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older check.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Next.js writes the types of the site's addresses, which the type
+      # check needs.
+      - run: npx next typegen
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:logic
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      # Pictures of what went wrong, kept for a week.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-report
+          path: playwright-report/
+          retention-days: 7

@@ -1,0 +1,64 @@
+import { test as base, expect, type Page } from "@playwright/test";
+
+// The browser tests' `test`: Playwright's own, which also fails a test when
+// any page it opened reported an error, even if everything looked right.
+
+type SiteFixtures = {
+  /** An error this test means to cause, such as opening a missing page. */
+  expectedError: RegExp | undefined;
+  noPageErrors: void;
+};
+
+export const test = base.extend<SiteFixtures>({
+  expectedError: [undefined, { option: true }],
+  noPageErrors: [
+    async ({ context, expectedError }, use) => {
+      const errors: string[] = [];
+      context.on("weberror", (error) => errors.push(error.error().message));
+      context.on("console", (message) => {
+        if (message.type() === "error") {
+          errors.push(`${message.page()?.url()}: ${message.text()}`);
+        }
+      });
+      await use();
+      const unexpected = errors.filter((error) => expectedError?.test(error) !== true);
+      expect(unexpected, "errors the pages reported").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** The heading of the page shown for a wrong address (app/not-found.tsx). */
+export const notFoundHeading = "We can't find that page";
+
+/** Opens a page with an editor form and waits until it can be typed in: it
+    is held still while it reads what this browser saved (SavedWebsite). */
+export async function openEditor(page: Page, address: string) {
+  await page.goto(address);
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
+  await expect(page.locator("[inert] form")).toHaveCount(0);
+}
+
+export async function saveChanges(page: Page) {
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+}
+
+/** The message in a WhatsApp link. The link is read, never opened. */
+export async function whatsAppMessage(page: Page, linkName: RegExp): Promise<string> {
+  const href = await page.getByRole("link", { name: linkName }).getAttribute("href");
+  const link = new URL(href ?? "");
+  expect(link.hostname).toBe("wa.me");
+  return link.searchParams.get("text") ?? "";
+}
+
+/** Pictures already in the project, used as a vendor's own. */
+export const samplePictures = {
+  logo: "public/images/landing/product-gold-earrings.jpg",
+  cover: "public/images/marketplace/hero-banner.jpg",
+};
+
+/** A picture this browser saved, rather than one that came with the site. */
+export const savedPicture = /^data:image\/jpeg/;
