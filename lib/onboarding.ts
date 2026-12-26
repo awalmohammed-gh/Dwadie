@@ -181,6 +181,7 @@ const siteSlugs = [
   "help",
   "marketplace",
   "onboarding",
+  "preview-image",
   "privacy",
   "reset-password",
   "sign-in",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces } from "next/font/google";
 import { notFound } from "next/navigation";
 import { StoreWebsiteFrame } from "@/components/store-website/StoreWebsiteFrame";
+import { storeOpenGraph } from "@/lib/link-preview";
 import { storeCategoryLinks } from "@/lib/store-catalog";
 import { websiteFor } from "@/lib/store-website";
 import { findStorefront, sampleStorefronts } from "@/lib/storefront";
@@ -51,6 +52,7 @@ export async function generateMetadata({
       template: `%s | ${store.name}`,
     },
     description: store.description,
+    openGraph: storeOpenGraph(store),
   };
 }
 
