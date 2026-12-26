@@ -22,7 +22,7 @@ import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Ruler, ShoppingBag, X } from "lucide-react";
-import { MarketplaceBagDrawer } from "@/app/_components/MarketplaceBagDrawer";
+import { MarketplaceCartWindow } from "@/app/_components/MarketplaceCartWindow";
 import { MarketplaceCategoryBar } from "@/app/_components/MarketplaceCategoryBar";
 import { MarketplaceFooter } from "@/app/_components/MarketplaceFooter";
 import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
@@ -142,7 +142,7 @@ export function MarketplaceProductDetails({
   suggestionSource,
 }: MarketplaceProductDetailsProps) {
   const router = useRouter();
-  const { bag, openBag, drawer } = useMarketplaceBag(shops);
+  const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
   const [location, setLocation] = useState<string>(allOfGhana);
   const [selection, setSelection] = useState<OptionSelection>(() => firstSelection(product));
   const [quantity, setQuantity] = useState(1);
@@ -406,7 +406,7 @@ export function MarketplaceProductDetails({
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-soft px-4 py-2.5 text-sm text-forest">
                       <span>{added.label}</span>
                       <span className="flex gap-5">
-                        <button type="button" className={textLinkStyles} onClick={openBag}>View bag</button>
+                        <button type="button" className={textLinkStyles} onClick={openBag}>View cart</button>
                         <Link href={checkoutHref(store.slug)} className={textLinkStyles}>Checkout</Link>
                       </span>
                     </div>
@@ -463,7 +463,7 @@ export function MarketplaceProductDetails({
           </div>
         </div>
       </section>
-      <MarketplaceBagDrawer {...drawer} />
+      <MarketplaceCartWindow {...cartWindow} />
 
       {sizeGroup && (
         <dialog ref={sizeGuide} aria-labelledby="size-guide-title" className={sizeGuideStyles}>

@@ -124,11 +124,11 @@ export function MarketplaceHeader({
   children,
 }: MarketplaceHeaderProps) {
   // The visible word "Cart" comes first, so voice control finds the button.
-  let bagLabel = "Cart. Open shopping bag";
+  let bagLabel = "Cart. Open your cart";
   if (bagCount === 1) {
-    bagLabel = "Cart. Open shopping bag (1 item)";
+    bagLabel = "Cart. Open your cart (1 item)";
   } else if (bagCount > 1) {
-    bagLabel = `Cart. Open shopping bag (${bagCount} items)`;
+    bagLabel = `Cart. Open your cart (${bagCount} items)`;
   }
 
   let searchArea = (
@@ -152,7 +152,7 @@ export function MarketplaceHeader({
   }
 
   return (
-    // z-40: above the page, below dialogs and the bag drawer.
+    // z-40: above the page, below dialogs.
     <header className="sticky top-0 z-40 border-b border-primary/10 bg-surface">
       {/* relative z-20: the location menu opens over the rows below. */}
       <div className="relative z-20 bg-sand">

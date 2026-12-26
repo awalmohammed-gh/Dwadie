@@ -19,7 +19,7 @@ import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, SearchX, Tag, X } from "lucide-react";
-import { MarketplaceBagDrawer } from "@/app/_components/MarketplaceBagDrawer";
+import { MarketplaceCartWindow } from "@/app/_components/MarketplaceCartWindow";
 import { MarketplaceCategoryBar } from "@/app/_components/MarketplaceCategoryBar";
 import { MarketplaceFooter } from "@/app/_components/MarketplaceFooter";
 import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
@@ -200,7 +200,7 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
   const [onSale, setOnSale] = useState(false);
   const [pagination, setPagination] = useState({ key: "", page: 1 });
   const results = useRef<HTMLElement>(null);
-  const { bag, openBag, drawer } = useMarketplaceBag(shops);
+  const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
 
   // ── The list shown ──
   let catalog = products;
@@ -550,7 +550,7 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
       >
         <FilterGroups {...filterGroupProps} />
       </MobileFilterSheet>
-      <MarketplaceBagDrawer {...drawer} />
+      <MarketplaceCartWindow {...cartWindow} />
     </div>
   );
 }

@@ -36,9 +36,15 @@ type ModalProps = {
   footer?: ReactNode;
   /** Set false for forms, so a stray click doesn't lose typing (MO6). Defaults to true. */
   closeOnOverlayClick?: boolean;
-  /** Maximum panel width: "440" (default, 440px) or "480" (480px for form dialogs such as 9.10). */
-  maxWidth?: "440" | "480";
+  /** Maximum panel width: "440" (default, 440px), "480" (480px for form dialogs
+      such as 9.10) or "600" (600px for the marketplace's cart, 17.27). */
+  maxWidth?: ModalWidth;
+  /** "marketplace": the larger, heavier title of the marketplace's pages.
+      Defaults to "plain". */
+  appearance?: "plain" | "marketplace";
 };
+
+type ModalWidth = "440" | "480" | "600";
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -50,9 +56,10 @@ const dialogBoxBase =
   "m-auto w-[calc(100%-2rem)] max-h-none rounded-2xl border-0 bg-surface p-0 " +
   "text-foreground shadow-[0_16px_48px_rgb(23_34_30/0.2)]";
 
-const dialogMaxWidths: Record<"440" | "480", string> = {
+const dialogMaxWidths: Record<ModalWidth, string> = {
   "440": "max-w-110",
   "480": "max-w-120",
+  "600": "max-w-150",
 };
 
 // Dark overlay: #17221E at 50% (MO2).
@@ -75,16 +82,26 @@ const overlayFade =
 
 // 24px padding, a column of title, description, body and footer.
 // Never taller than the visible screen minus 32px (dvh follows phone address bars).
-const panelLayout = "relative flex max-h-[calc(100dvh-2rem)] flex-col p-6";
+// The marketplace's stops at 720px on large screens, so it stays a window in
+// the middle rather than filling the page.
+const panelLayout = "relative flex max-h-[calc(100dvh-2rem)] flex-col";
+const panelSizes = {
+  plain: "p-6",
+  marketplace: "p-5 sm:max-h-[min(45rem,calc(100dvh-4rem))] sm:p-6",
+};
 
-// 20px heading. pr-10 keeps a long title clear of the ✕ button.
-const titleStyles =
-  "pr-10 font-heading text-xl font-semibold text-foreground";
+// 20px heading, or 24px and extra bold on the marketplace. pr-10 keeps a
+// long title clear of the ✕ button.
+const titleStyles = {
+  plain: "pr-10 font-heading text-xl font-semibold text-foreground",
+  marketplace: "pr-10 font-heading text-2xl leading-tight font-extrabold tracking-tight text-foreground",
+};
 
 const descriptionStyles = "mt-1 text-sm text-muted-foreground";
 
-// Only the body scrolls (MO1). min-h-0 lets it shrink inside the column.
-const bodyStyles = "mt-4 min-h-0 flex-1 overflow-y-auto";
+// Only the body scrolls (MO1), and never the page behind it. min-h-0 lets it
+// shrink inside the column.
+const bodyStyles = "mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain";
 
 // Footer (MO4):
 //   phones   → stacked, full width; flex-col-reverse puts the LAST button (main action) on top
@@ -105,6 +122,7 @@ export function Modal({
   footer,
   closeOnOverlayClick = true,
   maxWidth = "440",
+  appearance = "plain",
 }: ModalProps) {
   const id = useId();
   const titleId = `${id}-title`;
@@ -170,8 +188,8 @@ export function Modal({
       onClick={handleClick}
       className={dialogClasses}
     >
-      <div className={panelLayout}>
-        <h2 id={titleId} className={titleStyles}>
+      <div className={`${panelLayout} ${panelSizes[appearance]}`}>
+        <h2 id={titleId} className={titleStyles[appearance]}>
           {title}
         </h2>
 

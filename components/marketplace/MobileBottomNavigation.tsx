@@ -78,7 +78,7 @@ export function MobileBottomNavigation({
               key={entry.item}
               href={destinations?.[entry.item] ?? entry.href}
               onClick={entry.item === "cart" ? onOpenBag : undefined}
-              label={entry.item === "cart" && onOpenBag ? "Bag" : entry.label}
+              label={entry.label}
               icon={entry.icon}
               active={entry.item === activeItem}
               count={count}

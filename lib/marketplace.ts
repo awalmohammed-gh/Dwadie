@@ -7,6 +7,7 @@ export const startSellingPageHref = "/start-selling";
 export const marketplacePageHref = "/marketplace";
 export const marketplaceDealsHref = `${marketplacePageHref}?deals=1`;
 export const favoritesPageHref = "/favorites";
+export const cartPageHref = "/cart";
 
 /** "Gadgets & Accessories" is not a category stores can choose, so its
     links open a search instead. */

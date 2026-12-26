@@ -114,3 +114,14 @@ test("the bar at the bottom of a product page leads to the checkout", async ({ p
   await expect(page).toHaveURL(/\/checkout\/hoodhub\?product=classic-low-sneakers/);
   await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
 });
+
+test("the cart window fits a phone, with its buttons in reach", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" }).click();
+  const cartWindow = page.getByRole("dialog", { name: "Your cart" });
+  await expect(cartWindow.getByRole("link", { name: "View full cart" })).toBeInViewport({ ratio: 1 });
+  await expect(cartWindow.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeInViewport({ ratio: 1 });
+  const isTooWide = await cartWindow.evaluate((element) => element.scrollWidth > element.clientWidth);
+  expect(isTooWide).toBe(false);
+});

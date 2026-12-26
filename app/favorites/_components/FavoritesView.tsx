@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MarketplaceBagDrawer } from "@/app/_components/MarketplaceBagDrawer";
+import { MarketplaceCartWindow } from "@/app/_components/MarketplaceCartWindow";
 import { MarketplaceCategoryBar } from "@/app/_components/MarketplaceCategoryBar";
 import { MarketplaceFooter } from "@/app/_components/MarketplaceFooter";
 import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
@@ -41,7 +41,7 @@ const browseLinkStyles =
 export function FavoritesView({ products, shops }: FavoritesViewProps) {
   const router = useRouter();
   const [location, setLocation] = useState<string>(allOfGhana);
-  const { bag, openBag, drawer } = useMarketplaceBag(shops);
+  const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
   const wishlists = useSyncExternalStore(subscribeToWishlists, readWishlists, readServerWishlists);
 
   const saved = products.filter((product) =>
@@ -93,7 +93,7 @@ export function FavoritesView({ products, shops }: FavoritesViewProps) {
       </main>
 
       <MarketplaceFooter />
-      <MarketplaceBagDrawer {...drawer} />
+      <MarketplaceCartWindow {...cartWindow} />
     </div>
   );
 }

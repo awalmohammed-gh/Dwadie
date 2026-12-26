@@ -34,16 +34,19 @@ test("the marketplace and the shops share one cart, kept after a reload", async 
   await page.goto("/marketplace?q=shea oil");
   await page.getByRole("button", { name: "Add Shea Oil (250ml) to bag" }).click();
   await page.reload();
-  await page.getByRole("banner").getByRole("button", { name: "Open shopping bag (2 items)" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Open your cart (2 items)" }).click();
 
-  // One order for each shop, in the bag and on the cart page.
-  const bag = page.getByRole("dialog", { name: "Your Shopping Bag" });
-  await expect(bag.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeVisible();
-  await expect(bag.getByRole("link", { name: "Check out with Abena's Naturals" })).toBeVisible();
-  await page.goto("/cart");
-  await expect(page.getByRole("heading", { name: "Items from Ama's Fashion" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Items from Abena's Naturals" })).toBeVisible();
-  await page.getByRole("link", { name: "Order from Abena's Naturals" }).click();
+  // One order for each shop, in the cart window and on the full cart page.
+  const cartWindow = page.getByRole("dialog", { name: "Your cart" });
+  await expect(cartWindow.getByText("2 items from 2 shops.")).toBeVisible();
+  await expect(cartWindow.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeVisible();
+  await expect(cartWindow.getByRole("link", { name: "Check out with Abena's Naturals" })).toBeVisible();
+  await cartWindow.getByRole("link", { name: "View full cart" }).click();
+
+  await expect(page).toHaveURL("/cart");
+  await expect(page.getByRole("region", { name: "Items from Ama's Fashion" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Summary" }).getByText("Abena's Naturals")).toBeVisible();
+  await page.getByRole("link", { name: "Check out with Abena's Naturals" }).click();
 
   await expect(page).toHaveURL("/checkout/abenasnaturals");
   await page.getByRole("radio", { name: /^Self pickup/ }).check();
@@ -122,10 +125,60 @@ test("Buy now: the checkout asks for what is missing, then writes the order", as
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
-test("the bag leads to the shop's checkout, and closes on the way", async ({ page }) => {
+test("the cart window is in the middle of the screen, and its items can be changed", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
-  await page.getByRole("banner").getByRole("button", { name: "Open shopping bag (1 item)" }).click();
+  const openCart = page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" });
+  await openCart.click();
+  const cartWindow = page.getByRole("dialog", { name: "Your cart" });
+  await expect(cartWindow).toBeVisible();
+
+  // The same space on the left as on the right, and above as below. Read
+  // until the opening movement is over.
+  await expect(async () => {
+    const box = await cartWindow.boundingBox();
+    const screen = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      height: window.innerHeight,
+    }));
+    expect(Math.abs(box!.x * 2 + box!.width - screen.width)).toBeLessThan(3);
+    expect(Math.abs(box!.y * 2 + box!.height - screen.height)).toBeLessThan(3);
+    expect(box!.y).toBeGreaterThan(10);
+  }).toPass();
+
+  await cartWindow.getByRole("button", { name: "Increase quantity" }).click();
+  await expect(cartWindow.getByText("GH₵280.00").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(cartWindow).toBeHidden();
+
+  await page.getByRole("banner").getByRole("button", { name: "Open your cart (2 items)" }).click();
+  await cartWindow.getByRole("button", { name: "Remove Adinkra Earrings from your cart" }).click();
+  await expect(cartWindow.getByText("Your cart is empty")).toBeVisible();
+  await expect(cartWindow.getByRole("link", { name: "View full cart" })).toHaveCount(0);
+  await expect(cartWindow.getByRole("group", { name: "Cart items" })).toBeFocused();
+  await cartWindow.getByRole("link", { name: "Browse products" }).click();
+  await expect(cartWindow).toBeHidden();
+});
+
+test("the full cart page: quantities, the summary and clearing", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.goto("/cart");
+  const summary = page.getByRole("region", { name: "Summary" });
+  await page.getByRole("button", { name: "Increase quantity" }).click();
+  await expect(summary.getByText("GH₵280.00").first()).toBeVisible();
+  // With one shop, its checkout is in the summary.
+  await expect(summary.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Clear cart" }).click();
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your cart", level: 1 })).toBeFocused();
+});
+
+test("the cart window leads to the shop's checkout, and closes on the way", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" }).click();
   await page.getByRole("link", { name: "Check out with Ama's Fashion" }).click();
   await expect(page).toHaveURL("/checkout/amasfashion");
   await expect(page.getByRole("region", { name: "Order summary" }).getByText("Adinkra Earrings")).toBeVisible();
@@ -176,11 +229,11 @@ test("removing items and clearing the cart", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
 });
 
-test("the bag on the homepage", async ({ page }) => {
+test("the cart window on the homepage", async ({ page }) => {
   await page.goto("/marketplace?q=shea oil");
   await page.getByRole("button", { name: "Add Shea Oil (250ml) to bag" }).click();
   await page.goto("/");
-  await page.getByRole("button", { name: "Open shopping bag (1 item)" }).click();
+  await page.getByRole("button", { name: "Open your cart (1 item)" }).click();
   const bag = page.getByRole("dialog");
   await expect(bag.getByText("Shea Oil (250ml)")).toBeVisible();
   await expect(bag.getByRole("link", { name: "Check out with Abena's Naturals" })).toHaveAttribute(

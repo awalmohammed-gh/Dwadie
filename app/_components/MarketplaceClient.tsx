@@ -17,7 +17,7 @@ import { allOfGhana } from "@/lib/locations";
 import { marketplaceCategoryHref, marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
 import type { CartShop, HomeBusinessCard, HomeProduct } from "@/lib/types";
 import { HomeProductCard } from "./HomeProductCard";
-import { MarketplaceBagDrawer } from "./MarketplaceBagDrawer";
+import { MarketplaceCartWindow } from "./MarketplaceCartWindow";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
 import { MarketplaceCategoryBar } from "./MarketplaceCategoryBar";
 import { MarketplaceFooter } from "./MarketplaceFooter";
@@ -150,7 +150,7 @@ export function MarketplaceClient({
   const router = useRouter();
   const [selectedLocation, setSelectedLocation] = useState<string>(allOfGhana);
   const [showAllStores, setShowAllStores] = useState(false);
-  const { bag, openBag, drawer } = useMarketplaceBag(shops);
+  const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
   const day = useSyncExternalStore(subscribeToMarketplaceDay, readMarketplaceDay, readInitialMarketplaceDay);
 
   const allStores = [...featuredBusinesses, ...moreBusinesses];
@@ -291,7 +291,7 @@ export function MarketplaceClient({
       <main className="flex-1">{content}</main>
 
       <MarketplaceFooter />
-      <MarketplaceBagDrawer {...drawer} />
+      <MarketplaceCartWindow {...cartWindow} />
     </div>
   );
 }

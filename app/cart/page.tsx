@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { AllCartsView } from "@/components/cart/AllCartsView";
-import { Footer } from "@/components/layout/Footer";
-import { PageContainer } from "@/components/layout/PageContainer";
-import { MarketplaceTopBar } from "@/components/marketplace/MarketplaceTopBar";
 import { cartShops } from "@/lib/storefront";
+import { CartView } from "./_components/CartView";
 
-// The marketplace's cart, /cart: everything the shopper has added, shop by
-// shop. Each shop's order is finished on its own checkout page
+// The marketplace's full cart page, /cart: everything the shopper has added,
+// shop by shop. Each shop's order is finished on its own checkout page
 // (/checkout/amasfashion, 17.26).
 //
-// Server Component: AllCartsView runs in the browser, where the saved carts are.
+// Server Component: CartView runs in the browser, where the saved carts are.
 
 export const metadata: Metadata = {
   title: "Your cart",
@@ -17,17 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function CartPage() {
-  return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <MarketplaceTopBar />
-
-      <main className="flex-1">
-        <PageContainer className="pt-8 pb-16">
-          <AllCartsView shops={cartShops()} />
-        </PageContainer>
-      </main>
-
-      <Footer />
-    </div>
-  );
+  return <CartView shops={cartShops()} />;
 }
