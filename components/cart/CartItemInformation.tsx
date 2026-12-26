@@ -5,7 +5,7 @@ import { formatCedis } from "@/lib/format-price";
 //
 //   Ankara Dress       15px semibold, a link back to the product's page
 //   Size: M            13px grey, only when the product has an option
-//   GH₵248 each        13px grey, the price of one
+//   GH₵248.00 each        13px grey, the price of one
 //
 // Server Component: no state.
 

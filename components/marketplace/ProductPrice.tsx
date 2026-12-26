@@ -2,7 +2,7 @@ import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { formatCedis } from "@/lib/format-price";
 
 // A product's price line (4.12): the current price, and the old price crossed
-// out beside it when there is a real discount, e.g. "GH₵248 GH₵310".
+// out beside it when there is a real discount, e.g. "GH₵248.00 GH₵310.00".
 //
 // Server Component (PP4): no state. Prices use the approved formatCedis, so
 // they read the same as on the homepage (PP3).
@@ -58,7 +58,7 @@ export function ProductPrice({
   className,
 }: ProductPriceProps) {
   // Not a real number, or negative: show nothing rather than "GH₵NaN" (PP4).
-  // Zero is allowed and shows "GH₵0".
+  // Zero is allowed and shows "GH₵0.00".
   if (!Number.isFinite(currentPrice) || currentPrice < 0) {
     return null;
   }
@@ -79,7 +79,7 @@ export function ProductPrice({
       {showOriginalPrice && (
         <span className={originalPriceStyles}>
           {/* A line through text isn't read out, so screen readers hear
-              "GH₵248, was GH₵310" instead of two prices (PP5). */}
+              "GH₵248.00, was GH₵310.00" instead of two prices (PP5). */}
           <span className="sr-only">, was </span>
           {formatCedis(originalPrice)}
         </span>

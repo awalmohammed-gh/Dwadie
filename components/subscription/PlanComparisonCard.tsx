@@ -78,7 +78,7 @@ const featureListStyles = "mt-6 space-y-3";
 const actionStyles = "mt-8 self-end";
 const buttonWidth = "w-full";
 
-/** e.g. "Save GH₵98 a year", or "" when there is nothing to say. */
+/** e.g. "Save GH₵98.00 a year", or "" when there is nothing to say. */
 function savingText(plan: SubscriptionPlan, period: BillingPeriod): string {
   if (period !== "yearly" || isFreePlan(plan)) {
     return "";

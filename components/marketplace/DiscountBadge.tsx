@@ -41,7 +41,7 @@ function isValidPrice(price: number | undefined): price is number {
 }
 
 // The saving as a whole percentage, rounded down, or 0 when there is none.
-// GH₵310 to GH₵248 → 20. GH₵175 to GH₵158 (9.7%) → 9.
+// GH₵310.00 to GH₵248.00 → 20. GH₵175.00 to GH₵158.00 (9.7%) → 9.
 export function discountPercentage(
   originalPrice: number | undefined,
   currentPrice: number,

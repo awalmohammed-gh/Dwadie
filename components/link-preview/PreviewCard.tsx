@@ -18,7 +18,7 @@ export type PreviewCardProps = {
   title: string;
   /** Under the title, e.g. "Accra, Ghana". */
   text?: string;
-  /** e.g. "GH₵140". */
+  /** e.g. "GH₵140.00". */
   price?: string;
   /** The price before a discount, crossed out. */
   oldPrice?: string;

@@ -22,12 +22,12 @@ export type OrderMessageInput = {
   details?: CheckoutDetails;
 };
 
-/** One item as a line of the message: "• 2 x Ankara Dress (M): GH₵496".
+/** One item as a line of the message: "• 2 x Ankara Dress (M): GH₵496.00".
 
     •                 a bullet, so each item starts its own line clearly
     2 x               the quantity, then "x" for "times"
     Ankara Dress (M)  the product, with its option in brackets (itemName)
-    : GH₵496          what this line costs: price of one times quantity */
+    : GH₵496.00          what this line costs: price of one times quantity */
 function itemLine(item: CartItem): string {
   return `• ${item.quantity} x ${itemName(item)}: ${formatCedis(itemTotal(item))}`;
 }
@@ -64,10 +64,10 @@ function detailLines(details: CheckoutDetails): string[] {
 
       Hello Ama's Fashion! I'd like to order from your store on Dwadie:
       (blank line)
-      • 2 x Ankara Dress (M): GH₵496
-      • 1 x Adinkra Earrings: GH₵140
+      • 2 x Ankara Dress (M): GH₵496.00
+      • 1 x Adinkra Earrings: GH₵140.00
       (blank line)
-      Total: GH₵636
+      Total: GH₵636.00
       (blank line)
       Name: Kofi
       Delivery area: East Legon, Accra

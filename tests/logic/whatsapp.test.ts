@@ -35,7 +35,7 @@ test("the order message lists the items, the total and the shopper's details", (
     [
       "Hello Ama's Fashion! I'd like to order from your store on Dwadie:",
       "",
-      "• 5 x Ankara Dress (M): GH₵1,240",
+      "• 5 x Ankara Dress (M): GH₵1,240.00",
       "• 1 x Beads & Charms: GH₵24.50",
       "",
       "Total: GH₵1,264.50",

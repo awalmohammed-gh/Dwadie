@@ -1,8 +1,8 @@
 import { formatCedis } from "@/lib/format-price";
 
 // What one cart item costs altogether (11.8): the price of one times the
-// quantity, 16px semibold, e.g. "GH₵496". Screen readers hear "Item total,
-// GH₵496", because the number alone doesn't say what it is.
+// quantity, 16px semibold, e.g. "GH₵496.00". Screen readers hear "Item total,
+// GH₵496.00", because the number alone doesn't say what it is.
 //
 // Server Component: no state.
 

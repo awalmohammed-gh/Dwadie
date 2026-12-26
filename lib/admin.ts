@@ -1151,7 +1151,7 @@ export const sampleManagedPlans: ManagedPlan[] = plans.map((plan) => ({
   },
 }));
 
-/** "GH₵49 / month", "GH₵490 / year" or "Free". */
+/** "GH₵49.00 / month", "GH₵490.00 / year" or "Free". */
 export function managedPlanPriceText(plan: ManagedPlan): string {
   if (plan.price === 0) {
     return "Free";

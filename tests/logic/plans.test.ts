@@ -67,9 +67,9 @@ test("the next payment falls on a real date", () => {
 
 test("prices are written the Ghanaian way", () => {
   expect([0, 248, 1290, 24.5, 1264.5].map(formatCedis)).toEqual([
-    "GH₵0",
-    "GH₵248",
-    "GH₵1,290",
+    "GH₵0.00",
+    "GH₵248.00",
+    "GH₵1,290.00",
     "GH₵24.50",
     "GH₵1,264.50",
   ]);

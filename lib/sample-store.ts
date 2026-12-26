@@ -58,7 +58,7 @@ export const sampleProducts = {
     imageSrc: "/images/landing/product-kente-top.jpg",
   },
   kenteTunic: {
-    // GH₵310: the price it had in 2 of its 3 places before 3.35 (SST4).
+    // GH₵310.00: the price it had in 2 of its 3 places before 3.35 (SST4).
     name: "Kente Tunic",
     price: 310,
     imageSrc: "/images/landing/product-kente-tunic.jpg",
@@ -95,7 +95,7 @@ function addUpOrder(lines: SampleOrderLine[]): number {
 }
 
 /** The example order's total, calculated, so it always matches the prices
-    (GH₵248 + GH₵158 = GH₵406). */
+    (GH₵248.00 + GH₵158.00 = GH₵406.00). */
 export const sampleOrderTotal = addUpOrder(sampleOrder.lines);
 
 /** The figures on the drawn dashboards, as they're shown (already written

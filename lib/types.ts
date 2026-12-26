@@ -73,7 +73,7 @@ export type PricingPlan = {
   name: string;
   /** One short sentence under the name. */
   description: string;
-  /** Shown large, e.g. "GH₵49". */
+  /** Shown large, e.g. "GH₵49.00". */
   price: string;
   /** Shown after the price, e.g. "/ month". */
   period: string;

@@ -1,5 +1,5 @@
 // One line of the order summary (11.11): what it is on the left, the
-// amount on the right, both 14px, e.g. "Subtotal ....... GH₵636".
+// amount on the right, both 14px, e.g. "Subtotal ....... GH₵636.00".
 //
 // A pair in a description list (<dt> and <dd>), so screen readers read
 // the label with its amount. CartSummary (11.13) puts these in its <dl>.
@@ -9,7 +9,7 @@
 type CartSummaryRowProps = {
   /** What the amount is, e.g. "Subtotal (3 items)". */
   label: string;
-  /** The amount or short note, already written out, e.g. "GH₵636" or
+  /** The amount or short note, already written out, e.g. "GH₵636.00" or
       "Not included". */
   value: string;
   /** For layout only (outer spacing). */

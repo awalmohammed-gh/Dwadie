@@ -10,6 +10,7 @@ import type { CartItem as CartItemData } from "@/lib/types";
 //
 //   phones        photo | name, option, price
 //                       | quantity, remove ......... item total
+//                 (the total goes underneath when it doesn't fit)
 //
 //   from 640px    photo | name, option, price | quantity, remove | total
 //
@@ -43,16 +44,20 @@ const bodyStyles =
 // The information takes the room that is left.
 const informationStyles = "min-w-0 flex-1";
 
-// The quantity, remove button and total: one row; on phones the total
-// sits at the far right, from 640px right after the buttons.
-const actionsRow = "flex items-center justify-between gap-4 sm:justify-end sm:gap-6";
+// The quantity, remove button and total. On phones the total sits at the far
+// right, and moves to its own line when it is too long to fit (17.24). From
+// 640px everything is in one row, the total right after the buttons.
+const actionsRow =
+  "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 " +
+  "sm:flex-nowrap sm:justify-end sm:gap-x-6";
 
 // The quantity control and the remove button, 4px apart.
 const buttonsStyles = "flex items-center gap-1";
 
-// The total lines up on the right, at least 80px wide so totals in a
-// list line up under each other from 640px.
-const totalStyles = "text-right sm:min-w-20";
+// The total lines up on the right, also on its own line (ml-auto). It is at
+// least 104px wide from 640px, enough for "GH₵1,488.00" to line up with
+// shorter totals in the list.
+const totalStyles = "ml-auto text-right sm:ml-0 sm:min-w-26";
 
 export function CartItem({
   storeSlug,

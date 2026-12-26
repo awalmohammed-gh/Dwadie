@@ -94,7 +94,7 @@ export function billingPeriodLabel(period: BillingPeriod): string {
   return "Monthly";
 }
 
-/** e.g. "GH₵49 / month", "GH₵490 / year" or "GH₵0 forever". */
+/** e.g. "GH₵49.00 / month", "GH₵490.00 / year" or "GH₵0.00 forever". */
 export function priceText(plan: SubscriptionPlan, period: BillingPeriod): string {
   return `${formatCedis(planPrice(plan, period))} ${priceSuffix(plan, period)}`;
 }

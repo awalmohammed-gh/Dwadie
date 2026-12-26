@@ -50,7 +50,7 @@ export function ProductDetailPrice({
       {showOriginalPrice && (
         <span className={originalPriceStyles}>
           {/* A line through text isn't read out, so screen readers hear
-              "GH₵140, was GH₵160" (PP5). */}
+              "GH₵140.00, was GH₵160.00" (PP5). */}
           <span className="sr-only">, was </span>
           {formatCedis(originalPrice)}
         </span>

@@ -80,3 +80,23 @@ test("the shop's menu opens and leads to its pages", async ({ page }) => {
   await page.getByRole("dialog").getByRole("link", { name: "About" }).click();
   await expect(page).toHaveURL("/amasfashion/about");
 });
+
+test("a long cart total fits the screen", async ({ page }) => {
+  await page.goto("/amasfashion/products/ankara-dress");
+  await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
+  const increaseButton = page.getByRole("button", { name: "Increase quantity" });
+  for (let clicks = 0; clicks < 5; clicks += 1) {
+    await increaseButton.click();
+  }
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.getByText("Added 6 x Ankara Dress (M) to your cart.")).toBeVisible();
+
+  for (const address of ["/amasfashion/cart", "/cart"]) {
+    await page.goto(address);
+    await expect(page.getByText("GH₵1,488.00").first()).toBeVisible();
+    const isTooWide = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(isTooWide).toBe(false);
+  }
+});

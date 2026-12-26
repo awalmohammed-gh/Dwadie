@@ -30,7 +30,7 @@ test("a product's words start with the price shoppers pay", () => {
     throw new Error("Ama's Fashion has no adinkra-earrings");
   }
   // The discount price, not the full one.
-  expect(productPreviewText(earrings)).toBe(`GH₵140. ${earrings.description}`);
+  expect(productPreviewText(earrings)).toBe(`GH₵140.00. ${earrings.description}`);
 });
 
 test("long text is cut after a whole word", () => {

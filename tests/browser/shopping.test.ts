@@ -21,8 +21,8 @@ test("choose a size, add it and send the order on WhatsApp", async ({ page }) =>
 
   expect(await whatsAppMessage(page, /^Send order on WhatsApp/)).toBe(
     "Hello Ama's Fashion! I'd like to order from your store on Dwadie:\n\n" +
-      "• 3 x Ankara Dress (M): GH₵744\n\n" +
-      "Total: GH₵744\n\n" +
+      "• 3 x Ankara Dress (M): GH₵744.00\n\n" +
+      "Total: GH₵744.00\n\n" +
       "Name: Kofi\nDelivery area: East Legon & Osu\n\n" +
       "Please confirm the items are available, and how I can pay and receive them.",
   );

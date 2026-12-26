@@ -69,8 +69,8 @@ const buttonStyles =
 
 /** Two sample products, so the accent colour shows on a price and a button. */
 const sampleProducts = [
-  { name: "Ankara Dress", price: "GH₵248" },
-  { name: "Kente Top", price: "GH₵158" },
+  { name: "Ankara Dress", price: "GH₵248.00" },
+  { name: "Kente Top", price: "GH₵158.00" },
 ];
 
 export function StorePreview({

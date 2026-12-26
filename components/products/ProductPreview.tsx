@@ -94,7 +94,7 @@ export function ProductPreview({ values }: ProductPreviewProps) {
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
           <div className="tabular-nums">
             <span className="font-heading text-lg font-extrabold text-foreground">
-              {shownPrice > 0 ? formatCedis(shownPrice) : "GH₵0"}
+              {formatCedis(shownPrice > 0 ? shownPrice : 0)}
             </span>
             {hasValidDiscount && (
               <span className="ml-2 text-xs text-muted-foreground line-through">

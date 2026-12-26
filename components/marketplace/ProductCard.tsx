@@ -83,7 +83,7 @@ export function ProductCard({
           is read straight after it (PC5). The badge shows only for a real
           discount, and is hidden from screen readers too: it comes before
           the name, so it would sound like part of the previous card, and the
-          price already says "GH₵248, was GH₵310". */}
+          price already says "GH₵248.00, was GH₵310.00". */}
       <ProductImage
         src={product.imageSrc}
         alt=""

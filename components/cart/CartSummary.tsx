@@ -7,10 +7,10 @@ import { formatCedis } from "@/lib/format-price";
 // inside, worked out from the cart itself:
 //
 //   Order summary
-//   Subtotal (3 items) ........ GH₵636
+//   Subtotal (3 items) ........ GH₵636.00
 //   Delivery ............ Not included
 //   ─────────────────────────────────
-//   Total ..................... GH₵636
+//   Total ..................... GH₵636.00
 //   (children: the shopper's details and the WhatsApp button)
 //
 // Delivery isn't priced on Dwadie: the shopper agrees it with the vendor
