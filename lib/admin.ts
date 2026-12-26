@@ -1,11 +1,9 @@
 import { checkEmail } from "@/lib/auth-validation";
 import { formatCount } from "@/lib/dashboard";
-import {
-  subscriptionPlans,
-  type BillingPeriod,
-  type PlanId,
-} from "@/lib/subscription";
-import type { HomeCategoryId } from "@/lib/types";
+import { formatCedis } from "@/lib/format-price";
+import { planLimitText, plans } from "@/lib/pricing";
+import { subscriptionPlans, type BillingPeriod } from "@/lib/subscription";
+import type { HomeCategoryId, PlanFeatureKey, PlanId } from "@/lib/types";
 
 // Everything the super-admin area (Phase 15) knows apart from how it looks:
 // its pages, the administrator, the businesses, users and subscriptions, the
@@ -1125,40 +1123,6 @@ export function checkSuspensionReason(reason: string): string | undefined {
 
 // ── Plans (15.20 to 15.27, ADM10) ────────────────────────────
 
-export type PlanFeatureKey = "featuredListing" | "visitInsights" | "verifiedBadge" | "prioritySupport";
-
-export type PlanFeatureDetails = {
-  key: PlanFeatureKey;
-  /** The switch's label, from the landing page's pricing. */
-  label: string;
-  /** The grey line under the switch. */
-  description: string;
-};
-
-/** The features a plan can switch on, in the pricing section's order. */
-export const planFeatures: PlanFeatureDetails[] = [
-  {
-    key: "featuredListing",
-    label: "Featured in category listings",
-    description: "The business can appear at the top of its marketplace category.",
-  },
-  {
-    key: "visitInsights",
-    label: "Store visit insights",
-    description: "The owner sees the Analytics page with views and WhatsApp clicks.",
-  },
-  {
-    key: "verifiedBadge",
-    label: "Verified business badge",
-    description: "A badge on the storefront once the business has been checked.",
-  },
-  {
-    key: "prioritySupport",
-    label: "Priority support",
-    description: "Questions from the business are answered first.",
-  },
-];
-
 export type PlanFeatureFlags = Record<PlanFeatureKey, boolean>;
 
 export type ManagedPlan = {
@@ -1172,49 +1136,20 @@ export type ManagedPlan = {
   features: PlanFeatureFlags;
 };
 
-/** The three plans from Phase 13 at their monthly prices, with the
-    features the pricing section lists for each. */
-export const sampleManagedPlans: ManagedPlan[] = [
-  {
-    id: "starter",
-    name: "Starter",
-    price: 0,
-    period: "monthly",
-    productLimit: 10,
-    features: {
-      featuredListing: false,
-      visitInsights: false,
-      verifiedBadge: false,
-      prioritySupport: false,
-    },
+/** Dwadie's plans (lib/pricing.ts) at their monthly prices. */
+export const sampleManagedPlans: ManagedPlan[] = plans.map((plan) => ({
+  id: plan.id,
+  name: plan.name,
+  price: plan.monthlyPrice,
+  period: "monthly",
+  productLimit: plan.productLimit,
+  features: {
+    featuredListing: plan.features.includes("featuredListing"),
+    visitInsights: plan.features.includes("visitInsights"),
+    verifiedBadge: plan.features.includes("verifiedBadge"),
+    prioritySupport: plan.features.includes("prioritySupport"),
   },
-  {
-    id: "growth",
-    name: "Growth",
-    price: 49,
-    period: "monthly",
-    productLimit: 100,
-    features: {
-      featuredListing: true,
-      visitInsights: true,
-      verifiedBadge: false,
-      prioritySupport: false,
-    },
-  },
-  {
-    id: "business",
-    name: "Business",
-    price: 129,
-    period: "monthly",
-    productLimit: null,
-    features: {
-      featuredListing: true,
-      visitInsights: true,
-      verifiedBadge: true,
-      prioritySupport: true,
-    },
-  },
-];
+}));
 
 /** "GH₵49 / month", "GH₵490 / year" or "Free". */
 export function managedPlanPriceText(plan: ManagedPlan): string {
@@ -1225,20 +1160,12 @@ export function managedPlanPriceText(plan: ManagedPlan): string {
   if (plan.period === "yearly") {
     suffix = "year";
   }
-  // Whole cedis without decimals, other amounts with two: GH₵49, GH₵24.50.
-  let amount = plan.price.toFixed(2);
-  if (Number.isInteger(plan.price)) {
-    amount = String(plan.price);
-  }
-  return `GH₵${amount} / ${suffix}`;
+  return `${formatCedis(plan.price)} / ${suffix}`;
 }
 
 /** "Up to 100 products" or "Unlimited products". */
 export function managedPlanLimitText(plan: ManagedPlan): string {
-  if (plan.productLimit === null) {
-    return "Unlimited products";
-  }
-  return `Up to ${formatCount(plan.productLimit)} products`;
+  return planLimitText(plan.productLimit);
 }
 
 /** What the plan form's boxes hold. Numbers stay as typed text until the

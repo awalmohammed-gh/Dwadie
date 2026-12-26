@@ -7,6 +7,7 @@
 // SAMPLE DATA (DA1): every figure, date and activity below is invented, to
 // show the dashboard's direction. The real numbers will come from the backend.
 
+import { planWithId } from "@/lib/pricing";
 import { sampleProducts, sampleStore, sampleStoreSlug } from "@/lib/sample-store";
 
 // ── Pages ────────────────────────────────────────────────────
@@ -348,15 +349,18 @@ export const quickActions: QuickAction[] = [
 
 // ── Subscription (US1) ───────────────────────────────────────
 
-// The Growth plan from the pricing section (lib/pricing.ts): up to 100 products.
+const samplePlan = planWithId("growth");
+
+/** The vendor's plan, with its name and limit from lib/pricing.ts. */
 export const sampleSubscription = {
-  planName: "Growth",
+  planName: samplePlan.name,
   status: "Active",
   /** ISO date for the <time> element, and the same date written out. */
   renewsOn: "2027-01-12",
   renewsOnLabel: "12 January 2027",
   productsUsed: 48,
-  productLimit: 100,
+  /** null for no limit. */
+  productLimit: samplePlan.productLimit,
 };
 
 // ── Storefront checklist ─────────────────────────────────────

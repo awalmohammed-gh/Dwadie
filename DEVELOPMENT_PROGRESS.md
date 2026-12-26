@@ -541,6 +541,7 @@ Requested by the project owner (2026-12-26): fix the five bugs found in a full c
 | 17.14 | Questions tab | Implemented | `QuestionsForm.tsx`, `app/dashboard/website/questions/page.tsx` | |
 | 17.15 | Policies tab | Implemented | `PoliciesForm.tsx`, `app/dashboard/website/policies/page.tsx` | The four titles are fixed. A policy whose words change is dated the day it is saved |
 | 17.16 | Website colours | Implemented | `BrandingSettingsForm.tsx`, `AccentColorSelector.tsx`, `StorePreview.tsx`, `lib/store-colours.ts`, `lib/settings.ts` | The Branding tab's one accent colour became the website's main and detail colours, and they show on the store (replaces ST3; joins VSD1). Checked with the website's stricter readability rule, so burnt orange is no longer offered |
+| 17.17 | One list of plans | Implemented | `lib/pricing.ts`, `subscription.ts`, `dashboard.ts`, `admin.ts`, `types.ts`, `SubscriptionStatusCard.tsx` | The pricing page's plans are the only ones, as the project owner chose. The vendor's Subscription page, the overview's plan card and the admin pages read them, so a price is changed in one place. Nothing shown changed: the copies matched |
 
 ## Later components (not yet scheduled)
 
@@ -1802,7 +1803,7 @@ Later components will be added here once the project owner agrees on them.
 - Admin access (ADM4): nothing stops anyone from opening `/admin`. Before launch the server must check, for every admin page and every admin action, that the person is signed in as an administrator; a check in the browser alone would not be security.
 - Admin actions are pretend (ADM6): suspending, restoring, plan changes and platform settings are lost on reload and change nothing for vendors or shoppers. Real versions need the backend, an audit record of who did what, and a decision on what suspension does to a store's page and its owner's dashboard.
 - Admin figures, businesses, users and subscriptions are samples (ADM5), measured from a fixed date (ADT1). Real ones need the backend.
-- Admin plans (ADD7) are separate from the plans the vendor Subscription page and the landing page's pricing show, so editing them here doesn't change those pages yet.
+- Plans created or edited on the admin's Plans page show only there until it is reloaded (ADM6). Reaching the other pages needs the backend. Until then plans are changed in `lib/pricing.ts` (17.17), where the prices are still examples.
 - Analytics figures are samples (AN2). Real counts need the backend to record storefront visits, product views, WhatsApp button presses and where each visit came from, and a privacy note for shoppers.
 - Analytics can't tell which WhatsApp attempts became sales (AN4). A later "mark as sold" step for vendors could add that.
 - The overview's figure card still says "WhatsApp clicks" and "Store visits"; the Analytics page says "WhatsApp checkout attempts" and "Storefront views" (as the brief asks). Making the overview match is a change to approved Phase 7 copy.

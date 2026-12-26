@@ -5,8 +5,8 @@ import {
   subscriptionPlans,
   type BillingPeriod,
   type CurrentSubscription,
-  type PlanId,
 } from "@/lib/subscription";
+import type { PlanId } from "@/lib/types";
 
 // The plans side by side (13.9): one comparison card (13.8) per plan,
 // cheapest first. One column on phones and tablets (at most 448px wide,
