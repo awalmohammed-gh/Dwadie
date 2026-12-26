@@ -1,4 +1,4 @@
-import { expect, test, whatsAppMessage } from "./site-test";
+import { expect, sendCheckout, test, whatsAppMessage } from "./site-test";
 
 // A shopper's way through the site, up to the WhatsApp message.
 
@@ -38,16 +38,20 @@ test("the marketplace and the shops share one cart, kept after a reload", async 
 
   // One order for each shop, in the bag and on the cart page.
   const bag = page.getByRole("dialog", { name: "Your Shopping Bag" });
-  await expect(bag.getByRole("link", { name: "Order from Ama's Fashion on WhatsApp" })).toBeVisible();
-  await expect(bag.getByRole("link", { name: "Order from Abena's Naturals on WhatsApp" })).toBeVisible();
+  await expect(bag.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeVisible();
+  await expect(bag.getByRole("link", { name: "Check out with Abena's Naturals" })).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Items from Ama's Fashion" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Items from Abena's Naturals" })).toBeVisible();
   await page.getByRole("link", { name: "Order from Abena's Naturals" }).click();
 
-  await expect(page).toHaveURL("/abenasnaturals/cart");
-  const message = await whatsAppMessage(page, /^Send order on WhatsApp/);
+  await expect(page).toHaveURL("/checkout/abenasnaturals");
+  await page.getByRole("radio", { name: /^Self pickup/ }).check();
+  await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
+  await page.getByRole("textbox", { name: "WhatsApp number" }).fill("024 123 4567");
+  const message = await sendCheckout(page);
   expect(message).toContain("1 x Shea Oil");
+  expect(message).toContain("Self pickup");
   expect(message).not.toContain("Adinkra Earrings");
 });
 
@@ -64,8 +68,95 @@ test("a size chosen on the marketplace is in the shop's own cart", async ({ page
   await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
   await page.getByRole("button", { name: "Add to bag", exact: true }).first().click();
   await expect(page.getByText("1 × Ankara Dress (M) added to your bag.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout/amasfashion");
   await page.goto("/amasfashion/cart");
   await expect(page.getByRole("group", { name: "Quantity of Ankara Dress (M)" })).toBeVisible();
+});
+
+test("a colour and size chosen on the marketplace go into the order and the bag", async ({ page }) => {
+  await page.goto("/marketplace/hoodhub/classic-low-sneakers");
+  await page.getByRole("group", { name: "Colour" }).getByText("Black/White").click();
+  await page.getByRole("group", { name: "EU Shoe Size" }).getByText("42").click();
+  await page.getByRole("button", { name: "Increase quantity" }).click();
+
+  // The sale price is the same for every colour and size.
+  await expect(page.getByText("Original price GH₵400.00")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Buy now" })).toHaveAttribute(
+    "href",
+    "/checkout/hoodhub?product=classic-low-sneakers&option=Black%2FWhite+%2F+42&quantity=2",
+  );
+
+  await page.getByRole("button", { name: "Add to bag", exact: true }).first().click();
+  await expect(page.getByText("2 × Classic Leather Sneakers (Black/White / 42) added to your bag.")).toBeVisible();
+});
+
+test("Buy now: the checkout asks for what is missing, then writes the order", async ({ page }) => {
+  await page.goto("/marketplace/amasfashion/ankara-dress");
+  await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
+  await page.getByRole("link", { name: "Buy now" }).click();
+  await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
+  const summary = page.getByRole("region", { name: "Order summary" });
+  await expect(summary.getByText("Size M")).toBeVisible();
+
+  // Nothing opens until the details are there. The keyboard goes to the first gap.
+  await page.getByRole("button", { name: "Send order via WhatsApp" }).click();
+  await expect(page.getByRole("textbox", { name: "Full name" })).toBeFocused();
+  await expect(page.getByText("Enter your full name.")).toBeVisible();
+  await expect(page.getByText("Choose your region.")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Full name" }).fill("Kwame Mensah");
+  await expect(page.getByText("Enter your full name.")).toBeHidden();
+  await page.getByRole("textbox", { name: "WhatsApp number" }).fill("54 123 4567");
+  await page.getByRole("combobox", { name: "Region" }).selectOption("Greater Accra");
+  await page.getByRole("textbox", { name: "City / town" }).fill("Accra");
+  await page.getByRole("textbox", { name: "Area or street address" }).fill("Spintex");
+
+  const message = await sendCheckout(page);
+  expect(message).toContain("• 1 x Ankara Dress (M): GH₵248.00");
+  expect(message).toContain("Name: Kwame Mensah\nWhatsApp: +233 54 123 4567");
+  expect(message).toContain("Doorstep delivery to:\nSpintex, Accra, Greater Accra");
+  await expect(summary.getByRole("link", { name: "Open WhatsApp" })).toBeVisible();
+
+  // Buying one thing leaves the bag alone.
+  await page.goto("/cart");
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
+});
+
+test("the bag leads to the shop's checkout, and closes on the way", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Open shopping bag (1 item)" }).click();
+  await page.getByRole("link", { name: "Check out with Ama's Fashion" }).click();
+  await expect(page).toHaveURL("/checkout/amasfashion");
+  await expect(page.getByRole("region", { name: "Order summary" }).getByText("Adinkra Earrings")).toBeVisible();
+  await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
+
+  await page.getByRole("link", { name: "Back to shopping bag" }).click();
+  await expect(page).toHaveURL("/cart");
+  await page.goto("/checkout/hoodhub");
+  await expect(page.getByText("Nothing from Hood Hub in your bag")).toBeVisible();
+});
+
+test("a product's photos, its larger photo and its tabs", async ({ page }) => {
+  await page.goto("/marketplace/hoodhub/classic-low-sneakers");
+  await page.getByRole("button", { name: "Photo 3 of 4" }).click();
+  await expect(page.getByRole("img", { name: "Classic Leather Sneakers, photo 3 of 4" })).toBeVisible();
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect(page.getByRole("button", { name: "Photo 1 of 4" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Zoom product photo" }).click();
+  const largerPhoto = page.getByRole("dialog", { name: "Enlarged photo of Classic Leather Sneakers" });
+  await expect(largerPhoto).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(largerPhoto).toBeHidden();
+
+  await expect(page.getByRole("tabpanel")).toContainText("A versatile pair");
+  await page.getByRole("tab", { name: "Description" }).press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Specifications" })).toBeFocused();
+  await expect(page.getByRole("tabpanel")).toContainText("EU Shoe Size");
+  await page.getByRole("tab", { name: "Delivery & returns" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Ask Hood Hub to confirm");
 });
 
 test("removing items and clearing the cart", async ({ page }) => {
@@ -92,7 +183,10 @@ test("the bag on the homepage", async ({ page }) => {
   await page.getByRole("button", { name: "Open shopping bag (1 item)" }).click();
   const bag = page.getByRole("dialog");
   await expect(bag.getByText("Shea Oil (250ml)")).toBeVisible();
-  await expect(bag.locator('a[href*="wa.me"]')).toHaveAttribute("href", /Shea%20Oil/);
+  await expect(bag.getByRole("link", { name: "Check out with Abena's Naturals" })).toHaveAttribute(
+    "href",
+    "/checkout/abenasnaturals",
+  );
 });
 
 test("ordering from a homepage card on WhatsApp", async ({ page }) => {

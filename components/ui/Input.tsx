@@ -1,4 +1,4 @@
-import { useId, type ComponentProps } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 type InputType =
   | "text"
@@ -13,7 +13,8 @@ type InputProps = Omit<
   ComponentProps<"input">,
   "type" | "children" | "aria-invalid" | "aria-describedby"
 > & {
-  label: string;
+  /** Words, or words with a lighter part such as "(optional)". */
+  label: ReactNode;
   type?: InputType;
   /** A soft grey fill that turns white on focus, for the sign in pages
       (Phase 5 redesign, RD3). Defaults to false: white. */

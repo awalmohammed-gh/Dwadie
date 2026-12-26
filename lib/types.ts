@@ -768,8 +768,8 @@ export type CartShop = {
   logoSrc?: string;
   /** The store's website, e.g. "/amasfashion". */
   href: string;
-  /** The store's cart page, e.g. "/amasfashion/cart". */
-  cartHref: string;
+  /** The marketplace's checkout for this store, e.g. "/checkout/amasfashion". */
+  checkoutHref: string;
   whatsAppNumber: string;
 };
 

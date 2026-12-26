@@ -82,23 +82,42 @@ function detailLines(details: CheckoutDetails): string[] {
     the items before delivery: delivery is agreed with the vendor, so the
     last line asks about it instead of guessing a price. */
 export function buildOrderMessage(order: OrderMessageInput): string {
-  const greeting = `Hello ${order.storeName}! I'd like to order from your store on Dwadie:`;
-  const itemsPart = order.items.map(itemLine).join("\n");
-  const totalPart = `Total: ${formatCedis(cartSubtotal(order.items))}`;
-  const closing =
-    "Please confirm the items are available, and how I can pay and receive them.";
-
-  const parts = [greeting, itemsPart, totalPart];
-
+  let details: string[] = [];
   if (order.details !== undefined) {
-    const details = detailLines(order.details);
-    if (details.length > 0) {
-      parts.push(details.join("\n"));
-    }
+    details = detailLines(order.details);
   }
 
-  parts.push(closing);
-  return parts.join("\n\n");
+  return composeOrderMessage({
+    storeName: order.storeName,
+    items: order.items,
+    totalLabel: "Total",
+    details: [details],
+    closing: "Please confirm the items are available, and how I can pay and receive them.",
+  });
+}
+
+type OrderMessageParts = {
+  storeName: string;
+  items: CartItem[];
+  /** The word before the items' price, e.g. "Total". */
+  totalLabel: string;
+  /** Groups of lines about the shopper. An empty group is left out. */
+  details: string[][];
+  /** What the store is asked to reply with. */
+  closing: string;
+};
+
+/** Puts an order message together, as described above. Shared by a store's
+    own cart and the marketplace's checkout (lib/checkout.ts, 17.26). */
+export function composeOrderMessage(order: OrderMessageParts): string {
+  const parts = [
+    `Hello ${order.storeName}! I'd like to order from your store on Dwadie:`,
+    order.items.map(itemLine).join("\n"),
+    `${order.totalLabel}: ${formatCedis(cartSubtotal(order.items))}`,
+    ...order.details.map((lines) => lines.join("\n")),
+    order.closing,
+  ];
+  return parts.filter((part) => part !== "").join("\n\n");
 }
 
 // ── 11.18 The phone number and the link ──────────────────────

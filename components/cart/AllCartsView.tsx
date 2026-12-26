@@ -13,7 +13,7 @@ import type { CartShop } from "@/lib/types";
 
 // The content of the marketplace's cart page (/cart): one card per shop with
 // its items (the approved cart parts), its subtotal and a button to that
-// shop's cart page, where the shopper adds their details and sends the order.
+// shop's checkout, where the shopper adds their details and sends the order.
 //
 // Client Component: it reads the saved carts.
 
@@ -105,7 +105,7 @@ export function AllCartsView({ shops }: AllCartsViewProps) {
                   Subtotal
                   <span className={subtotalAmountStyles}>{formatCedis(subtotal)}</span>
                 </p>
-                <ButtonLink href={shop.cartHref}>Order from {shop.name}</ButtonLink>
+                <ButtonLink href={shop.checkoutHref}>Order from {shop.name}</ButtonLink>
               </div>
             </div>
           ))}

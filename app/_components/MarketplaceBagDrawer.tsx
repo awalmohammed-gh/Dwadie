@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import Image from "next/image";
-import { ImageOff, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import type { AllCarts, ShopCart } from "@/components/cart/useCart";
 import { itemName, itemTotal, largestQuantity } from "@/lib/cart";
 import { formatCedis } from "@/lib/format-price";
-import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { formatWhatsAppNumber } from "@/lib/whatsapp";
 
 // The marketplace's bag: what the shopper has from every store, one block per
-// store, each with its own WhatsApp order. It shows the same saved carts as
+// store, each with its own checkout (17.26). It shows the same saved carts as
 // the stores' own cart pages (useAllCarts), so nothing is lost on a reload.
 
 type MarketplaceBagDrawerProps = {
@@ -40,7 +41,7 @@ const shopSubtotalRow =
   "mt-1 flex items-center justify-between text-xs text-muted-foreground";
 const shopSubtotalAmount = "font-heading text-sm font-extrabold text-foreground";
 
-// The shop's green "Order from ... on WhatsApp" button: at least 44px tall,
+// The shop's green "Check out with ..." button: at least 44px tall,
 // and the text may wrap onto two lines for a long shop name.
 const orderButtonStyles =
   "mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl " +
@@ -151,7 +152,7 @@ export function MarketplaceBagDrawer({
             </p>
             <p className="mt-1 max-w-xs text-xs text-muted-foreground">
               Tap the green shopping bag button on any product to add items and
-              order directly via WhatsApp.
+              send your order on WhatsApp.
             </p>
           </div>
         ) : (
@@ -238,7 +239,7 @@ export function MarketplaceBagDrawer({
                     </span>
                   </div>
 
-                  <ShopOrderAction shopCart={shopCart} />
+                  <ShopOrderAction shopCart={shopCart} onLeave={onClose} />
                 </li>
               ))}
             </ul>
@@ -277,19 +278,18 @@ export function MarketplaceBagDrawer({
 
 type ShopOrderActionProps = {
   shopCart: ShopCart;
+  /** Closes the bag on the way to the checkout, so it isn't left open over
+      the page behind it. */
+  onLeave: () => void;
 };
 
-// One shop's "Order from ... on WhatsApp" button, with the same message as
-// the store's own cart page. When the shop has no usable WhatsApp number
+// One shop's "Check out with ..." button: to its checkout, where the shopper
+// adds their details and sends the order on WhatsApp. When the shop has no usable WhatsApp number
 // there's nowhere to send the order, so a short note shows in its place.
-function ShopOrderAction({ shopCart }: ShopOrderActionProps) {
-  const { shop, items } = shopCart;
-  const href = buildWhatsAppUrl(
-    shop.whatsAppNumber,
-    buildOrderMessage({ storeName: shop.name, items }),
-  );
+function ShopOrderAction({ shopCart, onLeave }: ShopOrderActionProps) {
+  const { shop } = shopCart;
 
-  if (href === undefined) {
+  if (formatWhatsAppNumber(shop.whatsAppNumber) === undefined) {
     return (
       <p className={noNumberNoteStyles}>
         {shop.name} hasn&apos;t added a WhatsApp number yet, so this order can&apos;t
@@ -299,9 +299,9 @@ function ShopOrderAction({ shopCart }: ShopOrderActionProps) {
   }
 
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={orderButtonStyles}>
-      <MessageCircle aria-hidden="true" className="size-4 shrink-0" />
-      Order from {shop.name} on WhatsApp
-    </a>
+    <Link href={shop.checkoutHref} onClick={onLeave} className={orderButtonStyles}>
+      Check out with {shop.name}
+      <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+    </Link>
   );
 }

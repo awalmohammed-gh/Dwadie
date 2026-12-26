@@ -54,6 +54,19 @@ export async function whatsAppMessage(page: Page, linkName: RegExp): Promise<str
   return link.searchParams.get("text") ?? "";
 }
 
+/** Presses the checkout's send button and reads the message in the WhatsApp
+    tab it opens. A blank page stands in for WhatsApp. */
+export async function sendCheckout(page: Page): Promise<string> {
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ body: "" }));
+  const newTab = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Send order via WhatsApp" }).click();
+  const whatsApp = await newTab;
+  await whatsApp.waitForURL("https://wa.me/**");
+  const message = new URL(whatsApp.url()).searchParams.get("text") ?? "";
+  await whatsApp.close();
+  return message;
+}
+
 /** Pictures already in the project, used as a vendor's own. */
 export const samplePictures = {
   logo: "public/images/landing/product-gold-earrings.jpg",

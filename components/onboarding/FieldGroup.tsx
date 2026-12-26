@@ -18,6 +18,8 @@ type FieldGroupProps = {
   /** The grey helper line, replaced by the error when there is one. */
   helperText?: string;
   error?: string;
+  /** Shows the same star as the approved Input. */
+  required?: boolean;
   /** The two parts. */
   children: ReactNode;
   /** For layout only. */
@@ -54,6 +56,7 @@ export function FieldGroup({
   messageId,
   helperText,
   error,
+  required = false,
   children,
   className,
 }: FieldGroupProps) {
@@ -66,6 +69,11 @@ export function FieldGroup({
       {/* The same label as the approved Input: 14px, medium, 8px above. */}
       <label htmlFor={inputId} className="mb-2 block text-sm font-medium text-foreground">
         {label}
+        {required && (
+          <span aria-hidden="true" className="text-error">
+            {" *"}
+          </span>
+        )}
       </label>
       <div className={`${boxBaseStyles} ${boxFocusStyles} ${edgeStyles}`}>{children}</div>
       {message && (

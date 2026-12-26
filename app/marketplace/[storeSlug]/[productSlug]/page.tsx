@@ -3,9 +3,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { MarketplaceProductDetails } from "@/components/marketplace/MarketplaceProductDetails";
+import { isOutOfStock } from "@/components/marketplace/ProductAvailability";
+import { shelfColumns } from "@/components/marketplace/MarketplaceProductShelf";
 import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
-import { marketplaceCategoryOf, marketplaceProducts, marketplaceSuggestionSource, toMarketplaceProduct } from "@/lib/marketplace-listings";
+import {
+  marketplaceCategoryOf,
+  marketplaceProducts,
+  marketplaceSuggestionSource,
+  toMarketplaceProduct,
+} from "@/lib/marketplace-listings";
 import { storePolicyHref, websiteFor } from "@/lib/store-website";
 import {
   cartShops,
@@ -63,8 +70,8 @@ export default function MarketplaceProductPage({
     <Suspense fallback={
       <PageContainer className="pt-6">
         <p role="status" className="sr-only">Loading product details</p>
-        <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:gap-7">
-          <div className="aspect-square rounded-2xl bg-muted" />
+        <div aria-hidden="true" className="grid gap-6 md:grid-cols-2 lg:gap-9">
+          <div className="aspect-4/3 rounded-2xl bg-muted" />
           <div className="h-64 rounded-2xl bg-muted" />
         </div>
       </PageContainer>
@@ -93,10 +100,21 @@ async function MarketplaceProductContent({
   const card = toMarketplaceCard(toMarketplaceProduct(store, product));
   const catalog = marketplaceProducts();
   const moreFromStore = catalog.filter((item) => item.vendorSlug === store.slug && item.productSlug !== product.slug);
-  const related = category ? catalog.filter((item) => item.vendorSlug !== store.slug && item.category === category) : [];
+
+  // "You may also like": other stores' products that can be bought, this
+  // category's first.
+  const otherStores = catalog.filter(
+    (item) => item.vendorSlug !== store.slug && !isOutOfStock(item.stockCount),
+  );
+  const related = [
+    ...otherStores.filter((item) => item.category === category),
+    ...otherStores.filter((item) => item.category !== category),
+  ];
+
   const policies = websiteFor(store).policies
     .filter(({ key }) => key === "delivery" || key === "returns")
-    .map(({ key, title, summary }) => ({ key, title, summary, href: storePolicyHref(store, key) }));
+    .map(({ key, title, summary }) => ({ title, summary, href: storePolicyHref(store, key) }));
+
   return (
     <MarketplaceProductDetails
       key={card.id}
@@ -105,9 +123,8 @@ async function MarketplaceProductContent({
       store={store}
       shops={cartShops()}
       category={category}
-      related={related.slice(0, 4).map(toMarketplaceCard)}
-      moreFromStore={moreFromStore.slice(0, 4).map(toMarketplaceCard)}
-      storeProductCount={moreFromStore.length + 1}
+      moreFromStore={moreFromStore.slice(0, shelfColumns).map(toMarketplaceCard)}
+      related={related.slice(0, shelfColumns).map(toMarketplaceCard)}
       policies={policies}
       suggestionSource={marketplaceSuggestionSource()}
     />

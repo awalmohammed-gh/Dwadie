@@ -19,7 +19,6 @@ type VariantOptionProps = {
   checked: boolean;
   /** Whether this value can't be bought. */
   unavailable: boolean;
-  swatch?: string;
   onSelect: () => void;
 };
 
@@ -52,7 +51,6 @@ export function VariantOption({
   value,
   checked,
   unavailable,
-  swatch,
   onSelect,
 }: VariantOptionProps) {
   let stateStyles = choosableStyles;
@@ -74,7 +72,6 @@ export function VariantOption({
         onChange={onSelect}
         className="sr-only"
       />
-      {swatch && <span aria-hidden="true" className="mr-2 size-4 shrink-0 rounded-full border border-foreground/20" style={{ backgroundColor: swatch }} />}
       {value}
       {unavailable && <span className="sr-only">, unavailable</span>}
     </label>

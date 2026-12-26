@@ -1,5 +1,11 @@
 import { testWhatsAppNumber } from "@/lib/marketplace";
-import type { StorefrontStore, VendorCategory, VendorProduct } from "@/lib/types";
+import { syncVariantsWithOptionGroups } from "@/lib/products";
+import type {
+  StorefrontStore,
+  VendorCategory,
+  VendorProduct,
+  VendorProductOptionGroup,
+} from "@/lib/types";
 
 // SAMPLE DATA: the other marketplace businesses as stores (Phase 16,
 // 16.35, decision VS10).
@@ -35,11 +41,23 @@ type SampleProductInput = {
   /** Optional genuine discounted price in cedis (must be below `price`). */
   discountPrice?: number;
   imageSrc: string;
+  /** Optional further photos, shown after the main one. */
+  moreImageSrcs?: string[];
   description: string;
+  /** Optional choices, e.g. colour and size. Every combination is in stock
+      at the price to pay. */
+  optionGroups?: VendorProductOptionGroup[];
 };
 
-/** A published, in stock product with one photo and no options. */
+/** A published, in stock product. */
 function sampleProduct(storeSlug: string, input: SampleProductInput): VendorProduct {
+  const mainImage = { id: `img-${storeSlug}-${input.slug}`, url: input.imageSrc, isPrimary: true };
+  const moreImages = (input.moreImageSrcs ?? []).map((url, index) => ({
+    id: `${mainImage.id}-${index + 2}`,
+    url,
+  }));
+  const optionGroups = input.optionGroups ?? [];
+
   return {
     id: `prod-${storeSlug}-${input.slug}`,
     name: input.name,
@@ -50,9 +68,9 @@ function sampleProduct(storeSlug: string, input: SampleProductInput): VendorProd
     discountPrice: input.discountPrice,
     status: "published",
     availability: "in_stock",
-    images: [{ id: `img-${storeSlug}-${input.slug}`, url: input.imageSrc, isPrimary: true }],
-    optionGroups: [],
-    variants: [],
+    images: [mainImage, ...moreImages],
+    optionGroups,
+    variants: syncVariantsWithOptionGroups(optionGroups, input.discountPrice ?? input.price, []),
     updatedAt: "1 week ago",
   };
 }
@@ -476,7 +494,21 @@ const hoodHub = sampleStoreData(
       price: 400,
       discountPrice: 320,
       imageSrc: "/images/templates/boutique/col-sneakers.jpg",
-      description: "Clean white leather low-top sneakers with burgundy heel detail.",
+      // Close-ups cut from the main photo.
+      moreImageSrcs: [
+        `${photos}/sneakers-side.webp`,
+        `${photos}/sneakers-heel.webp`,
+        `${photos}/sneakers-laces.webp`,
+      ],
+      description:
+        "Clean white leather low-top sneakers with burgundy heel detail.\n\n" +
+        "A versatile pair of low-top sneakers crafted from smooth, durable leather. " +
+        "The clean white finish with burgundy heel detail adds a refined, modern touch, " +
+        "perfect for everyday wear, from casual outings to smart-casual looks.",
+      optionGroups: [
+        { id: "opt-colour", name: "Colour", values: ["White/Burgundy", "Black/White", "White"] },
+        { id: "opt-size", name: "EU Shoe Size", values: ["39", "40", "41", "42", "43", "44", "45"] },
+      ],
     },
     {
       slug: "structured-city-bag",

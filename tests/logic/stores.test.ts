@@ -12,9 +12,11 @@ import { storeCategoryLinks } from "@/lib/store-catalog";
 import { storeColours } from "@/lib/store-colours";
 import { websiteFor } from "@/lib/store-website";
 import {
+  descriptionParts,
   firstSelection,
   isValueAvailable,
   productPhotos,
+  productPrice,
   quickAddFor,
   sampleStorefronts,
   storefrontProducts,
@@ -105,6 +107,34 @@ test("one tap adds only products with nothing to choose", () => {
     variantName: "",
     quantity: 1,
   });
+});
+
+test("an option at the sale price keeps the full price to cross out", () => {
+  const sneakers = sampleStorefronts
+    .flatMap(storefrontProducts)
+    .find((product) => product.slug === "classic-low-sneakers");
+  if (sneakers === undefined) {
+    throw new Error("Hood Hub has no classic-low-sneakers");
+  }
+  const variant = variantForSelection(sneakers, firstSelection(sneakers));
+  expect(productPrice(sneakers, variant)).toEqual({ current: 320, original: 400 });
+
+  // An option with a price of its own shows only that price.
+  const dearer = { id: "v", name: "46", price: 350, available: true };
+  expect(productPrice(sneakers, dearer)).toEqual({ current: 350 });
+  expect(productPrice({ ...sneakers, discountPrice: undefined }, dearer)).toEqual({ current: 350 });
+});
+
+test("a description's summary and details", () => {
+  expect(descriptionParts("Short words.\n\nMore words.\n\nThe end.")).toEqual({
+    summary: "Short words.",
+    details: "More words.\n\nThe end.",
+  });
+  const whole = { summary: "Only this.", details: "Only this." };
+  expect(descriptionParts(" Only this. ")).toEqual(whole);
+  const longStart = `${"word ".repeat(40)}.\n\nMore.`;
+  expect(descriptionParts(longStart).summary).toBe(longStart);
+  expect(descriptionParts("")).toEqual({ summary: "", details: "" });
 });
 
 test("the marketplace's search, filters and sorting", () => {

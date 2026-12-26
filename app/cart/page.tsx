@@ -6,8 +6,8 @@ import { MarketplaceTopBar } from "@/components/marketplace/MarketplaceTopBar";
 import { cartShops } from "@/lib/storefront";
 
 // The marketplace's cart, /cart: everything the shopper has added, shop by
-// shop. Each shop's own cart page (/amasfashion/cart, CA2) is where its order
-// is finished, so this page has no checkout of its own.
+// shop. Each shop's order is finished on its own checkout page
+// (/checkout/amasfashion, 17.26).
 //
 // Server Component: AllCartsView runs in the browser, where the saved carts are.
 

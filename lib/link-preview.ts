@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { formatCedis } from "@/lib/format-price";
 import {
+  descriptionParts,
   productPhotos,
   productPrice,
   storefrontHref,
@@ -58,7 +59,7 @@ export function productOpenGraph(
     ask about, and WhatsApp may cut the end. */
 export function productPreviewText(product: VendorProduct): string {
   const price = formatCedis(productPrice(product, undefined).current);
-  return `${price}. ${product.description}`;
+  return `${price}. ${descriptionParts(product.description).summary}`;
 }
 
 /** Long text cut after a whole word, for a page's description. Search

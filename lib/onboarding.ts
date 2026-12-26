@@ -183,6 +183,7 @@ const siteSlugs = [
   "about",
   "admin",
   "cart",
+  "checkout",
   "contact",
   "cookies",
   "dashboard",

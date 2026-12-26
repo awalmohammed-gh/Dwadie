@@ -2,13 +2,14 @@
 
 // Client Component (decision TAT1): the character counter updates while the user types.
 
-import { useId, useState, type ChangeEvent, type ComponentProps } from "react";
+import { useId, useState, type ChangeEvent, type ComponentProps, type ReactNode } from "react";
 
 type TextareaProps = Omit<
   ComponentProps<"textarea">,
   "children" | "aria-invalid" | "aria-describedby"
 > & {
-  label: string;
+  /** Words, or words with a lighter part such as "(optional)". */
+  label: ReactNode;
   helperText?: string;
   error?: string;
   // Textarea sets these itself. Typed never so they cannot be passed (same lesson as IconButton).

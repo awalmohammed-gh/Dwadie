@@ -26,6 +26,9 @@ type MarketplaceProductCardProps = {
   onAddToBag: (quickAdd: QuickAdd) => void;
   /** Load the photo straight away, for the first card on the page. */
   preloadImage?: boolean;
+  /** "wide" is a little less tall than the usual square, for the rows on
+      the product page. */
+  photoShape?: "square" | "wide";
 };
 
 // How long "Added" shows after a tap before the button goes back.
@@ -37,9 +40,10 @@ const addedMessageMs = 1100;
 // hover. h-full: cards in one grid row stretch to the same height.
 const cardStyles = "flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface shadow-xs hover:shadow-sm";
 
-// The photo area: square, with rounded top corners and sand behind photos
-// that do not fill it.
-const photoLinkStyles = "relative block aspect-square overflow-hidden rounded-t-xl bg-sand";
+// The photo area: rounded top corners, and sand behind photos that do not
+// fill it.
+const photoLinkStyles = "relative block overflow-hidden rounded-t-xl bg-sand";
+const photoShapes = { square: "aspect-square", wide: "aspect-[1.15]" };
 
 // The photo zooms in a little on hover, unless the device asks for less motion.
 const photoStyles = "object-cover transition-transform duration-200 hover:scale-105 motion-reduce:transform-none";
@@ -66,7 +70,7 @@ const pricesStyles = "flex flex-col-reverse whitespace-nowrap leading-tight";
 // target.
 const actionStyles =
   "grid min-h-11 w-full shrink-0 place-items-center rounded-md px-1 " +
-  "bg-primary text-xs font-bold text-surface transition-colors";
+  "bg-forest text-xs font-bold text-surface transition-colors";
 
 // The add button greys out when the product is out of stock.
 const addButtonStates = "enabled:hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground";
@@ -75,6 +79,7 @@ export function MarketplaceProductCard({
   product,
   onAddToBag,
   preloadImage = false,
+  photoShape = "square",
 }: MarketplaceProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
   const resetTimer = useRef<number>(undefined);
@@ -140,7 +145,7 @@ export function MarketplaceProductCard({
       <div className="relative">
         {/* Hidden from screen readers and the keyboard: the name below is
             the same link, so it would be heard twice. */}
-        <Link href={product.productHref} tabIndex={-1} aria-hidden="true" className={photoLinkStyles}>
+        <Link href={product.productHref} tabIndex={-1} aria-hidden="true" className={`${photoLinkStyles} ${photoShapes[photoShape]}`}>
           {product.imageSrc ? (
             <Image
               src={product.imageSrc}

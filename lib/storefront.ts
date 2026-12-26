@@ -169,14 +169,31 @@ export function productPhotos(product: VendorProduct): string[] {
   return [...primary, ...others].map((image) => image.url);
 }
 
+/** A description in two parts, for the marketplace's product page: a short
+    summary beside the photo, and the details in the Description tab.
+
+    When the vendor starts with a short paragraph, that is the summary and
+    the rest is the details. Otherwise both are the whole text (the page
+    shortens the summary to a few lines). */
+export function descriptionParts(description: string): { summary: string; details: string } {
+  const longestSummary = 160;
+  const text = description.trim();
+  const [firstParagraph = "", ...otherParagraphs] = text.split(/\n\s*\n/);
+  const details = otherParagraphs.join("\n\n").trim();
+  if (details === "" || firstParagraph.length > longestSummary) {
+    return { summary: text, details: text };
+  }
+  return { summary: firstParagraph, details };
+}
+
 /** The price to show: the chosen option's price when the product has
-    options; otherwise the discount price with the full price crossed out,
-    or just the price (SV14). */
+    options; otherwise the discount price, or just the price (SV14). At the
+    discount price, the full price comes along to be crossed out. */
 export function productPrice(
   product: VendorProduct,
   variant: VendorProductVariant | undefined,
 ): { current: number; original?: number } {
-  if (variant !== undefined) {
+  if (variant !== undefined && variant.price !== product.discountPrice) {
     return { current: variant.price };
   }
   if (product.discountPrice !== undefined) {
@@ -334,6 +351,12 @@ export function quickAddFor(
   return { storeSlug: store.slug, item: singleCartItem(product) };
 }
 
+/** The marketplace's checkout for one store, with everything the bag holds
+    from it: /checkout/hoodhub (17.26). */
+export function checkoutHref(storeSlug: string): string {
+  return `/checkout/${storeSlug}`;
+}
+
 /** Every store, as the marketplace's bag and cart page need it. */
 export function cartShops(): CartShop[] {
   return sampleStorefronts.map((store) => ({
@@ -341,7 +364,7 @@ export function cartShops(): CartShop[] {
     name: store.name,
     logoSrc: store.logoSrc,
     href: storefrontHref(store),
-    cartHref: storefrontCartHref(store),
+    checkoutHref: checkoutHref(store.slug),
     whatsAppNumber: store.whatsAppNumber,
   }));
 }

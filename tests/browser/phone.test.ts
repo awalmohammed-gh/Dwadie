@@ -14,6 +14,9 @@ const pages = [
   "/",
   "/marketplace",
   "/marketplace/amasfashion/ankara-dress",
+  "/marketplace/hoodhub/classic-low-sneakers",
+  "/checkout/hoodhub",
+  "/checkout/hoodhub?product=classic-low-sneakers&option=White/Burgundy / 42&quantity=1",
   "/favorites",
   "/start-selling",
   "/sign-in",
@@ -99,4 +102,15 @@ test("a long cart total fits the screen", async ({ page }) => {
     );
     expect(isTooWide).toBe(false);
   }
+});
+
+test("the bar at the bottom of a product page leads to the checkout", async ({ page }) => {
+  await page.goto("/marketplace/hoodhub/classic-low-sneakers");
+  const bar = page.getByRole("region", { name: "Buy this product" });
+  await expect(bar).toBeInViewport();
+  await bar.getByRole("button", { name: "Add to bag" }).click();
+  await expect(bar.getByRole("button", { name: "Added" })).toBeVisible();
+  await bar.getByRole("link", { name: "Buy now" }).click();
+  await expect(page).toHaveURL(/\/checkout\/hoodhub\?product=classic-low-sneakers/);
+  await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
 });

@@ -23,13 +23,6 @@ type VariantSelectorProps = {
   isValueAvailable: (groupName: string, value: string) => boolean;
   /** For layout only (outer spacing). */
   className?: string;
-  showSwatches?: boolean;
-};
-
-const namedColours: Record<string, string> = {
-  black: "#222", white: "#fff", brown: "#845438", green: "#225d43", red: "#ae2d36",
-  blue: "#266398", navy: "#202b49", beige: "#dcc7a7", grey: "#818783", gray: "#818783",
-  cream: "#f4e9d4", gold: "#c79535", pink: "#d784a9", orange: "#df7c37",
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -50,7 +43,6 @@ export function VariantSelector({
   onSelect,
   isValueAvailable,
   className,
-  showSwatches = false,
 }: VariantSelectorProps) {
   // A unique start for each group's radio name, so two selectors on one
   // page (as in the preview) never share a group.
@@ -85,7 +77,6 @@ export function VariantSelector({
                   value={value}
                   checked={value === chosen}
                   unavailable={!isValueAvailable(group.name, value)}
-                  swatch={showSwatches && /^colou?r$/i.test(group.name.trim()) ? namedColours[value.trim().toLowerCase()] : undefined}
                   onSelect={() => onSelect(group.name, value)}
                 />
               ))}

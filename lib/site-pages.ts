@@ -59,7 +59,7 @@ export const helpPage: SitePage = {
     {
       heading: "How do I order?",
       paragraphs: [
-        "Add products to your cart, open the cart and choose the shop. WhatsApp opens with your order written out. Send it, and the shop replies to confirm what is available, how to pay and how you will receive it.",
+        "Add products to your cart, open the cart and choose the shop. Fill in your details and how you want to receive the order, and WhatsApp opens with everything written out. Send it, and the shop replies to confirm what is available, how to pay and how you will receive it.",
       ],
     },
     {
