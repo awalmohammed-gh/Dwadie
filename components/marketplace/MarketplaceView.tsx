@@ -20,6 +20,8 @@
 // sidebar, the sheet and the grid always agree.
 
 import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAllCarts } from "@/components/cart/useCart";
 import { FilterGroups, FilterSidebar } from "@/components/marketplace/FilterSidebar";
 import {
   MarketplaceCategories,
@@ -44,6 +46,7 @@ import {
   type MarketplaceChoices,
 } from "@/lib/marketplace-filters";
 import type {
+  CartShop,
   MarketplaceFilters,
   MarketplaceProduct,
   ProductSort,
@@ -54,6 +57,8 @@ import type {
 type MarketplaceViewProps = {
   /** Every product the marketplace can show. */
   products: MarketplaceProduct[];
+  /** Every store, to count what is in the shopper's carts (cartShops). */
+  shops: CartShop[];
   /** The products and businesses to suggest as you type. */
   suggestionSource?: SuggestionSource;
   /** The banner's photo. */
@@ -107,10 +112,14 @@ const gridStyles = "mt-4";
 
 export function MarketplaceView({
   products,
+  shops,
   suggestionSource,
   bannerImageSrc,
 }: MarketplaceViewProps) {
   const headingId = useId();
+  const router = useRouter();
+  // Every store's cart, shared with the stores' pages and the /cart page.
+  const cart = useAllCarts(shops);
 
   // What the shopper has chosen.
   const [category, setCategory] = useState(allCategories);
@@ -119,9 +128,8 @@ export function MarketplaceView({
   const [filters, setFilters] = useState<MarketplaceFilters>(emptyFilters);
   const [sort, setSort] = useState<ProductSort>("recommended");
 
-  // The phone filter sheet, and the cart count while there is no real cart.
+  // The phone filter sheet.
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
 
   // Worked out from the choices on every render, never stored, so they
   // can't fall out of step.
@@ -156,9 +164,16 @@ export function MarketplaceView({
     setFilters(emptyFilters);
   }
 
-  // There is no cart yet (MA8): adding only counts, so the bag shows it.
-  function addToCart() {
-    setCartCount((count) => count + 1);
+  // A card's add to cart button: the same rule as the store pages (SV9). A
+  // product with options opens its page; any other goes in its store's cart.
+  function addToCart(product: MarketplaceProduct) {
+    if (product.quickAdd !== undefined) {
+      cart.addItem(product.quickAdd);
+      return;
+    }
+    if (product.href !== undefined) {
+      router.push(product.href);
+    }
   }
 
   const filterGroupProps = {
@@ -171,7 +186,7 @@ export function MarketplaceView({
   return (
     <>
       <MarketplaceHeader
-        cartCount={cartCount}
+        cartCount={cart.itemCount}
         suggestionSource={suggestionSource}
         onSearch={setQuery}
         onQueryChange={changeQuery}
@@ -251,7 +266,7 @@ export function MarketplaceView({
         <FilterGroups {...filterGroupProps} />
       </MobileFilterSheet>
 
-      <MobileBottomNavigation activeItem="home" cartCount={cartCount} className="lg:hidden" />
+      <MobileBottomNavigation activeItem="home" cartCount={cart.itemCount} className="lg:hidden" />
     </>
   );
 }

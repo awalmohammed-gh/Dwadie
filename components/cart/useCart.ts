@@ -6,7 +6,7 @@ import {
   readServerCarts,
   subscribeToCarts,
 } from "@/lib/cart-store";
-import type { CartItem } from "@/lib/types";
+import type { CartItem, CartShop, QuickAdd } from "@/lib/types";
 
 // One store's cart, for the store's Client Components (11.2).
 //
@@ -47,6 +47,75 @@ export function useCart(storeSlug: string): StoreCart {
       dispatchCartAction({ type: "setQuantity", storeSlug, itemId, quantity }),
     removeItem: (itemId) => dispatchCartAction({ type: "remove", storeSlug, itemId }),
     clearCart: () => dispatchCartAction({ type: "clear", storeSlug }),
+  };
+}
+
+// ── Every store's cart, for the marketplace ──────────────────
+
+/** One store and what the shopper has from it. */
+export type ShopCart = {
+  shop: CartShop;
+  items: CartItem[];
+  itemCount: number;
+  subtotal: number;
+};
+
+export type AllCarts = {
+  /** The stores with something in their cart, in the order the shopper
+      first added from them. */
+  shopCarts: ShopCart[];
+  /** All items from every store, counting quantities. */
+  itemCount: number;
+  /** What everything costs altogether, in cedis. */
+  total: number;
+  /** Puts an item in its store's cart. */
+  addItem: (quickAdd: QuickAdd) => void;
+  setQuantity: (storeSlug: string, itemId: string, quantity: number) => void;
+  removeItem: (storeSlug: string, itemId: string) => void;
+  /** Empties every store's cart. */
+  clearAll: () => void;
+};
+
+/** Every store's cart together: the marketplace homepage's bag, the
+    /marketplace header's count and the /cart page. The same carts the
+    stores' own pages use, so they always agree. Each store still gets its
+    own order. A saved cart from a store that isn't in `shops` is left out. */
+export function useAllCarts(shops: CartShop[]): AllCarts {
+  const carts = useSyncExternalStore(subscribeToCarts, readCarts, readServerCarts);
+
+  const shopCarts: ShopCart[] = [];
+  let itemCount = 0;
+  let total = 0;
+  for (const [storeSlug, cart] of Object.entries(carts)) {
+    const shop = shops.find((candidate) => candidate.slug === storeSlug);
+    if (shop === undefined) {
+      continue;
+    }
+    const shopCart: ShopCart = {
+      shop,
+      items: cart.items,
+      itemCount: countItems(cart.items),
+      subtotal: cartSubtotal(cart.items),
+    };
+    shopCarts.push(shopCart);
+    itemCount += shopCart.itemCount;
+    total += shopCart.subtotal;
+  }
+
+  return {
+    shopCarts,
+    itemCount,
+    total,
+    addItem: ({ storeSlug, item }) => dispatchCartAction({ type: "add", storeSlug, item }),
+    setQuantity: (storeSlug, itemId, quantity) =>
+      dispatchCartAction({ type: "setQuantity", storeSlug, itemId, quantity }),
+    removeItem: (storeSlug, itemId) =>
+      dispatchCartAction({ type: "remove", storeSlug, itemId }),
+    clearAll: () => {
+      for (const { shop } of shopCarts) {
+        dispatchCartAction({ type: "clear", storeSlug: shop.slug });
+      }
+    },
   };
 }
 

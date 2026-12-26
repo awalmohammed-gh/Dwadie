@@ -4,16 +4,23 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, ShoppingBag } from "lucide-react";
-import type { HomeProduct } from "@/lib/types";
+import type { HomeProduct, QuickAdd } from "@/lib/types";
 
 // A product on the marketplace homepage. Phase 16 (16.40): the photo and
 // the name open the product's marketplace page, and "By ..." opens the
-// store's own website. The bag button still adds it to the bag.
+// store's own website. The bag button adds it to the bag; a product with a
+// size or colour to choose opens its page instead, so an order always says
+// which one.
 
 type MarketplaceProductCardProps = {
   product: HomeProduct;
-  onAddToBag: (product: HomeProduct) => void;
+  onAddToBag: (quickAdd: QuickAdd) => void;
 };
+
+// The small green bag button, and the link that takes its place.
+const bagButtonStyles =
+  "inline-flex size-7.5 shrink-0 items-center justify-center rounded-md bg-primary " +
+  "text-surface transition-colors hover:bg-primary-hover";
 
 export function MarketplaceProductCard({
   product,
@@ -21,11 +28,13 @@ export function MarketplaceProductCard({
 }: MarketplaceProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
 
-  function handleAdd() {
-    onAddToBag(product);
+  function handleAdd(quickAdd: QuickAdd) {
+    onAddToBag(quickAdd);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1100);
   }
+
+  const { quickAdd } = product;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-shadow hover:shadow-xs">
@@ -74,18 +83,28 @@ export function MarketplaceProductCard({
             {product.price}
           </span>
 
-          <button
-            type="button"
-            onClick={handleAdd}
-            aria-label={`Add ${product.name} to bag`}
-            className="inline-flex size-7.5 shrink-0 items-center justify-center rounded-md bg-primary text-surface transition-colors hover:bg-primary-hover"
-          >
-            {justAdded ? (
-              <Check aria-hidden="true" className="size-3.5" />
-            ) : (
+          {quickAdd === undefined ? (
+            <Link
+              href={product.productHref}
+              aria-label={`Choose options for ${product.name}`}
+              className={bagButtonStyles}
+            >
               <ShoppingBag aria-hidden="true" className="size-3.5" />
-            )}
-          </button>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleAdd(quickAdd)}
+              aria-label={`Add ${product.name} to bag`}
+              className={bagButtonStyles}
+            >
+              {justAdded ? (
+                <Check aria-hidden="true" className="size-3.5" />
+              ) : (
+                <ShoppingBag aria-hidden="true" className="size-3.5" />
+              )}
+            </button>
+          )}
         </div>
       </div>
     </article>

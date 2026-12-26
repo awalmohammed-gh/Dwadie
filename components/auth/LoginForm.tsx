@@ -21,9 +21,8 @@ import { signIn } from "@/lib/mock-auth";
 //
 // Client Component (LF5): it keeps what is typed and whether it is sending.
 
-// Where a business owner goes after signing in (LF3). There is no business
-// dashboard yet, so it opens the marketplace for now.
-const afterSignInPath = "/marketplace";
+// Where a business owner goes after signing in (LF3): their dashboard.
+const afterSignInPath = "/dashboard";
 
 export function LoginForm() {
   const router = useRouter();

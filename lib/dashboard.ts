@@ -82,9 +82,10 @@ export const sampleBusiness = {
   ownerFirstName: sampleStore.ownerFirstName,
   ownerName: `${sampleStore.ownerFirstName} Mensah`,
   /** The store address as written in the storefront status bar, without
-      "https://". The Copy button there adds "https://" in front.
-      Placeholder domain until it's confirmed (R9). */
-  storeDisplayLink: "dwadie.example/store/amas-fashion",
+      "https://". The same link the rest of the site shows; placeholder
+      domain until it's confirmed (R9). Copying uses the address the site is
+      really on (useCopyStoreLink), so a copied link always opens. */
+  storeDisplayLink: sampleStore.link,
   /** The store's website the "View storefront" and "View store" buttons
       open: /amasfashion on this site (Phase 16, 16.41), the same address
       storefrontHref() gives. Built from the slug here, so the dashboard's
@@ -325,10 +326,11 @@ export type QuickActionKey =
 type QuickAction = {
   key: QuickActionKey;
   label: string;
-  href: string;
+  /** Where it goes. Left out for "Share store link", which copies the
+      store's link instead of opening a page. */
+  href?: string;
 };
 
-// Pages that don't exist yet show "page not found" for now (DA2).
 export const quickActions: QuickAction[] = [
   { key: "addProduct", label: "Add product", href: "/dashboard/products/new" },
   {
@@ -341,11 +343,7 @@ export const quickActions: QuickAction[] = [
     label: "Customize storefront",
     href: "/dashboard/settings/branding",
   },
-  {
-    key: "shareStore",
-    label: "Share store link",
-    href: "/dashboard/storefront",
-  },
+  { key: "shareStore", label: "Share store link" },
 ];
 
 // ── Subscription (US1) ───────────────────────────────────────
