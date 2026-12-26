@@ -6,7 +6,8 @@ import {
   type AdminBusinessCategory,
   type AdminBusinessStatus,
 } from "@/lib/admin";
-import { subscriptionPlans, type PlanId } from "@/lib/subscription";
+import { subscriptionPlans } from "@/lib/subscription";
+import type { PlanId } from "@/lib/types";
 
 // The three filters above the businesses table (15.10): category,
 // business status and subscription plan, each the approved Select with

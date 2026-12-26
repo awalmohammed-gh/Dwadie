@@ -57,6 +57,16 @@ export type Business = {
   verified?: boolean;
 };
 
+/** Dwadie's plans (17.17). Their details are in lib/pricing.ts. */
+export type PlanId = "starter" | "growth" | "business";
+
+/** The features a plan can switch on. Their words are in lib/pricing.ts. */
+export type PlanFeatureKey =
+  | "featuredListing"
+  | "visitInsights"
+  | "verifiedBadge"
+  | "prioritySupport";
+
 // Pricing plan (3.22). Used by lib/pricing.ts, PricingCard.tsx and PricingGrid.tsx.
 export type PricingPlan = {
   /** e.g. "Growth". */

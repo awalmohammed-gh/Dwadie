@@ -1,12 +1,13 @@
 import { sampleSubscription } from "@/lib/dashboard";
 import { formatCedis } from "@/lib/format-price";
-import { samplePricingPlans } from "@/lib/pricing";
+import { planFeatureLines, planLimitText, plans, planWithId } from "@/lib/pricing";
+import type { PlanId } from "@/lib/types";
 import { sampleVendorCategories } from "@/lib/vendor-categories";
 
 // Everything the Subscription page (Phase 13) knows apart from how it
-// looks: the plans with their prices for each billing period, the vendor's
-// current plan, their usage, their past payments, and the helpers that
-// turn these into words. Plain values and functions, no React.
+// looks: the plans (from lib/pricing.ts) with their prices for each billing
+// period, the vendor's current plan, their usage, their past payments, and
+// the helpers that turn these into words. Plain values and functions, no React.
 //
 // MOCK DATA (SUB2): like the landing page's pricing (3.24), the prices,
 // the yearly offer, the dates and the payment references are invented.
@@ -15,17 +16,15 @@ import { sampleVendorCategories } from "@/lib/vendor-categories";
 
 // ── Plans ────────────────────────────────────────────────────
 
-export type PlanId = "starter" | "growth" | "business";
-
 export type BillingPeriod = "monthly" | "yearly";
 
 export type SubscriptionPlan = {
   id: PlanId;
-  /** e.g. "Growth", from the landing page's pricing. */
+  /** e.g. "Growth". */
   name: string;
-  /** One short sentence, from the landing page's pricing. */
+  /** One short sentence. */
   description: string;
-  /** What the plan includes, from the landing page's pricing. */
+  /** What the plan includes, as short lines. */
   features: string[];
   /** The price in cedis for one month, 0 for the free plan. */
   monthlyPrice: number;
@@ -35,44 +34,18 @@ export type SubscriptionPlan = {
   productLimit: number | null;
 };
 
-/** The landing page's plan with this name. Its name, description and
-    features are used unchanged, so both pages always agree. */
-function pricingPlanNamed(name: string) {
-  const plan = samplePricingPlans.find((pricingPlan) => pricingPlan.name === name);
-  if (plan === undefined) {
-    throw new Error(`No pricing plan called ${name}`);
-  }
-  return plan;
-}
-
-/** A plan built from the landing page's pricing and its numbers here.
-    The monthly prices must match the landing page's (GH₵0, GH₵49 and
-    GH₵129); a yearly price is ten monthly payments (SUB3). */
-function buildPlan(
-  id: PlanId,
-  name: string,
-  monthlyPrice: number,
-  productLimit: number | null,
-): SubscriptionPlan {
-  const pricingPlan = pricingPlanNamed(name);
-  return {
-    id,
-    name,
-    description: pricingPlan.description,
-    features: pricingPlan.features,
-    monthlyPrice,
-    yearlyPrice: monthlyPrice * 10,
-    productLimit,
-  };
-}
-
 /** The three plans, cheapest first. The order also decides whether a
-    change is an upgrade (to a later plan) or a downgrade. */
-export const subscriptionPlans: SubscriptionPlan[] = [
-  buildPlan("starter", "Starter", 0, 10),
-  buildPlan("growth", "Growth", 49, 100),
-  buildPlan("business", "Business", 129, null),
-];
+    change is an upgrade (to a later plan) or a downgrade. A year costs ten
+    monthly payments (SUB3). */
+export const subscriptionPlans: SubscriptionPlan[] = plans.map((plan) => ({
+  id: plan.id,
+  name: plan.name,
+  description: plan.description,
+  features: planFeatureLines(plan),
+  monthlyPrice: plan.monthlyPrice,
+  yearlyPrice: plan.monthlyPrice * 10,
+  productLimit: plan.productLimit,
+}));
 
 export function findPlan(id: PlanId): SubscriptionPlan {
   const plan = subscriptionPlans.find((subscriptionPlan) => subscriptionPlan.id === id);
@@ -128,10 +101,7 @@ export function priceText(plan: SubscriptionPlan, period: BillingPeriod): string
 
 /** "Up to 100 products" or "Unlimited products". */
 export function productLimitText(plan: SubscriptionPlan): string {
-  if (plan.productLimit === null) {
-    return "Unlimited products";
-  }
-  return `Up to ${plan.productLimit} products`;
+  return planLimitText(plan.productLimit);
 }
 
 // ── The vendor's subscription ────────────────────────────────
@@ -282,14 +252,21 @@ export type BillingRecord = {
   status: PaymentStatus;
 };
 
+/** What the sample payments below were for. */
+const growthPlan = planWithId("growth");
+const growthPayment = {
+  amount: growthPlan.monthlyPrice,
+  description: `${growthPlan.name}, monthly`,
+};
+
 /** Ama's Fashion's payments since moving to Growth, newest first. One
     payment failed and was paid the next day. Invented references. */
 export const sampleBillingHistory: BillingRecord[] = [
-  { reference: "DWD-261212-7305", date: "2026-12-12", amount: 49, description: "Growth, monthly", status: "Paid" },
-  { reference: "DWD-261112-5190", date: "2026-11-12", amount: 49, description: "Growth, monthly", status: "Paid" },
-  { reference: "DWD-261013-3368", date: "2026-10-13", amount: 49, description: "Growth, monthly", status: "Paid" },
-  { reference: "DWD-261012-2954", date: "2026-10-12", amount: 49, description: "Growth, monthly", status: "Failed" },
-  { reference: "DWD-260912-4821", date: "2026-09-12", amount: 49, description: "Growth, monthly", status: "Paid" },
+  { reference: "DWD-261212-7305", date: "2026-12-12", ...growthPayment, status: "Paid" },
+  { reference: "DWD-261112-5190", date: "2026-11-12", ...growthPayment, status: "Paid" },
+  { reference: "DWD-261013-3368", date: "2026-10-13", ...growthPayment, status: "Paid" },
+  { reference: "DWD-261012-2954", date: "2026-10-12", ...growthPayment, status: "Failed" },
+  { reference: "DWD-260912-4821", date: "2026-09-12", ...growthPayment, status: "Paid" },
 ];
 
 /** A new payment reference for a plan change made on this page, e.g.
