@@ -46,6 +46,16 @@ When a test fails, its name says what broke. `npx playwright show-report` shows 
 
 GitHub runs the same tests, the type check and the lint check on every push (`.github/workflows/checks.yml`), and shows a red cross beside a commit that breaks something.
 
+## The site's address
+
+Link previews (what WhatsApp shows when someone shares a shop) and the sitemap need the site's full address. When the domain is bought, set it where the site is built, for example in the Vercel project's environment variables, and build again:
+
+```
+SITE_ADDRESS=https://your-domain
+```
+
+Without it, a copy on Vercel uses the address Vercel gives it, and a copy on your computer uses `http://localhost:3000`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

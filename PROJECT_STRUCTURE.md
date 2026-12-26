@@ -22,6 +22,8 @@ dwadie-app/
 │
 ├─ lib/                        Non-visual code: helper functions, constants, shared types
 │
+├─ assets/                     Files used while building, never sent to visitors (preview fonts)
+│
 ├─ public/                     Static files served as they are
 │  └─ images/                  Logo and illustrations
 │

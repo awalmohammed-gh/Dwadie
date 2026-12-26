@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { ProductDetailsAssembly } from "@/components/storefront/ProductDetailsAssembly";
+import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
 import { categoryOfProduct } from "@/lib/store-catalog";
 import { storeCollectionHref } from "@/lib/store-website";
 import {
@@ -57,7 +58,8 @@ export async function generateMetadata({
 
   return {
     title: product.name,
-    description: product.description,
+    description: productPreviewText(product),
+    openGraph: productOpenGraph(store, product),
   };
 }
 

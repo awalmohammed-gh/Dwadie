@@ -2,7 +2,8 @@ import type { APIRequestContext } from "@playwright/test";
 import { expect, notFoundHeading, test } from "./site-test";
 
 // Follows every link on the site from its main pages, the way a visitor
-// could, and checks that each page, jump link and picture is there.
+// could, and checks that each page, jump link and picture is there, and what
+// WhatsApp and search engines read on each page.
 
 const startingPages = [
   "/",
@@ -27,7 +28,22 @@ type Crawl = {
   problems: string[];
   jumpLinks: { from: string; page: string; id: string }[];
   pictures: Set<string>;
+  /** The link preview's picture for each page. */
+  previewByPage: Map<string, string>;
+  /** Pages that search engines may list under their own address. */
+  listedPages: string[];
 };
+
+/** One <meta> or <link> tag's value, e.g. the "og:image". */
+function tagIn(html: string, tagStart: string): string | undefined {
+  const value = html.split(tagStart)[1]?.match(/^[^>]*?(?:content|href)="([^"]*)"/)?.[1];
+  return value === undefined ? undefined : decode(value);
+}
+
+/** The part after the site's address, e.g. "/amasfashion". */
+function pathOf(address: string): string {
+  return new URL(address).pathname;
+}
 
 function decode(address: string): string {
   return address.replaceAll("&amp;", "&");
@@ -39,6 +55,8 @@ async function crawl(request: APIRequestContext): Promise<Crawl> {
     problems: [],
     jumpLinks: [],
     pictures: new Set(),
+    previewByPage: new Map(),
+    listedPages: [],
   };
   const foundOn = new Map(startingPages.map((page) => [page, "the start"]));
   let waiting = [...startingPages];
@@ -51,6 +69,23 @@ async function crawl(request: APIRequestContext): Promise<Crawl> {
     if (!response.ok() || html.includes("NEXT_HTTP_ERROR_FALLBACK;404")) {
       result.problems.push(`${address} is broken, linked from ${foundOn.get(address)}`);
       return;
+    }
+
+    const problemOn = (problem: string) => result.problems.push(`${address} ${problem}`);
+    if (!tagIn(html, '<meta name="description"')) {
+      problemOn("has no description");
+    }
+    const preview = tagIn(html, '<meta property="og:image"');
+    if (preview === undefined) {
+      problemOn("has no link preview picture");
+    } else {
+      result.previewByPage.set(address, pathOf(preview));
+    }
+    const mainAddress = tagIn(html, '<link rel="canonical"');
+    if (mainAddress === undefined) {
+      problemOn("doesn't say its main address");
+    } else if (pathOf(mainAddress) === address && !html.includes('content="noindex')) {
+      result.listedPages.push(address);
     }
 
     const body = html.replace(/<script[\s\S]*?<\/script>/g, "");
@@ -106,6 +141,36 @@ test("no broken links, jump links or pictures anywhere", async ({ request }) => 
   // Proof that it really went round the site.
   expect(idsByPage.size).toBeGreaterThan(200);
   expect(pictures.size).toBeGreaterThan(20);
+});
+
+test("every page has a link preview, and the sitemap lists the right pages", async ({
+  request,
+}) => {
+  test.setTimeout(120_000);
+  const { listedPages, previewByPage, problems } = await crawl(request);
+
+  // WhatsApp leaves out large pictures. 300 KB is safely small.
+  const largestPicture = 300_000;
+  for (const picture of new Set(previewByPage.values())) {
+    const response = await request.get(picture);
+    const size = (await response.body()).length;
+    if (response.headers()["content-type"] !== "image/jpeg" || size > largestPicture) {
+      problems.push(`${picture} can't be used as a link preview (${size} bytes)`);
+    }
+  }
+  expect(problems).toEqual([]);
+  // Each product shows its own picture, on its two pages.
+  expect(previewByPage.get("/amasfashion/products/ankara-dress")).toBe(
+    "/amasfashion/products/ankara-dress/preview-image",
+  );
+  expect(previewByPage.get("/marketplace/amasfashion/ankara-dress")).toBe(
+    "/amasfashion/products/ankara-dress/preview-image",
+  );
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const inSitemap = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => pathOf(match[1] ?? ""));
+  expect(inSitemap.sort()).toEqual(listedPages.sort());
+  expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
 });
 
 test.describe("a wrong address", () => {

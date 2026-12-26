@@ -8,6 +8,7 @@ import { OnboardingLayout } from "@/components/onboarding/OnboardingLayout";
 
 export const metadata: Metadata = {
   title: "Set up your store",
+  robots: { index: false },
 };
 
 export default function OnboardingPage() {

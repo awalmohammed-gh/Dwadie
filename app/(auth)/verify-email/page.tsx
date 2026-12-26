@@ -7,6 +7,7 @@ import { VerificationPanel } from "@/components/auth/VerificationPanel";
 // "Check your email | Dwadie".
 export const metadata: Metadata = {
   title: "Check your email",
+  robots: { index: false },
 };
 
 // The email address comes from the address bar, which is only known when

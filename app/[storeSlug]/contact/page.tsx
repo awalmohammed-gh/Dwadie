@@ -9,9 +9,20 @@ import { findStorefront } from "@/lib/storefront";
 //
 // Server Component: it finds the store.
 
-export const metadata: Metadata = {
-  title: "Contact",
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[storeSlug]/contact">): Promise<Metadata> {
+  const { storeSlug } = await params;
+  const store = findStorefront(storeSlug);
+  if (store === undefined) {
+    return { title: "Store not found" };
+  }
+
+  return {
+    title: "Contact",
+    description: `How to reach ${store.name} in ${store.location}. ${websiteFor(store).contact.responseTime}`,
+  };
+}
 
 export default async function StoreContactPage({ params }: PageProps<"/[storeSlug]/contact">) {
   const { storeSlug } = await params;
