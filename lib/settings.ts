@@ -38,8 +38,7 @@ export const settingsTabs: SettingsTab[] = [
   { key: "account", label: "Account", href: "/dashboard/settings/account" },
 ];
 
-/** The Branding tab's address: the sidebar's "Storefront" and "Customize
-    storefront" open it (ST2). */
+/** The Branding tab's address. The website editor links to it (17.10). */
 export const brandingSettingsHref = "/dashboard/settings/branding";
 
 // ── Values ───────────────────────────────────────────────────
@@ -62,8 +61,9 @@ export type BusinessSettingsValues = {
 export type BrandingSettingsValues = {
   logo: UploadedImage | null;
   cover: UploadedImage | null;
-  /** A HEX colour, e.g. "#113F36". */
-  accentColor: string;
+  /** The website's two colours, as HEX, e.g. "#113F36" (17.16). */
+  mainColor: string;
+  detailColor: string;
 };
 
 /** The Social links tab (12.12): one address per platform, "" for none. */
@@ -96,11 +96,11 @@ export const initialBusinessSettings: BusinessSettingsValues = {
   city: "Accra",
 };
 
-/** No logo yet (like the store page), its cover, and Dwadie's green. */
-export const initialBrandingSettings: BrandingSettingsValues = {
+/** No logo yet (like the store page), and its cover. The colours come from
+    the store's website (17.16). */
+export const initialBrandingSettings: Pick<BrandingSettingsValues, "logo" | "cover"> = {
   logo: null,
   cover: amasFashion.coverSrc === undefined ? null : existingImage(amasFashion.coverSrc),
-  accentColor: "#113F36",
 };
 
 /** No social accounts: only real, official accounts belong there (3.30). */

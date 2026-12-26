@@ -49,22 +49,21 @@ export function storeProductCards(store: StorefrontStore): StoreProductCard[] {
   return storefrontProducts(store).map((product) => toStoreProductCard(store, product));
 }
 
-/** Cards for the products with these slugs, in the order given. A slug
-    that is not a visible product is skipped, so a removed product never
-    leaves a broken card on the homepage. */
-export function cardsForSlugs(
-  store: StorefrontStore,
+/** The products or categories with these slugs, in the order given. A slug
+    that is not among them is skipped, so a removed product never leaves a
+    broken card on the homepage. */
+export function pickBySlug<Item extends { slug: string }>(
+  items: Item[],
   slugs: string[],
-): StoreProductCard[] {
-  const products = storefrontProducts(store);
-  const cards: StoreProductCard[] = [];
+): Item[] {
+  const picked: Item[] = [];
   for (const slug of slugs) {
-    const product = products.find((candidate) => candidate.slug === slug);
-    if (product !== undefined) {
-      cards.push(toStoreProductCard(store, product));
+    const item = items.find((candidate) => candidate.slug === slug);
+    if (item !== undefined) {
+      picked.push(item);
     }
   }
-  return cards;
+  return picked;
 }
 
 // ── Categories ───────────────────────────────────────────────
@@ -107,23 +106,6 @@ export function storeCategoryLinks(store: StorefrontStore): StoreCategoryLink[] 
   return storefrontCategoryDetails(store).map((category) =>
     toCategoryLink(store, category),
   );
-}
-
-/** The categories with these slugs, in the order given. A slug that is
-    not a listed category is skipped. */
-export function categoryLinksForSlugs(
-  store: StorefrontStore,
-  slugs: string[],
-): StoreCategoryLink[] {
-  const links = storeCategoryLinks(store);
-  const chosen: StoreCategoryLink[] = [];
-  for (const slug of slugs) {
-    const link = links.find((candidate) => candidate.slug === slug);
-    if (link !== undefined) {
-      chosen.push(link);
-    }
-  }
-  return chosen;
 }
 
 /** A listed category with this slug, or undefined. */

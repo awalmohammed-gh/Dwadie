@@ -8,21 +8,35 @@ import { SaveSettingsActions } from "@/components/settings/SaveSettingsActions";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { StorePreview } from "@/components/settings/StorePreview";
 import { useSettingsForm } from "@/components/settings/useSettingsForm";
+import { SavedWebsite } from "@/components/website-editor/SavedWebsite";
+import { websiteNotSavedMessage } from "@/components/website-editor/useWebsiteForm";
 import type { UploadedImage } from "@/lib/onboarding";
 import {
-  checkAccentColor,
   initialBrandingSettings,
   initialBusinessSettings,
+  type BrandingSettingsValues,
 } from "@/lib/settings";
+import {
+  checkDetailColour,
+  checkMainColour,
+  storeColours,
+  websiteSwatches,
+} from "@/lib/store-colours";
+import type { StoreWebsite } from "@/lib/types";
+import { saveWebsiteChanges } from "@/lib/website-store";
 
-// The Branding tab (ST1): the logo (12.6), the cover (12.7) and the accent
-// colour (12.9), with the store preview (12.10) beside them from 1024px
-// and under them on smaller screens, then Cancel and Save (12.16, ST9).
+// The Branding tab (ST1): the logo (12.6), the cover (12.7) and the store
+// website's two colours (12.9, 17.16), with the store preview (12.10) beside
+// them from 1024px and under them on smaller screens, then Cancel and Save
+// (12.16, ST9).
+//
+// Saved colours show on the store's website. The logo and cover do not yet:
+// they need somewhere to be uploaded to.
 //
 // The preview follows every change before it is saved.
 //
 // Client Component: it keeps the values (useSettingsForm) and what is
-// typed in the HEX box.
+// typed in the HEX boxes.
 
 type PictureField = "logo" | "cover";
 
@@ -52,16 +66,44 @@ function isDevicePreview(image: UploadedImage | null): image is UploadedImage {
   return image !== null && image.previewUrl.startsWith("blob:");
 }
 
-export function BrandingSettingsForm() {
-  // What is typed in the HEX box. Not a saved value: only the colour it
-  // gives is saved.
-  const [typedColor, setTypedColor] = useState("");
+/** Gives the form the website as last saved in this browser. */
+export function BrandingSettingsForm({ builtWebsite }: { builtWebsite: StoreWebsite }) {
+  return (
+    <SavedWebsite builtWebsite={builtWebsite}>
+      {(website) => <BrandingFields website={website} />}
+    </SavedWebsite>
+  );
+}
+
+function BrandingFields({ website }: { website: StoreWebsite }) {
+  // What is typed in the HEX boxes. Not saved values: only the colours
+  // they give are saved.
+  const [typedMainColor, setTypedMainColor] = useState("");
+  const [typedDetailColor, setTypedDetailColor] = useState("");
+
+  const shownColours = storeColours(website.brandColours);
+  const initialValues: BrandingSettingsValues = {
+    ...initialBrandingSettings,
+    mainColor: shownColours.primary,
+    detailColor: shownColours.accent,
+  };
 
   const form = useSettingsForm({
-    initialValues: initialBrandingSettings,
-    checkValues: () => ({ accentColor: checkAccentColor(typedColor) }),
+    initialValues,
+    checkValues: () => ({
+      mainColor: checkMainColour(typedMainColor),
+      detailColor: checkDetailColour(typedDetailColor),
+    }),
+    saveValues: (values) => {
+      const brandColours = { primary: values.mainColor, accent: values.detailColor };
+      if (saveWebsiteChanges(website, { brandColours })) {
+        return undefined;
+      }
+      return websiteNotSavedMessage;
+    },
     onCancel: () => {
-      setTypedColor("");
+      setTypedMainColor("");
+      setTypedDetailColor("");
       releaseUnsavedPicture("logo");
       releaseUnsavedPicture("cover");
     },
@@ -87,7 +129,7 @@ export function BrandingSettingsForm() {
     form.updateValue(field, null);
   }
 
-  const { logo, cover, accentColor } = form.values;
+  const { logo, cover, mainColor, detailColor } = form.values;
   const storeDetails = `${initialBusinessSettings.category} · ${initialBusinessSettings.city}`;
 
   return (
@@ -107,14 +149,34 @@ export function BrandingSettingsForm() {
             onRemove={() => removePicture("cover")}
           />
           <SettingsSection
-            title="Accent colour"
-            description="Used for prices and buttons on your store page."
+            title="Main colour"
+            description="Buttons, links, the bar at the top and the bottom of your website."
           >
             <AccentColorSelector
-              value={accentColor}
-              onChange={(color) => form.updateValue("accentColor", color)}
-              typedColor={typedColor}
-              onTypedColorChange={setTypedColor}
+              name="mainColor"
+              swatches={websiteSwatches}
+              checkColor={checkMainColour}
+              value={mainColor}
+              onChange={(color) => form.updateValue("mainColor", color)}
+              typedColor={typedMainColor}
+              onTypedColorChange={setTypedMainColor}
+              showError={form.hasTriedToSave}
+            />
+          </SettingsSection>
+          <SettingsSection
+            title="Detail colour"
+            description="Prices and small details on your website."
+          >
+            <AccentColorSelector
+              name="detailColor"
+              swatches={websiteSwatches}
+              checkColor={checkDetailColour}
+              helperText="A HEX colour dark enough to read on white."
+              contrastLabel="On white"
+              value={detailColor}
+              onChange={(color) => form.updateValue("detailColor", color)}
+              typedColor={typedDetailColor}
+              onTypedColorChange={setTypedDetailColor}
               showError={form.hasTriedToSave}
             />
           </SettingsSection>
@@ -126,10 +188,12 @@ export function BrandingSettingsForm() {
             storeDetails={storeDetails}
             logoSrc={logo?.previewUrl}
             coverSrc={cover?.previewUrl}
-            accentColor={accentColor}
+            accentColor={mainColor}
+            priceColor={detailColor}
           />
           <p className={previewNoteStyles}>
-            Your store page will use the accent colour in a later update.
+            Saved colours show on your website, for now only in this browser. A new logo
+            or cover isn&apos;t shown there yet.
           </p>
         </div>
       </div>
@@ -138,6 +202,7 @@ export function BrandingSettingsForm() {
         hasChanges={form.hasChanges}
         onCancel={form.cancel}
         statusMessage={form.statusMessage}
+        isProblem={form.saveFailed}
         statusRef={form.statusRef}
         className={actionsStyles}
       />

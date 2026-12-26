@@ -1,0 +1,645 @@
+import { checkEmail } from "@/lib/auth-validation";
+import type { UploadedImage } from "@/lib/onboarding";
+import type {
+  StoreHighlightIcon,
+  StorePolicy,
+  StorePolicyKey,
+  StoreWebsite,
+  StoreWebsiteAction,
+  StoreWebsiteDestination,
+  StoreWebsiteImage,
+} from "@/lib/types";
+import type { WebsiteChanges } from "@/lib/website-store";
+
+// Everything the dashboard's website editor (17.10 to 17.16) knows apart
+// from how it looks. For each tab:
+//
+//   ...Values       what its boxes hold, mostly plain text
+//   ...ValuesFrom   those values from a saved website
+//   check...        each box's message, by name attribute, in page order
+//   ...ChangesFrom  the parts of the website to save
+//
+// Plain values and functions, no React.
+
+type Messages = Record<string, string | undefined>;
+
+// ── Tabs ─────────────────────────────────────────────────────
+
+export type WebsiteTabKey = "homepage" | "story" | "contact" | "questions" | "policies";
+
+type WebsiteTab = {
+  key: WebsiteTabKey;
+  label: string;
+  href: string;
+};
+
+/** The editor's tabs, in order, each with its own address. */
+export const websiteTabs: WebsiteTab[] = [
+  { key: "homepage", label: "Homepage", href: "/dashboard/website" },
+  { key: "story", label: "Our story", href: "/dashboard/website/story" },
+  { key: "contact", label: "Contact", href: "/dashboard/website/contact" },
+  { key: "questions", label: "Questions", href: "/dashboard/website/questions" },
+  { key: "policies", label: "Policies", href: "/dashboard/website/policies" },
+];
+
+// ── Limits ───────────────────────────────────────────────────
+// How much each part of a website can hold, from its design.
+
+export const websiteLimits = {
+  announcement: 80,
+  tagline: 90,
+  eyebrow: 30,
+  heading: 70,
+  shortText: 220,
+  buttonLabel: 25,
+  pictureDescription: 150,
+  highlightTitle: 30,
+  story: 2000,
+  valueTitle: 40,
+  valueText: 160,
+  contactLine: 100,
+  hoursDays: 30,
+  hoursTimes: 30,
+  question: 120,
+  answer: 600,
+  policyText: 2000,
+  /** The homepage's strip shows four. */
+  highlights: 4,
+  /** The homepage shows four collections and one row of five products. */
+  featuredCategories: 4,
+  featuredProducts: 5,
+  /** The About page's cards sit three across. */
+  values: 3,
+  openingHours: 7,
+  questions: 20,
+  policySections: 10,
+};
+
+// ── Lists of rows ────────────────────────────────────────────
+
+/** One row of an editable list. The id only tells rows apart on screen
+    while they are moved and removed: it is never saved. */
+export type EditorRow<Item> = Item & { id: string };
+
+function rowsFrom<Item>(items: Item[]): EditorRow<Item>[] {
+  return items.map((item, index) => ({ ...item, id: `saved-${index + 1}` }));
+}
+
+let rowsAdded = 0;
+
+/** An id for a row added by hand. Called when a button is pressed, never
+    while a page is built, so the server and browser cannot disagree. */
+export function newRowId(): string {
+  rowsAdded += 1;
+  return `added-${rowsAdded}`;
+}
+
+// ── Small checks ─────────────────────────────────────────────
+
+function isEmpty(text: string): boolean {
+  return text.trim() === "";
+}
+
+function checkFilled(text: string, message: string): string | undefined {
+  if (isEmpty(text)) {
+    return message;
+  }
+  return undefined;
+}
+
+/** For a row that must be filled in and different from the rows above. */
+function checkFilledAndDifferent(
+  texts: string[],
+  index: number,
+  emptyMessage: string,
+  repeatedMessage: string,
+): string | undefined {
+  const tidied = texts.map((text) => text.trim().toLowerCase());
+  const text = tidied[index] ?? "";
+  if (text === "") {
+    return emptyMessage;
+  }
+  if (tidied.indexOf(text) < index) {
+    return repeatedMessage;
+  }
+  return undefined;
+}
+
+/** A box left empty is not saved at all. */
+function textOrNothing(text: string): string | undefined {
+  if (isEmpty(text)) {
+    return undefined;
+  }
+  return text.trim();
+}
+
+// ── Paragraphs ───────────────────────────────────────────────
+
+/** Paragraphs in one box, with an empty line between them. */
+function textFromParagraphs(paragraphs: string[]): string {
+  return paragraphs.join("\n\n");
+}
+
+/** The paragraphs typed in one box: a new one after each empty line. */
+function paragraphsFromText(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim().replace(/\s*\n\s*/g, " "))
+    .filter((paragraph) => paragraph !== "");
+}
+
+// ── Pictures ─────────────────────────────────────────────────
+
+function uploadedImageFrom(image: StoreWebsiteImage | undefined): UploadedImage | null {
+  if (image === undefined) {
+    return null;
+  }
+  // A picture kept inside the saved website has no file name.
+  let fileName = "Your picture";
+  if (!image.src.startsWith("data:")) {
+    fileName = image.src.split("/").pop() ?? image.src;
+  }
+  return { fileName, previewUrl: image.src };
+}
+
+function websiteImageFrom(
+  picture: UploadedImage | null,
+  description: string,
+): StoreWebsiteImage | undefined {
+  if (picture === null) {
+    return undefined;
+  }
+  return { src: picture.previewUrl, alt: description.trim() };
+}
+
+/** A picture needs words for people who cannot see it. */
+function checkPictureDescription(
+  picture: UploadedImage | null,
+  description: string,
+): string | undefined {
+  if (picture === null) {
+    return undefined;
+  }
+  return checkFilled(description, "Describe the picture for people who can't see it.");
+}
+
+// ── Buttons ──────────────────────────────────────────────────
+
+/** A category or product a button can open or the homepage can feature. */
+export type WebsiteChoice = {
+  slug: string;
+  name: string;
+};
+
+/** A page as one piece of text, for a list box: "shop", "product:kente-top". */
+function textFromDestination(destination: StoreWebsiteDestination): string {
+  switch (destination.page) {
+    case "collection":
+      return `collection:${destination.categorySlug}`;
+    case "product":
+      return `product:${destination.productSlug}`;
+    default:
+      return destination.page;
+  }
+}
+
+/** The page a list box's text stands for. Anything unknown is the shop. */
+function destinationFromText(text: string): StoreWebsiteDestination {
+  const [page, slug = ""] = text.split(":");
+  switch (page) {
+    case "collection":
+      return { page, categorySlug: slug };
+    case "product":
+      return { page, productSlug: slug };
+    case "about":
+    case "contact":
+    case "faq":
+      return { page };
+    default:
+      return { page: "shop" };
+  }
+}
+
+function actionFrom(label: string, page: string): StoreWebsiteAction {
+  return { label: label.trim(), to: destinationFromText(page) };
+}
+
+// ── Homepage ─────────────────────────────────────────────────
+
+export type HighlightRow = EditorRow<{ icon: StoreHighlightIcon; title: string }>;
+
+export type HomepageValues = {
+  announcement: string;
+  tagline: string;
+  eyebrow: string;
+  heading: string;
+  text: string;
+  picture: UploadedImage | null;
+  pictureDescription: string;
+  buttonLabel: string;
+  buttonPage: string;
+  /** "" for no second button. */
+  secondButtonLabel: string;
+  secondButtonPage: string;
+  highlights: HighlightRow[];
+  featuredCategorySlugs: string[];
+  featuredProductSlugs: string[];
+  showPromotion: boolean;
+  promotionHeading: string;
+  promotionText: string;
+  promotionPicture: UploadedImage | null;
+  promotionPictureDescription: string;
+  promotionButtonLabel: string;
+  promotionButtonPage: string;
+};
+
+/** The icons a highlight can have, with their names in the list box. */
+export const highlightIconNames: Record<StoreHighlightIcon, string> = {
+  delivery: "Delivery van",
+  handmade: "Scissors",
+  whatsapp: "Chat bubble",
+  quality: "Quality badge",
+};
+
+export function homepageValuesFrom(website: StoreWebsite): HomepageValues {
+  const { hero, promotion } = website;
+  return {
+    announcement: website.announcement ?? "",
+    tagline: website.tagline,
+    eyebrow: hero.eyebrow ?? "",
+    heading: hero.heading,
+    text: hero.text,
+    picture: uploadedImageFrom(hero.image),
+    pictureDescription: hero.image?.alt ?? "",
+    buttonLabel: hero.action.label,
+    buttonPage: textFromDestination(hero.action.to),
+    secondButtonLabel: hero.secondaryAction?.label ?? "",
+    secondButtonPage: textFromDestination(hero.secondaryAction?.to ?? { page: "about" }),
+    highlights: rowsFrom(website.highlights),
+    featuredCategorySlugs: website.featuredCategorySlugs,
+    featuredProductSlugs: website.featuredProductSlugs,
+    showPromotion: promotion !== undefined,
+    promotionHeading: promotion?.heading ?? "",
+    promotionText: promotion?.text ?? "",
+    promotionPicture: uploadedImageFrom(promotion?.image),
+    promotionPictureDescription: promotion?.image?.alt ?? "",
+    promotionButtonLabel: promotion?.action.label ?? "Shop now",
+    promotionButtonPage: textFromDestination(promotion?.action.to ?? { page: "shop" }),
+  };
+}
+
+export function checkHomepage(values: HomepageValues): Messages {
+  const messages: Messages = {
+    tagline: checkFilled(values.tagline, "Enter a short line about your store."),
+    heading: checkFilled(values.heading, "Enter a heading."),
+    text: checkFilled(values.text, "Enter a sentence or two."),
+    pictureDescription: checkPictureDescription(values.picture, values.pictureDescription),
+    buttonLabel: checkFilled(values.buttonLabel, "Enter the button's words."),
+  };
+
+  const titles = values.highlights.map((highlight) => highlight.title);
+  titles.forEach((_, index) => {
+    messages[`highlights.${index}.title`] = checkFilledAndDifferent(
+      titles,
+      index,
+      "Enter a few words, or remove this reason.",
+      "You already have this reason.",
+    );
+  });
+
+  // A promotion that is switched off is not saved, so it is not checked.
+  if (values.showPromotion) {
+    messages.promotionHeading = checkFilled(values.promotionHeading, "Enter a heading.");
+    messages.promotionPictureDescription = checkPictureDescription(
+      values.promotionPicture,
+      values.promotionPictureDescription,
+    );
+    messages.promotionButtonLabel = checkFilled(
+      values.promotionButtonLabel,
+      "Enter the button's words.",
+    );
+  }
+  return messages;
+}
+
+export function homepageChangesFrom(values: HomepageValues): WebsiteChanges {
+  const changes: WebsiteChanges = {
+    announcement: textOrNothing(values.announcement),
+    tagline: values.tagline.trim(),
+    hero: {
+      eyebrow: textOrNothing(values.eyebrow),
+      heading: values.heading.trim(),
+      text: values.text.trim(),
+      image: websiteImageFrom(values.picture, values.pictureDescription),
+      action: actionFrom(values.buttonLabel, values.buttonPage),
+    },
+    highlights: values.highlights.map(({ icon, title }) => ({ icon, title: title.trim() })),
+    featuredCategorySlugs: values.featuredCategorySlugs,
+    featuredProductSlugs: values.featuredProductSlugs,
+    promotion: undefined,
+  };
+
+  if (changes.hero !== undefined && !isEmpty(values.secondButtonLabel)) {
+    changes.hero.secondaryAction = actionFrom(
+      values.secondButtonLabel,
+      values.secondButtonPage,
+    );
+  }
+
+  if (values.showPromotion) {
+    changes.promotion = {
+      heading: values.promotionHeading.trim(),
+      text: textOrNothing(values.promotionText),
+      image: websiteImageFrom(values.promotionPicture, values.promotionPictureDescription),
+      action: actionFrom(values.promotionButtonLabel, values.promotionButtonPage),
+    };
+  }
+  return changes;
+}
+
+// ── Our story ────────────────────────────────────────────────
+
+export type ValueRow = EditorRow<{ title: string; text: string }>;
+
+export type StoryValues = {
+  heading: string;
+  /** Every paragraph, with an empty line between them. */
+  story: string;
+  picture: UploadedImage | null;
+  pictureDescription: string;
+  /** e.g. "2019", or "" to leave it out. */
+  foundedYear: string;
+  values: ValueRow[];
+};
+
+export function storyValuesFrom({ story }: StoreWebsite): StoryValues {
+  return {
+    heading: story.heading,
+    story: textFromParagraphs(story.paragraphs),
+    picture: uploadedImageFrom(story.image),
+    pictureDescription: story.image?.alt ?? "",
+    foundedYear: story.foundedYear?.toString() ?? "",
+    values: rowsFrom(story.values),
+  };
+}
+
+const earliestYear = 1900;
+
+/** A year that has certainly begun. The clock is only read for a later
+    one, because Next.js does not allow reading it while a page is built. */
+const yearAlreadyBegun = 2026;
+
+function checkFoundedYear(text: string): string | undefined {
+  if (isEmpty(text)) {
+    return undefined;
+  }
+  const message = "Enter a year like 2019, or leave this empty.";
+  if (!/^\d{4}$/.test(text.trim())) {
+    return message;
+  }
+  const year = Number(text);
+  if (year < earliestYear) {
+    return message;
+  }
+  if (year > yearAlreadyBegun && year > new Date().getFullYear()) {
+    return "This year hasn't started yet.";
+  }
+  return undefined;
+}
+
+export function checkStory(values: StoryValues): Messages {
+  const messages: Messages = {
+    heading: checkFilled(values.heading, "Enter a heading."),
+    story: checkFilled(values.story, "Tell customers a little about your store."),
+    foundedYear: checkFoundedYear(values.foundedYear),
+    pictureDescription: checkPictureDescription(values.picture, values.pictureDescription),
+  };
+
+  const titles = values.values.map((value) => value.title);
+  values.values.forEach((value, index) => {
+    messages[`values.${index}.title`] = checkFilledAndDifferent(
+      titles,
+      index,
+      "Enter a short title, or remove this card.",
+      "You already have a card with this title.",
+    );
+    messages[`values.${index}.text`] = checkFilled(value.text, "Enter a sentence.");
+  });
+  return messages;
+}
+
+export function storyChangesFrom(values: StoryValues): WebsiteChanges {
+  let foundedYear: number | undefined;
+  if (!isEmpty(values.foundedYear)) {
+    foundedYear = Number(values.foundedYear);
+  }
+  return {
+    story: {
+      heading: values.heading.trim(),
+      paragraphs: paragraphsFromText(values.story),
+      image: websiteImageFrom(values.picture, values.pictureDescription),
+      foundedYear,
+      values: values.values.map(({ title, text }) => ({
+        title: title.trim(),
+        text: text.trim(),
+      })),
+    },
+  };
+}
+
+// ── Contact ──────────────────────────────────────────────────
+
+export type OpeningHoursRow = EditorRow<{ days: string; hours: string }>;
+
+export type ContactValues = {
+  /** "" for none: the page then offers only WhatsApp. */
+  email: string;
+  address: string;
+  areaServed: string;
+  responseTime: string;
+  openingHours: OpeningHoursRow[];
+};
+
+export function contactValuesFrom({ contact }: StoreWebsite): ContactValues {
+  return {
+    email: contact.email ?? "",
+    address: contact.address,
+    areaServed: contact.areaServed,
+    responseTime: contact.responseTime,
+    openingHours: rowsFrom(contact.openingHours),
+  };
+}
+
+export function checkContact(values: ContactValues): Messages {
+  let emailMessage: string | undefined;
+  if (!isEmpty(values.email)) {
+    emailMessage = checkEmail(values.email);
+  }
+
+  const messages: Messages = {
+    email: emailMessage,
+    responseTime: checkFilled(values.responseTime, "Say how soon you usually reply."),
+    address: checkFilled(values.address, "Enter your area, like Osu, Accra."),
+    areaServed: checkFilled(values.areaServed, "Say where you deliver."),
+  };
+
+  const days = values.openingHours.map((line) => line.days);
+  values.openingHours.forEach((line, index) => {
+    messages[`openingHours.${index}.days`] = checkFilledAndDifferent(
+      days,
+      index,
+      "Enter the days, or remove this line.",
+      "You already have hours for these days.",
+    );
+    messages[`openingHours.${index}.hours`] = checkFilled(
+      line.hours,
+      "Enter the hours, or Closed.",
+    );
+  });
+  return messages;
+}
+
+export function contactChangesFrom(values: ContactValues): WebsiteChanges {
+  return {
+    contact: {
+      email: textOrNothing(values.email),
+      address: values.address.trim(),
+      areaServed: values.areaServed.trim(),
+      responseTime: values.responseTime.trim(),
+      openingHours: values.openingHours.map(({ days, hours }) => ({
+        days: days.trim(),
+        hours: hours.trim(),
+      })),
+    },
+  };
+}
+
+// ── Questions ────────────────────────────────────────────────
+
+export type QuestionRow = EditorRow<{ question: string; answer: string }>;
+
+export type QuestionsValues = {
+  questions: QuestionRow[];
+};
+
+export function questionsValuesFrom(website: StoreWebsite): QuestionsValues {
+  return { questions: rowsFrom(website.faqs) };
+}
+
+export function checkQuestions({ questions }: QuestionsValues): Messages {
+  const messages: Messages = {};
+  const asked = questions.map((entry) => entry.question);
+  questions.forEach((entry, index) => {
+    messages[`questions.${index}.question`] = checkFilledAndDifferent(
+      asked,
+      index,
+      "Enter the question, or remove it.",
+      "You already have this question.",
+    );
+    messages[`questions.${index}.answer`] = checkFilled(entry.answer, "Enter the answer.");
+  });
+  return messages;
+}
+
+export function questionsChangesFrom({ questions }: QuestionsValues): WebsiteChanges {
+  return {
+    faqs: questions.map(({ question, answer }) => ({
+      question: question.trim(),
+      answer: answer.trim(),
+    })),
+  };
+}
+
+// ── Policies ─────────────────────────────────────────────────
+
+export type PolicySectionRow = EditorRow<{ heading: string; text: string }>;
+
+/** One policy. Its title is fixed: customers look for the same four. */
+export type PolicyValues = {
+  key: StorePolicyKey;
+  title: string;
+  summary: string;
+  sections: PolicySectionRow[];
+};
+
+export type PoliciesValues = {
+  policies: PolicyValues[];
+};
+
+export function policiesValuesFrom(website: StoreWebsite): PoliciesValues {
+  return {
+    policies: website.policies.map((policy) => ({
+      key: policy.key,
+      title: policy.title,
+      summary: policy.summary,
+      sections: rowsFrom(
+        policy.sections.map((section) => ({
+          heading: section.heading,
+          text: textFromParagraphs(section.paragraphs),
+        })),
+      ),
+    })),
+  };
+}
+
+export function checkPolicies({ policies }: PoliciesValues): Messages {
+  const messages: Messages = {};
+  for (const policy of policies) {
+    messages[`${policy.key}.summary`] = checkFilled(policy.summary, "Enter one sentence.");
+
+    const headings = policy.sections.map((section) => section.heading);
+    policy.sections.forEach((section, index) => {
+      messages[`${policy.key}.${index}.heading`] = checkFilledAndDifferent(
+        headings,
+        index,
+        "Enter a heading, or remove this part.",
+        "This policy already has a part with this heading.",
+      );
+      messages[`${policy.key}.${index}.text`] = checkFilled(
+        section.text,
+        "Enter the text for this part.",
+      );
+    });
+  }
+  return messages;
+}
+
+/** Today as "YYYY-MM-DD", by the vendor's own clock. */
+function todayAsText(): string {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${today.getFullYear()}-${month}-${day}`;
+}
+
+/** The policies to save. A policy whose words changed is dated today; the
+    others keep their date. */
+export function policiesChangesFrom(
+  { policies }: PoliciesValues,
+  website: StoreWebsite,
+): WebsiteChanges {
+  return {
+    policies: policies.map((policy) => {
+      const saved = website.policies.find((candidate) => candidate.key === policy.key);
+      const words: Omit<StorePolicy, "updatedOn"> = {
+        key: policy.key,
+        title: policy.title,
+        summary: policy.summary.trim(),
+        sections: policy.sections.map((section) => ({
+          heading: section.heading.trim(),
+          paragraphs: paragraphsFromText(section.text),
+        })),
+      };
+
+      const isUnchanged =
+        saved !== undefined &&
+        saved.summary === words.summary &&
+        JSON.stringify(saved.sections.map(({ heading, paragraphs }) => [heading, paragraphs])) ===
+          JSON.stringify(words.sections.map(({ heading, paragraphs }) => [heading, paragraphs]));
+      if (isUnchanged) {
+        return saved;
+      }
+      return { ...words, updatedOn: todayAsText() };
+    }),
+  };
+}

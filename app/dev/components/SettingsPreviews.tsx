@@ -88,7 +88,7 @@ const sampleCover: UploadedImage = {
 };
 const otherCover: UploadedImage = {
   fileName: "hero-banner.jpg",
-  previewUrl: "/images/landing/hero-banner.jpg",
+  previewUrl: "/images/marketplace/hero-banner.jpg",
 };
 const sampleLogo: UploadedImage = {
   fileName: "product-gold-earrings.jpg",

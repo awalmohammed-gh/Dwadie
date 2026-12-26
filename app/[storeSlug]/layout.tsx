@@ -1,28 +1,15 @@
 import type { Metadata } from "next";
 import { Fraunces } from "next/font/google";
 import { notFound } from "next/navigation";
-import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
-import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
-import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
-import { StoreTheme } from "@/components/store-website/StoreTheme";
+import { StoreWebsiteFrame } from "@/components/store-website/StoreWebsiteFrame";
 import { storeCategoryLinks } from "@/lib/store-catalog";
 import { websiteFor } from "@/lib/store-website";
-import {
-  findStorefront,
-  sampleStorefronts,
-  storeGreetingMessage,
-} from "@/lib/storefront";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { findStorefront, sampleStorefronts } from "@/lib/storefront";
 
 // The frame of a store's website (16.13, VS3): every page under the
 // store's address (/amasfashion, /amasfashion/shop, its product and cart
-// pages, ...) sits inside it, so they all share:
-//
-//   StoreTheme            the store's colours, serif headings, cream (16.5)
-//   StoreAnnouncementBar  the store's message and WhatsApp link (16.44)
-//   StoreSiteHeader       logo, main links, search, wishlist, cart (16.11)
-//   main                  the page itself
-//   StoreSiteFooter       links, contact, the two small Dwadie links (16.12)
+// pages, ...) sits inside StoreWebsiteFrame, so they all share its colours,
+// announcement bar, header and footer.
 //
 // The browser tab shows the store's name only, without "| Dwadie" (VS3):
 // "Ama's Fashion" on the homepage, "Shop | Ama's Fashion" on the others.
@@ -78,26 +65,14 @@ export default async function StoreWebsiteLayout({
     notFound();
   }
 
-  const website = websiteFor(store);
-  const categories = storeCategoryLinks(store);
-
-  // Undefined when the store's number can't be used (11.18).
-  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
-  const showAnnouncementBar =
-    website.announcement !== undefined || whatsAppHref !== undefined;
-
   return (
-    <StoreTheme brandColours={website.brandColours} headingFontClassName={fraunces.variable}>
-      {showAnnouncementBar && (
-        <StoreAnnouncementBar message={website.announcement} whatsAppHref={whatsAppHref} />
-      )}
-
-      <StoreSiteHeader store={store} categories={categories} />
-
-      {/* flex-1: short pages still push the footer to the bottom. */}
-      <main className="flex-1">{children}</main>
-
-      <StoreSiteFooter store={store} website={website} categories={categories} />
-    </StoreTheme>
+    <StoreWebsiteFrame
+      store={store}
+      builtWebsite={websiteFor(store)}
+      categories={storeCategoryLinks(store)}
+      headingFontClassName={fraunces.variable}
+    >
+      {children}
+    </StoreWebsiteFrame>
   );
 }
