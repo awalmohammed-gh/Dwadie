@@ -8,14 +8,20 @@
 
 /** The longest side kept, in pixels. The widest place a store picture
     shows is about 860px, so this stays sharp enough. */
-const longestSide = 1200;
+const pictureLongestSide = 1200;
+
+/** The same for a logo (17.18), which shows at 88px or less. */
+export const logoLongestSide = 256;
 
 /** How much detail the JPEG keeps, from 0 to 1. */
 const jpegQuality = 0.8;
 
 /** The picture made smaller, as a "data:" address, or undefined when the
     browser cannot read the file as a picture. */
-export async function preparePicture(file: File): Promise<string | undefined> {
+export async function preparePicture(
+  file: File,
+  longestSide = pictureLongestSide,
+): Promise<string | undefined> {
   let picture: ImageBitmap;
   try {
     // from-image: a phone photo taken sideways is turned the right way up.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ImageUpload } from "@/components/onboarding/ImageUpload";
+import { UnreadablePictureNote } from "@/components/settings/UnreadablePictureNote";
 import { Input } from "@/components/ui/Input";
 import type { UploadedImage } from "@/lib/onboarding";
 import { websiteLimits } from "@/lib/website-editor";
@@ -30,7 +31,6 @@ const pictureMaxMegabytes = 10;
 
 // The description 16px under the picture.
 const descriptionSpacing = "mt-4";
-const problemStyles = "mt-2 text-sm text-error";
 
 export function PictureField({
   name,
@@ -70,13 +70,7 @@ export function PictureField({
         onSelect={choosePicture}
         onRemove={removePicture}
       />
-      <div role="status">
-        {couldNotRead && (
-          <p className={problemStyles}>
-            This picture couldn&apos;t be opened. Choose another one.
-          </p>
-        )}
-      </div>
+      <UnreadablePictureNote show={couldNotRead} />
 
       {picture !== null && (
         <Input

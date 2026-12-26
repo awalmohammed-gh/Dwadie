@@ -40,6 +40,9 @@ export function StoreWebsiteFrame({
 }: StoreWebsiteFrameProps) {
   const website = useStoreWebsite(builtWebsite);
 
+  // The logo saved in the Branding tab, or the store's own (17.18).
+  const logoSrc = website.pictures === undefined ? store.logoSrc : website.pictures.logo;
+
   // Undefined when the store's number can't be used (11.18).
   const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
   const showAnnouncementBar =
@@ -54,7 +57,7 @@ export function StoreWebsiteFrame({
         <StoreAnnouncementBar message={website.announcement} whatsAppHref={whatsAppHref} />
       )}
 
-      <StoreSiteHeader store={store} categories={categories} />
+      <StoreSiteHeader store={store} logoSrc={logoSrc} categories={categories} />
 
       {/* flex-1: short pages still push the footer to the bottom. */}
       <main className="flex-1">{children}</main>

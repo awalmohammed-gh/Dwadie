@@ -2,10 +2,11 @@ import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 
-// A small, read-only picture of the store page (12.10): the cover, the
-// logo, the name and place, and two sample product cards whose price and
-// button use the accent colour (ST3). It changes as the vendor edits the
-// Branding tab, before anything is saved.
+// A small, read-only picture of the store (12.10, 17.18) in two parts: the
+// website's header (logo and name) with two sample product cards whose
+// price and button use the chosen colours, then its marketplace card (the
+// cover, logo, name and place). It changes as the vendor edits the Branding
+// tab, before anything is saved.
 //
 // Nothing in it can be clicked or reached with the keyboard: it is a
 // picture of the page, not the page. Screen readers hear one sentence
@@ -34,9 +35,14 @@ type StorePreviewProps = {
 // The frame: a light edge, 12px corners, the page's background inside.
 const frameStyles = "overflow-hidden rounded-xl border border-border bg-background";
 
-// A thin bar across the top, like a browser window, with the caption.
+// A thin bar above each part, with its caption.
 const captionStyles =
   "border-b border-border bg-surface px-4 py-2 text-xs font-medium text-muted-foreground";
+
+// The website's header: the logo, when there is one, and the name in the
+// main colour.
+const headerStyles = "flex items-center gap-2.5 px-4 py-3";
+const wordmarkStyles = "truncate font-heading text-base font-semibold";
 
 // The cover: 96px tall, pale green when there is no picture.
 const coverStyles = "relative h-24 bg-primary-soft";
@@ -49,6 +55,9 @@ const detailsStyles = "mt-0.5 flex items-center gap-1 text-xs text-muted-foregro
 
 // Two sample products side by side.
 const productsStyles = "grid grid-cols-2 gap-3 px-4 pb-4";
+
+// The second part's caption also has a line above it.
+const secondCaptionStyles = `border-t ${captionStyles}`;
 const cardStyles = "rounded-lg border border-border bg-surface p-2";
 const photoStyles = "aspect-square rounded-md bg-muted";
 const productNameStyles = "mt-2 truncate text-xs font-medium text-foreground";
@@ -77,27 +86,19 @@ export function StorePreview({
     <figure className={className}>
       <div className={frameStyles}>
         <p aria-hidden="true" className={captionStyles}>
-          Preview
+          Your website
         </p>
 
         {/* inert: nothing inside can be clicked or focused. aria-hidden: the
             caption below describes it instead. */}
         <div inert aria-hidden="true">
-          <div className={coverStyles}>
-            {coverSrc !== undefined && (
-              <Image src={coverSrc} alt="" fill unoptimized sizes="400px" className="object-cover" />
+          <div className={headerStyles}>
+            {logoSrc !== undefined && (
+              <Avatar name={storeName} src={logoSrc} size="sm" decorative />
             )}
-          </div>
-
-          <div className={profileStyles}>
-            <span className={avatarStyles}>
-              <Avatar name={storeName} src={logoSrc} size="lg" decorative />
+            <span className={wordmarkStyles} style={{ color: accentColor }}>
+              {storeName}
             </span>
-            <p className={nameStyles}>{storeName}</p>
-            <p className={detailsStyles}>
-              <MapPin className="size-3" />
-              {storeDetails}
-            </p>
           </div>
 
           <div className={productsStyles}>
@@ -114,12 +115,30 @@ export function StorePreview({
               </div>
             ))}
           </div>
+
+          <p className={secondCaptionStyles}>In the marketplace</p>
+          <div className={coverStyles}>
+            {coverSrc !== undefined && (
+              <Image src={coverSrc} alt="" fill unoptimized sizes="400px" className="object-cover" />
+            )}
+          </div>
+
+          <div className={profileStyles}>
+            <span className={avatarStyles}>
+              <Avatar name={storeName} src={logoSrc} size="lg" decorative />
+            </span>
+            <p className={nameStyles}>{storeName}</p>
+            <p className={detailsStyles}>
+              <MapPin className="size-3" />
+              {storeDetails}
+            </p>
+          </div>
         </div>
       </div>
 
       <figcaption className="sr-only">
-        A preview of {storeName}&apos;s store page with the chosen logo, cover,
-        button colour {accentColor} and price colour {priceColor}.
+        A preview of {storeName}&apos;s website and marketplace card with the chosen
+        logo, cover, button colour {accentColor} and price colour {priceColor}.
       </figcaption>
     </figure>
   );

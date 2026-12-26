@@ -18,6 +18,7 @@ import {
   sampleBusiness,
   type DashboardPageKey,
 } from "@/lib/dashboard";
+import { sampleStoreSlug } from "@/lib/sample-store";
 
 // Everything inside the dashboard sidebar, top to bottom: logo, business,
 // pages and footer (SN6). Server Component: no state.
@@ -57,6 +58,7 @@ export function SidebarContent({ currentPage }: SidebarContentProps) {
       <SidebarBrand />
 
       <BusinessWorkspace
+        storeSlug={sampleStoreSlug}
         name={sampleBusiness.name}
         category={sampleBusiness.category}
       />

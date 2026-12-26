@@ -148,6 +148,7 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
       <div className={cartLayout}>
         <div>
           <CartItemList
+            storeSlug={store.slug}
             storeName={store.name}
             storeLogoSrc={store.logoSrc}
             storeHref={storeHref}

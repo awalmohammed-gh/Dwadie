@@ -150,16 +150,46 @@ function paragraphsFromText(text: string): string[] {
 
 // ── Pictures ─────────────────────────────────────────────────
 
-function uploadedImageFrom(image: StoreWebsiteImage | undefined): UploadedImage | null {
-  if (image === undefined) {
+/** The picture at an address, as the upload boxes show it. */
+export function uploadedImageAt(src: string | undefined): UploadedImage | null {
+  if (src === undefined) {
     return null;
   }
   // A picture kept inside the saved website has no file name.
   let fileName = "Your picture";
-  if (!image.src.startsWith("data:")) {
-    fileName = image.src.split("/").pop() ?? image.src;
+  if (!src.startsWith("data:")) {
+    fileName = src.split("/").pop() ?? src;
   }
-  return { fileName, previewUrl: image.src };
+  return { fileName, previewUrl: src };
+}
+
+function uploadedImageFrom(image: StoreWebsiteImage | undefined): UploadedImage | null {
+  return uploadedImageAt(image?.src);
+}
+
+/** What a new cover changes on the website (17.18). The opening section and
+    the story follow the cover while they show it, and one with no picture
+    fills up when a store without a cover gets one. A picture the vendor
+    chose for either place is left alone. */
+export function coverChanges(
+  website: StoreWebsite,
+  storeName: string,
+  oldCover: string | undefined,
+  newCover: string | undefined,
+): WebsiteChanges {
+  let image: StoreWebsiteImage | undefined;
+  if (newCover !== undefined) {
+    image = { src: newCover, alt: `Cover picture of ${storeName}` };
+  }
+
+  const changes: WebsiteChanges = {};
+  if (website.hero.image?.src === oldCover) {
+    changes.hero = { ...website.hero, image };
+  }
+  if (website.story.image?.src === oldCover) {
+    changes.story = { ...website.story, image };
+  }
+  return changes;
 }
 
 function websiteImageFrom(

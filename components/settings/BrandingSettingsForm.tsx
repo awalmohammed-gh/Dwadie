@@ -10,9 +10,7 @@ import { StorePreview } from "@/components/settings/StorePreview";
 import { useSettingsForm } from "@/components/settings/useSettingsForm";
 import { SavedWebsite } from "@/components/website-editor/SavedWebsite";
 import { websiteNotSavedMessage } from "@/components/website-editor/useWebsiteForm";
-import type { UploadedImage } from "@/lib/onboarding";
 import {
-  initialBrandingSettings,
   initialBusinessSettings,
   type BrandingSettingsValues,
 } from "@/lib/settings";
@@ -22,8 +20,10 @@ import {
   storeColours,
   websiteSwatches,
 } from "@/lib/store-colours";
-import type { StoreWebsite } from "@/lib/types";
-import { saveWebsiteChanges } from "@/lib/website-store";
+import type { StorePictures, StoreWebsite } from "@/lib/types";
+import { coverChanges, uploadedImageAt } from "@/lib/website-editor";
+import { logoLongestSide, preparePicture } from "@/lib/website-picture";
+import { saveWebsiteChanges, type WebsiteChanges } from "@/lib/website-store";
 
 // The Branding tab (ST1): the logo (12.6), the cover (12.7) and the store
 // website's two colours (12.9, 17.16), with the store preview (12.10) beside
@@ -60,22 +60,36 @@ const previewNoteStyles = "mt-3 text-[13px] text-muted-foreground";
 // The buttons, 24px under everything.
 const actionsStyles = "mt-6";
 
-/** A picture's preview address made on this device (blob:), which must be
-    let go once nothing shows it. Pictures already on the site aren't. */
-function isDevicePreview(image: UploadedImage | null): image is UploadedImage {
-  return image !== null && image.previewUrl.startsWith("blob:");
-}
+type BrandingSettingsFormProps = {
+  /** The website and pictures the page was built with. */
+  builtWebsite: StoreWebsite;
+  builtPictures: StorePictures;
+};
 
 /** Gives the form the website as last saved in this browser. */
-export function BrandingSettingsForm({ builtWebsite }: { builtWebsite: StoreWebsite }) {
+export function BrandingSettingsForm({
+  builtWebsite,
+  builtPictures,
+}: BrandingSettingsFormProps) {
   return (
     <SavedWebsite builtWebsite={builtWebsite}>
-      {(website) => <BrandingFields website={website} />}
+      {(website) => (
+        <BrandingFields website={website} pictures={website.pictures ?? builtPictures} />
+      )}
     </SavedWebsite>
   );
 }
 
-function BrandingFields({ website }: { website: StoreWebsite }) {
+type BrandingFieldsProps = {
+  website: StoreWebsite;
+  /** The logo and cover as last saved. */
+  pictures: StorePictures;
+};
+
+function BrandingFields({ website, pictures }: BrandingFieldsProps) {
+  // The picture box whose last file the browser could not open.
+  const [unreadablePicture, setUnreadablePicture] = useState<PictureField>();
+
   // What is typed in the HEX boxes. Not saved values: only the colours
   // they give are saved.
   const [typedMainColor, setTypedMainColor] = useState("");
@@ -83,7 +97,8 @@ function BrandingFields({ website }: { website: StoreWebsite }) {
 
   const shownColours = storeColours(website.brandColours);
   const initialValues: BrandingSettingsValues = {
-    ...initialBrandingSettings,
+    logo: uploadedImageAt(pictures.logo),
+    cover: uploadedImageAt(pictures.cover),
     mainColor: shownColours.primary,
     detailColor: shownColours.accent,
   };
@@ -96,7 +111,29 @@ function BrandingFields({ website }: { website: StoreWebsite }) {
     }),
     saveValues: (values) => {
       const brandColours = { primary: values.mainColor, accent: values.detailColor };
-      if (saveWebsiteChanges(website, { brandColours })) {
+      const newPictures: StorePictures = {
+        logo: values.logo?.previewUrl,
+        cover: values.cover?.previewUrl,
+      };
+
+      // The parts of the website that show the cover follow the new one.
+      let followingChanges: WebsiteChanges = {};
+      if (newPictures.cover !== pictures.cover) {
+        followingChanges = coverChanges(
+          website,
+          initialBusinessSettings.businessName,
+          pictures.cover,
+          newPictures.cover,
+        );
+      }
+
+      if (
+        saveWebsiteChanges(website, {
+          brandColours,
+          pictures: newPictures,
+          ...followingChanges,
+        })
+      ) {
         return undefined;
       }
       return websiteNotSavedMessage;
@@ -104,28 +141,25 @@ function BrandingFields({ website }: { website: StoreWebsite }) {
     onCancel: () => {
       setTypedMainColor("");
       setTypedDetailColor("");
-      releaseUnsavedPicture("logo");
-      releaseUnsavedPicture("cover");
+      setUnreadablePicture(undefined);
     },
   });
 
-  /** Lets the browser free a picture that was chosen but not saved, once
-      it is replaced, removed or cancelled. Saved pictures are kept: there
-      is no server to upload them to yet. */
-  function releaseUnsavedPicture(field: PictureField) {
-    const image = form.values[field];
-    if (isDevicePreview(image) && image !== form.savedValues[field]) {
-      URL.revokeObjectURL(image.previewUrl);
+  async function choosePicture(field: PictureField, file: File) {
+    const address = await preparePicture(
+      file,
+      field === "logo" ? logoLongestSide : undefined,
+    );
+    if (address === undefined) {
+      setUnreadablePicture(field);
+      return;
     }
-  }
-
-  function choosePicture(field: PictureField, file: File) {
-    releaseUnsavedPicture(field);
-    form.updateValue(field, { fileName: file.name, previewUrl: URL.createObjectURL(file) });
+    setUnreadablePicture(undefined);
+    form.updateValue(field, { fileName: file.name, previewUrl: address });
   }
 
   function removePicture(field: PictureField) {
-    releaseUnsavedPicture(field);
+    setUnreadablePicture(undefined);
     form.updateValue(field, null);
   }
 
@@ -139,12 +173,14 @@ function BrandingFields({ website }: { website: StoreWebsite }) {
           <LogoEditor
             image={logo}
             savedImage={form.savedValues.logo}
+            couldNotRead={unreadablePicture === "logo"}
             onSelect={(file) => choosePicture("logo", file)}
             onRemove={() => removePicture("logo")}
           />
           <CoverEditor
             image={cover}
             savedImage={form.savedValues.cover}
+            couldNotRead={unreadablePicture === "cover"}
             onSelect={(file) => choosePicture("cover", file)}
             onRemove={() => removePicture("cover")}
           />
@@ -192,8 +228,8 @@ function BrandingFields({ website }: { website: StoreWebsite }) {
             priceColor={detailColor}
           />
           <p className={previewNoteStyles}>
-            Saved colours show on your website, for now only in this browser. A new logo
-            or cover isn&apos;t shown there yet.
+            Saved changes show on your website and in the marketplace, for now only in
+            this browser.
           </p>
         </div>
       </div>

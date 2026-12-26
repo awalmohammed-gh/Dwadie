@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Avatar } from "@/components/ui/Avatar";
+import { StoreAvatar } from "@/components/store-website/StoreAvatar";
 
 // The items in one business's cart (11.10): a white card that first says
 // whose cart it is (the store's logo and name, and how many items), then
@@ -12,6 +12,8 @@ import { Avatar } from "@/components/ui/Avatar";
 // Server Component: no state.
 
 type CartItemListProps = {
+  /** The store's address part, e.g. "amasfashion". */
+  storeSlug: string;
   /** The store's name, e.g. "Ama's Fashion". */
   storeName: string;
   /** The store's logo. Leave out to show its initials. */
@@ -57,6 +59,7 @@ function itemCountText(count: number): string {
 }
 
 export function CartItemList({
+  storeSlug,
   storeName,
   storeLogoSrc,
   storeHref,
@@ -72,7 +75,12 @@ export function CartItemList({
   return (
     <div className={cardClasses}>
       <div className={headerStyles}>
-        <Avatar name={storeName} src={storeLogoSrc} size="sm" decorative />
+        <StoreAvatar
+          storeSlug={storeSlug}
+          name={storeName}
+          logoSrc={storeLogoSrc}
+          size="sm"
+        />
         <h2 className={storeNameStyles}>
           <span className="sr-only">Items from </span>
           <Link href={storeHref} className={storeLinkStyles}>

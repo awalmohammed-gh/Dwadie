@@ -76,12 +76,6 @@ export type AccountSettingsValues = {
   phone: string;
 };
 
-/** A picture already on the site, as the upload boxes show it. */
-function existingImage(src: string): UploadedImage {
-  const fileName = src.split("/").pop() ?? src;
-  return { fileName, previewUrl: src };
-}
-
 /** Ama's Fashion's details (ST8). The WhatsApp and phone numbers are
     invented examples in the format the fields expect, so the owner's test
     number is never printed on a page. */
@@ -94,13 +88,6 @@ export const initialBusinessSettings: BusinessSettingsValues = {
   callNumber: "",
   region: "Greater Accra",
   city: "Accra",
-};
-
-/** No logo yet (like the store page), and its cover. The colours come from
-    the store's website (17.16). */
-export const initialBrandingSettings: Pick<BrandingSettingsValues, "logo" | "cover"> = {
-  logo: null,
-  cover: amasFashion.coverSrc === undefined ? null : existingImage(amasFashion.coverSrc),
 };
 
 /** No social accounts: only real, official accounts belong there (3.30). */

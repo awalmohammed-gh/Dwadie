@@ -1,11 +1,15 @@
+"use client";
+
+import { useStorePictures } from "@/components/store-website/useStorePictures";
 import { Avatar } from "@/components/ui/Avatar";
 
 // The vendor's business, under the logo in the sidebar (7.2): a round
 // picture, the business name and its category.
-// Server Component: no state. Avatar itself runs in the browser, which is fine
-// because it only receives text.
+// Client Component: it shows the logo the vendor saved in this browser (17.18).
 
 type BusinessWorkspaceProps = {
+  /** The store's address part, e.g. "amasfashion". */
+  storeSlug: string;
   /** e.g. "Ama's Fashion". */
   name: string;
   /** e.g. "Fashion". */
@@ -51,16 +55,19 @@ function getInitials(name: string): string {
 }
 
 export function BusinessWorkspace({
+  storeSlug,
   name,
   category,
   logoSrc,
 }: BusinessWorkspaceProps) {
+  const pictures = useStorePictures(storeSlug, { logo: logoSrc });
+
   return (
     <div className={workspaceBox}>
       {/* Hidden from screen readers either way: the name is printed right
           next to it (WS2). */}
-      {logoSrc ? (
-        <Avatar name={name} src={logoSrc} size="md" decorative />
+      {pictures.logo !== undefined ? (
+        <Avatar name={name} src={pictures.logo} size="md" decorative />
       ) : (
         <span aria-hidden="true" className={initialsCircle}>
           {getInitials(name)}

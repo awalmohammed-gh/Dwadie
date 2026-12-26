@@ -102,6 +102,9 @@ const isWebsite = withParts({
     "general",
   ]),
   brandColours: optional(withParts({ primary: optional(isText), accent: optional(isText) })),
+  pictures: optional(
+    withParts({ logo: optional(isPictureAddress), cover: optional(isPictureAddress) }),
+  ),
   tagline: isText,
   announcement: optional(isText),
   hero: withParts({
