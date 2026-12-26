@@ -11,11 +11,14 @@ import {
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import type { StoreHighlight, StoreHighlightIcon } from "@/lib/types";
 
-// Short reasons to buy from the store (16.16, 16.47), shown beneath the
-// hero banner. Supports two visual presentations:
-//   - "default" (Artisan and serif templates): a full-width band with a
-//     bottom border, outline icons in the store's primary colour and
-//     concise one-line titles.
+// Short reasons to buy from the store (16.16, 16.47, 17.22), shown beneath
+// the hero banner. Supports three visual presentations:
+//   - "default" (Artisan template): a full-width band with a bottom border,
+//     outline icons in the store's primary colour and concise one-line
+//     titles.
+//   - "boutique" (Boutique template): the same strip on the ivory page
+//     colour instead of a band, with charcoal lines between the reasons and
+//     a lighter one underneath.
 //   - "tech" (Tech template): a contained rounded light-grey (#F4F6F9) card
 //     with electric-blue icons, bold titles, optional second-line
 //     descriptions and clean vertical dividers on desktop.
@@ -28,7 +31,7 @@ type StoreHighlightsProps = {
   storeName: string;
   highlights: StoreHighlight[];
   /** Visual variant matching the active store template. */
-  variant?: "default" | "tech";
+  variant?: "default" | "boutique" | "tech";
 };
 
 // Maps plain highlight icon names to Lucide SVG elements so content files
@@ -55,15 +58,22 @@ const techHighlightIcons: Record<StoreHighlightIcon, ReactElement> = {
 
 // ── Styles: default strip ────────────────────────────────────
 
-const stripStyles = "border-b border-border bg-store-band py-4";
+const stripStyles = "border-b py-4";
 
 const listStyles =
   "grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:justify-center " +
   "sm:gap-y-3";
 
 const itemStyles =
-  "flex items-center gap-2 sm:border-l sm:border-border sm:px-4 sm:first:border-l-0 " +
-  "xl:px-6";
+  "flex items-center gap-2 sm:border-l sm:px-4 sm:first:border-l-0 xl:px-6";
+
+// The strip's background and the line underneath it.
+const defaultStripColours = "border-border bg-store-band";
+const boutiqueStripColours = "border-store-primary/15 bg-store-page";
+
+// The lines between the reasons (from 640px, where they stand in a row).
+const defaultDividerColour = "sm:border-border";
+const boutiqueDividerColour = "sm:border-store-primary/30";
 
 const iconStyles = "shrink-0 text-store-primary";
 const titleStyles = "text-sm leading-5 font-medium text-foreground";
@@ -140,8 +150,18 @@ export function StoreHighlights({
     );
   }
 
+  let stripColours = defaultStripColours;
+  let dividerColour = defaultDividerColour;
+  if (variant === "boutique") {
+    stripColours = boutiqueStripColours;
+    dividerColour = boutiqueDividerColour;
+  }
+
   return (
-    <section aria-labelledby="store-highlights-heading" className={stripStyles}>
+    <section
+      aria-labelledby="store-highlights-heading"
+      className={`${stripStyles} ${stripColours}`}
+    >
       <StoreContainer>
         {/* Named for screen readers only: the strip speaks for itself. */}
         <h2 id="store-highlights-heading" className="sr-only">
@@ -149,7 +169,7 @@ export function StoreHighlights({
         </h2>
         <ul role="list" className={listStyles}>
           {shown.map((highlight) => (
-            <li key={highlight.title} className={itemStyles}>
+            <li key={highlight.title} className={`${itemStyles} ${dividerColour}`}>
               <span className={iconStyles}>
                 {defaultHighlightIcons[highlight.icon]}
               </span>

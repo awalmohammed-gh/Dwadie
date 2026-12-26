@@ -168,6 +168,14 @@ export function StoreHomeView({
           secondaryActionHref={secondaryActionHref}
         />
 
+        {showHighlights && (
+          <StoreHighlights
+            storeName={store.name}
+            highlights={website.highlights}
+            variant="boutique"
+          />
+        )}
+
         {showCategories && (
           <BoutiqueCollections
             categories={categoriesToShow}

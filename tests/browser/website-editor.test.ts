@@ -37,6 +37,30 @@ test("homepage changes show in an open store tab and stay after a reload", async
   await expect(store.getByRole("heading", { name: "Harmattan sale" })).toHaveCount(0);
 });
 
+test("reasons to buy show on a Boutique store, and removing them all hides the strip", async ({
+  context,
+  page,
+}) => {
+  // Ama's Fashion uses the Boutique design.
+  const store = await context.newPage();
+  await store.goto("/amasfashion");
+  const strip = store.getByRole("region", { name: "Why shop with Ama's Fashion" });
+  await expect(strip.getByRole("listitem")).toHaveCount(4);
+
+  await openEditor(page, "/dashboard/website");
+  await page.locator('[name="highlights.0.title"]').fill("Free gift wrapping");
+  await saveChanges(page);
+  await expect(strip.getByText("Free gift wrapping")).toBeVisible();
+  await expect(strip.getByText("Delivery across Accra")).toHaveCount(0);
+
+  // Each removal moves the next reason up to first place.
+  for (let removed = 0; removed < 4; removed += 1) {
+    await page.getByRole("button", { name: "Remove reason 1" }).click();
+  }
+  await saveChanges(page);
+  await expect(strip).toHaveCount(0);
+});
+
 test("a new picture needs a description before it can be saved", async ({ context, page }) => {
   await openEditor(page, "/dashboard/website");
   await page.locator("input[name=picture]").setInputFiles(samplePictures.cover);
