@@ -1,4 +1,4 @@
-import { relativeLuminance, tidyHexColor } from "@/lib/settings";
+import { accentSwatches, relativeLuminance, tidyHexColor, type AccentSwatch } from "@/lib/settings";
 import type { StoreBrandColours } from "@/lib/types";
 
 // A store website's colours (Phase 16, 16.4, 16.5 and 16.43).
@@ -135,6 +135,44 @@ export function storeColours(brandColours: StoreBrandColours | undefined): Store
     primaryIsVendors: vendorPrimary !== undefined,
     accentIsVendors: vendorAccent !== undefined,
   };
+}
+
+// ── Choosing the colours in the dashboard (17.16) ────────────
+
+/** The suggested website colours: the settings' list without burnt orange,
+    which is too light on the website's cream and tinted backgrounds, plus
+    two readable warm ones. Every one passes both checks above. */
+export const websiteSwatches: AccentSwatch[] = [
+  ...accentSwatches.filter((swatch) => primaryIsReadable(swatch.hex)),
+  { name: "Terracotta", hex: "#A64B25" },
+  { name: "Ochre", hex: "#8A5A12" },
+];
+
+/** Checks a typed website colour. Empty is fine: a swatch is used. Without
+    this, a colour too light to read would be saved but never shown. */
+function checkWebsiteColour(
+  text: string,
+  isReadable: (hex: string) => boolean,
+): string | undefined {
+  if (text.trim() === "") {
+    return undefined;
+  }
+  const hex = tidyHexColor(text);
+  if (hex === undefined) {
+    return "Enter a HEX colour, like #1A7F5A.";
+  }
+  if (!isReadable(hex)) {
+    return "This colour is too light to read. Choose a darker one.";
+  }
+  return undefined;
+}
+
+export function checkMainColour(text: string): string | undefined {
+  return checkWebsiteColour(text, primaryIsReadable);
+}
+
+export function checkDetailColour(text: string): string | undefined {
+  return checkWebsiteColour(text, accentIsReadable);
 }
 
 // ── Theme variables (16.5) ───────────────────────────────────

@@ -23,6 +23,8 @@ type StorePreviewProps = {
   coverSrc?: string;
   /** The accent colour, e.g. "#113F36". */
   accentColor: string;
+  /** The price's colour. Defaults to the accent colour. */
+  priceColor?: string;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -68,6 +70,7 @@ export function StorePreview({
   logoSrc,
   coverSrc,
   accentColor,
+  priceColor = accentColor,
   className,
 }: StorePreviewProps) {
   return (
@@ -102,7 +105,7 @@ export function StorePreview({
               <div key={product.name} className={cardStyles}>
                 <div className={photoStyles} />
                 <p className={productNameStyles}>{product.name}</p>
-                <p className={priceStyles} style={{ color: accentColor }}>
+                <p className={priceStyles} style={{ color: priceColor }}>
                   {product.price}
                 </p>
                 <span className={buttonStyles} style={{ backgroundColor: accentColor }}>
@@ -115,8 +118,8 @@ export function StorePreview({
       </div>
 
       <figcaption className="sr-only">
-        A preview of {storeName}&apos;s store page with the chosen logo, cover and
-        accent colour {accentColor}.
+        A preview of {storeName}&apos;s store page with the chosen logo, cover,
+        button colour {accentColor} and price colour {priceColor}.
       </figcaption>
     </figure>
   );

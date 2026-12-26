@@ -8,6 +8,7 @@ import {
   checkAccentColor,
   contrastWithWhite,
   tidyHexColor,
+  type AccentSwatch,
 } from "@/lib/settings";
 
 // The store's accent colour (12.9, ST3, ST4): a row of suggested colours
@@ -21,7 +22,8 @@ import {
 // The branding form keeps what is typed, so "Save changes" can refuse a
 // wrong colour and "Cancel" can empty the box.
 //
-// For now the colour shows in the store preview (12.10) only (ST3).
+// The Branding tab uses it twice, for the website's two colours (17.16),
+// with the website's own swatches and check.
 //
 // Client Component: it remembers whether the box has been left.
 
@@ -36,6 +38,16 @@ type AccentColorSelectorProps = {
   /** Show the HEX box's message even before it is left, e.g. after a
       try to save. */
   showError: boolean;
+  /** The HEX box's name attribute. */
+  name?: string;
+  /** The suggested colours. Defaults to the settings' own (ST4). */
+  swatches?: AccentSwatch[];
+  /** The typed colour's message. Defaults to the settings' check. */
+  checkColor?: (text: string) => string | undefined;
+  /** The grey line under the HEX box. */
+  helperText?: string;
+  /** What the contrast figure is about. */
+  contrastLabel?: string;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -61,6 +73,11 @@ export function AccentColorSelector({
   typedColor,
   onTypedColorChange,
   showError,
+  name = "accentColor",
+  swatches = accentSwatches,
+  checkColor = checkAccentColor,
+  helperText = "A HEX colour dark enough for white text.",
+  contrastLabel = "White text on it",
   className,
 }: AccentColorSelectorProps) {
   const groupName = useId();
@@ -69,7 +86,7 @@ export function AccentColorSelector({
   // typing "#1" isn't called wrong).
   const [hasLeftBox, setHasLeftBox] = useState(false);
 
-  const typedMessage = checkAccentColor(typedColor);
+  const typedMessage = checkColor(typedColor);
   let messageToShow: string | undefined;
   if (hasLeftBox || showError) {
     messageToShow = typedMessage;
@@ -85,7 +102,7 @@ export function AccentColorSelector({
   function changeTypedHex(text: string) {
     onTypedColorChange(text);
     const hex = tidyHexColor(text);
-    if (hex !== undefined && checkAccentColor(hex) === undefined) {
+    if (hex !== undefined && checkColor(hex) === undefined) {
       onChange(hex);
     }
   }
@@ -98,7 +115,7 @@ export function AccentColorSelector({
       <fieldset>
         <legend className={legendStyles}>Suggested colours</legend>
         <div className={swatchRow}>
-          {accentSwatches.map((swatch) => (
+          {swatches.map((swatch) => (
             <ColorSwatch
               key={swatch.hex}
               name={groupName}
@@ -113,7 +130,7 @@ export function AccentColorSelector({
 
       <Input
         label="Custom colour (optional)"
-        name="accentColor"
+        name={name}
         placeholder="#1A7F5A"
         autoComplete="off"
         spellCheck={false}
@@ -121,13 +138,13 @@ export function AccentColorSelector({
         value={typedColor}
         onChange={(event) => changeTypedHex(event.target.value)}
         onBlur={() => setHasLeftBox(true)}
-        helperText="A HEX colour dark enough for white text."
+        helperText={helperText}
         error={messageToShow}
         className={hexFieldStyles}
       />
 
       <p className={contrastNoteStyles}>
-        Chosen: {value}. White text on it: {contrastText}.
+        Chosen: {value}. {contrastLabel}: {contrastText}.
       </p>
     </div>
   );

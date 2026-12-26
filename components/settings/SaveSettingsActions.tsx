@@ -21,6 +21,8 @@ type SaveSettingsActionsProps = {
   onCancel: () => void;
   /** The message after saving, e.g. "Changes saved." Empty for none. */
   statusMessage: string;
+  /** Shows the message in red, for changes that could not be saved. */
+  isProblem?: boolean;
   /** Lets the tab's form move the keyboard to the message. */
   statusRef?: Ref<HTMLParagraphElement>;
   /** The save button's words. Defaults to "Save changes". */
@@ -36,10 +38,10 @@ type SaveSettingsActionsProps = {
 const rowStyles =
   "flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between";
 
-// The message: 14px green, with room kept even when empty, so nothing
+// The message: 14px green (red for a problem), with room kept even when empty, so nothing
 // moves when it appears. No focus ring: the keyboard only rests on it
 // after a button is pressed, and it can't be tabbed to.
-const statusStyles = "min-h-5 text-sm font-medium text-success focus:outline-none";
+const statusStyles = "min-h-5 text-sm font-medium focus:outline-none";
 
 // Phones: stacked, Save on top (column-reverse puts the second button
 // first). From 640px: side by side, Cancel first, 12px apart.
@@ -52,6 +54,7 @@ export function SaveSettingsActions({
   hasChanges,
   onCancel,
   statusMessage,
+  isProblem = false,
   statusRef,
   saveLabel = "Save changes",
   className,
@@ -61,11 +64,16 @@ export function SaveSettingsActions({
     rowClasses = `${rowStyles} ${className}`;
   }
 
+  let statusColour = "text-success";
+  if (isProblem) {
+    statusColour = "text-error";
+  }
+
   return (
     <div className={rowClasses}>
       {/* Always on the page, so screen readers read the message when it
           appears. */}
-      <p ref={statusRef} role="status" tabIndex={-1} className={statusStyles}>
+      <p ref={statusRef} role="status" tabIndex={-1} className={`${statusStyles} ${statusColour}`}>
         {statusMessage}
       </p>
 

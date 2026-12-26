@@ -56,7 +56,7 @@ export const dashboardPageGroups: DashboardPageGroup[] = [
       { key: "overview", label: "Overview", href: "/dashboard" },
       { key: "products", label: "Products", href: "/dashboard/products" },
       { key: "categories", label: "Categories", href: "/dashboard/categories" },
-      { key: "storefront", label: "Storefront", href: "/dashboard/settings/branding" },
+      { key: "storefront", label: "Storefront", href: "/dashboard/website" },
       { key: "analytics", label: "Analytics", href: "/dashboard/analytics" },
       { key: "subscription", label: "Subscription", href: "/dashboard/subscription" },
       { key: "settings", label: "Settings", href: "/dashboard/settings" },
@@ -341,7 +341,7 @@ export const quickActions: QuickAction[] = [
   {
     key: "editStorefront",
     label: "Customize storefront",
-    href: "/dashboard/settings/branding",
+    href: "/dashboard/website",
   },
   { key: "shareStore", label: "Share store link" },
 ];
