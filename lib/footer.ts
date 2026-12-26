@@ -5,8 +5,7 @@ import type { FooterLink, FooterLinkGroupData, SocialLink } from "@/lib/types";
 
 /** The three link columns, in display order.
     "Explore" reuses the main navigation, so the two always match.
-    Placeholder addresses: none of these pages exist yet, so they show
-    "page not found". "How it works" jumps to that section of the seller page (/start-selling). */
+    "How it works" jumps to that section of the seller page (/start-selling). */
 export const footerLinkGroups: FooterLinkGroupData[] = [
   {
     title: "Explore",
@@ -30,7 +29,7 @@ export const footerLinkGroups: FooterLinkGroupData[] = [
   },
 ];
 
-/** Legal links in the copyright row (3.31). Placeholder addresses. */
+/** Legal links in the copyright row (3.31). */
 export const legalLinks: FooterLink[] = [
   { label: "Privacy policy", href: "/privacy" },
   { label: "Terms of service", href: "/terms" },

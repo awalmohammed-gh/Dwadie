@@ -5,6 +5,7 @@ import {
   marketplaceSuggestionSource,
 } from "@/lib/marketplace-listings";
 import { sampleProducts } from "@/lib/sample-store";
+import { cartShops } from "@/lib/storefront";
 
 // The marketplace page, /marketplace (4.27). A Server Component: it only
 // hands the products to MarketplaceView, which runs in the browser and
@@ -26,6 +27,7 @@ export default function MarketplacePage() {
   return (
     <MarketplaceView
       products={marketplaceProducts()}
+      shops={cartShops()}
       suggestionSource={marketplaceSuggestionSource()}
       bannerImageSrc={sampleProducts.ankaraDress.imageSrc}
     />

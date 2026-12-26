@@ -172,6 +172,9 @@ export type MarketplaceProduct = {
   stockCount?: number;
   /** The product's page. When given, its card opens it (PG5). */
   href?: string;
+  /** What the add to cart button puts in the cart. Left out when the
+      shopper must first open the product's page, e.g. to choose a size. */
+  quickAdd?: QuickAdd;
 };
 
 // Marketplace filters (4.18 to 4.23). Used by lib/marketplace-filters.ts, the
@@ -247,18 +250,18 @@ export type HomeProduct = {
   id: string;
   name: string;
   vendorName: string;
-  /** The store's slug, e.g. "amasfashion". The bag groups orders by it. */
-  vendorSlug: string;
   /** The product's marketplace page, e.g.
       "/marketplace/amasfashion/ankara-dress" (16.39, 16.40). */
   productHref: string;
   /** The store's website, e.g. "/amasfashion" (16.40). */
   vendorHref: string;
   price: string;
-  numericPrice: number;
   location: string;
   category: Exclude<HomeCategoryId, "All">;
   imageSrc: string;
+  /** What the bag button puts in the cart. Left out when the shopper must
+      first open the product's page, e.g. to choose a size. */
+  quickAdd?: QuickAdd;
 };
 
 export type HomeInterest = {
@@ -666,6 +669,27 @@ export type CartItem = {
   imageSrc?: string;
 };
 
+/** One tap adding from the marketplace: the item, and the store whose cart
+    it goes in. */
+export type QuickAdd = {
+  storeSlug: string;
+  item: CartItem;
+};
+
+/** What the marketplace needs to know about a store to show its cart and
+    send its order: a small part of StorefrontStore, so the browser doesn't
+    load every store's data. */
+export type CartShop = {
+  slug: string;
+  name: string;
+  logoSrc?: string;
+  /** The store's website, e.g. "/amasfashion". */
+  href: string;
+  /** The store's cart page, e.g. "/amasfashion/cart". */
+  cartHref: string;
+  whatsAppNumber: string;
+};
+
 /** One business's cart (CT2): the store it belongs to and its items, in
     the order they were first added. The store's name and WhatsApp number
     are not kept here: they are looked up from the store's data when shown
@@ -686,4 +710,25 @@ export type CheckoutDetails = {
   customerName: string;
   deliveryArea: string;
   notes: string;
+};
+
+// ── Dwadie's information pages ───────────────────────────────
+
+/** One titled part of an information page. */
+export type SitePageSection = {
+  heading: string;
+  paragraphs: string[];
+  /** Where to go next, if anywhere. */
+  link?: FooterLink;
+};
+
+/** An information page, e.g. "About Dwadie" (lib/site-pages.ts). */
+export type SitePage = {
+  title: string;
+  /** One or two sentences under the title, also given to search engines. */
+  summary: string;
+  sections: SitePageSection[];
+  /** True while the real text is still being written. Search engines are
+      then asked not to list the page. */
+  isDraft?: boolean;
 };

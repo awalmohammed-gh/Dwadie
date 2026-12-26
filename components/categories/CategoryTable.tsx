@@ -43,7 +43,9 @@ export function CategoryTable({
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="overflow-x-auto">
+      {/* relative: keeps the hidden "Actions" heading inside this scrolling
+          box. Without it, it widened the whole page on phones. */}
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[560px] border-collapse">
           <thead className="border-b border-border bg-muted/75">
             <tr>

@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { useAllCarts } from "@/components/cart/useCart";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { shopByInterests } from "@/lib/marketplace";
-import type { HomeBusinessCard, HomeCategoryId, HomeProduct } from "@/lib/types";
+import type { CartShop, HomeBusinessCard, HomeCategoryId, HomeProduct } from "@/lib/types";
 import { MarketplaceBagDrawer } from "./MarketplaceBagDrawer";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
 import { MarketplaceCategoryBar } from "./MarketplaceCategoryBar";
@@ -17,11 +18,6 @@ import { MarketplaceSectionHeader } from "./MarketplaceSectionHeader";
 import { MarketplaceSellerBanner } from "./MarketplaceSellerBanner";
 import { MarketplaceTrustStrip } from "./MarketplaceTrustStrip";
 
-type BagEntry = {
-  product: HomeProduct;
-  quantity: number;
-};
-
 // The homepage's businesses and products, built from the stores' own data
 // on the server (app/page.tsx, lib/marketplace-listings.ts, 16.37).
 type MarketplaceClientProps = {
@@ -30,6 +26,8 @@ type MarketplaceClientProps = {
   shopProducts: HomeProduct[];
   recentlyAddedProducts: HomeProduct[];
   moreProductsToExplore: HomeProduct[];
+  /** Every store, to name and send the bag's orders (cartShops). */
+  shops: CartShop[];
 };
 
 export function MarketplaceClient({
@@ -38,12 +36,14 @@ export function MarketplaceClient({
   shopProducts,
   recentlyAddedProducts,
   moreProductsToExplore,
+  shops,
 }: MarketplaceClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("All of Ghana");
   const [selectedCategory, setSelectedCategory] =
     useState<HomeCategoryId>("All");
-  const [bagItems, setBagItems] = useState<BagEntry[]>([]);
+  // Every store's cart, saved in the browser and shared with the stores' pages.
+  const bag = useAllCarts(shops);
   const [bagOpen, setBagOpen] = useState(false);
 
   const isFiltered =
@@ -98,40 +98,6 @@ export function MarketplaceClient({
     selectedLocation,
   ]);
 
-  const totalBagCount = bagItems.reduce((acc, item) => acc + item.quantity, 0);
-
-  function handleAddToBag(product: HomeProduct) {
-    setBagItems((prev) => {
-      const existing = prev.find((entry) => entry.product.id === product.id);
-      if (existing) {
-        return prev.map((entry) =>
-          entry.product.id === product.id
-            ? { ...entry, quantity: entry.quantity + 1 }
-            : entry,
-        );
-      }
-      return [...prev, { product, quantity: 1 }];
-    });
-  }
-
-  function handleUpdateQuantity(productId: string, delta: number) {
-    setBagItems((prev) =>
-      prev
-        .map((entry) =>
-          entry.product.id === productId
-            ? { ...entry, quantity: entry.quantity + delta }
-            : entry,
-        )
-        .filter((entry) => entry.quantity > 0),
-    );
-  }
-
-  function handleRemoveItem(productId: string) {
-    setBagItems((prev) =>
-      prev.filter((entry) => entry.product.id !== productId),
-    );
-  }
-
   function handleResetFilters() {
     setSearchQuery("");
     setSelectedCategory("All");
@@ -152,7 +118,7 @@ export function MarketplaceClient({
         onSearchChange={setSearchQuery}
         selectedLocation={selectedLocation}
         onLocationChange={setSelectedLocation}
-        bagCount={totalBagCount}
+        bagCount={bag.itemCount}
         onOpenBag={() => setBagOpen(true)}
       />
 
@@ -208,7 +174,7 @@ export function MarketplaceClient({
                     <MarketplaceProductCard
                       key={product.id}
                       product={product}
-                      onAddToBag={handleAddToBag}
+                      onAddToBag={bag.addItem}
                     />
                   ))}
                 </div>
@@ -233,7 +199,7 @@ export function MarketplaceClient({
                     <MarketplaceProductCard
                       key={product.id}
                       product={product}
-                      onAddToBag={handleAddToBag}
+                      onAddToBag={bag.addItem}
                     />
                   ))}
                 </div>
@@ -300,7 +266,7 @@ export function MarketplaceClient({
                     <MarketplaceProductCard
                       key={product.id}
                       product={product}
-                      onAddToBag={handleAddToBag}
+                      onAddToBag={bag.addItem}
                     />
                   ))}
                 </div>
@@ -385,7 +351,7 @@ export function MarketplaceClient({
                       <MarketplaceProductCard
                         key={product.id}
                         product={product}
-                        onAddToBag={handleAddToBag}
+                        onAddToBag={bag.addItem}
                       />
                     ))}
                   </div>
@@ -433,11 +399,8 @@ export function MarketplaceClient({
 
       <MarketplaceBagDrawer
         open={bagOpen}
-        items={bagItems}
+        bag={bag}
         onClose={() => setBagOpen(false)}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearBag={() => setBagItems([])}
       />
     </div>
   );

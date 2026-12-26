@@ -1,6 +1,7 @@
 import { useId, type ReactElement } from "react";
 import { FolderPlus, Plus, Share2, Store } from "lucide-react";
 import { QuickActionItem } from "@/components/dashboard/QuickActionItem";
+import { ShareStoreLinkItem } from "@/components/dashboard/ShareStoreLinkItem";
 import { quickActions, type QuickActionKey } from "@/lib/dashboard";
 
 // "Quick actions" on the overview (7.21): a white card of shortcuts to the
@@ -39,11 +40,15 @@ export function QuickActionsPanel() {
       <ul className={listStyles}>
         {quickActions.map((action) => (
           <li key={action.key}>
-            <QuickActionItem
-              label={action.label}
-              href={action.href}
-              icon={actionIcons[action.key]}
-            />
+            {action.href === undefined ? (
+              <ShareStoreLinkItem label={action.label} />
+            ) : (
+              <QuickActionItem
+                label={action.label}
+                href={action.href}
+                icon={actionIcons[action.key]}
+              />
+            )}
           </li>
         ))}
       </ul>

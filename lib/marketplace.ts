@@ -142,31 +142,6 @@ export const moreBusinesses: HomeBusiness[] = [
     place of the order buttons, and nothing can be sent. */
 export const testWhatsAppNumber = "+233 20 125 9784";
 
-/** Each shop's WhatsApp number, by the store's slug (the bag's
-    vendorSlug, e.g. "amasfashion", Phase 16). All of them use the test
-    number for now: swap in each shop's real number when real shop data
-    arrives. */
-const shopWhatsAppNumbers: Record<string, string> = {
-  amasfashion: testWhatsAppNumber,
-  amaskitchen: testWhatsAppNumber,
-  kojosgadgets: testWhatsAppNumber,
-  abenasnaturals: testWhatsAppNumber,
-  bolgaweavers: testWhatsAppNumber,
-  hoodhub: testWhatsAppNumber,
-  kofissnacks: testWhatsAppNumber,
-  naaksbeads: testWhatsAppNumber,
-  goldcoastchocolate: testWhatsAppNumber,
-};
-
-/** A shop's WhatsApp number, or "" when it has none. */
-export function whatsAppNumberForShop(vendorSlug: string): string {
-  const number = shopWhatsAppNumbers[vendorSlug];
-  if (number === undefined) {
-    return "";
-  }
-  return number;
-}
-
 // The homepage's product lists ("Shop products", "Recently added
 // products" and "More products to explore") are built from the stores'
 // own products in lib/marketplace-listings.ts (Phase 16, 16.37).

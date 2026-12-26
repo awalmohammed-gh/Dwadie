@@ -13,6 +13,9 @@ type ActivityItemProps = {
   time: string;
   /** When it happened, as shown, e.g. "3 days ago". */
   timeLabel: string;
+  /** Let a long sentence take more lines instead of ending with "…", for
+      narrow places such as the notifications. */
+  wrap?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -30,8 +33,8 @@ const iconCircleStyles =
   "inline-flex size-7 shrink-0 items-center justify-center rounded-full " +
   "bg-[#edf4ef] text-primary [&_svg]:size-3.5";
 
-// 13.5px sentence on one line.
-const descriptionStyles = "truncate text-[13.5px] text-foreground";
+// 13.5px sentence, on one line unless `wrap` is set.
+const descriptionStyles = "text-[13.5px] text-foreground";
 
 // 12px grey time. shrink-0 keeps it whole when the sentence is long;
 // tabular-nums lines the digits up between rows.
@@ -42,7 +45,13 @@ export function ActivityItem({
   description,
   time,
   timeLabel,
+  wrap = false,
 }: ActivityItemProps) {
+  let descriptionClasses = `truncate ${descriptionStyles}`;
+  if (wrap) {
+    descriptionClasses = descriptionStyles;
+  }
+
   return (
     <div className={rowStyles}>
       <div className={leftGroup}>
@@ -50,7 +59,7 @@ export function ActivityItem({
         <span aria-hidden="true" className={iconCircleStyles}>
           {icon}
         </span>
-        <p className={descriptionStyles}>{description}</p>
+        <p className={descriptionClasses}>{description}</p>
       </div>
 
       <time dateTime={time} className={timeStyles}>

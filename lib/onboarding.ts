@@ -165,16 +165,58 @@ export const storeLinkDomain = "dwadie.co";
 export const storeSlugMinLength = 3;
 export const storeSlugMaxLength = 40;
 
-/** Links that can't be used (SL4): pages of the site itself, and the
-    homepage's example store, so "already in use" can be tried. */
-const unavailableSlugs = [
+/** Links a store can never have (SL4), because a page of Dwadie's own is
+    or may later be at that address, and would hide the store. Add every new
+    top-level page (a folder in app/) here. */
+const siteSlugs = [
+  // Pages that exist now.
+  "about",
   "admin",
+  "cart",
+  "contact",
+  "cookies",
   "dashboard",
+  "dev",
+  "forgot-password",
+  "help",
   "marketplace",
   "onboarding",
+  "privacy",
+  "reset-password",
   "sign-in",
   "sign-up",
+  "start-selling",
+  "terms",
+  "verify-email",
+  // Kept free for later, or used by files the site serves.
+  "account",
+  "api",
+  "blog",
+  "businesses",
+  "categories",
+  "explore",
+  "images",
+  "placeholders",
+  "pricing",
+  "search",
+  "store",
+  "stores",
+  "support",
+  "www",
+];
+
+/** The sample stores' links. The backend replaces this with a real check
+    that no other store has the link. */
+const takenSlugs = [
+  "abenasnaturals",
   "amasfashion",
+  "amaskitchen",
+  "bolgaweavers",
+  "goldcoastchocolate",
+  "hoodhub",
+  "kofissnacks",
+  "kojosgadgets",
+  "naaksbeads",
 ];
 
 /** The full store link as shown, e.g. "dwadie.co/amas-kitchen". */
@@ -281,7 +323,10 @@ export function checkStoreSlug(slug: string): string | undefined {
   if (slug.startsWith("-") || slug.endsWith("-")) {
     return "Start and end the link with a letter or number.";
   }
-  if (unavailableSlugs.includes(slug)) {
+  if (siteSlugs.includes(slug)) {
+    return "That link can't be used for a store. Try another.";
+  }
+  if (takenSlugs.includes(slug)) {
     return "That link is already in use. Try another.";
   }
   return undefined;

@@ -7,8 +7,8 @@
 // the button can say "Copied" or "Couldn't copy", and screen readers hear
 // the same result.
 
-import { useState } from "react";
 import { Check, CircleAlert, Copy, ExternalLink, Link2 } from "lucide-react";
+import { useCopyStoreLink } from "@/components/dashboard/useCopyStoreLink";
 import { sampleBusiness } from "@/lib/dashboard";
 
 // ── Styles ───────────────────────────────────────────────────
@@ -50,48 +50,16 @@ const viewStoreStyles =
   "inline-flex h-8.5 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 " +
   "text-xs font-semibold text-surface transition-colors hover:bg-primary-hover";
 
-// How long "Copied" or "Couldn't copy" shows before the button goes back to
-// "Copy link".
-const copyMessageMs = 1800;
-
-// What the copy button shows:
-//   ready  → "Copy link"
-//   copied → "Copied", once the browser says the copy worked
-//   failed → "Couldn't copy", when the browser has no clipboard or refuses
-//            (some browsers only allow it on https pages or after asking)
-type CopyState = "ready" | "copied" | "failed";
-
 export function StorefrontStatusBar() {
-  const [copyState, setCopyState] = useState<CopyState>("ready");
+  const { copyState, announcement, copyStoreLink } = useCopyStoreLink();
 
-  // Shows a result on the button, then goes back to "Copy link".
-  function showCopyResult(result: CopyState) {
-    setCopyState(result);
-    setTimeout(() => setCopyState("ready"), copyMessageMs);
-  }
-
-  // Copies the full address, with "https://", to the clipboard. The result
-  // shows only once the browser has answered, so "Copied" is never a guess.
-  function handleCopy() {
-    if (typeof navigator === "undefined" || !navigator.clipboard) {
-      showCopyResult("failed");
-      return;
-    }
-    navigator.clipboard
-      .writeText(`https://${sampleBusiness.storeDisplayLink}`)
-      .then(() => showCopyResult("copied"))
-      .catch(() => showCopyResult("failed"));
-  }
-
-  // The button's icon and words for each state, and what screen readers
-  // hear when the result arrives. Nothing is announced while it's "ready".
+  // The button's icon and words for each state.
   let copyButtonContent = (
     <>
       <Copy aria-hidden="true" className="size-3.5 text-muted-foreground" />
       Copy link
     </>
   );
-  let announcement = "";
   if (copyState === "copied") {
     copyButtonContent = (
       <>
@@ -99,7 +67,6 @@ export function StorefrontStatusBar() {
         Copied
       </>
     );
-    announcement = "Store link copied";
   }
   if (copyState === "failed") {
     copyButtonContent = (
@@ -108,7 +75,6 @@ export function StorefrontStatusBar() {
         Couldn&apos;t copy
       </>
     );
-    announcement = "Couldn't copy the store link";
   }
 
   return (
@@ -129,7 +95,7 @@ export function StorefrontStatusBar() {
       </div>
 
       <div className={buttonGroup}>
-        <button type="button" onClick={handleCopy} className={copyButtonStyles}>
+        <button type="button" onClick={copyStoreLink} className={copyButtonStyles}>
           {copyButtonContent}
         </button>
 
