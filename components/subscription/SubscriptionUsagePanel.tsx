@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { UsageMetric } from "@/components/subscription/UsageMetric";
-import { findPlan, type PlanId } from "@/lib/subscription";
+import { findPlan } from "@/lib/subscription";
+import type { PlanId } from "@/lib/types";
 
 // What the store uses of its plan (13.5): the products, which every plan
 // limits, and the categories, which none does, each as a usage metric

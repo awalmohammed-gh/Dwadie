@@ -2580,8 +2580,13 @@ export default function ComponentPreviewPage() {
       >
         <div className={sidebarPreview}>
           <div className="space-y-3 py-4">
-            <BusinessWorkspace name={sampleBusiness.name} category={sampleBusiness.category} />
             <BusinessWorkspace
+              storeSlug="preview-store"
+              name={sampleBusiness.name}
+              category={sampleBusiness.category}
+            />
+            <BusinessWorkspace
+              storeSlug="preview-store"
               name="Auntie Efua's Kitchen and Catering Services"
               category="Food & Drinks"
             />

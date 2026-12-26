@@ -11,7 +11,7 @@ const groups = [
     links: [
       { label: "All Products", href: marketplacePageHref },
       { label: "Featured Stores", href: "/#featured-businesses" },
-      { label: "Categories", href: "/#categories" },
+      { label: "Categories", href: "/#shop-by-category" },
       { label: "Deals & Offers", href: marketplaceDealsHref },
     ],
   },

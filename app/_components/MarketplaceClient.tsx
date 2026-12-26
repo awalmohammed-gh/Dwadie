@@ -15,7 +15,7 @@ import Link from "next/link";
 import { BadgeCheck, ChevronLeft, ChevronRight, LayoutGrid, RotateCcw, Sparkles, Store, Tag, TrendingUp, Zap } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
-import type { HomeBusinessCard, HomeCategoryId, HomeProduct } from "@/lib/types";
+import type { CartShop, HomeBusinessCard, HomeCategoryId, HomeProduct } from "@/lib/types";
 import { readServerWishlists, readWishlists, subscribeToWishlists } from "@/lib/wishlist-store";
 import { MarketplaceBagDrawer } from "./MarketplaceBagDrawer";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
@@ -42,6 +42,8 @@ type MarketplaceClientProps = {
   newArrivals: HomeProduct[];
   /** Every product on the marketplace, for filtering, deals and picks. */
   products: HomeProduct[];
+  /** Every store, to name and send the bag's orders (cartShops). */
+  shops: CartShop[];
 };
 
 // The location that means "no location filter".
@@ -136,13 +138,14 @@ export function MarketplaceClient({
   featuredProducts,
   newArrivals,
   products,
+  shops,
 }: MarketplaceClientProps) {
   const [selectedLocation, setSelectedLocation] = useState(allLocations);
   const [selectedCategory, setSelectedCategory] = useState<HomeCategoryId>("All");
   const [businessPage, setBusinessPage] = useState(0);
   const [trendingPage, setTrendingPage] = useState(0);
   const [showAllBusinesses, setShowAllBusinesses] = useState(false);
-  const { addToBag, bagCount, openBag, drawer } = useMarketplaceBag();
+  const { bag, openBag, drawer } = useMarketplaceBag(shops);
   const wishlists = useSyncExternalStore(subscribeToWishlists, readWishlists, readServerWishlists);
   const day = useSyncExternalStore(subscribeToMarketplaceDay, readMarketplaceDay, readInitialMarketplaceDay);
 
@@ -248,7 +251,7 @@ export function MarketplaceClient({
           <MarketplaceProductCard
             key={product.id}
             product={product}
-            onAddToBag={addToBag}
+            onAddToBag={bag.addItem}
             showCartLabel={showCartLabel}
           />
         ))}
@@ -297,7 +300,7 @@ export function MarketplaceClient({
       <MarketplaceHeader
         selectedLocation={selectedLocation}
         onLocationChange={setSelectedLocation}
-        bagCount={bagCount}
+        bagCount={bag.itemCount}
         onOpenBag={openBag}
       >
         <MarketplaceCategoryBar selectedCategory={selectedCategory} onSelectCategory={selectCategory} />

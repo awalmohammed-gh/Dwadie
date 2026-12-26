@@ -12,6 +12,7 @@ import {
   findStorefrontProduct,
   productPhotos,
   productPrice,
+  quickAddFor,
   sampleStorefronts,
   storefrontCategoryDetails,
   storefrontHref,
@@ -140,14 +141,13 @@ function toHomeProduct(store: StorefrontStore, product: VendorProduct): HomeProd
     productHref: marketplaceProductHref(store, product.slug),
     vendorHref: storefrontHref(store),
     price: formatCedis(current),
-    numericPrice: current,
     originalPrice: hasDiscount ? formatCedis(original) : undefined,
     discountPercent: hasDiscount ? Math.round((1 - current / original) * 100) : undefined,
     inStock: product.availability !== "out_of_stock",
-    requiresOptions: product.optionGroups.length > 0,
     location: townOf(store.location),
     category,
     imageSrc,
+    quickAdd: quickAddFor(store, product),
   };
 }
 
@@ -267,7 +267,7 @@ export function toMarketplaceProduct(
     originalPrice: price.original,
     stockCount,
     href: marketplaceProductHref(store, product.slug),
-    requiresOptions: product.optionGroups.length > 0,
+    quickAdd: quickAddFor(store, product),
   };
 }
 

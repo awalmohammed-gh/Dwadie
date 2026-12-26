@@ -6,7 +6,9 @@ import { otherSampleStores } from "@/lib/sample-stores";
 import { sampleVendorCategories } from "@/lib/vendor-categories";
 import type {
   CartItem,
+  CartShop,
   MarketplaceProduct,
+  QuickAdd,
   StorefrontStore,
   VendorCategory,
   VendorProduct,
@@ -308,6 +310,31 @@ export function singleCartItem(product: VendorProduct): CartItem {
     quantity: 1,
     imageSrc: productPhotos(product)[0],
   };
+}
+
+/** What one tap on a marketplace card adds to the cart, or undefined when
+    the shopper has to open the product's page first: it has options to
+    choose (the same rule as SV9), or it is out of stock. */
+export function quickAddFor(
+  store: StorefrontStore,
+  product: VendorProduct,
+): QuickAdd | undefined {
+  if (product.optionGroups.length > 0 || product.availability === "out_of_stock") {
+    return undefined;
+  }
+  return { storeSlug: store.slug, item: singleCartItem(product) };
+}
+
+/** Every store, as the marketplace's bag and cart page need it. */
+export function cartShops(): CartShop[] {
+  return sampleStorefronts.map((store) => ({
+    slug: store.slug,
+    name: store.name,
+    logoSrc: store.logoSrc,
+    href: storefrontHref(store),
+    cartHref: storefrontCartHref(store),
+    whatsAppNumber: store.whatsAppNumber,
+  }));
 }
 
 /** A cart item's option in words, with the product's group names: "Size: M",

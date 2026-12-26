@@ -1,4 +1,4 @@
-import { relativeLuminance, tidyHexColor } from "@/lib/settings";
+import { accentSwatches, relativeLuminance, tidyHexColor, type AccentSwatch } from "@/lib/settings";
 import { templateDefinitionFor } from "@/lib/store-templates";
 import type { StoreBrandColours, StoreTemplateId } from "@/lib/types";
 
@@ -113,6 +113,77 @@ export function storeColours(brandColours: StoreBrandColours | undefined): Store
     primaryIsVendors: vendorPrimary !== undefined,
     accentIsVendors: vendorAccent !== undefined,
   };
+}
+
+// ── Choosing the colours in the dashboard (17.16) ────────────
+// Each template has its own backgrounds, so a colour is checked against the
+// chosen template. Without this, a colour too light to read would be saved
+// but never shown.
+
+/** The colours to suggest: the settings' list and two warm ones. */
+const suggestedColours: AccentSwatch[] = [
+  ...accentSwatches,
+  { name: "Terracotta", hex: "#A64B25" },
+  { name: "Ochre", hex: "#8A5A12" },
+];
+
+/** Whether a colour works as the website's main colour in this template. */
+export function mainColourWorks(hex: string, templateId: StoreTemplateId): boolean {
+  return (
+    primaryIsReadable(hex) &&
+    storeColoursForTemplate(templateId, { primary: hex }).primaryIsVendors
+  );
+}
+
+/** Whether a colour works as the website's detail colour in this template. */
+export function detailColourWorks(hex: string, templateId: StoreTemplateId): boolean {
+  return (
+    accentIsReadable(hex) &&
+    storeColoursForTemplate(templateId, { accent: hex }).accentIsVendors
+  );
+}
+
+/** The template's own colour first, then the suggested ones that can be read
+    in this template. */
+function swatchesWith(ownColour: string, works: (hex: string) => boolean): AccentSwatch[] {
+  const others = suggestedColours.filter(({ hex }) => hex !== ownColour && works(hex));
+  return [{ name: "Template colour", hex: ownColour }, ...others];
+}
+
+export function mainColourSwatches(templateId: StoreTemplateId): AccentSwatch[] {
+  const own = storeColoursForTemplate(templateId).action;
+  return swatchesWith(own, (hex) => mainColourWorks(hex, templateId));
+}
+
+export function detailColourSwatches(templateId: StoreTemplateId): AccentSwatch[] {
+  const own = storeColoursForTemplate(templateId).accent;
+  return swatchesWith(own, (hex) => detailColourWorks(hex, templateId));
+}
+
+/** Checks a typed website colour. Empty is fine: a swatch is used. */
+function checkWebsiteColour(
+  text: string,
+  works: (hex: string) => boolean,
+): string | undefined {
+  if (text.trim() === "") {
+    return undefined;
+  }
+  const hex = tidyHexColor(text);
+  if (hex === undefined) {
+    return "Enter a HEX colour, like #1A7F5A.";
+  }
+  if (!works(hex)) {
+    return "This colour is too light to read. Choose a darker one.";
+  }
+  return undefined;
+}
+
+export function checkMainColour(text: string, templateId: StoreTemplateId): string | undefined {
+  return checkWebsiteColour(text, (hex) => mainColourWorks(hex, templateId));
+}
+
+export function checkDetailColour(text: string, templateId: StoreTemplateId): string | undefined {
+  return checkWebsiteColour(text, (hex) => detailColourWorks(hex, templateId));
 }
 
 // ── Template-aware colours and CSS variables ─────────────────

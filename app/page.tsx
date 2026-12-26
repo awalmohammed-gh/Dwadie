@@ -9,6 +9,7 @@ import {
   topSellingHomeProducts,
   trendingHomeProducts,
 } from "@/lib/marketplace-listings";
+import { cartShops } from "@/lib/storefront";
 import { MarketplaceClient } from "./_components/MarketplaceClient";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function HomePage() {
       featuredProducts={featuredHomeProducts()}
       newArrivals={newArrivalHomeProducts()}
       products={marketplaceHomeProducts()}
+      shops={cartShops()}
     />
   );
 }

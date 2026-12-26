@@ -17,9 +17,20 @@ import { findStorefront, storefrontHref } from "@/lib/storefront";
 // Server Component: it reads the store's products; the order is kept in
 // the browser by StoreProductListing.
 
-export const metadata: Metadata = {
-  title: "Shop",
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[storeSlug]/shop">): Promise<Metadata> {
+  const { storeSlug } = await params;
+  const store = findStorefront(storeSlug);
+  if (store === undefined) {
+    return { title: "Store not found" };
+  }
+
+  return {
+    title: "Shop",
+    description: `Everything from ${store.name}. Order on WhatsApp in a few taps.`,
+  };
+}
 
 export default async function StoreShopPage({ params }: PageProps<"/[storeSlug]/shop">) {
   const { storeSlug } = await params;

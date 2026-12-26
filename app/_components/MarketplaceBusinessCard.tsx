@@ -1,6 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
+import { useStorePictures } from "@/components/store-website/useStorePictures";
+import { Avatar } from "@/components/ui/Avatar";
 import type { HomeBusinessCard } from "@/lib/types";
 
 // A business on the marketplace homepage: its cover photo, name, category
@@ -8,6 +12,9 @@ import type { HomeBusinessCard } from "@/lib/types";
 // (after:absolute after:inset-0), so a tap anywhere opens the store's
 // website. "Visit Store" only looks like a button: it is hidden from screen
 // readers because the name already says where the card goes.
+//
+// Client Component: it shows the cover and logo the vendor saved in this
+// browser (17.18). The logo sits over the photo's bottom right corner.
 
 // "Verified" on the photo's top left corner, solid green.
 const verifiedBadgeStyles =
@@ -22,11 +29,21 @@ const visitStoreStyles =
   "rounded-b-xl border-t border-border bg-[#fbfaf7] " +
   "text-xs font-bold text-primary";
 
+// The logo: over the photo's bottom right corner, with a white ring.
+const logoStyles = "absolute right-2 bottom-2 ring-2 ring-surface";
+
 export function MarketplaceBusinessCard({ business }: { business: HomeBusinessCard }) {
+  const pictures = useStorePictures(business.storeSlug, { cover: business.coverImage });
+
   return (
     <article className="relative flex min-w-0 flex-col rounded-xl border border-border bg-surface shadow-xs hover:shadow-sm">
       <div className="relative aspect-[2.75] overflow-hidden rounded-t-xl bg-muted">
-        <Image src={business.coverImage} alt="" fill sizes="(min-width: 1280px) 290px, (min-width: 1024px) 24vw, (min-width: 360px) 48vw, 94vw" className="object-cover" />
+        {pictures.cover !== undefined && (
+          <Image src={pictures.cover} alt="" fill sizes="(min-width: 1280px) 290px, (min-width: 1024px) 24vw, (min-width: 360px) 48vw, 94vw" className="object-cover" />
+        )}
+        {pictures.logo !== undefined && (
+          <Avatar name={business.name} src={pictures.logo} size="md" decorative className={logoStyles} />
+        )}
         {business.verified && (
           <span className={verifiedBadgeStyles}>
             <BadgeCheck aria-hidden="true" className="size-3" /> Verified

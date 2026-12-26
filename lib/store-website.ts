@@ -32,8 +32,8 @@ import type {
 //    That is kept here.
 //
 // SAMPLE DATA: every word below is invented to show how a real store's
-// website would read. Vendors will write their own in the dashboard in a
-// later phase (decision VS7). Nothing here is fetched yet.
+// website would read. Vendors write their own in the dashboard (17.10),
+// kept in their browser until there is a backend. Nothing here is fetched.
 
 // ── Ama's Fashion ────────────────────────────────────────────
 

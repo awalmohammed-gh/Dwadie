@@ -32,8 +32,8 @@ import { MarketplaceSearch } from "@/components/marketplace/MarketplaceSearch";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
+import { StoreAvatar } from "@/components/store-website/StoreAvatar";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
-import { Avatar } from "@/components/ui/Avatar";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { cartItemId, itemName, largestQuantity } from "@/lib/cart";
 import { formatCedis } from "@/lib/format-price";
@@ -41,13 +41,15 @@ import { allOfGhana } from "@/lib/locations";
 import { ghanaLocations, marketplaceCategoryHref, marketplacePageHref } from "@/lib/marketplace";
 import { firstSelection, productPhotos, productPrice, storeGreetingMessage, variantForSelection, type OptionSelection } from "@/lib/storefront";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
-import type { CartItem, HomeCategoryId, MarketplaceCardProduct, SearchSuggestion, StorefrontStore, StorePolicyKey, SuggestionSource, VendorProduct } from "@/lib/types";
+import type { CartItem, CartShop, HomeCategoryId, MarketplaceCardProduct, SearchSuggestion, StorefrontStore, StorePolicyKey, SuggestionSource, VendorProduct } from "@/lib/types";
 import { MarketplaceProductInformation, type ProductPolicyLink } from "./MarketplaceProductInformation";
 
 type MarketplaceProductDetailsProps = {
   card: MarketplaceCardProduct;
   product: VendorProduct;
   store: StorefrontStore;
+  /** Every store, to name and send the bag's orders (cartShops). */
+  shops: CartShop[];
   category?: HomeCategoryId;
   related: MarketplaceCardProduct[];
   moreFromStore: MarketplaceCardProduct[];
@@ -109,10 +111,10 @@ const pageStyles =
   "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0";
 
 export function MarketplaceProductDetails({
-  card, product, store, category, related, moreFromStore, storeProductCount, policies, suggestionSource,
+  card, product, store, shops, category, related, moreFromStore, storeProductCount, policies, suggestionSource,
 }: MarketplaceProductDetailsProps) {
   const router = useRouter();
-  const { addToBag, bagCount, openBag, drawer } = useMarketplaceBag();
+  const { bag, openBag, drawer } = useMarketplaceBag(shops);
   const [location, setLocation] = useState<string>(allOfGhana);
   const [selection, setSelection] = useState<OptionSelection>(() => firstSelection(product));
   const [quantity, setQuantity] = useState(1);
@@ -140,12 +142,9 @@ export function MarketplaceProductDetails({
     quantity,
     imageSrc: photos[0],
   };
-  // Each option is its own line in the bag, so its id includes the variant.
-  let bagProductId = card.id;
-  if (variant) {
-    bagProductId = `${card.id}:${variant.id}`;
-  }
-  const quantityInBag = drawer.items.find((entry) => entry.product.id === bagProductId)?.quantity ?? 0;
+  // How many of this option the bag already holds.
+  const storeCart = bag.shopCarts.find(({ shop }) => shop.slug === store.slug);
+  const quantityInBag = storeCart?.items.find((item) => item.id === line.id)?.quantity ?? 0;
   // "Added to bag" shows only while it is still true: the same option and
   // quantity as the last add, and the bag still holds at least that many.
   // Changing the option or quantity, or emptying the bag, puts the button back.
@@ -258,14 +257,7 @@ export function MarketplaceProductDetails({
     if (unavailable) {
       return;
     }
-    addToBag({
-      ...card,
-      id: bagProductId,
-      name: itemName(line),
-      price: formatCedis(price.current),
-      numericPrice: price.current,
-      inStock: true,
-    }, quantity);
+    bag.addItem({ storeSlug: store.slug, item: line });
     setAdded({ id: line.id, quantity, label: `${quantity} × ${itemName(line)} added to your bag.` });
   }
 
@@ -280,7 +272,7 @@ export function MarketplaceProductDetails({
         <ul role="list" className={shelfStyles}>
           {cards.map((item) => (
             <li key={item.id} className="min-w-0">
-              <MarketplaceProductCard product={item} onAddToBag={addToBag} catalog showCartLabel />
+              <MarketplaceProductCard product={item} onAddToBag={bag.addItem} catalog showCartLabel />
             </li>
           ))}
         </ul>
@@ -294,7 +286,7 @@ export function MarketplaceProductDetails({
         selectedLocation={location}
         onLocationChange={setLocation}
         locations={deliveryLocations}
-        bagCount={bagCount}
+        bagCount={bag.itemCount}
         onOpenBag={openBag}
         search={
           <MarketplaceSearch
@@ -414,7 +406,7 @@ export function MarketplaceProductDetails({
 
               <section aria-labelledby="vendor-heading" className={panelStyles}>
                 <div className="flex items-center gap-3">
-                  <Avatar name={store.name} src={store.logoSrc} size="lg" decorative />
+                  <StoreAvatar storeSlug={store.slug} name={store.name} logoSrc={store.logoSrc} size="lg" />
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">Sold by</p>
                     <h2 id="vendor-heading" className="font-heading text-base font-extrabold text-primary">{store.name}</h2>

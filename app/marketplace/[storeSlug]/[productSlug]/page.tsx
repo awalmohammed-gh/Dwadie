@@ -3,13 +3,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { MarketplaceProductDetails } from "@/components/marketplace/MarketplaceProductDetails";
+import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
 import { marketplaceCategoryOf, marketplaceProducts, marketplaceSuggestionSource, toMarketplaceProduct } from "@/lib/marketplace-listings";
 import { storePolicyHref, websiteFor } from "@/lib/store-website";
 import {
+  cartShops,
   findStorefront,
   findStorefrontProduct,
   sampleStorefronts,
+  storefrontProductHref,
   storefrontProducts,
 } from "@/lib/storefront";
 
@@ -45,7 +48,11 @@ export async function generateMetadata({
 
   return {
     title: `${product.name} from ${store.name}`,
-    description: product.description,
+    description: productPreviewText(product),
+    openGraph: productOpenGraph(store, product, "Dwadie"),
+    // The store's own page shows the same product. Search engines list that
+    // one, so the two don't compete.
+    alternates: { canonical: storefrontProductHref(store, product.slug) },
   };
 }
 
@@ -96,6 +103,7 @@ async function MarketplaceProductContent({
       card={card}
       product={product}
       store={store}
+      shops={cartShops()}
       category={category}
       related={related.slice(0, 4).map(toMarketplaceCard)}
       moreFromStore={moreFromStore.slice(0, 4).map(toMarketplaceCard)}

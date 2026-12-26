@@ -1,5 +1,6 @@
 import { LogoUpload } from "@/components/onboarding/LogoUpload";
 import { SettingsSection } from "@/components/settings/SettingsSection";
+import { UnreadablePictureNote } from "@/components/settings/UnreadablePictureNote";
 import { UnsavedPictureNote } from "@/components/settings/UnsavedPictureNote";
 import type { UploadedImage } from "@/lib/onboarding";
 
@@ -17,20 +18,29 @@ type LogoEditorProps = {
   image: UploadedImage | null;
   /** The last saved logo, or null. */
   savedImage: UploadedImage | null;
+  /** Whether the last chosen file could not be opened (17.18). */
+  couldNotRead?: boolean;
   onSelect: (file: File) => void;
   onRemove: () => void;
 };
 
-export function LogoEditor({ image, savedImage, onSelect, onRemove }: LogoEditorProps) {
+export function LogoEditor({
+  image,
+  savedImage,
+  couldNotRead = false,
+  onSelect,
+  onRemove,
+}: LogoEditorProps) {
   const isChanged = image !== savedImage;
   const isRemoved = image === null && savedImage !== null;
 
   return (
     <SettingsSection
       title="Logo"
-      description="Shown beside your store's name on your store page and in the marketplace."
+      description="Shown beside your store's name on your website, in the marketplace and in carts."
     >
       <LogoUpload image={image} onSelect={onSelect} onRemove={onRemove} />
+      <UnreadablePictureNote show={couldNotRead} />
       {isChanged && <UnsavedPictureNote noun="logo" isRemoved={isRemoved} className="mt-3" />}
     </SettingsSection>
   );

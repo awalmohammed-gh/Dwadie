@@ -1,0 +1,170 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
+import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
+import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
+import { StoreTheme } from "@/components/store-website/StoreTheme";
+import { BeautyFooter } from "@/components/store-website/beauty/BeautyFooter";
+import { BeautyHeader } from "@/components/store-website/beauty/BeautyHeader";
+import { BoutiqueFooter } from "@/components/store-website/boutique/BoutiqueFooter";
+import { BoutiqueHeader } from "@/components/store-website/boutique/BoutiqueHeader";
+import { FreshFooter } from "@/components/store-website/fresh/FreshFooter";
+import { FreshHeader } from "@/components/store-website/fresh/FreshHeader";
+import { TechFooter } from "@/components/store-website/tech/TechFooter";
+import { TechHeader } from "@/components/store-website/tech/TechHeader";
+import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
+import { storeGreetingMessage } from "@/lib/storefront";
+import type { StoreCategoryLink, StorefrontStore, StoreWebsite } from "@/lib/types";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+// What every page of a store's website shares (16.13, 17.10):
+//
+//   StoreTheme  the template's colours and heading font, with the vendor's
+//               own colours when chosen (16.5)
+//   header      the announcement bar, logo, links, search, wishlist and cart
+//   main        the page itself
+//   footer      links, contact and the small Dwadie links
+//
+// Each template (Tech, Boutique, Fresh, Beauty) has its own header and
+// footer. Artisan uses StoreAnnouncementBar, StoreSiteHeader and
+// StoreSiteFooter.
+//
+// Client Component: it shows the vendor's edited website when this browser
+// has one (useStoreWebsite).
+
+type StoreWebsiteFrameProps = {
+  store: StorefrontStore;
+  /** The website the page was built with (websiteFor). */
+  builtWebsite: StoreWebsite;
+  categories: StoreCategoryLink[];
+  /** The serif heading font's class (StoreTheme). */
+  headingFontClassName: string;
+  children: ReactNode;
+};
+
+export function StoreWebsiteFrame({
+  store,
+  builtWebsite,
+  categories,
+  headingFontClassName,
+  children,
+}: StoreWebsiteFrameProps) {
+  const website = useStoreWebsite(builtWebsite);
+
+  // The store with the logo saved in the Branding tab, if any (17.18).
+  let shownStore = store;
+  if (website.pictures !== undefined) {
+    shownStore = { ...store, logoSrc: website.pictures.logo };
+  }
+
+  // Undefined when the store's number can't be used (11.18).
+  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
+
+  // The announcement bar can be switched off for the whole website.
+  const announcementEnabled = website.sectionVisibility?.announcement !== false;
+  const announcementMessage = announcementEnabled ? website.announcement : undefined;
+  const announcementWhatsApp = announcementEnabled ? whatsAppHref : undefined;
+  const showArtisanAnnouncement =
+    announcementMessage !== undefined || announcementWhatsApp !== undefined;
+
+  return (
+    <StoreTheme
+      templateId={website.templateId}
+      brandColours={website.brandColours}
+      headingFontClassName={headingFontClassName}
+    >
+      {website.templateId === "tech" && (
+        <TechHeader
+          store={shownStore}
+          categories={categories}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
+      )}
+
+      {website.templateId === "boutique" && (
+        <BoutiqueHeader
+          store={shownStore}
+          categories={categories}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
+      )}
+
+      {website.templateId === "fresh" && (
+        <FreshHeader
+          store={shownStore}
+          categories={categories}
+          tagline={website.tagline}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
+      )}
+
+      {website.templateId === "beauty" && (
+        <BeautyHeader
+          store={shownStore}
+          categories={categories}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
+      )}
+
+      {website.templateId === "artisan" && (
+        <>
+          {showArtisanAnnouncement && (
+            <StoreAnnouncementBar
+              message={website.announcement}
+              whatsAppHref={whatsAppHref}
+            />
+          )}
+          <StoreSiteHeader store={shownStore} logoSrc={shownStore.logoSrc} categories={categories} />
+        </>
+      )}
+
+      {/* flex-1 keeps the footer anchored at the bottom even on short pages. */}
+      <main className="flex-1">{children}</main>
+
+      {website.templateId === "tech" && (
+        <TechFooter
+          store={shownStore}
+          website={website}
+          categories={categories}
+        />
+      )}
+
+      {website.templateId === "boutique" && (
+        <BoutiqueFooter
+          store={shownStore}
+          website={website}
+          categories={categories}
+        />
+      )}
+
+      {website.templateId === "fresh" && (
+        <FreshFooter
+          store={shownStore}
+          website={website}
+          categories={categories}
+        />
+      )}
+
+      {website.templateId === "beauty" && (
+        <BeautyFooter
+          store={shownStore}
+          website={website}
+          categories={categories}
+        />
+      )}
+
+      {website.templateId === "artisan" && (
+        <StoreSiteFooter
+          store={shownStore}
+          website={website}
+          categories={categories}
+        />
+      )}
+    </StoreTheme>
+  );
+}

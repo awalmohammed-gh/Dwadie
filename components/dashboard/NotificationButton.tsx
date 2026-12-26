@@ -1,11 +1,18 @@
+"use client";
+
+import { useId, useState } from "react";
 import { Bell } from "lucide-react";
+import { NotificationList } from "@/components/dashboard/NotificationList";
 
 // The bell in the dashboard header (7.10), with a red dot when something
-// hasn't been read.
-// Server Component: no state.
+// hasn't been read. Pressing it opens a small panel with the latest
+// notifications, and marks them as read.
 //
-// The notifications list isn't part of this phase, so pressing it does
-// nothing yet (DH4).
+// The panel uses the browser's Popover API, like Dropdown (DDT1): it sits
+// above the page, and a press outside or Esc closes it.
+//
+// Client Component: it remembers that the notifications have been read. That
+// lasts until the page is reloaded; the backend will keep it for good.
 
 type NotificationButtonProps = {
   /** How many notifications haven't been read. 0 hides the dot. */
@@ -30,8 +37,29 @@ const iconStyles = "size-5.5";
 const unreadDot =
   "absolute top-2.5 right-2.5 size-2 rounded-full bg-error ring-2 ring-surface";
 
+// The panel: white, 12px corners, soft shadow, 360px wide but never wider
+// than the screen. Fixed under the 68px header, at its right edge.
+const panelStyles =
+  "fixed inset-auto top-17 right-4 m-0 w-90 max-w-[calc(100vw-2rem)] rounded-xl " +
+  "border border-border bg-surface px-4 pt-4 pb-2 text-foreground " +
+  "shadow-[0_8px_24px_rgb(23_34_30/0.12)] sm:right-6 lg:right-8";
+
+const panelTitleStyles = "font-heading text-sm font-bold text-foreground";
+
+// Read on this visit. Kept outside the component because every dashboard
+// page draws its own header, and the dot shouldn't come back on each one.
+let readOnThisVisit = false;
+
 export function NotificationButton({ unreadCount }: NotificationButtonProps) {
-  const hasUnread = unreadCount > 0;
+  const panelId = useId();
+  const titleId = `${panelId}-title`;
+  const [isRead, setIsRead] = useState(readOnThisVisit);
+  const hasUnread = unreadCount > 0 && !isRead;
+
+  function markAsRead() {
+    readOnThisVisit = true;
+    setIsRead(true);
+  }
 
   // The dot is only seen, so the number is said in the button's name.
   let label = "Notifications";
@@ -40,9 +68,36 @@ export function NotificationButton({ unreadCount }: NotificationButtonProps) {
   }
 
   return (
-    <button type="button" aria-label={label} className={buttonStyles}>
-      <Bell aria-hidden="true" className={iconStyles} />
-      {hasUnread && <span aria-hidden="true" className={unreadDot} />}
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        popoverTarget={panelId}
+        className={buttonStyles}
+      >
+        <Bell aria-hidden="true" className={iconStyles} />
+        {hasUnread && <span aria-hidden="true" className={unreadDot} />}
+      </button>
+
+      {/* Marked as read when it closes, so the bell's name doesn't change
+          while the panel is being read. */}
+      <div
+        id={panelId}
+        popover="auto"
+        role="dialog"
+        aria-labelledby={titleId}
+        onToggle={(event) => {
+          if (event.newState === "closed") {
+            markAsRead();
+          }
+        }}
+        className={panelStyles}
+      >
+        <h2 id={titleId} className={panelTitleStyles}>
+          Notifications
+        </h2>
+        <NotificationList />
+      </div>
+    </>
   );
 }

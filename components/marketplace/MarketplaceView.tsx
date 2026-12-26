@@ -41,10 +41,12 @@ import { allOfGhana } from "@/lib/locations";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
 import { marketplaceCategories, marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
 import { countActiveFilters, countAvailable, countBusinesses, emptyFilters, findProducts } from "@/lib/marketplace-filters";
-import type { HomeCategoryId, MarketplaceFilters, MarketplaceListing, ProductSort, SuggestionSource } from "@/lib/types";
+import type { CartShop, HomeCategoryId, MarketplaceFilters, MarketplaceListing, ProductSort, SuggestionSource } from "@/lib/types";
 
 type MarketplaceViewProps = {
   products: MarketplaceListing[];
+  /** Every store, to name and send the bag's orders (cartShops). */
+  shops: CartShop[];
   suggestionSource: SuggestionSource;
   /** The places in the location menu, "All of Ghana" first. */
   locations: string[];
@@ -162,7 +164,7 @@ function visiblePageNumbers(page: number, pageCount: number): number[] {
   return Array.from({ length: buttonCount }, (_, index) => first + index);
 }
 
-export function MarketplaceView({ products, suggestionSource, locations }: MarketplaceViewProps) {
+export function MarketplaceView({ products, shops, suggestionSource, locations }: MarketplaceViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim();
@@ -198,7 +200,7 @@ export function MarketplaceView({ products, suggestionSource, locations }: Marke
   const [onSale, setOnSale] = useState(false);
   const [pagination, setPagination] = useState({ key: "", page: 1 });
   const results = useRef<HTMLElement>(null);
-  const { addToBag, bagCount, openBag, drawer } = useMarketplaceBag();
+  const { bag, openBag, drawer } = useMarketplaceBag(shops);
 
   // ── The list shown ──
   let catalog = products;
@@ -374,7 +376,7 @@ export function MarketplaceView({ products, suggestionSource, locations }: Marke
         selectedLocation={location}
         onLocationChange={setLocation}
         locations={locations}
-        bagCount={bagCount}
+        bagCount={bag.itemCount}
         onOpenBag={openBag}
         search={
           // key: a new search in the address resets the field's text.
@@ -479,7 +481,7 @@ export function MarketplaceView({ products, suggestionSource, locations }: Marke
                 {visibleProducts.map((product, index) => (
                   <li key={product.id} className="min-w-0">
                     {/* The first photo loads straight away: it is the largest thing on screen. */}
-                    <MarketplaceProductCard product={toMarketplaceCard(product)} onAddToBag={addToBag} catalog showCartLabel preloadImage={index === 0} />
+                    <MarketplaceProductCard product={toMarketplaceCard(product)} onAddToBag={bag.addItem} catalog showCartLabel preloadImage={index === 0} />
                   </li>
                 ))}
               </ul>
@@ -535,7 +537,7 @@ export function MarketplaceView({ products, suggestionSource, locations }: Marke
       <MarketplaceFooter />
       <MobileBottomNavigation
         activeItem="home"
-        cartCount={bagCount}
+        cartCount={bag.itemCount}
         onOpenBag={openBag}
         destinations={{ businesses: "/#featured-businesses", account: "/sign-in" }}
         className="lg:hidden"

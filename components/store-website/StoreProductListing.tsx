@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { StoreProductGrid } from "@/components/store-website/StoreProductGrid";
 import { StoreShopToolbar } from "@/components/store-website/StoreShopToolbar";
+import { useStoreTemplate } from "@/components/store-website/useStoreTemplate";
 import { sortStoreProductCards } from "@/lib/store-listing";
 import type {
   ProductSort,
@@ -22,7 +23,8 @@ type StoreProductListingProps = {
   cards: StoreProductCard[];
   storeSlug: string;
   layoutStyle: StoreLayoutStyle;
-  /** Active template ID forwarded to StoreProductGrid. */
+  /** The template the page was built with. One the vendor saved in this
+      browser is used instead (useStoreTemplate). */
   templateId?: StoreTemplateId;
   /** What screen readers call the grid, e.g. "Dresses". */
   label: string;
@@ -43,6 +45,7 @@ export function StoreProductListing({
   emptyDescription,
 }: StoreProductListingProps) {
   const [sort, setSort] = useState<ProductSort>("recommended");
+  const shownTemplateId = useStoreTemplate(storeSlug, templateId);
 
   return (
     <>
@@ -51,7 +54,7 @@ export function StoreProductListing({
         cards={sortStoreProductCards(cards, sort)}
         storeSlug={storeSlug}
         layoutStyle={layoutStyle}
-        templateId={templateId}
+        templateId={shownTemplateId}
         label={label}
         emptyTitle={emptyTitle}
         emptyDescription={emptyDescription}

@@ -23,11 +23,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, ImageOff, ShoppingCart } from "lucide-react";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
-import type { MarketplaceCardProduct } from "@/lib/types";
+import type { MarketplaceCardProduct, QuickAdd } from "@/lib/types";
 
-type MarketplaceProductCardProps<Product extends MarketplaceCardProduct> = {
-  product: Product;
-  onAddToBag: (product: Product) => void;
+type MarketplaceProductCardProps = {
+  product: MarketplaceCardProduct;
+  onAddToBag: (quickAdd: QuickAdd) => void;
   /** Words on the action ("Add to Cart") instead of only an icon. */
   showCartLabel?: boolean;
   /** The catalog look: square photo, larger text, full width button. */
@@ -80,13 +80,13 @@ const iconActionSize = "size-8";
 // The add button greys out when the product is out of stock.
 const addButtonStates = "enabled:hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground";
 
-export function MarketplaceProductCard<Product extends MarketplaceCardProduct>({
+export function MarketplaceProductCard({
   product,
   onAddToBag,
   showCartLabel = false,
   catalog = false,
   preloadImage = false,
-}: MarketplaceProductCardProps<Product>) {
+}: MarketplaceProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
   const resetTimer = useRef<number>(undefined);
 
@@ -94,7 +94,10 @@ export function MarketplaceProductCard<Product extends MarketplaceCardProduct>({
   useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   function handleAdd() {
-    onAddToBag(product);
+    if (product.quickAdd === undefined) {
+      return;
+    }
+    onAddToBag(product.quickAdd);
     setJustAdded(true);
     window.clearTimeout(resetTimer.current);
     resetTimer.current = window.setTimeout(() => setJustAdded(false), addedMessageMs);
@@ -163,7 +166,7 @@ export function MarketplaceProductCard<Product extends MarketplaceCardProduct>({
   }
 
   let action: ReactNode = null;
-  if (product.inStock && product.requiresOptions) {
+  if (product.inStock && product.quickAdd === undefined) {
     let chooseContent: ReactNode = <ArrowRight aria-hidden="true" className="size-4" />;
     if (showCartLabel) {
       chooseContent = "Choose options";

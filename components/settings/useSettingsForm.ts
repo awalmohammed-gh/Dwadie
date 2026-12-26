@@ -13,6 +13,9 @@ import { sameValues } from "@/lib/settings";
 //   anywhere yet) and says "Changes saved."; Cancel puts back the saved
 //   values and says "Changes undone.". Either moves the keyboard to that
 //   message, as both buttons turn off.
+// - A form that really saves somewhere (the website editor, 17.10) gives
+//   saveValues. When that fails, its message shows and nothing is lost:
+//   the changes stay on screen, still unsaved.
 //
 // For Client Components only: it uses React state.
 
@@ -22,6 +25,8 @@ type SettingsFormOptions<Values> = {
   checkValues: (values: Values) => Record<string, string | undefined>;
   /** Tidies the values as they are saved, e.g. adding "https://". */
   tidyValues?: (values: Values) => Values;
+  /** Saves the tidied values. Returns a message when it could not. */
+  saveValues?: (values: Values) => string | undefined;
   /** Runs after Cancel, e.g. to empty a box that isn't a saved value. */
   onCancel?: () => void;
 };
@@ -30,12 +35,14 @@ export function useSettingsForm<Values>({
   initialValues,
   checkValues,
   tidyValues,
+  saveValues,
   onCancel,
 }: SettingsFormOptions<Values>) {
   const [values, setValues] = useState(initialValues);
   const [savedValues, setSavedValues] = useState(initialValues);
   const [hasTriedToSave, setHasTriedToSave] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [saveFailed, setSaveFailed] = useState(false);
   const statusRef = useRef<HTMLParagraphElement>(null);
 
   const errors = checkValues(values);
@@ -67,6 +74,14 @@ export function useSettingsForm<Values>({
     if (tidyValues !== undefined) {
       newValues = tidyValues(values);
     }
+    const problem = saveValues?.(newValues);
+    if (problem !== undefined) {
+      setSaveFailed(true);
+      setStatusMessage(problem);
+      statusRef.current?.focus();
+      return;
+    }
+    setSaveFailed(false);
     setValues(newValues);
     setSavedValues(newValues);
     setHasTriedToSave(false);
@@ -76,6 +91,7 @@ export function useSettingsForm<Values>({
 
   function cancel() {
     setValues(savedValues);
+    setSaveFailed(false);
     setHasTriedToSave(false);
     setStatusMessage("Changes undone.");
     onCancel?.();
@@ -90,6 +106,7 @@ export function useSettingsForm<Values>({
     hasTriedToSave,
     hasChanges,
     statusMessage,
+    saveFailed,
     statusRef,
     save,
     cancel,

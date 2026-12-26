@@ -22,8 +22,14 @@ dwadie-app/
 │
 ├─ lib/                        Non-visual code: helper functions, constants, shared types
 │
-└─ public/                     Static files served as they are
-   └─ images/                  Logo and illustrations
+├─ assets/                     Files used while building, never sent to visitors (preview fonts)
+│
+├─ public/                     Static files served as they are
+│  └─ images/                  Logo and illustrations
+│
+└─ tests/                      Automated tests (how to run them: README.md)
+   ├─ logic/                   The rules in lib/, checked without a browser
+   └─ browser/                 Real pages, used like a shopper and a vendor
 ```
 
 `how-it-works/` is only an example. It does not exist.
@@ -38,6 +44,7 @@ dwadie-app/
 | Is a route-only component now needed by a second route? | Move it to `components/` |
 | Is it not visual (a function, a type, a constant)? | `lib/` |
 | Is it an image, icon or other static file? | `public/` |
+| Is it an automated test? | `tests/logic/` for a rule in `lib/`, `tests/browser/` for what a page does. Name it `<subject>.test.ts` |
 
 The underscore in `_components/` makes it a private folder: Next.js leaves it out of routing, so it never becomes a URL.
 

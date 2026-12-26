@@ -6,6 +6,7 @@ import {
   marketplaceSuggestionSource,
 } from "@/lib/marketplace-listings";
 import { marketplaceLocations } from "@/lib/locations";
+import { cartShops } from "@/lib/storefront";
 export const metadata: Metadata = {
   title: "Marketplace",
   description: "Shop products from Ghanaian businesses on Dwadie.",
@@ -22,6 +23,7 @@ export default function MarketplacePage() {
     <Suspense>
       <MarketplaceView
         products={products}
+        shops={cartShops()}
         suggestionSource={marketplaceSuggestionSource()}
         locations={locations}
       />

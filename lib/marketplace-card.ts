@@ -18,11 +18,10 @@ export function toMarketplaceCard(product: MarketplaceListing): MarketplaceCardP
     productSlug: product.productSlug,
     productHref: product.href,
     price: formatCedis(product.price),
-    numericPrice: product.price,
     originalPrice: discount > 0 && product.originalPrice !== undefined ? formatCedis(product.originalPrice) : undefined,
     discountPercent: discount,
     inStock: !isOutOfStock(product.stockCount),
-    requiresOptions: product.requiresOptions,
+    quickAdd: product.quickAdd,
     imageSrc: product.imageSrc,
   };
 }
