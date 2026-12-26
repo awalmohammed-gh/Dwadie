@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowDown, Monitor } from "lucide-react";
 import { AuthHeading } from "@/components/auth/AuthHeading";
 import { FormErrorMessage } from "@/components/auth/FormErrorMessage";
 import { BrandingStep } from "@/components/onboarding/BrandingStep";
@@ -9,6 +10,7 @@ import { BusinessReview } from "@/components/onboarding/BusinessReview";
 import { CompletionPanel } from "@/components/onboarding/CompletionPanel";
 import { ContactStep } from "@/components/onboarding/ContactStep";
 import { OnboardingNavigation } from "@/components/onboarding/OnboardingNavigation";
+import { OnboardingStorePreview } from "@/components/onboarding/OnboardingStorePreview";
 import { StepProgress } from "@/components/onboarding/StepProgress";
 import { useOnboardingState } from "@/components/onboarding/useOnboardingState";
 import { hasNoErrors } from "@/lib/auth-validation";
@@ -36,6 +38,9 @@ import {
 
 // The step labels for the step progress, worked out once.
 const stepLabels = onboardingSteps.map((step) => step.label);
+
+const setupCardStyles =
+  "min-w-0 rounded-[1.75rem] border border-border bg-surface p-5 shadow-[0_14px_45px_-35px_#113f36] sm:p-8 xl:p-9";
 
 export function OnboardingFlow() {
   const onboarding = useOnboardingState();
@@ -116,16 +121,6 @@ export function OnboardingFlow() {
     onboarding.markComplete();
   }
 
-  if (isComplete) {
-    return (
-      <CompletionPanel
-        businessName={values.businessName.trim()}
-        storeLinkText={storeLink(values.storeSlug)}
-        headingRef={headingRef}
-      />
-    );
-  }
-
   let continueLabel = "Continue";
   if (onboarding.isLastStep) {
     continueLabel = "Create my store";
@@ -138,47 +133,65 @@ export function OnboardingFlow() {
   }
 
   return (
-    <div>
-      <StepProgress labels={stepLabels} currentIndex={stepIndex} className="mb-8" />
-
-      <AuthHeading
-        title={currentStep.title}
-        description={currentStep.description}
-        headingRef={headingRef}
-      />
-
-      {/* noValidate: the form shows its own clear messages instead of the
-          browser's small pop-ups. */}
-      <form noValidate onSubmit={handleContinue} className="mt-8">
-        {createError && <FormErrorMessage className="mb-6">{createError}</FormErrorMessage>}
-
-        {currentStep.id === "business" && (
-          <BusinessDetailsStep
-            values={values}
-            errors={shownErrors}
-            onChange={onboarding.updateValue}
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.93fr)_minmax(0,1.07fr)] xl:gap-7">
+      <section id="store-setup" tabIndex={-1} className={setupCardStyles}>
+        {isComplete ? (
+          <CompletionPanel
+            businessName={values.businessName.trim()}
+            storeLinkText={storeLink(values.storeSlug)}
+            headingRef={headingRef}
           />
-        )}
-        {currentStep.id === "contact" && (
-          <ContactStep values={values} errors={shownErrors} onChange={onboarding.updateValue} />
-        )}
-        {currentStep.id === "branding" && (
-          <BrandingStep
-            values={values}
-            onTemplateChange={onboarding.updateTemplate}
-            onImageChange={onboarding.updateImage}
-          />
-        )}
-        {currentStep.id === "review" && <BusinessReview values={values} onEdit={handleEdit} />}
+        ) : (
+          <>
+            <div className="mb-7 border-b border-border pb-5">
+              <StepProgress labels={stepLabels} currentIndex={stepIndex} />
+            </div>
 
-        <OnboardingNavigation
-          onBack={handleBackPress}
-          continueLabel={continueLabel}
-          isSubmitting={isCreating}
-          submittingLabel="Creating your store"
-          className="mt-10"
-        />
-      </form>
+            <AuthHeading
+              title={currentStep.title}
+              description={currentStep.description}
+              headingRef={headingRef}
+            />
+            <a href="#storefront-preview" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary-soft px-3 text-sm font-semibold text-primary hover:underline lg:hidden">
+              <Monitor aria-hidden="true" className="size-4" />
+              View storefront preview
+              <ArrowDown aria-hidden="true" className="size-3.5" />
+            </a>
+
+            <form noValidate onSubmit={handleContinue} className="mt-6 sm:mt-7">
+              {createError && <FormErrorMessage className="mb-6">{createError}</FormErrorMessage>}
+
+              {currentStep.id === "business" && (
+                <BusinessDetailsStep
+                  values={values}
+                  errors={shownErrors}
+                  onChange={onboarding.updateValue}
+                />
+              )}
+              {currentStep.id === "contact" && (
+                <ContactStep values={values} errors={shownErrors} onChange={onboarding.updateValue} />
+              )}
+              {currentStep.id === "branding" && (
+                <BrandingStep
+                  values={values}
+                  onTemplateChange={onboarding.updateTemplate}
+                  onImageChange={onboarding.updateImage}
+                />
+              )}
+              {currentStep.id === "review" && <BusinessReview values={values} onEdit={handleEdit} />}
+
+              <OnboardingNavigation
+                onBack={handleBackPress}
+                continueLabel={continueLabel}
+                isSubmitting={isCreating}
+                submittingLabel="Creating your store"
+                className="mt-8"
+              />
+            </form>
+          </>
+        )}
+      </section>
+      <OnboardingStorePreview values={values} />
     </div>
   );
 }

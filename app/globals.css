@@ -177,6 +177,10 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* The page scrolls up and down only. Sideways rails scroll inside
+       themselves and stop the swipe there (overscroll-x-none on each rail),
+       so phones keep pull to refresh. */
+    overflow-x: clip;
     /* Jump links (such as the homepage navbar's #pricing) glide to their
        section instead of jumping (R2). Two things keep this in check:
          - the reduced-motion block below turns it off for people who ask

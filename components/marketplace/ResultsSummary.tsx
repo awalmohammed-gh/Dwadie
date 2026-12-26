@@ -17,7 +17,7 @@ type ResultsSummaryProps = {
 };
 
 // 14px muted (RS2), 5.57:1 on white and 5.22:1 on the page background.
-const summaryStyles = "text-sm text-muted-foreground";
+const summaryStyles = "text-sm wrap-anywhere text-muted-foreground";
 
 // The count stands out a little: near black, medium weight.
 const numberStyles = "font-medium text-foreground";

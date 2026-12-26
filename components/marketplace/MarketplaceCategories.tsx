@@ -45,7 +45,7 @@ const rowStyles = "flex gap-2";
 //   [scrollbar-width:thin] → a thin scrollbar that mouse users can see and
 //                            drag. Phones show their own only while scrolling
 // No snapping (MC3): on small pills it feels jumpy.
-const scrollStyles = "overflow-x-auto [scrollbar-width:thin]";
+const scrollStyles = "overflow-x-auto overscroll-x-none [scrollbar-width:thin]";
 
 // Edge to edge, as in the homepage CategoryList (MC2): the negative margins
 // pull the row out over PageContainer's side padding, so pills slide off the

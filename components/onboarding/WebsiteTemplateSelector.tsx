@@ -17,6 +17,8 @@ type WebsiteTemplateSelectorProps = {
   recommendedId?: StoreTemplateId;
   /** Radio group name attribute so multiple instances never collide. */
   name?: string;
+  /** Show concise options alongside a live preview. */
+  compact?: boolean;
   /** Called whenever the vendor picks a template. */
   onChange: (templateId: StoreTemplateId) => void;
 };
@@ -27,7 +29,7 @@ const gridStyles = "grid grid-cols-1 gap-3 sm:grid-cols-2";
 
 const optionLabelBaseStyles =
   "group relative flex cursor-pointer flex-col justify-between gap-3 " +
-  "rounded-xl border p-4 transition-colors duration-150 " +
+  "rounded-xl border transition-colors duration-150 " +
   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 " +
   "has-[:focus-visible]:outline-primary";
 
@@ -63,13 +65,14 @@ export function WebsiteTemplateSelector({
   value,
   recommendedId,
   name = "website-template",
+  compact = false,
   onChange,
 }: WebsiteTemplateSelectorProps) {
   return (
     <fieldset>
       <legend className="sr-only">Choose a website template</legend>
 
-      <div className={gridStyles}>
+      <div className={compact ? "grid grid-cols-2 gap-2.5" : gridStyles}>
         {storeTemplateList.map((template) => {
           const isSelected = template.id === value;
           const isRecommended = template.id === recommendedId;
@@ -83,7 +86,7 @@ export function WebsiteTemplateSelector({
           return (
             <label
               key={template.id}
-              className={`${optionLabelBaseStyles} ${cardTone}`}
+              className={`${optionLabelBaseStyles} ${cardTone} ${compact ? "p-3" : "p-4"}`}
             >
               <input
                 type="radio"
@@ -111,9 +114,7 @@ export function WebsiteTemplateSelector({
                   </span>
                 </div>
 
-                <p className={applicableTextStyles}>
-                  {template.applicableBusinesses}
-                </p>
+                {!compact && <p className={applicableTextStyles}>{template.applicableBusinesses}</p>}
               </div>
 
               <div className={paletteRowStyles}>
@@ -139,11 +140,11 @@ export function WebsiteTemplateSelector({
                   />
                 </div>
 
-                <span className={fontTagStyles}>
-                  {template.headingFont === "serif"
-                    ? "Editorial serif"
-                    : "Modern sans"}
-                </span>
+                {!compact && (
+                  <span className={fontTagStyles}>
+                    {template.headingFont === "serif" ? "Editorial serif" : "Modern sans"}
+                  </span>
+                )}
               </div>
             </label>
           );

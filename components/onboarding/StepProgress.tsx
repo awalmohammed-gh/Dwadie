@@ -1,7 +1,7 @@
 import { StepIndicatorItem, type StepStatus } from "@/components/onboarding/StepIndicatorItem";
 
 // Where the vendor is in the store setup (6.3).
-// From 640px: every step in a row, joined by lines that turn green as steps
+// In wider panels: every step in a row, joined by lines that turn green as steps
 // are done (PS1).
 // On phones: "Step 2 of 4", the step's name and a thin bar that fills up
 // (PS2), because four labelled steps don't fit in 360px.
@@ -30,7 +30,7 @@ function statusOf(index: number, currentIndex: number): StepStatus {
 // ── Styles ───────────────────────────────────────────────────
 
 // The row of steps (PS1): only from 640px.
-const desktopListStyles = "hidden items-center gap-3 sm:flex";
+const desktopListStyles = "hidden items-center gap-3 @min-[27rem]:flex";
 
 // The line between two steps: fills the space left, 2px, rounded. Green once
 // the step before it is done, light grey until then.
@@ -39,7 +39,7 @@ const connectorDoneStyles = "bg-primary";
 const connectorToDoStyles = "bg-border";
 
 // The phone version (PS2): only below 640px.
-const mobileStyles = "sm:hidden";
+const mobileStyles = "@min-[27rem]:hidden";
 
 // "Step 2 of 4" in 13px grey, the step's name in 14px dark semibold.
 const mobileCountStyles = "text-[0.8125rem] text-muted-foreground";
@@ -57,8 +57,8 @@ export function StepProgress({ labels, currentIndex, className }: StepProgressPr
   const filledPercent = (stepNumber / stepCount) * 100;
 
   return (
-    <nav aria-label="Setup progress" className={className}>
-      {/* From 640px. An ordered list, so screen readers say "4 items". */}
+    <nav aria-label="Setup progress" className={["@container", className].filter(Boolean).join(" ")}>
+      {/* An ordered list, so screen readers say "4 items". */}
       <ol className={desktopListStyles}>
         {labels.map((label, index) => {
           const status = statusOf(index, currentIndex);

@@ -27,10 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // scrolling for jump links. This attribute tells Next.js 16 to turn it off
     // while it changes pages, so a new page starts at the top straight away
     // instead of gliding there.
+    // In development, extensions such as Tag Assistant can add attributes
+    // directly to <html> before React hydrates.
     <html
       lang="en"
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${plusJakartaSans.variable} h-full antialiased`}
+      suppressHydrationWarning={process.env.NODE_ENV === "development"}
     >
       {/* Each page puts its own <main> inside the body (3.33), so the site
           header and footer can sit outside it, as their own landmarks. */}

@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Flower2, Heart, Search, ShoppingCart } from "lucide-react";
+import { ChevronDown, Flower2, Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
+import { NavbarSearch } from "@/components/layout/NavbarSearch";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
@@ -311,17 +312,12 @@ export function BeautyHeader({
             <div className={rightClusterStyles}>
               <div aria-hidden="true" className={dividerStyles} />
 
-              <Link
-                href={storeSearchHref(store)}
-                aria-label={`Search ${store.name}`}
+              <NavbarSearch
+                searchHref={storeSearchHref(store)}
+                label={`Search ${store.name}`}
                 className={iconLinkStyles}
-              >
-                <Search
-                  aria-hidden="true"
-                  strokeWidth={1.6}
-                  className="size-5"
-                />
-              </Link>
+                strokeWidth={1.6}
+              />
 
               <Link
                 href={storeWishlistHref(store)}

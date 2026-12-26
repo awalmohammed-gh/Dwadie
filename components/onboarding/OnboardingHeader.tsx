@@ -33,8 +33,12 @@ export function OnboardingHeader({ exitHref = "/" }: OnboardingHeaderProps) {
   return (
     <header className={barStyles}>
       <PageContainer className={rowStyles}>
-        {/* About 100px wide at every screen size. */}
-        <Logo size="sm" />
+        <div className="flex items-center gap-4">
+          <Logo size="sm" />
+          <span className="border-l border-border pl-4 text-sm font-semibold text-muted-foreground">
+            Store setup
+          </span>
+        </div>
         <Link href={exitHref} className={exitStyles}>
           <X aria-hidden="true" className="size-4" />
           Exit

@@ -38,7 +38,7 @@ const exploreLinkStyles =
 
 // Mobile horizontal scroll -> compact desktop grid up to 6 columns.
 const listStyles =
-  "mt-7 flex gap-3.5 overflow-x-auto pb-2 sm:grid sm:overflow-visible sm:pb-0 " +
+  "mt-7 flex gap-3.5 overflow-x-auto overscroll-x-none pb-2 sm:grid sm:overflow-visible sm:pb-0 " +
   "lg:mt-8 lg:gap-4";
 
 const gridColumnsByCount: Record<number, string> = {

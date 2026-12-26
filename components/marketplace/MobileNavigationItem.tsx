@@ -10,6 +10,7 @@ import Link from "next/link";
 type MobileNavigationItemProps = {
   /** Where it goes, e.g. "/marketplace". */
   href: string;
+  onClick?: () => void;
   /** The words under the icon, e.g. "Home". */
   label: string;
   /** A lucide icon, e.g. <Store />. The item sets its size. */
@@ -75,6 +76,7 @@ function countWords(count: number): string {
 
 export function MobileNavigationItem({
   href,
+  onClick,
   label,
   icon,
   active = false,
@@ -97,19 +99,23 @@ export function MobileNavigationItem({
     ? `${labelStyles} ${activeLabelStyles}`
     : `${labelStyles} ${inactiveLabelStyles}`;
 
-  return (
-    <Link
-      href={href}
-      // aria-current tells screen readers this is the page they're on (MN2).
-      aria-current={active ? "page" : undefined}
-      aria-label={accessibleName}
-      className={itemClasses}
-    >
+  const content = (
+    <>
       <span aria-hidden="true" className={pillClasses}>
         {icon}
         {showCount && <span className={countStyles}>{countText(count)}</span>}
       </span>
       <span className={labelClasses}>{label}</span>
+    </>
+  );
+
+  return onClick ? (
+    <button type="button" onClick={onClick} aria-label={accessibleName} className={itemClasses}>
+      {content}
+    </button>
+  ) : (
+    <Link href={href} aria-current={active ? "page" : undefined} aria-label={accessibleName} className={itemClasses}>
+      {content}
     </Link>
   );
 }

@@ -1,59 +1,24 @@
-import { CreditCard, MessageCircle, Store } from "lucide-react";
+import { Headset, MessageCircle, Store, Truck } from "lucide-react";
 
 const trustItems = [
-  {
-    icon: Store,
-    title: "Discover local shops",
-    description:
-      "Find unique products from Ghanaian businesses across the country.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Order directly on WhatsApp",
-    description:
-      "Chat with the vendor, ask questions and place your order easily.",
-  },
-  {
-    icon: CreditCard,
-    title: "Arrange payment with the vendor",
-    description:
-      "Agree on a convenient payment method with the business directly (e.g. mobile money, bank transfer or cash on delivery).",
-  },
+  { icon: MessageCircle, title: "Order on WhatsApp", description: "Chat before you buy" },
+  { icon: Truck, title: "Delivery Options", description: "Arrange with your vendor" },
+  { icon: Headset, title: "Vendor Support", description: "Ask the shop directly" },
+  { icon: Store, title: "Local Businesses", description: "Shop across Ghana" },
 ];
-
-// From 768px the three items sit in columns split by dividers. Each column's
-// padding keeps its text 28px from the dividers: the first column only on its
-// right, the middle one on both sides, the last one only on its left.
-const columnPaddings = ["md:pr-7", "md:px-7", "md:pl-7"];
 
 export function MarketplaceTrustStrip() {
   return (
-    <div className="rounded-2xl border border-[#ebe6d8] bg-[#f5f2e9] px-5 py-6 sm:px-8 sm:py-7">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:divide-x md:divide-[#e2ddd0] md:gap-0">
-        {trustItems.map((item, idx) => {
-          const Icon = item.icon;
-          const columnPadding = columnPaddings[idx];
-
-          return (
-            <div
-              key={item.title}
-              className={`flex items-start gap-3.5 ${columnPadding}`}
-            >
-              <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl text-primary">
-                <Icon aria-hidden="true" className="size-7 stroke-[1.6]" />
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-foreground">
-                  {item.title}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <ul aria-label="Shopping on Dwadie" className="grid grid-cols-2 gap-x-2 gap-y-3 rounded-2xl bg-[#faf2e6] px-3 py-4 sm:px-5 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#ece2d3]">
+      {trustItems.map(({ icon: Icon, title, description }) => (
+        <li key={title} className="flex items-center gap-2 md:justify-center md:px-2 lg:gap-3">
+          <Icon aria-hidden="true" className="size-5 shrink-0 text-primary lg:size-7" />
+          <div className="min-w-0">
+            <p className="text-xs leading-tight font-extrabold text-foreground">{title}</p>
+            <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{description}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Fraunces } from "next/font/google";
 import { notFound } from "next/navigation";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
@@ -62,7 +63,19 @@ export async function generateMetadata({
   };
 }
 
-export default async function StoreWebsiteLayout({
+export default function StoreWebsiteLayout(props: LayoutProps<"/[storeSlug]">) {
+  return (
+    <Suspense fallback={
+      <p role="status" className="mx-auto w-full max-w-330 px-4 py-8 text-sm text-muted-foreground">
+        Loading store…
+      </p>
+    }>
+      <StoreWebsite {...props} />
+    </Suspense>
+  );
+}
+
+async function StoreWebsite({
   children,
   params,
 }: LayoutProps<"/[storeSlug]">) {

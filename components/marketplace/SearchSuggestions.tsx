@@ -54,14 +54,14 @@ function detailFor(suggestion: SearchSuggestion): string {
 // White, 1px edge, 12px corners, the Dropdown's soft shadow. Scrolls if it
 // is taller than 60% of the screen.
 const panelStyles =
-  "max-h-[60vh] overflow-y-auto rounded-xl border border-border bg-surface p-1 " +
+  "max-h-[60dvh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1 " +
   "text-foreground shadow-[0_8px_24px_rgb(23_34_30/0.12)]";
 
 // "Products" and "Businesses": 12px semibold grey.
 const headingStyles = "px-3 pb-1 pt-2 text-xs font-semibold leading-4 text-muted-foreground";
 
 // "No suggestions for …": 14px grey.
-const noMatchStyles = "px-3 py-3 text-sm text-muted-foreground";
+const noMatchStyles = "px-3 py-3 text-sm wrap-anywhere text-muted-foreground";
 
 // ── Row styles (SG2) ─────────────────────────────────────────
 

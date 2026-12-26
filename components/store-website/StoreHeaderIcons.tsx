@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Heart, Search, ShoppingBag } from "lucide-react";
+import { Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
+import { NavbarSearch } from "@/components/layout/NavbarSearch";
 import { useWishlist } from "@/components/store-website/useWishlist";
 import { storeSearchHref, storeWishlistHref } from "@/lib/store-website";
 import { storefrontCartHref } from "@/lib/storefront";
@@ -11,7 +12,7 @@ import type { StorefrontStore } from "@/lib/types";
 
 // The icons at the right of a store website's header (16.9):
 //
-//   search    opens the store's search page
+//   search    opens a search field for this store
 //   wishlist  the products the shopper saved, with how many
 //   cart      the store's cart, with how many items
 //
@@ -105,13 +106,12 @@ export function StoreHeaderIcons({ store, className }: StoreHeaderIconsProps) {
 
   return (
     <div className={rowClasses}>
-      <Link
-        href={storeSearchHref(store)}
-        aria-label={`Search ${store.name}`}
+      <NavbarSearch
+        searchHref={storeSearchHref(store)}
+        label={`Search ${store.name}`}
         className={iconLinkStyles}
-      >
-        <Search aria-hidden="true" className={iconStyles} />
-      </Link>
+        iconClassName={iconStyles}
+      />
 
       <CountLink
         href={storeWishlistHref(store)}

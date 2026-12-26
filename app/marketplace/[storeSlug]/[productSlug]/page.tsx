@@ -1,37 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Footer } from "@/components/layout/Footer";
+import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { MarketplaceSoldBy } from "@/components/marketplace/MarketplaceSoldBy";
-import { MarketplaceTopBar } from "@/components/marketplace/MarketplaceTopBar";
-import { ProductDetailsAssembly } from "@/components/storefront/ProductDetailsAssembly";
+import { MarketplaceProductDetails } from "@/components/marketplace/MarketplaceProductDetails";
+import { toMarketplaceCard } from "@/lib/marketplace-card";
+import { marketplaceCategoryOf, marketplaceProducts, marketplaceSuggestionSource, toMarketplaceProduct } from "@/lib/marketplace-listings";
+import { storePolicyHref, websiteFor } from "@/lib/store-website";
 import {
   findStorefront,
   findStorefrontProduct,
-  relatedProducts,
   sampleStorefronts,
-  storefrontHref,
   storefrontProducts,
 } from "@/lib/storefront";
 
 // A product's page on the Dwadie marketplace, for example
 // /marketplace/amasfashion/ankara-dress (16.39, decision VS10).
 //
-// The marketplace is where shoppers discover products; this page is
-// Dwadie's, with Dwadie's bar and footer and colours. It shows the same
-// product parts as the store's own product page (ProductDetailsAssembly,
-// reading the same product), says clearly who sells it ("Sold by"), and
-// leads to the store's website. Ordering works as on the store's page:
-// the order goes to the store on WhatsApp, and the cart is the store's.
-//
-// Server Component: it finds the store and product and hands them on.
-
-// The most related products shown under the product (SV17).
-const relatedProductCount = 4;
-
-// 64px under the related products, before the footer.
-const pageSpacing = "pb-16";
-
 // Builds a page for every published product of every sample store ahead
 // of time.
 export function generateStaticParams() {
@@ -65,9 +49,27 @@ export async function generateMetadata({
   };
 }
 
-export default async function MarketplaceProductPage({
+export default function MarketplaceProductPage({
   params,
 }: PageProps<"/marketplace/[storeSlug]/[productSlug]">) {
+  return (
+    <Suspense fallback={
+      <PageContainer className="pt-6">
+        <p role="status" className="sr-only">Loading product details</p>
+        <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:gap-7">
+          <div className="aspect-square rounded-2xl bg-muted" />
+          <div className="h-64 rounded-2xl bg-muted" />
+        </div>
+      </PageContainer>
+    }>
+      <MarketplaceProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function MarketplaceProductContent({
+  params,
+}: Pick<PageProps<"/marketplace/[storeSlug]/[productSlug]">, "params">) {
   const { storeSlug, productSlug } = await params;
 
   const store = findStorefront(storeSlug);
@@ -80,30 +82,26 @@ export default async function MarketplaceProductPage({
     notFound();
   }
 
-  const storeHref = storefrontHref(store);
-
-  // key: a new product starts with its own options and a quantity of 1.
+  const category = marketplaceCategoryOf(store, product);
+  const card = toMarketplaceCard(toMarketplaceProduct(store, product));
+  const catalog = marketplaceProducts();
+  const moreFromStore = catalog.filter((item) => item.vendorSlug === store.slug && item.productSlug !== product.slug);
+  const related = category ? catalog.filter((item) => item.vendorSlug !== store.slug && item.category === category) : [];
+  const policies = websiteFor(store).policies
+    .filter(({ key }) => key === "delivery" || key === "returns")
+    .map(({ key, title, summary }) => ({ key, title, summary, href: storePolicyHref(store, key) }));
   return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <MarketplaceTopBar />
-
-      <main className="flex-1">
-        <PageContainer className={pageSpacing}>
-          <ProductDetailsAssembly
-            key={`${store.slug}-${product.slug}`}
-            store={store}
-            product={product}
-            related={relatedProducts(store, product, relatedProductCount)}
-            breadcrumbItems={[
-              { label: "Marketplace", href: "/marketplace" },
-              { label: store.name, href: storeHref },
-            ]}
-            extraDetails={<MarketplaceSoldBy store={store} storeHref={storeHref} />}
-          />
-        </PageContainer>
-      </main>
-
-      <Footer />
-    </div>
+    <MarketplaceProductDetails
+      key={card.id}
+      card={card}
+      product={product}
+      store={store}
+      category={category}
+      related={related.slice(0, 4).map(toMarketplaceCard)}
+      moreFromStore={moreFromStore.slice(0, 4).map(toMarketplaceCard)}
+      storeProductCount={moreFromStore.length + 1}
+      policies={policies}
+      suggestionSource={marketplaceSuggestionSource()}
+    />
   );
 }

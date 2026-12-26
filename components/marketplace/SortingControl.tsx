@@ -1,7 +1,7 @@
 "use client";
 
 // The "Sort by" choice above the product grid (4.21): a 44px outlined select
-// with three short options.
+// with short options.
 //
 // A new component rather than the approved Select (SC1): Select is 48px tall
 // with its label above, for forms. This is a compact toolbar control with its
@@ -18,6 +18,7 @@ type SortingControlProps = {
   value: ProductSort;
   /** Runs with the new order when the shopper picks one. */
   onSortChange: (sort: ProductSort) => void;
+  compactOnMobile?: boolean;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -26,12 +27,11 @@ type SortingControlProps = {
 // "Best rated", because products have no dates or ratings yet.
 // "Recommended" keeps the list's own order.
 //
-// Short labels (SC3): "Lowest price" rather than "Price: low to high", so the
-// filter button, "Sort by" and the select fit on one row at 360px.
 const sortOptions: { value: ProductSort; label: string }[] = [
   { value: "recommended", label: "Recommended" },
   { value: "price-low-high", label: "Lowest price" },
   { value: "price-high-low", label: "Highest price" },
+  { value: "highest-discount", label: "Highest discount" },
 ];
 
 // ── Styles ───────────────────────────────────────────────────
@@ -67,21 +67,21 @@ function sortFromValue(value: string): ProductSort {
   return option.value;
 }
 
-export function SortingControl({ value, onSortChange, className }: SortingControlProps) {
+export function SortingControl({ value, onSortChange, compactOnMobile = false, className }: SortingControlProps) {
   const selectId = useId();
   const rowClasses = [rowStyles, className].filter(Boolean).join(" ");
 
   return (
     <div className={rowClasses}>
-      <label htmlFor={selectId} className={labelStyles}>
+      <label htmlFor={selectId} className={compactOnMobile ? `${labelStyles} max-sm:sr-only` : labelStyles}>
         Sort by
       </label>
-      <div className="relative">
+      <div className={compactOnMobile ? "relative min-w-0 max-sm:w-full" : "relative"}>
         <select
           id={selectId}
           value={value}
           onChange={(event) => onSortChange(sortFromValue(event.target.value))}
-          className={selectStyles}
+          className={compactOnMobile ? `${selectStyles} max-sm:w-full max-[380px]:pr-7 max-[380px]:pl-2 max-[359px]:text-sm` : selectStyles}
         >
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>
@@ -89,7 +89,7 @@ export function SortingControl({ value, onSortChange, className }: SortingContro
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden="true" className={chevronStyles} />
+        <ChevronDown aria-hidden="true" className={compactOnMobile ? `${chevronStyles} max-[380px]:right-2` : chevronStyles} />
       </div>
     </div>
   );

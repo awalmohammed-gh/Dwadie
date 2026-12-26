@@ -1,149 +1,112 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { PageContainer } from "@/components/layout/PageContainer";
+import Link from "next/link";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { marketplacePageHref, startSellingPageHref } from "@/lib/marketplace";
 
-const slideIntervalMs = 4500;
+// The big green banner at the top of the marketplace homepage: a headline,
+// two actions and a photo that changes with the arrow buttons. No autoplay,
+// so nothing moves while someone is reading.
+//
+// Phones: the photo on top, fading into green, with the words under it.
+// From 768px: the photo fills the banner behind the words, with a green
+// fade from the left so the white words stay readable.
 
-const heroSlides = [
-  {
-    src: "/images/marketplace/hero-banner.jpg",
-    alt: "Handwoven Ghanaian Bolga basket, raw shea butter, shea body lotion, and folded Ankara fabric",
-  },
-  {
-    src: "/images/marketplace/hero-makola-market.jpg",
-    alt: "Bustling Makola and Kejetia market stalls with colorful Ghanaian fabrics and baskets",
-  },
-  {
-    src: "/images/marketplace/hero-black-star-square.jpg",
-    alt: "Iconic Black Star Gate monument at Black Star Square in Accra, Ghana",
-  },
-  {
-    src: "/images/marketplace/hero-sneaker-seller.jpg",
-    alt: "Ghanaian sneaker vendor showing a fresh pair of sneakers to a customer",
-  },
-];
+const slides = [
+  { src: "/images/marketplace/ghana-marketplace-hero.webp", alt: "Ghanaian shopper with green bags beside an Accra-inspired landmark illustration" },
+  { src: "/images/marketplace/hero-makola-market.jpg", alt: "Colorful stalls at a Ghanaian market" },
+  { src: "/images/marketplace/hero-sneaker-seller.jpg", alt: "A seller helping a customer choose sneakers" },
+] as const;
+
+// ── Styles ───────────────────────────────────────────────────
+
+// The green fade over the photo. Phones: from the bottom up, into the words
+// below. From 768px: from the left, solid green behind the words, clear by
+// 60% across for the first slide (an illustration that needs its right side
+// seen) and by 85% for the photos.
+const fadeBase =
+  "absolute inset-0 bg-linear-to-t from-[#074330] to-transparent " +
+  "md:bg-linear-to-r md:from-[#074330] md:from-13% md:via-[#074330]/80 md:via-34% md:to-transparent";
+const firstSlideFade = `${fadeBase} md:to-60%`;
+const otherSlidesFade = `${fadeBase} md:to-85%`;
+
+// Both actions: rounded pills, 40px tall. Their keyboard outline is yellow
+// (accent) so it shows on the green.
+const pillShape =
+  "inline-flex min-h-10 items-center rounded-full px-4 sm:px-5 " +
+  "text-xs sm:text-sm focus-visible:outline-accent";
+// "Explore Marketplace": solid yellow with green words.
+const primaryActionStyles = `${pillShape} gap-2 bg-accent font-extrabold text-primary hover:bg-accent-hover`;
+// "Become a Vendor": a white outline.
+const secondaryActionStyles = `${pillShape} border border-surface/80 font-bold text-surface hover:bg-surface/10`;
+
+// The round white arrow buttons.
+const arrowButtonStyles =
+  "grid size-9 place-items-center rounded-full bg-surface text-primary shadow-sm " +
+  "hover:bg-primary-soft focus-visible:outline-accent";
 
 export function MarketplaceHeroBanner() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  // True while the pointer is over the banner or keyboard focus is inside it,
-  // so nobody has a slide change under them while reading or clicking.
-  const [paused, setPaused] = useState(false);
+  const [active, setActive] = useState(0);
+  const slide = slides[active] ?? slides[0];
 
-  useEffect(() => {
-    // No autoplay when paused, or when the device asks for reduced motion.
-    // The dots still change slides by hand.
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (paused || prefersReducedMotion) {
-      return;
-    }
+  let fadeStyles = otherSlidesFade;
+  if (active === 0) {
+    fadeStyles = firstSlideFade;
+  }
 
-    const timer = window.setTimeout(() => {
-      setActiveIndex((prev) => (prev + 1) % heroSlides.length);
-    }, slideIntervalMs);
-
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, paused]);
+  function moveSlide(direction: number) {
+    setActive((index) => (index + direction + slides.length) % slides.length);
+  }
 
   return (
-    <section
-      aria-labelledby="marketplace-hero-heading"
-      className="bg-surface pt-2 pb-6"
-    >
-      <PageContainer>
+    <section id="marketplace-hero" aria-labelledby="marketplace-hero-heading" className="relative isolate overflow-hidden rounded-2xl bg-[#074330] text-surface shadow-sm">
+      <div className="relative aspect-[16/8] sm:aspect-[16/6] md:absolute md:inset-0">
+        <Image
+          src={slide.src}
+          alt={slide.alt}
+          fill
+          preload={active === 0}
+          sizes="(min-width: 1280px) 1216px, 95vw"
+          className="object-cover object-[76%_35%] md:object-[center_26%]"
+        />
         <div
-          className="relative overflow-hidden rounded-2xl bg-primary"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-          {/* Right-aligned Auto-Sliding 4-Image Track */}
-          <div className="relative h-54 w-full overflow-hidden sm:h-64 md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%]">
-            <div
-              style={{ transform: `translateX(-${activeIndex * 100}%)` }}
-              className="flex h-full w-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
-            >
-              {heroSlides.map((slide, index) => (
-                <div
-                  key={slide.src}
-                  aria-hidden={index !== activeIndex}
-                  className="relative h-full w-full shrink-0"
-                >
-                  <Image
-                    src={slide.src}
-                    alt={slide.alt}
-                    fill
-                    sizes="(min-width: 1280px) 760px, (min-width: 768px) 62vw, 100vw"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    className="object-cover object-center"
-                  />
-                </div>
-              ))}
-            </div>
+          aria-hidden="true"
+          className={fadeStyles}
+        />
+      </div>
 
-            {/* Smooth blend from deep forest green into the sliding photos */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none hidden md:absolute md:inset-0 md:block md:bg-[linear-gradient(90deg,#113f36_0%,rgba(17,63,54,0.86)_18%,rgba(17,63,54,0)_46%)]"
-            />
-
-            {/* Slide Indicator Dots (no pause/play button) */}
-            <div
-              role="group"
-              aria-label="Banner slides"
-              className="absolute right-4 bottom-3.5 z-20 flex items-center gap-1.5 rounded-full bg-foreground/35 px-2.5 py-1.5 backdrop-blur-xs"
-            >
-              {heroSlides.map((slide, index) => {
-                const isActive = index === activeIndex;
-                return (
-                  <button
-                    key={slide.src}
-                    type="button"
-                    aria-pressed={isActive}
-                    aria-label={`Show slide ${index + 1} of ${heroSlides.length}`}
-                    onClick={() => setActiveIndex(index)}
-                    className={
-                      isActive
-                        ? "h-2 w-5 rounded-full bg-accent transition-all duration-300 focus-visible:outline-accent"
-                        : "size-2 rounded-full bg-surface/65 transition-all duration-300 hover:bg-surface focus-visible:outline-accent"
-                    }
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Left Hero Copy */}
-          <div className="relative z-10 bg-primary p-6 sm:p-8 md:max-w-[50%] md:bg-transparent lg:p-11">
-            <h1
-              id="marketplace-hero-heading"
-              className="font-heading text-2xl font-extrabold leading-[1.14] tracking-[-0.02em] text-surface sm:text-3xl lg:text-[2.2rem]"
-            >
-              <span className="block">Discover Ghanaian shops</span>
-              <span className="block">on Dwadie.</span>
-            </h1>
-
-            <p className="mt-3 max-w-md text-xs leading-relaxed text-primary-soft/90 sm:text-sm">
-              Shop fashion, food, crafts, beauty and more from trusted local
-              businesses across Ghana.
-            </p>
-
-            <div className="mt-5">
-              <a
-                href="#discover-businesses"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-5 text-xs font-bold text-primary transition-colors hover:bg-accent-hover focus-visible:outline-accent sm:text-sm"
-              >
-                Explore shops
-              </a>
-            </div>
+      <div className="relative z-10 px-5 pt-1 pb-6 sm:px-8 md:py-9 lg:px-11 lg:py-10">
+        <div className="md:max-w-[59%]">
+          <p className="mb-2.5 inline-flex rounded-full bg-[#15813e] px-3 py-1.5 text-xs font-extrabold text-surface">
+            Ghana’s Marketplace
+          </p>
+          <h1 id="marketplace-hero-heading" className="font-heading text-[clamp(2rem,4.2vw,4rem)] leading-[1.02] font-extrabold tracking-[-0.055em]">
+            <span className="block">Discover. Shop.</span>
+            <span className="block text-accent">Support Local.</span>
+          </h1>
+          <p className="mt-3 max-w-[34ch] text-sm leading-snug text-surface/95 sm:text-base lg:text-lg">
+            Explore amazing products from Ghanaian businesses.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5 md:mt-6">
+            <Link href={marketplacePageHref} className={primaryActionStyles}>
+              Explore Marketplace <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+            <Link href={startSellingPageHref} className={secondaryActionStyles}>
+              Become a Vendor
+            </Link>
           </div>
         </div>
-      </PageContainer>
+        <div className="mt-4 flex justify-end gap-2 md:absolute md:right-4 md:bottom-4 md:mt-0" aria-label="Banner slides" role="group">
+          <button type="button" aria-label="Previous slide" onClick={() => moveSlide(-1)} className={arrowButtonStyles}>
+            <ChevronLeft aria-hidden="true" className="size-4" />
+          </button>
+          <button type="button" aria-label="Next slide" onClick={() => moveSlide(1)} className={arrowButtonStyles}>
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

@@ -32,12 +32,11 @@ export function BrandingStep({
       {onTemplateChange !== undefined && (
         <div className="space-y-2.5">
           <div>
-            <h2 className="text-sm font-semibold text-foreground">
+            <h2 className="font-heading text-base font-bold text-foreground">
               Website template
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Automatically matched to your business category. You can switch
-              templates later without losing your products.
+              Choose a design to see it with your branding in the preview.
             </p>
           </div>
 
@@ -45,22 +44,25 @@ export function BrandingStep({
             value={values.templateId}
             recommendedId={recommendedId}
             name="onboarding-website-template"
+            compact
             onChange={onTemplateChange}
           />
         </div>
       )}
 
-      <LogoUpload
-        image={values.logo}
-        onSelect={(file) => onImageChange("logo", file)}
-        onRemove={() => onImageChange("logo", null)}
-      />
+      <div className="space-y-5 border-t border-border pt-5">
+        <LogoUpload
+          image={values.logo}
+          onSelect={(file) => onImageChange("logo", file)}
+          onRemove={() => onImageChange("logo", null)}
+        />
 
-      <CoverUpload
-        image={values.cover}
-        onSelect={(file) => onImageChange("cover", file)}
-        onRemove={() => onImageChange("cover", null)}
-      />
+        <CoverUpload
+          image={values.cover}
+          onSelect={(file) => onImageChange("cover", file)}
+          onRemove={() => onImageChange("cover", null)}
+        />
+      </div>
     </div>
   );
 }

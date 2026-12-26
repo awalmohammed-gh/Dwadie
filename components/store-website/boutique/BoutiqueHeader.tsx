@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Heart, Search, ShoppingBag } from "lucide-react";
+import { ChevronDown, Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
+import { NavbarSearch } from "@/components/layout/NavbarSearch";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
@@ -322,17 +323,12 @@ export function BoutiqueHeader({
 
             {/* Right: Thin-outline shopping icons (Search, Wishlist, Cart) */}
             <div className={iconsRowStyles}>
-              <Link
-                href={storeSearchHref(store)}
-                aria-label={`Search ${store.name}`}
+              <NavbarSearch
+                searchHref={storeSearchHref(store)}
+                label={`Search ${store.name}`}
                 className={iconButtonStyles}
-              >
-                <Search
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className="size-5"
-                />
-              </Link>
+                strokeWidth={1.5}
+              />
 
               <Link
                 href={storeWishlistHref(store)}

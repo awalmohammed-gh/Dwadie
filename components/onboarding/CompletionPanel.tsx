@@ -23,8 +23,6 @@ type CompletionPanelProps = {
   className?: string;
 };
 
-// The business dashboard doesn't exist yet, so this address shows "page not
-// found" for now (CM2), like the other placeholder addresses.
 const defaultDashboardHref = "/dashboard";
 
 // ── Styles ───────────────────────────────────────────────────
@@ -63,13 +61,12 @@ export function CompletionPanel({
           pages and can take the focus. */}
       <AuthHeading
         align="center"
-        title="Your store is ready"
+        title="Your store preview is ready"
         headingRef={headingRef}
         description={
           <>
-            Congratulations! {businessName} is live at{" "}
-            <span className={linkTextStyles}>{storeLinkText}</span>. Add your first products so
-            customers can start ordering.
+            You’ve finished setting up the preview for {businessName}. Your chosen address is{" "}
+            <span className={linkTextStyles}>{storeLinkText}</span>.
           </>
         }
       />

@@ -21,7 +21,7 @@ type StoreCategoryLinksProps = {
 
 // One row that scrolls sideways when it is too wide, 8px between pills.
 // The -mx and px let the pills scroll to the screen's edges on phones.
-const rowStyles = "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0";
+const rowStyles = "-mx-4 flex gap-2 overflow-x-auto overscroll-x-none px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0";
 
 // Each pill: 40px tall, fully rounded, 14px medium, a light border.
 const pillStyles =

@@ -17,6 +17,8 @@ type MobileBottomNavigationProps = {
   activeItem?: BottomNavigationItem;
   /** Items in the cart, for the count on Cart. Defaults to 0. */
   cartCount?: number;
+  onOpenBag?: () => void;
+  destinations?: Partial<Record<BottomNavigationItem, string>>;
   /** For layout and visibility, e.g. "lg:hidden". */
   className?: string;
 };
@@ -54,6 +56,8 @@ const rowStyles = "mx-auto flex h-17 max-w-lg items-center gap-1 px-2";
 export function MobileBottomNavigation({
   activeItem,
   cartCount = 0,
+  onOpenBag,
+  destinations,
   className,
 }: MobileBottomNavigationProps) {
   const barClasses = [barStyles, className].filter(Boolean).join(" ");
@@ -71,8 +75,9 @@ export function MobileBottomNavigation({
           return (
             <MobileNavigationItem
               key={entry.item}
-              href={entry.href}
-              label={entry.label}
+              href={destinations?.[entry.item] ?? entry.href}
+              onClick={entry.item === "cart" ? onOpenBag : undefined}
+              label={entry.item === "cart" && onOpenBag ? "Bag" : entry.label}
               icon={entry.icon}
               active={entry.item === activeItem}
               count={count}

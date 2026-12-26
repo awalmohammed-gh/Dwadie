@@ -11,7 +11,7 @@ import { storeSearchHref, websiteFor } from "@/lib/store-website";
 import { findStorefront, storefrontHref } from "@/lib/storefront";
 
 // A store's search page, for example /amasfashion/search?q=kente (16.24,
-// VS1). The header's search icon opens it. The page is built ahead of
+// VS1). Submitting a search in the header opens it. The page is built ahead of
 // time without results; the words are read from the address in the
 // browser (StoreSearchResults), inside Suspense as Next.js needs.
 //

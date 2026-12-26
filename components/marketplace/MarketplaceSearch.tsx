@@ -5,11 +5,7 @@
 //
 // Client Component (MS6): it keeps the text as you type and clears it.
 // Pressing Enter (or the phone keyboard's search key) calls onSearch.
-// There is no results page yet, so nothing navigates; onSearch is there for
-// a later component (MS7).
-//
-// No separate "Search" button (MS5): Enter and the phone's search key run the
-// search, which keeps the header compact on phones.
+// The caller supplies navigation and can show a submit button.
 //
 // Suggestions (4.3): given a suggestionSource, a white panel of matching
 // products and businesses opens under the field as you type. The field
@@ -18,6 +14,7 @@
 // Without a suggestionSource the field works exactly as approved in 4.2.
 
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -25,6 +22,7 @@ import {
   type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { Search, X } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
@@ -36,6 +34,11 @@ import { findSuggestions } from "@/lib/search-suggestions";
 import type { SearchSuggestion, SuggestionSource } from "@/lib/types";
 
 type MarketplaceSearchProps = {
+  placeholder?: string;
+  inputLabel?: string;
+  focusOnMount?: boolean;
+  showSubmit?: boolean;
+  appearance?: "default" | "marketplace";
   /** Text already in the field at first. Defaults to empty. */
   defaultQuery?: string;
   /** Runs on Enter with the text, spaces trimmed. Not called for an empty search. */
@@ -60,7 +63,7 @@ const placeholderText = "Search products or businesses";
 
 // relative → the icon, clear button and suggestions are placed against the field.
 // w-full   → fills whatever space the header gives it (MS3).
-const formStyles = "relative w-full";
+const formStyles = "relative flex w-full items-center gap-2";
 
 // ── Field styles (MS1, MS2) ──────────────────────────────────
 
@@ -106,6 +109,38 @@ const searchIconStyles =
 const clearButtonStyles =
   "absolute right-0.5 top-1/2 -translate-y-1/2 focus-visible:-outline-offset-2";
 
+// ── The "marketplace" appearance ─────────────────────────────
+// Used in the marketplace header: one 40px bar with a light edge, the field
+// on the left and a green search button joined on the right. The whole bar
+// shows the focus outline (focus-within), so the field itself has none.
+
+const marketplaceFormStyles =
+  "relative flex w-full items-center rounded-xl " +
+  "border border-border bg-[#fbfaf7] transition-colors " +
+  "hover:border-primary/60 hover:bg-surface " +
+  "focus-within:bg-surface focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary";
+
+// Transparent so the bar's colour shows. 16px text on phones stops iPhones
+// zooming in; 14px from 768px.
+const marketplaceFieldBase =
+  "h-10 w-full rounded-l-xl bg-transparent pl-3.5 text-ellipsis " +
+  "text-base text-foreground placeholder:text-muted-foreground md:text-sm " +
+  `focus-visible:outline-none ${hideBrowserClear}`;
+
+// Right padding: 8px when empty; 40px while the clear button shows.
+const marketplaceFieldEmptyStyles = `${marketplaceFieldBase} pr-2`;
+const marketplaceFieldWithTextStyles = `${marketplaceFieldBase} pr-10`;
+
+// The search button: a green 48 by 40px block with a white icon. Its keyboard
+// outline is white and drawn inside, so it shows against the green.
+const marketplaceSubmitStyles =
+  "grid h-10 w-12 shrink-0 place-items-center rounded-xl bg-primary text-surface hover:bg-primary-hover " +
+  "focus-visible:-outline-offset-4 focus-visible:outline-surface";
+
+// The default appearance's "Search" button: 48px tall, beside the field.
+const defaultSubmitStyles =
+  "h-12 shrink-0 rounded-xl bg-primary px-3 text-sm font-semibold text-surface hover:bg-primary-hover sm:px-5";
+
 // ── Suggestions placement (SG1) ──────────────────────────────
 
 // The field's full width, 4px below it, above the page content (z-30) and
@@ -124,6 +159,11 @@ function suggestionCountText(count: number): string {
 }
 
 export function MarketplaceSearch({
+  placeholder = placeholderText,
+  inputLabel = placeholder,
+  focusOnMount = false,
+  showSubmit = false,
+  appearance = "default",
   defaultQuery = "",
   onSearch,
   onQueryChange,
@@ -142,6 +182,10 @@ export function MarketplaceSearch({
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   // Which row the arrow keys have highlighted. -1 means none.
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.focus();
+  }, [focusOnMount]);
 
   const hasText = query !== "";
   const offersSuggestions = suggestionSource !== undefined;
@@ -245,9 +289,30 @@ export function MarketplaceSearch({
     }
   }
 
+  // The styles for the chosen appearance, and for whether there is text
+  // (the clear button needs room on the right).
+  const isMarketplace = appearance === "marketplace";
+  let formAppearance = formStyles;
   let fieldStyles = fieldEmptyStyles;
+  let clearStyles = clearButtonStyles;
+  let submitStyles = defaultSubmitStyles;
+  let submitContent: ReactNode = "Search";
+  let submitLabel: string | undefined = undefined;
   if (hasText) {
     fieldStyles = fieldWithTextStyles;
+  }
+  if (isMarketplace) {
+    formAppearance = marketplaceFormStyles;
+    fieldStyles = marketplaceFieldEmptyStyles;
+    if (hasText) {
+      fieldStyles = marketplaceFieldWithTextStyles;
+    }
+    // 36px, to fit inside the 40px bar.
+    clearStyles = `${clearButtonStyles} size-9`;
+    submitStyles = marketplaceSubmitStyles;
+    // Only an icon, so the button needs a name for screen readers.
+    submitContent = <Search aria-hidden="true" className="size-5" />;
+    submitLabel = "Submit marketplace search";
   }
 
   // The combobox labels, only when suggestions are on (SG5):
@@ -285,35 +350,40 @@ export function MarketplaceSearch({
     <form
       role="search"
       onSubmit={handleSubmit}
-      className={[formStyles, className].filter(Boolean).join(" ")}
+      className={[formAppearance, className].filter(Boolean).join(" ")}
     >
-      <Search aria-hidden="true" className={searchIconStyles} />
+      <div className="relative min-w-0 flex-1">
+        {!isMarketplace && <Search aria-hidden="true" className={searchIconStyles} />}
 
-      {/* type="search" gives phones a search keyboard. enterKeyHint shows a
-          "Search" key on it. autoComplete is off because 4.3 shows its
-          own suggestions. */}
-      <input
-        ref={inputRef}
-        type="search"
-        name="q"
-        value={query}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholderText}
-        aria-label={placeholderText}
-        enterKeyHint="search"
-        autoComplete="off"
-        className={fieldStyles}
-        {...comboboxProps}
-      />
-
-      {hasText && (
-        <IconButton
-          label="Clear search"
-          icon={<X />}
-          onClick={clearQuery}
-          className={clearButtonStyles}
+        <input
+          ref={inputRef}
+          type="search"
+          name="q"
+          value={query}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          aria-label={inputLabel}
+          enterKeyHint="search"
+          autoComplete="off"
+          className={fieldStyles}
+          {...comboboxProps}
         />
+
+        {hasText && (
+          <IconButton
+            label="Clear search"
+            icon={<X />}
+            onClick={clearQuery}
+            className={clearStyles}
+          />
+        )}
+      </div>
+
+      {showSubmit && (
+        <button type="submit" aria-label={submitLabel} className={submitStyles}>
+          {submitContent}
+        </button>
       )}
 
       {showPanel && (

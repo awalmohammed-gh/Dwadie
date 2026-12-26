@@ -1,4 +1,5 @@
 import { isOutOfStock } from "@/components/marketplace/ProductAvailability";
+import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { allCategories } from "@/components/marketplace/MarketplaceCategories";
 import { allOfGhana } from "@/lib/locations";
 import type {
@@ -21,7 +22,7 @@ export const emptyFilters: MarketplaceFilters = {
 /** What the shopper has chosen outside the filters: the category pill, the
     location and the search text. */
 export type MarketplaceChoices = {
-  category: string;
+  category: string | readonly string[];
   location: string;
   query: string;
 };
@@ -29,7 +30,10 @@ export type MarketplaceChoices = {
 // ── One rule each ────────────────────────────────────────────
 
 // "All" matches every category.
-function matchesCategory(product: MarketplaceProduct, category: string): boolean {
+function matchesCategory(product: MarketplaceProduct, category: MarketplaceChoices["category"]): boolean {
+  if (typeof category !== "string") {
+    return category.length === 0 || (product.category !== undefined && category.includes(product.category));
+  }
   return category === allCategories || product.category === category;
 }
 
@@ -92,12 +96,12 @@ function matchesChoices(product: MarketplaceProduct, choices: MarketplaceChoices
 // ── The shown list ───────────────────────────────────────────
 
 /** The products that match every choice and filter, in the chosen order. */
-export function findProducts(
-  products: MarketplaceProduct[],
+export function findProducts<Product extends MarketplaceProduct>(
+  products: Product[],
   choices: MarketplaceChoices,
   filters: MarketplaceFilters,
   sort: ProductSort,
-): MarketplaceProduct[] {
+): Product[] {
   const matching = products.filter(
     (product) =>
       matchesChoices(product, choices) &&
@@ -110,16 +114,19 @@ export function findProducts(
 
 /** The products in the chosen order. "recommended" keeps the list's order.
     Equal prices keep their order too, so the list never jumps about. */
-export function sortProducts(
-  products: MarketplaceProduct[],
+export function sortProducts<Product extends MarketplaceProduct>(
+  products: Product[],
   sort: ProductSort,
-): MarketplaceProduct[] {
+): Product[] {
   const sorted = [...products];
   if (sort === "price-low-high") {
     sorted.sort((a, b) => a.price - b.price);
   }
   if (sort === "price-high-low") {
     sorted.sort((a, b) => b.price - a.price);
+  }
+  if (sort === "highest-discount") {
+    sorted.sort((a, b) => discountPercentage(b.originalPrice, b.price) - discountPercentage(a.originalPrice, a.price));
   }
   return sorted;
 }

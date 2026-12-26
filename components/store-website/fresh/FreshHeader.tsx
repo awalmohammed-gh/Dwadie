@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
-import Form from "next/form";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   Heart,
-  Search,
   ShoppingBasket,
   ShoppingCart,
 } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
+import { NavbarSearch } from "@/components/layout/NavbarSearch";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
@@ -34,8 +33,7 @@ import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 //   - Optional delivery/pickup announcement bar above the header.
 //   - Vendor logo (or cheerful green-and-orange basket mark) with bold
 //     Plus Jakarta Sans store name and optional tagline.
-//   - Prominent inline product search form so shoppers can immediately look
-//     up groceries across large catalogues.
+//   - A navbar search dropdown for finding groceries in the store.
 //   - Home, Shop, Categories (accessible vendor-category dropdown), About
 //     and Contact links, with a Fresh Green pill highlight on the active page.
 //   - Wishlist and Shopping Cart links with warm-orange live count badges,
@@ -104,24 +102,7 @@ const dropdownCountStyles =
   "rounded-full bg-store-band px-2 py-0.5 text-xs font-semibold " +
   "text-store-primary tabular-nums";
 
-// Prominent inline product search form (desktop inline, compact bar on mobile).
-const desktopSearchFormStyles =
-  "hidden w-52 items-center xl:flex 2xl:w-64";
-
-const mobileSearchRowStyles =
-  "border-t border-border/70 bg-store-band/45 py-2 lg:hidden";
-
-const searchInputWrapStyles = "relative w-full";
-const searchIconStyles =
-  "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 " +
-  "text-muted-foreground";
-
-const searchInputStyles =
-  "h-10 w-full rounded-full border border-border bg-store-band/65 pr-3 pl-9 " +
-  "text-sm text-foreground placeholder:text-muted-foreground " +
-  "focus:bg-surface focus-visible:outline-2 focus-visible:outline-store-primary";
-
-// Right-hand icons (Search link on lg-to-xl, Wishlist and Cart with orange badge).
+// Right-hand icons: search, wishlist and cart.
 const iconsClusterStyles = "flex shrink-0 items-center gap-0.5 sm:gap-1";
 
 const iconLinkStyles =
@@ -375,99 +356,51 @@ export function FreshHeader({
               </ul>
             </nav>
 
-            {/* Prominent inline desktop search + Wishlist and Cart icons */}
-            <div className="flex shrink-0 items-center gap-2">
-              <Form
-                action={searchHref}
-                role="search"
-                className={desktopSearchFormStyles}
+            <div className={iconsClusterStyles}>
+              <NavbarSearch
+                searchHref={searchHref}
+                label={`Search ${store.name}`}
+                className={iconLinkStyles}
+              />
+
+              <Link
+                href={storeWishlistHref(store)}
+                aria-label={countLabel(
+                  "Wishlist",
+                  wishlist.count,
+                  "item",
+                  "items",
+                )}
+                className={iconLinkStyles}
               >
-                <label htmlFor="fresh-desktop-search" className="sr-only">
-                  Search products in {store.name}
-                </label>
-                <div className={searchInputWrapStyles}>
-                  <Search aria-hidden="true" className={searchIconStyles} />
-                  <input
-                    id="fresh-desktop-search"
-                    type="search"
-                    name="q"
-                    placeholder="Search groceries..."
-                    autoComplete="off"
-                    className={searchInputStyles}
-                  />
-                </div>
-              </Form>
+                <Heart aria-hidden="true" className="size-5.5" />
+                {wishlist.count > 0 && (
+                  <span aria-hidden="true" className={orangeBadgeStyles}>
+                    {wishlistBadge}
+                  </span>
+                )}
+              </Link>
 
-              <div className={iconsClusterStyles}>
-                <Link
-                  href={searchHref}
-                  aria-label={`Search ${store.name}`}
-                  className={`${iconLinkStyles} hidden lg:inline-flex xl:hidden`}
-                >
-                  <Search aria-hidden="true" className="size-5" />
-                </Link>
-
-                <Link
-                  href={storeWishlistHref(store)}
-                  aria-label={countLabel(
-                    "Wishlist",
-                    wishlist.count,
-                    "item",
-                    "items",
-                  )}
-                  className={iconLinkStyles}
-                >
-                  <Heart aria-hidden="true" className="size-5.5" />
-                  {wishlist.count > 0 && (
-                    <span aria-hidden="true" className={orangeBadgeStyles}>
-                      {wishlistBadge}
-                    </span>
-                  )}
-                </Link>
-
-                <Link
-                  href={storefrontCartHref(store)}
-                  aria-label={countLabel(
-                    "Cart",
-                    cart.itemCount,
-                    "item",
-                    "items",
-                  )}
-                  className={iconLinkStyles}
-                >
-                  <ShoppingCart aria-hidden="true" className="size-5.5" />
-                  {cart.itemCount > 0 && (
-                    <span aria-hidden="true" className={orangeBadgeStyles}>
-                      {cartBadge}
-                    </span>
-                  )}
-                </Link>
-              </div>
+              <Link
+                href={storefrontCartHref(store)}
+                aria-label={countLabel(
+                  "Cart",
+                  cart.itemCount,
+                  "item",
+                  "items",
+                )}
+                className={iconLinkStyles}
+              >
+                <ShoppingCart aria-hidden="true" className="size-5.5" />
+                {cart.itemCount > 0 && (
+                  <span aria-hidden="true" className={orangeBadgeStyles}>
+                    {cartBadge}
+                  </span>
+                )}
+              </Link>
             </div>
           </div>
         </StoreContainer>
-
-        {/* Prominent quick-discovery search bar below header on phones & tablets */}
-        <div className={mobileSearchRowStyles}>
-          <StoreContainer>
-            <Form action={searchHref} role="search">
-              <label htmlFor="fresh-mobile-search" className="sr-only">
-                Search products in {store.name}
-              </label>
-              <div className={searchInputWrapStyles}>
-                <Search aria-hidden="true" className={searchIconStyles} />
-                <input
-                  id="fresh-mobile-search"
-                  type="search"
-                  name="q"
-                  placeholder={`Search ${store.name}...`}
-                  autoComplete="off"
-                  className={`${searchInputStyles} bg-surface`}
-                />
-              </div>
-            </Form>
-          </StoreContainer>
-        </div>
       </div>
     </header>
   );

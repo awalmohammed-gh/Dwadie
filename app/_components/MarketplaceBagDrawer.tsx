@@ -2,26 +2,21 @@
 
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import Image from "next/image";
-import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { ImageOff, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { whatsAppNumberForShop } from "@/lib/marketplace";
-import type { HomeProduct } from "@/lib/types";
-
-type BagEntry = {
-  product: HomeProduct;
-  quantity: number;
-};
+import type { MarketplaceBagEntry } from "./useMarketplaceBag";
 
 // The bag items from one shop: each shop gets its own WhatsApp order.
 type ShopOrder = {
   vendorSlug: string;
   vendorName: string;
-  entries: BagEntry[];
+  entries: MarketplaceBagEntry[];
   subtotal: number;
 };
 
 type MarketplaceBagDrawerProps = {
   open: boolean;
-  items: BagEntry[];
+  items: MarketplaceBagEntry[];
   onClose: () => void;
   onUpdateQuantity: (productId: string, delta: number) => void;
   onRemoveItem: (productId: string) => void;
@@ -66,7 +61,7 @@ const manyShopsNoteStyles = "mt-2 text-xs text-muted-foreground";
 
 // Puts the bag's items into one group per shop, in the order the shops
 // were first added, and adds up each shop's subtotal.
-function groupBagByShop(items: BagEntry[]): ShopOrder[] {
+function groupBagByShop(items: MarketplaceBagEntry[]): ShopOrder[] {
   const shopOrders: ShopOrder[] = [];
   for (const entry of items) {
     let shopOrder = shopOrders.find(
@@ -212,14 +207,14 @@ export function MarketplaceBagDrawer({
                   <ul className="divide-y divide-border">
                     {shopOrder.entries.map(({ product, quantity }) => (
                       <li key={product.id} className="flex items-center gap-3.5 py-3">
-                        <div className="relative size-15 shrink-0 overflow-hidden rounded-lg bg-muted">
-                          <Image
+                        <div className="relative grid size-15 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">
+                          {product.imageSrc ? <Image
                             src={product.imageSrc}
                             alt={product.name}
                             fill
                             sizes="60px"
                             className="object-cover"
-                          />
+                          /> : <ImageOff aria-hidden="true" className="size-5 text-muted-foreground" />}
                         </div>
 
                         <div className="min-w-0 flex-1">

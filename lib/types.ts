@@ -193,7 +193,7 @@ export type MarketplaceFilters = {
 };
 
 /** The sorting choices (4.21). "recommended" keeps the list's own order. */
-export type ProductSort = "recommended" | "price-low-high" | "price-high-low";
+export type ProductSort = "recommended" | "price-low-high" | "price-high-low" | "highest-discount";
 
 // ── Main Marketplace Homepage Showcase Types ─────────────────
 
@@ -207,16 +207,6 @@ export type HomeCategoryId =
   | "Home & Living"
   | "Arts & Crafts";
 
-export type HomeBusinessIconKind =
-  | "monogram-a"
-  | "bowl"
-  | "monogram-k"
-  | "weave"
-  | "leaf"
-  | "cocoa"
-  | "beads"
-  | "plantain";
-
 export type HomeBusiness = {
   id: string;
   /** The store website this card opens, by its slug, e.g. "amasfashion"
@@ -227,16 +217,13 @@ export type HomeBusiness = {
   location: string;
   category: Exclude<HomeCategoryId, "All">;
   coverImage: string;
-  avatarBg: string;
-  avatarText: string;
-  iconKind: HomeBusinessIconKind;
-  overlayAvatar?: boolean;
 };
 
 /** A business card on the marketplace homepage, with the address of its
     store website (16.38). Built by lib/marketplace-listings.ts. */
 export type HomeBusinessCard = HomeBusiness & {
   storeHref: string;
+  verified: boolean;
 };
 
 /** A product card on the marketplace homepage. Built from the store's own
@@ -249,6 +236,7 @@ export type HomeProduct = {
   vendorName: string;
   /** The store's slug, e.g. "amasfashion". The bag groups orders by it. */
   vendorSlug: string;
+  productSlug: string;
   /** The product's marketplace page, e.g.
       "/marketplace/amasfashion/ankara-dress" (16.39, 16.40). */
   productHref: string;
@@ -256,17 +244,23 @@ export type HomeProduct = {
   vendorHref: string;
   price: string;
   numericPrice: number;
+  originalPrice?: string;
+  discountPercent?: number;
+  inStock: boolean;
+  requiresOptions?: boolean;
   location: string;
   category: Exclude<HomeCategoryId, "All">;
   imageSrc: string;
 };
 
-export type HomeInterest = {
-  id: string;
-  titleLine1: string;
-  titleLine2: string;
-  category: Exclude<HomeCategoryId, "All">;
-  imageSrc: string;
+export type MarketplaceCardProduct = Omit<HomeProduct, "category" | "location" | "imageSrc"> & {
+  imageSrc?: string;
+};
+
+export type MarketplaceListing = MarketplaceProduct & Pick<HomeProduct, "vendorSlug" | "productSlug" | "vendorHref"> & {
+  businessName: string;
+  href: string;
+  requiresOptions: boolean;
 };
 
 // ── Phase 8: Product Management Types ────────────────────────

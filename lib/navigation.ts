@@ -8,7 +8,7 @@ import type { NavLink } from "@/lib/types";
     Placeholder addresses: these pages don't exist yet, so they show "page not found". */
 export const mainNavLinks: NavLink[] = [
   { label: "Explore", href: "/" },
-  { label: "Businesses", href: "/#discover-businesses" },
+  { label: "Businesses", href: "/#featured-businesses" },
   { label: "Categories", href: "/marketplace" },
   { label: "Pricing", href: "/start-selling#pricing" },
 ];

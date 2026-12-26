@@ -43,7 +43,7 @@ const formStyles = "flex max-w-140 gap-2";
 
 // The box: 48px tall, 16px text (no zoom on phones), a search icon inside
 // on the left, the store's colour as its focus outline.
-const inputWrapStyles = "relative flex-1";
+const inputWrapStyles = "relative min-w-0 flex-1";
 const inputIconStyles =
   "pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground";
 const inputStyles =
@@ -58,7 +58,7 @@ const buttonStyles =
   "hover:bg-store-primary-hover";
 
 // Under the box: the "you searched for" line, then the results.
-const summaryStyles = "mt-8 mb-4 text-base text-foreground";
+const summaryStyles = "mt-8 mb-4 text-base wrap-anywhere text-foreground";
 const promptStyles = "mt-8 text-base text-muted-foreground";
 
 export function StoreSearchResults({

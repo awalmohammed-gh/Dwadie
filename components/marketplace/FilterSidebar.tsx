@@ -14,7 +14,7 @@
 // No category group (FB2): the category pills above the grid (4.8) already
 // choose the category, and two places for one choice could disagree.
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
 import { FilterSection } from "@/components/marketplace/FilterSection";
 import { PriceRangeFilter } from "@/components/marketplace/PriceRangeFilter";
@@ -30,6 +30,8 @@ type FilterGroupsProps = {
   businessOptions: BusinessOption[];
   /** How many products "Hide out of stock" would show. */
   availableCount: number;
+  categories?: ReactNode;
+  offers?: ReactNode;
 };
 
 type FilterSidebarProps = FilterGroupsProps & {
@@ -39,6 +41,7 @@ type FilterSidebarProps = FilterGroupsProps & {
   onClearAll: () => void;
   /** For layout and visibility, e.g. "hidden lg:block". */
   className?: string;
+  compact?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -66,6 +69,8 @@ export function FilterGroups({
   onFiltersChange,
   businessOptions,
   availableCount,
+  categories,
+  offers,
 }: FilterGroupsProps) {
   function changePrice(price: PriceRange) {
     onFiltersChange({ ...filters, price });
@@ -91,6 +96,8 @@ export function FilterGroups({
         <PriceRangeFilter range={filters.price} onRangeChange={changePrice} />
       </FilterSection>
 
+      {categories && <FilterSection title="Categories">{categories}</FilterSection>}
+
       <FilterSection title="Availability">
         <FilterCheckbox
           label="Hide out of stock"
@@ -99,6 +106,8 @@ export function FilterGroups({
           onChange={(event) => changeHideOutOfStock(event.target.checked)}
         />
       </FilterSection>
+
+      {offers && <FilterSection title="Offers">{offers}</FilterSection>}
 
       <FilterSection title="Business">
         {businessOptions.map((option) => (
@@ -121,10 +130,11 @@ export function FilterSidebar({
   activeCount,
   onClearAll,
   className,
+  compact = false,
   ...groupProps
 }: FilterSidebarProps) {
   const headingId = useId();
-  const panelClasses = [panelStyles, className].filter(Boolean).join(" ");
+  const panelClasses = [panelStyles, compact && "w-60!", className].filter(Boolean).join(" ");
 
   return (
     <aside aria-labelledby={headingId} className={panelClasses}>

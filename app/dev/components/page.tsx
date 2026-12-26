@@ -1824,7 +1824,7 @@ export default function ComponentPreviewPage() {
       <PreviewSection
         id="marketplace-header"
         title="Marketplace header"
-        description="White header combining the logo, location, search with suggestions, cart and account. One 76px row from 768px; two rows below that. Resize the window to see both. Not sticky yet."
+        description="The marketplace header includes a search icon that opens a dropdown. Click the icon to try the search field and its suggestions."
       >
         {/* No overflow-hidden on these boxes: the suggestions panel has to
             show below the header. The grey strip stands in for the page. */}

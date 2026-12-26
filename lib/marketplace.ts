@@ -1,10 +1,17 @@
 import type {
   HomeBusiness,
   HomeCategoryId,
-  HomeInterest,
 } from "@/lib/types";
 
 export const startSellingPageHref = "/start-selling";
+export const marketplacePageHref = "/marketplace";
+export const marketplaceDealsHref = `${marketplacePageHref}?deals=1`;
+
+export function marketplaceCategoryHref(category: HomeCategoryId) {
+  return category === "All"
+    ? marketplacePageHref
+    : `${marketplacePageHref}?${new URLSearchParams({ category })}`;
+}
 
 export const marketplaceCategories: HomeCategoryId[] = [
   "All",
@@ -34,9 +41,6 @@ export const featuredBusinesses: HomeBusiness[] = [
     location: "Accra",
     category: "Fashion",
     coverImage: "/images/marketplace/biz-amas-fashion.jpg",
-    avatarBg: "#113f36",
-    avatarText: "#e6d28a",
-    iconKind: "monogram-a",
   },
   {
     id: "amas-kitchen",
@@ -46,9 +50,6 @@ export const featuredBusinesses: HomeBusiness[] = [
     location: "Kumasi",
     category: "Food & Drinks",
     coverImage: "/images/marketplace/biz-amas-kitchen.jpg",
-    avatarBg: "#f5a623",
-    avatarText: "#ffffff",
-    iconKind: "bowl",
   },
   {
     id: "kojos-gadgets",
@@ -58,9 +59,6 @@ export const featuredBusinesses: HomeBusiness[] = [
     location: "Accra",
     category: "Electronics",
     coverImage: "/images/marketplace/biz-kojos-gadgets.jpg",
-    avatarBg: "#121916",
-    avatarText: "#d6f36b",
-    iconKind: "monogram-k",
   },
   {
     id: "bolga-weavers",
@@ -70,9 +68,6 @@ export const featuredBusinesses: HomeBusiness[] = [
     location: "Bolgatanga",
     category: "Arts & Crafts",
     coverImage: "/images/marketplace/biz-bolga-weavers.jpg",
-    avatarBg: "#6a4e35",
-    avatarText: "#f2d5a7",
-    iconKind: "weave",
   },
 ];
 
@@ -85,10 +80,6 @@ export const moreBusinesses: HomeBusiness[] = [
     location: "Accra",
     category: "Beauty",
     coverImage: "/images/marketplace/biz-abenas-naturals.jpg",
-    avatarBg: "#184c3d",
-    avatarText: "#b7e4c7",
-    iconKind: "leaf",
-    overlayAvatar: true,
   },
   {
     id: "gold-coast-chocolate",
@@ -98,10 +89,6 @@ export const moreBusinesses: HomeBusiness[] = [
     location: "Eastern Region",
     category: "Groceries",
     coverImage: "/images/marketplace/biz-gold-coast-chocolate.jpg",
-    avatarBg: "#573724",
-    avatarText: "#f6e7d7",
-    iconKind: "cocoa",
-    overlayAvatar: true,
   },
   {
     id: "naa-ks-beads",
@@ -111,10 +98,6 @@ export const moreBusinesses: HomeBusiness[] = [
     location: "Kumasi",
     category: "Arts & Crafts",
     coverImage: "/images/marketplace/biz-naa-ks-beads.jpg",
-    avatarBg: "#523523",
-    avatarText: "#f3d5a5",
-    iconKind: "beads",
-    overlayAvatar: true,
   },
   {
     id: "kofis-snacks",
@@ -124,10 +107,6 @@ export const moreBusinesses: HomeBusiness[] = [
     location: "Accra",
     category: "Groceries",
     coverImage: "/images/marketplace/biz-kofis-snacks.jpg",
-    avatarBg: "#4a3c1c",
-    avatarText: "#f9d649",
-    iconKind: "plantain",
-    overlayAvatar: true,
   },
 ];
 
@@ -167,51 +146,5 @@ export function whatsAppNumberForShop(vendorSlug: string): string {
   return number;
 }
 
-// The homepage's product lists ("Shop products", "Recently added
-// products" and "More products to explore") are built from the stores'
-// own products in lib/marketplace-listings.ts (Phase 16, 16.37).
-
-export const shopByInterests: HomeInterest[] = [
-  {
-    id: "interest-fashion",
-    titleLine1: "Ghanaian",
-    titleLine2: "Fashion",
-    category: "Fashion",
-    imageSrc: "/images/marketplace/interest-fashion.jpg",
-  },
-  {
-    id: "interest-beauty",
-    titleLine1: "Beauty &",
-    titleLine2: "Skincare",
-    category: "Beauty",
-    imageSrc: "/images/marketplace/prod-shea-butter.jpg",
-  },
-  {
-    id: "interest-food",
-    titleLine1: "Food &",
-    titleLine2: "Drinks",
-    category: "Food & Drinks",
-    imageSrc: "/images/marketplace/prod-jollof-pack.jpg",
-  },
-  {
-    id: "interest-crafts",
-    titleLine1: "Arts &",
-    titleLine2: "Crafts",
-    category: "Arts & Crafts",
-    imageSrc: "/images/marketplace/interest-crafts.jpg",
-  },
-  {
-    id: "interest-electronics",
-    titleLine1: "Electronics",
-    titleLine2: "& Gadgets",
-    category: "Electronics",
-    imageSrc: "/images/marketplace/interest-electronics.jpg",
-  },
-  {
-    id: "interest-home",
-    titleLine1: "Home",
-    titleLine2: "& Living",
-    category: "Home & Living",
-    imageSrc: "/images/marketplace/interest-home.jpg",
-  },
-];
+// The homepage's product shelves are built from the stores' own
+// products in lib/marketplace-listings.ts (Phase 16, 16.37).
