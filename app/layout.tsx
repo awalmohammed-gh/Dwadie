@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { siteOpenGraph } from "@/lib/link-preview";
+import { siteAddress } from "@/lib/site-address";
 import "./globals.css";
 
 const inter = Inter({
@@ -19,6 +21,17 @@ export const metadata: Metadata = {
     default: "Dwadie",
     template: "%s | Dwadie",
   },
+  // For pages without their own.
+  description:
+    "Shop from Ghanaian businesses in one place, and order from them directly on WhatsApp.",
+  // Link previews (17.20). Turns the addresses in them into whole ones.
+  metadataBase: siteAddress(),
+  openGraph: siteOpenGraph(),
+  // The wide picture on X, taken from openGraph.
+  twitter: { card: "summary_large_image" },
+  // The page's own address without anything after "?", so search engines
+  // count a page once.
+  alternates: { canonical: "./" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

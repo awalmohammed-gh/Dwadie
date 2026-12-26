@@ -1,30 +1,13 @@
-import { useId, type ReactElement } from "react";
+import { useId } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Eye,
-  MessageCircle,
-  Package,
-  Pencil,
-  Plus,
-  Tag,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ActivityItem } from "@/components/dashboard/ActivityItem";
-import { sampleActivity, type ActivityKind } from "@/lib/dashboard";
+import { activityIcons } from "@/components/dashboard/activityIcons";
+import { sampleActivity } from "@/lib/dashboard";
 
 // "Recent activity" on the overview (7.25): a white card listing the latest
 // things that happened in the store, newest first, with a "View all" link.
 // Server Component: no state.
-
-// One icon per kind of activity (RA1).
-const activityIcons: Record<ActivityKind, ReactElement> = {
-  edit: <Pencil />,
-  add: <Plus />,
-  category: <Tag />,
-  views: <Eye />,
-  whatsapp: <MessageCircle />,
-  product: <Package />,
-};
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -56,8 +39,6 @@ export function RecentActivityPanel() {
           Recent activity
         </h2>
 
-        {/* The analytics page doesn't exist yet, so this shows "page not
-            found" for now (DA2). */}
         <Link href="/dashboard/analytics" className={viewAllLinkStyles}>
           View all
           <ArrowRight aria-hidden="true" className="size-3.5" />

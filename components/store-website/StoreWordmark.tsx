@@ -27,19 +27,28 @@ type StoreWordmarkProps = {
 // min-w-0 lets the name shrink inside the header row.
 const linkStyles = "inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm";
 
-// 20px semibold serif (24px from 1024px) in the store's colour. A long
-// name ends with dots past 200px on phones and 360px from 640px.
+// Semibold serif in the store's colour; 20px from 640px, 24px from 1024px.
 const nameStyles =
-  "truncate font-heading text-xl font-semibold text-store-primary " +
-  "max-w-50 sm:max-w-90 lg:text-2xl";
+  "font-heading font-semibold text-store-primary sm:max-w-90 sm:truncate sm:text-xl " +
+  "lg:text-2xl";
+
+// On phones a name alone is 20px on one line, ending with dots past 200px.
+// Beside a logo there is less room, so it is 16px on up to two lines (17.18).
+const nameAlonePhone = "max-w-50 truncate text-xl";
+const nameWithLogoPhone = "max-sm:line-clamp-2 max-sm:text-base max-sm:leading-tight";
 
 export function StoreWordmark({ name, logoSrc, href }: StoreWordmarkProps) {
+  let phoneNameStyles = nameAlonePhone;
+  if (logoSrc !== undefined) {
+    phoneNameStyles = nameWithLogoPhone;
+  }
+
   return (
     <Link href={href} className={linkStyles}>
       {/* Decorative: the name is printed beside it, so screen readers hear
           the name once, as the link's name. 40px. */}
       {logoSrc !== undefined && <Avatar name={name} src={logoSrc} size="md" decorative />}
-      <span className={nameStyles}>{name}</span>
+      <span className={`${nameStyles} ${phoneNameStyles}`}>{name}</span>
     </Link>
   );
 }

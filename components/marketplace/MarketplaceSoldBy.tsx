@@ -1,5 +1,5 @@
 import { MapPin } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
+import { StoreAvatar } from "@/components/store-website/StoreAvatar";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { StorefrontStore } from "@/lib/types";
 
@@ -33,7 +33,12 @@ export function MarketplaceSoldBy({ store, storeHref }: MarketplaceSoldByProps) 
   return (
     <section aria-labelledby="sold-by-heading" className={panelStyles}>
       <div className={identityStyles}>
-        <Avatar name={store.name} src={store.logoSrc} size="md" decorative />
+        <StoreAvatar
+          storeSlug={store.slug}
+          name={store.name}
+          logoSrc={store.logoSrc}
+          size="md"
+        />
         <div className="min-w-0">
           <h2 id="sold-by-heading" className={labelStyles}>
             Sold by

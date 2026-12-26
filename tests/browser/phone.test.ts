@@ -1,0 +1,81 @@
+import {
+  expect,
+  notFoundHeading,
+  openEditor,
+  samplePictures,
+  saveChanges,
+  test,
+} from "./site-test";
+
+// The site on a phone. A page wider than the screen slides sideways under
+// the thumb, the most common way a page breaks on a phone.
+
+const pages = [
+  "/",
+  "/marketplace",
+  "/marketplace/amasfashion/ankara-dress",
+  "/start-selling",
+  "/sign-in",
+  "/sign-up",
+  "/onboarding",
+  "/cart",
+  "/help",
+  "/amasfashion",
+  "/amasfashion/shop",
+  "/amasfashion/products/ankara-dress",
+  "/amasfashion/about",
+  "/amasfashion/cart",
+  "/dashboard",
+  "/dashboard/products",
+  "/dashboard/products/new",
+  "/dashboard/categories",
+  "/dashboard/analytics",
+  "/dashboard/subscription",
+  "/dashboard/website",
+  "/dashboard/website/policies",
+  "/dashboard/settings",
+  "/dashboard/settings/branding",
+  "/admin",
+  "/admin/businesses",
+  "/admin/subscriptions",
+  "/admin/plans",
+];
+
+for (const address of pages) {
+  test(`${address} fits the screen`, async ({ page }) => {
+    await page.goto(address);
+    const heading = page.getByRole("heading", { level: 1 }).first();
+    await expect(heading).toBeAttached();
+    await expect(heading).not.toHaveText(notFoundHeading);
+    const { pageWidth, screenWidth } = await page.evaluate(() => ({
+      pageWidth: document.documentElement.scrollWidth,
+      screenWidth: document.documentElement.clientWidth,
+    }));
+    expect(pageWidth).toBeLessThanOrEqual(screenWidth);
+  });
+}
+
+test("the shop's whole name shows beside its logo", async ({ context, page }) => {
+  await openEditor(page, "/dashboard/settings/branding");
+  await page.locator("input[name=logo]").setInputFiles(samplePictures.logo);
+  await expect(page.getByText("New logo not saved yet.")).toBeVisible();
+  await saveChanges(page);
+
+  const store = await context.newPage();
+  await store.goto("/amasfashion");
+  await expect(store.locator("header img")).toBeVisible();
+  const name = store.locator("header").getByText("Ama's Fashion", { exact: true }).first();
+  const isCut = await name.evaluate(
+    (element) =>
+      element.scrollWidth > element.clientWidth + 1 ||
+      element.scrollHeight > element.clientHeight + 2,
+  );
+  expect(isCut).toBe(false);
+});
+
+test("the shop's menu opens and leads to its pages", async ({ page }) => {
+  await page.goto("/amasfashion");
+  await page.locator("header").getByRole("button", { name: /menu/i }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL("/amasfashion/about");
+});

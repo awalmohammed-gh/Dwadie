@@ -10,6 +10,7 @@ import {
   findStorefrontProduct,
   productPhotos,
   productPrice,
+  quickAddFor,
   sampleStorefronts,
   storefrontCategoryDetails,
   storefrontHref,
@@ -149,14 +150,13 @@ function toHomeProduct(reference: ProductReference): HomeProduct | undefined {
     id: `${store.slug}-${product.slug}`,
     name: product.name,
     vendorName: store.name,
-    vendorSlug: store.slug,
     productHref: marketplaceProductHref(store, product.slug),
     vendorHref: storefrontHref(store),
     price: formatCedis(price),
-    numericPrice: price,
     location: townOf(store.location),
     category,
     imageSrc,
+    quickAdd: quickAddFor(store, product),
   };
 }
 
@@ -238,6 +238,7 @@ function toMarketplaceProduct(
     originalPrice: price.original,
     stockCount,
     href: marketplaceProductHref(store, product.slug),
+    quickAdd: quickAddFor(store, product),
   };
 }
 

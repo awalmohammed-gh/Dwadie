@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/Button";
 import {
   managedPlanLimitText,
   managedPlanPriceText,
-  planFeatures,
   type ManagedPlan,
 } from "@/lib/admin";
+import { planFeatures } from "@/lib/pricing";
 
 // One subscription plan on the admin Plans page (15.20): its name, price,
 // product limit, which features it includes, and an Edit button.

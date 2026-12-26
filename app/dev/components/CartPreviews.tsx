@@ -270,6 +270,7 @@ export function CartPreviews() {
         )}
         {previewCart.items.length > 0 && (
           <CartItemList
+            storeSlug="preview-store"
             storeName="Preview Store"
             storeHref="#cart-item-list"
             itemCount={previewCart.itemCount}

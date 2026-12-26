@@ -3,29 +3,19 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { whatsAppNumberForShop } from "@/lib/marketplace";
-import type { HomeProduct } from "@/lib/types";
+import type { AllCarts, ShopCart } from "@/components/cart/useCart";
+import { itemName, itemTotal, largestQuantity } from "@/lib/cart";
+import { formatCedis } from "@/lib/format-price";
+import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 
-type BagEntry = {
-  product: HomeProduct;
-  quantity: number;
-};
-
-// The bag items from one shop: each shop gets its own WhatsApp order.
-type ShopOrder = {
-  vendorSlug: string;
-  vendorName: string;
-  entries: BagEntry[];
-  subtotal: number;
-};
+// The homepage's bag: what the shopper has from every store, one block per
+// store, each with its own WhatsApp order. It shows the same saved carts as
+// the stores' own cart pages (useAllCarts), so nothing is lost on a reload.
 
 type MarketplaceBagDrawerProps = {
   open: boolean;
-  items: BagEntry[];
+  bag: AllCarts;
   onClose: () => void;
-  onUpdateQuantity: (productId: string, delta: number) => void;
-  onRemoveItem: (productId: string) => void;
-  onClearBag: () => void;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -57,6 +47,11 @@ const orderButtonStyles =
   "bg-primary px-5 py-2.5 text-center text-sm font-semibold text-surface " +
   "transition-colors hover:bg-primary-hover";
 
+// The small minus and plus buttons: 28px squares.
+const quantityButtonStyles =
+  "inline-flex size-7 items-center justify-center rounded-md border border-border " +
+  "text-foreground enabled:hover:bg-muted disabled:opacity-40";
+
 // Shown in place of the button when the shop has no WhatsApp number.
 const noNumberNoteStyles =
   "mt-3 rounded-xl bg-muted px-4 py-3 text-center text-xs text-muted-foreground";
@@ -64,55 +59,10 @@ const noNumberNoteStyles =
 // Under the total, when the bag holds more than one shop.
 const manyShopsNoteStyles = "mt-2 text-xs text-muted-foreground";
 
-// Puts the bag's items into one group per shop, in the order the shops
-// were first added, and adds up each shop's subtotal.
-function groupBagByShop(items: BagEntry[]): ShopOrder[] {
-  const shopOrders: ShopOrder[] = [];
-  for (const entry of items) {
-    let shopOrder = shopOrders.find(
-      (order) => order.vendorSlug === entry.product.vendorSlug,
-    );
-    if (shopOrder === undefined) {
-      shopOrder = {
-        vendorSlug: entry.product.vendorSlug,
-        vendorName: entry.product.vendorName,
-        entries: [],
-        subtotal: 0,
-      };
-      shopOrders.push(shopOrder);
-    }
-    shopOrder.entries.push(entry);
-    shopOrder.subtotal += entry.product.numericPrice * entry.quantity;
-  }
-  return shopOrders;
-}
-
-// The WhatsApp link for one shop's order: opens a chat with the shop's
-// number, with only that shop's items already written out.
-function whatsAppOrderLink(shopOrder: ShopOrder, whatsAppNumber: string): string {
-  const message = [
-    `Hello ${shopOrder.vendorName}! I'd like to order from your shop on Dwadie:`,
-    ...shopOrder.entries.map(
-      (entry) =>
-        `• ${entry.quantity}x ${entry.product.name}: GH₵${entry.product.numericPrice * entry.quantity}`,
-    ),
-    `Total: GH₵${shopOrder.subtotal}`,
-  ].join("\n");
-
-  // wa.me wants the number as digits only: "+233 24 123 4567" becomes
-  // "233241234567".
-  const digitsOnly = whatsAppNumber.replace(/\D/g, "");
-
-  return `https://wa.me/${digitsOnly}?text=${encodeURIComponent(message)}`;
-}
-
 export function MarketplaceBagDrawer({
   open,
-  items,
+  bag,
   onClose,
-  onUpdateQuantity,
-  onRemoveItem,
-  onClearBag,
 }: MarketplaceBagDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -150,12 +100,14 @@ export function MarketplaceBagDrawer({
     pressStartedOnOverlay.current = false;
   }
 
-  const totalAmount = items.reduce(
-    (sum, entry) => sum + entry.product.numericPrice * entry.quantity,
-    0,
-  );
-
-  const shopOrders = groupBagByShop(items);
+  // The minus button on the last one takes the item out.
+  function handleDecrease(storeSlug: string, itemId: string, quantity: number) {
+    if (quantity <= 1) {
+      bag.removeItem(storeSlug, itemId);
+      return;
+    }
+    bag.setQuantity(storeSlug, itemId, quantity - 1);
+  }
 
   return (
     <dialog
@@ -189,7 +141,7 @@ export function MarketplaceBagDrawer({
           </button>
         </div>
 
-        {items.length === 0 ? (
+        {bag.shopCarts.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <ShoppingBag className="size-6" />
@@ -205,56 +157,68 @@ export function MarketplaceBagDrawer({
         ) : (
           <>
             <ul className={shopListStyles}>
-              {shopOrders.map((shopOrder) => (
-                <li key={shopOrder.vendorSlug} className={shopSectionStyles}>
-                  <h3 className={shopNameStyles}>{shopOrder.vendorName}</h3>
+              {bag.shopCarts.map((shopCart) => (
+                <li key={shopCart.shop.slug} className={shopSectionStyles}>
+                  <h3 className={shopNameStyles}>{shopCart.shop.name}</h3>
 
                   <ul className="divide-y divide-border">
-                    {shopOrder.entries.map(({ product, quantity }) => (
-                      <li key={product.id} className="flex items-center gap-3.5 py-3">
+                    {shopCart.items.map((item) => (
+                      <li key={item.id} className="flex items-center gap-3.5 py-3">
                         <div className="relative size-15 shrink-0 overflow-hidden rounded-lg bg-muted">
-                          <Image
-                            src={product.imageSrc}
-                            alt={product.name}
-                            fill
-                            sizes="60px"
-                            className="object-cover"
-                          />
+                          {item.imageSrc !== undefined && (
+                            <Image
+                              src={item.imageSrc}
+                              alt=""
+                              fill
+                              sizes="60px"
+                              className="object-cover"
+                            />
+                          )}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-heading text-sm font-bold text-foreground">
-                            {product.name}
+                            {item.productName}
                           </p>
+                          {item.variantName !== "" && (
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              {item.variantName}
+                            </p>
+                          )}
                           <p className="mt-1 font-heading text-xs font-extrabold text-primary">
-                            GH₵{product.numericPrice * quantity}
+                            {formatCedis(itemTotal(item))}
                           </p>
                         </div>
 
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            aria-label={`Decrease quantity of ${product.name}`}
-                            onClick={() => onUpdateQuantity(product.id, -1)}
-                            className="inline-flex size-7 items-center justify-center rounded-md border border-border text-foreground hover:bg-muted"
+                            aria-label={`Decrease quantity of ${itemName(item)}`}
+                            onClick={() =>
+                              handleDecrease(shopCart.shop.slug, item.id, item.quantity)
+                            }
+                            className={quantityButtonStyles}
                           >
                             <Minus className="size-3" />
                           </button>
                           <span className="w-5 text-center text-xs font-semibold text-foreground">
-                            {quantity}
+                            {item.quantity}
                           </span>
                           <button
                             type="button"
-                            aria-label={`Increase quantity of ${product.name}`}
-                            onClick={() => onUpdateQuantity(product.id, 1)}
-                            className="inline-flex size-7 items-center justify-center rounded-md border border-border text-foreground hover:bg-muted"
+                            aria-label={`Increase quantity of ${itemName(item)}`}
+                            disabled={item.quantity >= largestQuantity}
+                            onClick={() =>
+                              bag.setQuantity(shopCart.shop.slug, item.id, item.quantity + 1)
+                            }
+                            className={quantityButtonStyles}
                           >
                             <Plus className="size-3" />
                           </button>
                           <button
                             type="button"
-                            aria-label={`Remove ${product.name}`}
-                            onClick={() => onRemoveItem(product.id)}
+                            aria-label={`Remove ${itemName(item)}`}
+                            onClick={() => bag.removeItem(shopCart.shop.slug, item.id)}
                             className="ml-1 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-error-soft hover:text-error"
                           >
                             <Trash2 className="size-3.5" />
@@ -267,11 +231,11 @@ export function MarketplaceBagDrawer({
                   <div className={shopSubtotalRow}>
                     <span>Subtotal</span>
                     <span className={shopSubtotalAmount}>
-                      GH₵{shopOrder.subtotal}
+                      {formatCedis(shopCart.subtotal)}
                     </span>
                   </div>
 
-                  <ShopOrderAction shopOrder={shopOrder} />
+                  <ShopOrderAction shopCart={shopCart} />
                 </li>
               ))}
             </ul>
@@ -282,20 +246,20 @@ export function MarketplaceBagDrawer({
                   Estimated Total
                 </span>
                 <span className="font-heading text-lg font-extrabold text-foreground">
-                  GH₵{totalAmount}
+                  {formatCedis(bag.total)}
                 </span>
               </div>
 
-              {shopOrders.length > 1 && (
+              {bag.shopCarts.length > 1 && (
                 <p className={manyShopsNoteStyles}>
-                  Your bag has items from {shopOrders.length} shops. Each shop
+                  Your bag has items from {bag.shopCarts.length} shops. Each shop
                   gets its own WhatsApp order.
                 </p>
               )}
 
               <button
                 type="button"
-                onClick={onClearBag}
+                onClick={bag.clearAll}
                 className="mt-4 w-full text-center text-xs font-medium text-muted-foreground hover:text-foreground"
               >
                 Clear bag
@@ -309,33 +273,32 @@ export function MarketplaceBagDrawer({
 }
 
 type ShopOrderActionProps = {
-  shopOrder: ShopOrder;
+  shopCart: ShopCart;
 };
 
-// One shop's "Order from ... on WhatsApp" button. When the shop has no
-// WhatsApp number there's nowhere to send the order, so a short note
-// shows in its place.
-function ShopOrderAction({ shopOrder }: ShopOrderActionProps) {
-  const whatsAppNumber = whatsAppNumberForShop(shopOrder.vendorSlug);
+// One shop's "Order from ... on WhatsApp" button, with the same message as
+// the store's own cart page. When the shop has no usable WhatsApp number
+// there's nowhere to send the order, so a short note shows in its place.
+function ShopOrderAction({ shopCart }: ShopOrderActionProps) {
+  const { shop, items } = shopCart;
+  const href = buildWhatsAppUrl(
+    shop.whatsAppNumber,
+    buildOrderMessage({ storeName: shop.name, items }),
+  );
 
-  if (whatsAppNumber === "") {
+  if (href === undefined) {
     return (
       <p className={noNumberNoteStyles}>
-        {shopOrder.vendorName} hasn&apos;t added a WhatsApp number yet, so this
-        order can&apos;t be sent.
+        {shop.name} hasn&apos;t added a WhatsApp number yet, so this order can&apos;t
+        be sent.
       </p>
     );
   }
 
   return (
-    <a
-      href={whatsAppOrderLink(shopOrder, whatsAppNumber)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={orderButtonStyles}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={orderButtonStyles}>
       <MessageCircle aria-hidden="true" className="size-4 shrink-0" />
-      Order from {shopOrder.vendorName} on WhatsApp
+      Order from {shop.name} on WhatsApp
     </a>
   );
 }

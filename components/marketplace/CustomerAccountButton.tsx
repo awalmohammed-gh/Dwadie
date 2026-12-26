@@ -10,8 +10,10 @@
 //
 // Client Component: the menu's Sign out row runs a function (onSignOut).
 //
-// The menu's pages don't exist yet, so each link shows "page not found" for
-// now (CA4). The rows are suggestions for the project owner to confirm (CA3).
+// Shoppers have no accounts of their own yet, so "Sign in" and "Create
+// account" open the site's one sign in and sign up (CA4). The signed in rows'
+// pages don't exist yet; no page passes a customer, so nobody sees them. The
+// rows are suggestions for the project owner to confirm (CA3).
 
 import type { ComponentProps } from "react";
 import { LogIn, LogOut, Package, Settings, UserPlus } from "lucide-react";
@@ -38,11 +40,10 @@ type CustomerAccountButtonProps = {
 // need a copy of it.
 type MenuRows = ComponentProps<typeof Dropdown>["items"];
 
-// Placeholder addresses for shoppers' account pages (CA4). Separate from the
-// homepage's /sign-in and /sign-up, which are for businesses.
+// The orders and settings addresses are placeholders (CA4).
 const accountLinks = {
-  signIn: "/account/sign-in",
-  createAccount: "/account/sign-up",
+  signIn: "/sign-in",
+  createAccount: "/sign-up",
   orders: "/account/orders",
   settings: "/account/settings",
 };

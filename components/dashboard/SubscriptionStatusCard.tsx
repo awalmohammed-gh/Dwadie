@@ -61,12 +61,18 @@ export function SubscriptionStatusCard() {
       </p>
 
       <div className={usageSpacing}>
-        <UsageProgressBar
-          label="Products"
-          used={plan.productsUsed}
-          limit={plan.productLimit}
-          unit="products"
-        />
+        {plan.productLimit !== null && (
+          <UsageProgressBar
+            label="Products"
+            used={plan.productsUsed}
+            limit={plan.productLimit}
+            unit="products"
+          />
+        )}
+        {/* No bar without a limit: there is nothing to fill. */}
+        {plan.productLimit === null && (
+          <p className={renewalStyles}>{plan.productsUsed} products, no limit</p>
+        )}
       </div>
 
       <Link href={dashboardAccountLinks.subscription} className={manageLinkStyles}>

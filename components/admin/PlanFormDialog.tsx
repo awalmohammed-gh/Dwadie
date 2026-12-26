@@ -12,10 +12,10 @@ import { hasNoErrors } from "@/lib/auth-validation";
 import { focusFirstFieldWithError } from "@/lib/form-focus";
 import {
   checkPlanForm,
-  planFeatures,
-  type PlanFeatureKey,
   type PlanFormValues,
 } from "@/lib/admin";
+import { planFeatures } from "@/lib/pricing";
+import type { PlanFeatureKey } from "@/lib/types";
 
 // The plan form in the approved Modal, shared by CreatePlanForm (15.26)
 // and EditPlanForm (15.27): name (15.21), price (15.22), billing period

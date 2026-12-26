@@ -7,7 +7,9 @@
 // SAMPLE DATA (DA1): every figure, date and activity below is invented, to
 // show the dashboard's direction. The real numbers will come from the backend.
 
+import { planWithId } from "@/lib/pricing";
 import { sampleProducts, sampleStore, sampleStoreSlug } from "@/lib/sample-store";
+import type { StorePictures } from "@/lib/types";
 
 // ── Pages ────────────────────────────────────────────────────
 
@@ -56,7 +58,7 @@ export const dashboardPageGroups: DashboardPageGroup[] = [
       { key: "overview", label: "Overview", href: "/dashboard" },
       { key: "products", label: "Products", href: "/dashboard/products" },
       { key: "categories", label: "Categories", href: "/dashboard/categories" },
-      { key: "storefront", label: "Storefront", href: "/dashboard/settings/branding" },
+      { key: "storefront", label: "Storefront", href: "/dashboard/website" },
       { key: "analytics", label: "Analytics", href: "/dashboard/analytics" },
       { key: "subscription", label: "Subscription", href: "/dashboard/subscription" },
       { key: "settings", label: "Settings", href: "/dashboard/settings" },
@@ -82,9 +84,10 @@ export const sampleBusiness = {
   ownerFirstName: sampleStore.ownerFirstName,
   ownerName: `${sampleStore.ownerFirstName} Mensah`,
   /** The store address as written in the storefront status bar, without
-      "https://". The Copy button there adds "https://" in front.
-      Placeholder domain until it's confirmed (R9). */
-  storeDisplayLink: "dwadie.example/store/amas-fashion",
+      "https://". The same link the rest of the site shows; placeholder
+      domain until it's confirmed (R9). Copying uses the address the site is
+      really on (useCopyStoreLink), so a copied link always opens. */
+  storeDisplayLink: sampleStore.link,
   /** The store's website the "View storefront" and "View store" buttons
       open: /amasfashion on this site (Phase 16, 16.41), the same address
       storefrontHref() gives. Built from the slug here, so the dashboard's
@@ -325,10 +328,11 @@ export type QuickActionKey =
 type QuickAction = {
   key: QuickActionKey;
   label: string;
-  href: string;
+  /** Where it goes. Left out for "Share store link", which copies the
+      store's link instead of opening a page. */
+  href?: string;
 };
 
-// Pages that don't exist yet show "page not found" for now (DA2).
 export const quickActions: QuickAction[] = [
   { key: "addProduct", label: "Add product", href: "/dashboard/products/new" },
   {
@@ -339,26 +343,25 @@ export const quickActions: QuickAction[] = [
   {
     key: "editStorefront",
     label: "Customize storefront",
-    href: "/dashboard/settings/branding",
+    href: "/dashboard/website",
   },
-  {
-    key: "shareStore",
-    label: "Share store link",
-    href: "/dashboard/storefront",
-  },
+  { key: "shareStore", label: "Share store link" },
 ];
 
 // ── Subscription (US1) ───────────────────────────────────────
 
-// The Growth plan from the pricing section (lib/pricing.ts): up to 100 products.
+const samplePlan = planWithId("growth");
+
+/** The vendor's plan, with its name and limit from lib/pricing.ts. */
 export const sampleSubscription = {
-  planName: "Growth",
+  planName: samplePlan.name,
   status: "Active",
   /** ISO date for the <time> element, and the same date written out. */
   renewsOn: "2027-01-12",
   renewsOnLabel: "12 January 2027",
   productsUsed: 48,
-  productLimit: 100,
+  /** null for no limit. */
+  productLimit: samplePlan.productLimit,
 };
 
 // ── Storefront checklist ─────────────────────────────────────
@@ -380,24 +383,29 @@ export type ChecklistItem = {
   actionContext?: string;
 };
 
-// The four steps, in the order the card lists them.
-export const sampleStorefrontChecklist: ChecklistItem[] = [
-  {
-    id: "logo",
-    label: "Add a store logo",
-    completed: true,
-    actionLabel: "Update",
+/** A picture step: ticked once the store has the picture (17.18). */
+function pictureStep(id: string, picture: string, src: string | undefined): ChecklistItem {
+  const completed = src !== undefined;
+  return {
+    id,
+    label: `Add a ${picture}`,
+    completed,
+    actionLabel: completed ? "Change" : "Add",
     actionHref: "/dashboard/settings/branding",
-    actionContext: "store logo",
-  },
-  {
-    id: "cover",
-    label: "Add a cover image",
-    completed: true,
-    actionLabel: "Change",
-    actionHref: "/dashboard/settings/branding",
-    actionContext: "cover image",
-  },
+    actionContext: picture,
+  };
+}
+
+/** The four steps, in the order the card lists them. */
+export function storefrontChecklist(pictures: StorePictures): ChecklistItem[] {
+  return [
+    pictureStep("logo", "store logo", pictures.logo),
+    pictureStep("cover", "cover image", pictures.cover),
+    ...otherChecklistSteps,
+  ];
+}
+
+const otherChecklistSteps: ChecklistItem[] = [
   {
     id: "whatsapp",
     label: "Add WhatsApp contact",

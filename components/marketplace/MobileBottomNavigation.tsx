@@ -21,8 +21,9 @@ type MobileBottomNavigationProps = {
   className?: string;
 };
 
-// The destinations (MB2). Businesses, Cart and Account pages don't exist yet,
-// so those links show "page not found" until they are built.
+// The destinations (MB2). Businesses is the homepage's list of shops, as in
+// the main navigation. Shoppers have no accounts of their own yet, so Account
+// is the sign in page.
 const items: {
   item: BottomNavigationItem;
   href: string;
@@ -30,9 +31,9 @@ const items: {
   icon: ReactElement;
 }[] = [
   { item: "home", href: "/marketplace", label: "Home", icon: <House /> },
-  { item: "businesses", href: "/businesses", label: "Businesses", icon: <Store /> },
+  { item: "businesses", href: "/#discover-businesses", label: "Businesses", icon: <Store /> },
   { item: "cart", href: "/cart", label: "Cart", icon: <ShoppingBag /> },
-  { item: "account", href: "/account", label: "Account", icon: <CircleUser /> },
+  { item: "account", href: "/sign-in", label: "Account", icon: <CircleUser /> },
 ];
 
 // ── Styles ───────────────────────────────────────────────────

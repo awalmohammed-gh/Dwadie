@@ -29,7 +29,6 @@ import {
   type BillingPeriod,
   type BillingRecord,
   type CurrentSubscription,
-  type PlanId,
 } from "@/lib/subscription";
 import {
   caseLabelStyles,
@@ -41,6 +40,7 @@ import {
   sectionStyles,
   sectionTitleStyles,
 } from "./storefront-preview-styles";
+import type { PlanId } from "@/lib/types";
 
 // ── Styles ───────────────────────────────────────────────────
 

@@ -38,8 +38,7 @@ export const settingsTabs: SettingsTab[] = [
   { key: "account", label: "Account", href: "/dashboard/settings/account" },
 ];
 
-/** The Branding tab's address: the sidebar's "Storefront" and "Customize
-    storefront" open it (ST2). */
+/** The Branding tab's address. The website editor links to it (17.10). */
 export const brandingSettingsHref = "/dashboard/settings/branding";
 
 // ── Values ───────────────────────────────────────────────────
@@ -62,8 +61,9 @@ export type BusinessSettingsValues = {
 export type BrandingSettingsValues = {
   logo: UploadedImage | null;
   cover: UploadedImage | null;
-  /** A HEX colour, e.g. "#113F36". */
-  accentColor: string;
+  /** The website's two colours, as HEX, e.g. "#113F36" (17.16). */
+  mainColor: string;
+  detailColor: string;
 };
 
 /** The Social links tab (12.12): one address per platform, "" for none. */
@@ -75,12 +75,6 @@ export type AccountSettingsValues = {
   email: string;
   phone: string;
 };
-
-/** A picture already on the site, as the upload boxes show it. */
-function existingImage(src: string): UploadedImage {
-  const fileName = src.split("/").pop() ?? src;
-  return { fileName, previewUrl: src };
-}
 
 /** Ama's Fashion's details (ST8). The WhatsApp and phone numbers are
     invented examples in the format the fields expect, so the owner's test
@@ -94,13 +88,6 @@ export const initialBusinessSettings: BusinessSettingsValues = {
   callNumber: "",
   region: "Greater Accra",
   city: "Accra",
-};
-
-/** No logo yet (like the store page), its cover, and Dwadie's green. */
-export const initialBrandingSettings: BrandingSettingsValues = {
-  logo: null,
-  cover: amasFashion.coverSrc === undefined ? null : existingImage(amasFashion.coverSrc),
-  accentColor: "#113F36",
 };
 
 /** No social accounts: only real, official accounts belong there (3.30). */

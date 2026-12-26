@@ -8,8 +8,8 @@ import type { SettingsTabKey } from "@/lib/settings";
 // heading (12.1), the tabs (12.3) 24px below, then the tab's own content
 // 24px under the tabs.
 //
-// The Branding tab is where "Storefront" in the sidebar leads (ST2), so
-// that tab highlights "Storefront" there; the others highlight "Settings".
+// Every tab highlights "Settings" in the sidebar. "Storefront" there leads
+// to the website editor (17.10), which replaced ST2.
 //
 // Server Component: no state.
 
@@ -24,13 +24,8 @@ const navigationStyles = "mt-6";
 const contentStyles = "mt-6";
 
 export function SettingsPageLayout({ currentTab, children }: SettingsPageLayoutProps) {
-  let sidebarPage: "settings" | "storefront" = "settings";
-  if (currentTab === "branding") {
-    sidebarPage = "storefront";
-  }
-
   return (
-    <DashboardLayout currentPage={sidebarPage}>
+    <DashboardLayout currentPage="settings">
       <SettingsHeader />
       <SettingsNavigation current={currentTab} className={navigationStyles} />
       <div className={contentStyles}>{children}</div>

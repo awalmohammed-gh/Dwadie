@@ -23,8 +23,8 @@ import {
   type BillingPeriod,
   type BillingRecord,
   type CurrentSubscription,
-  type PlanId,
 } from "@/lib/subscription";
+import type { PlanId } from "@/lib/types";
 
 // The Subscription page's content (SUB1): the heading, the current plan
 // (13.3) beside the usage (13.5), the plans to compare (13.9) with the

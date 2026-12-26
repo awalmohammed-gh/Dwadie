@@ -5,12 +5,14 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { MarketplaceSoldBy } from "@/components/marketplace/MarketplaceSoldBy";
 import { MarketplaceTopBar } from "@/components/marketplace/MarketplaceTopBar";
 import { ProductDetailsAssembly } from "@/components/storefront/ProductDetailsAssembly";
+import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
 import {
   findStorefront,
   findStorefrontProduct,
   relatedProducts,
   sampleStorefronts,
   storefrontHref,
+  storefrontProductHref,
   storefrontProducts,
 } from "@/lib/storefront";
 
@@ -61,7 +63,11 @@ export async function generateMetadata({
 
   return {
     title: `${product.name} from ${store.name}`,
-    description: product.description,
+    description: productPreviewText(product),
+    openGraph: productOpenGraph(store, product, "Dwadie"),
+    // The store's own page shows the same product. Search engines list that
+    // one, so the two don't compete.
+    alternates: { canonical: storefrontProductHref(store, product.slug) },
   };
 }
 
