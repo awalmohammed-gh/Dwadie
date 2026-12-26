@@ -20,6 +20,8 @@ import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 
 type StoreSiteHeaderProps = {
   store: StorefrontStore;
+  /** The logo to show (17.18). Leave out for the name alone. */
+  logoSrc?: string;
   /** The store's categories, for the Collections list and the phone menu. */
   categories: StoreCategoryLink[];
 };
@@ -40,7 +42,7 @@ const brandStyles = "flex min-w-0 flex-1 items-center gap-1 lg:flex-none";
 // The main links, shown from 1024px, in the middle.
 const navigationStyles = "hidden flex-1 justify-center lg:flex";
 
-export function StoreSiteHeader({ store, categories }: StoreSiteHeaderProps) {
+export function StoreSiteHeader({ store, logoSrc, categories }: StoreSiteHeaderProps) {
   return (
     <header className={headerStyles}>
       <StoreContainer>
@@ -49,7 +51,7 @@ export function StoreSiteHeader({ store, categories }: StoreSiteHeaderProps) {
             <StorePhoneMenu store={store} categories={categories} />
             <StoreWordmark
               name={store.name}
-              logoSrc={store.logoSrc}
+              logoSrc={logoSrc}
               href={storefrontHref(store)}
             />
           </div>

@@ -416,6 +416,13 @@ export type StorefrontStore = {
 // StorefrontStore and the dashboard data: these types hold only what a
 // website adds on top.
 
+/** A store's logo and cover, as picture addresses (17.18). Either is left
+    out when the store has none. */
+export type StorePictures = {
+  logo?: string;
+  cover?: string;
+};
+
 /** A photo and the words a screen reader says for it. */
 export type StoreWebsiteImage = {
   /** Photo address, e.g. "/images/marketplace/biz-amas-fashion.jpg". */
@@ -634,6 +641,9 @@ export type StoreWebsite = {
   storeSlug: string;
   /** The kind of business, which picks the website's layout style (16.3). */
   businessType: StoreBusinessType;
+  /** The logo and cover as saved in the Branding tab (17.18). Left out until
+      the vendor changes one: the store's own logoSrc and coverSrc are used. */
+  pictures?: StorePictures;
   /** A few words under the store's name, e.g. "African prints, made in Accra". */
   tagline: string;
   /** The vendor's colours (16.4). Leave out to use Dwadie's colours. */

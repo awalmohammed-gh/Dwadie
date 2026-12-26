@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 export default function DashboardBrandingSettingsPage() {
   return (
     <SettingsPageLayout currentTab="branding">
-      <BrandingSettingsForm builtWebsite={websiteFor(amasFashion)} />
+      <BrandingSettingsForm
+        builtWebsite={websiteFor(amasFashion)}
+        builtPictures={{ logo: amasFashion.logoSrc, cover: amasFashion.coverSrc }}
+      />
     </SettingsPageLayout>
   );
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { CoverUpload } from "@/components/onboarding/CoverUpload";
 import { SettingsSection } from "@/components/settings/SettingsSection";
+import { UnreadablePictureNote } from "@/components/settings/UnreadablePictureNote";
 import { UnsavedPictureNote } from "@/components/settings/UnsavedPictureNote";
 import type { UploadedImage } from "@/lib/onboarding";
 
@@ -18,6 +19,8 @@ type CoverEditorProps = {
   image: UploadedImage | null;
   /** The last saved cover, or null. */
   savedImage: UploadedImage | null;
+  /** Whether the last chosen file could not be opened (17.18). */
+  couldNotRead?: boolean;
   onSelect: (file: File) => void;
   onRemove: () => void;
 };
@@ -32,7 +35,13 @@ const currentLabelStyles = "mb-2 text-sm font-medium text-muted-foreground";
 const currentPictureStyles =
   "relative aspect-3/1 w-40 overflow-hidden rounded-lg border border-border bg-muted";
 
-export function CoverEditor({ image, savedImage, onSelect, onRemove }: CoverEditorProps) {
+export function CoverEditor({
+  image,
+  savedImage,
+  couldNotRead = false,
+  onSelect,
+  onRemove,
+}: CoverEditorProps) {
   const isChanged = image !== savedImage;
   const isRemoved = image === null && savedImage !== null;
   const isReplacing = image !== null && savedImage !== null && isChanged;
@@ -40,7 +49,7 @@ export function CoverEditor({ image, savedImage, onSelect, onRemove }: CoverEdit
   return (
     <SettingsSection
       title="Cover image"
-      description="The wide picture across the top of your store page."
+      description="Shown on your shop's card in the marketplace and beside Our story on your website. The picture at the top of your homepage is chosen in Storefront."
     >
       {isReplacing && (
         <div className={currentStyles}>
@@ -53,6 +62,7 @@ export function CoverEditor({ image, savedImage, onSelect, onRemove }: CoverEdit
       )}
 
       <CoverUpload image={image} onSelect={onSelect} onRemove={onRemove} />
+      <UnreadablePictureNote show={couldNotRead} />
       {isChanged && <UnsavedPictureNote noun="cover" isRemoved={isRemoved} className="mt-3" />}
     </SettingsSection>
   );

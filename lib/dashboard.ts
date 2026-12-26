@@ -9,6 +9,7 @@
 
 import { planWithId } from "@/lib/pricing";
 import { sampleProducts, sampleStore, sampleStoreSlug } from "@/lib/sample-store";
+import type { StorePictures } from "@/lib/types";
 
 // ── Pages ────────────────────────────────────────────────────
 
@@ -382,24 +383,29 @@ export type ChecklistItem = {
   actionContext?: string;
 };
 
-// The four steps, in the order the card lists them.
-export const sampleStorefrontChecklist: ChecklistItem[] = [
-  {
-    id: "logo",
-    label: "Add a store logo",
-    completed: true,
-    actionLabel: "Update",
+/** A picture step: ticked once the store has the picture (17.18). */
+function pictureStep(id: string, picture: string, src: string | undefined): ChecklistItem {
+  const completed = src !== undefined;
+  return {
+    id,
+    label: `Add a ${picture}`,
+    completed,
+    actionLabel: completed ? "Change" : "Add",
     actionHref: "/dashboard/settings/branding",
-    actionContext: "store logo",
-  },
-  {
-    id: "cover",
-    label: "Add a cover image",
-    completed: true,
-    actionLabel: "Change",
-    actionHref: "/dashboard/settings/branding",
-    actionContext: "cover image",
-  },
+    actionContext: picture,
+  };
+}
+
+/** The four steps, in the order the card lists them. */
+export function storefrontChecklist(pictures: StorePictures): ChecklistItem[] {
+  return [
+    pictureStep("logo", "store logo", pictures.logo),
+    pictureStep("cover", "cover image", pictures.cover),
+    ...otherChecklistSteps,
+  ];
+}
+
+const otherChecklistSteps: ChecklistItem[] = [
   {
     id: "whatsapp",
     label: "Add WhatsApp contact",

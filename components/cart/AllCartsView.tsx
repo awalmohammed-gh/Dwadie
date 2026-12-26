@@ -82,6 +82,7 @@ export function AllCartsView({ shops }: AllCartsViewProps) {
           {shopCarts.map(({ shop, items, itemCount, subtotal }) => (
             <div key={shop.slug}>
               <CartItemList
+                storeSlug={shop.slug}
                 storeName={shop.name}
                 storeLogoSrc={shop.logoSrc}
                 storeHref={shop.href}

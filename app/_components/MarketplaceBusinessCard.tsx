@@ -1,6 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
+import { useStorePictures } from "@/components/store-website/useStorePictures";
+import { Avatar } from "@/components/ui/Avatar";
 import type {
   HomeBusinessCard,
   HomeBusinessIconKind,
@@ -11,6 +15,9 @@ import type {
 // the whole card, so the photo and the empty space open it too; "Visit
 // store" is a second link to the same place, for people who look for a
 // button.
+//
+// Client Component: it shows the logo and cover the vendor saved in this
+// browser (17.18). With a logo, it takes the place of the coloured icon.
 
 type MarketplaceBusinessCardProps = {
   business: HomeBusinessCard;
@@ -104,37 +111,55 @@ function BusinessAvatarIcon({
 }
 
 export function MarketplaceBusinessCard({ business }: MarketplaceBusinessCardProps) {
+  const pictures = useStorePictures(business.storeSlug, { cover: business.coverImage });
+
+  let avatarPosition = "";
+  if (business.overlayAvatar) {
+    avatarPosition = "relative z-10 -mt-7 ring-2 ring-surface";
+  }
+
   // relative: the name's stretched link covers the card.
   return (
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-shadow hover:shadow-sm">
       {/* Storefront Cover Photo */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
-        <Image
-          src={business.coverImage}
-          alt={`${business.name} storefront`}
-          fill
-          sizes="(min-width: 1024px) 290px, (min-width: 640px) 46vw, 94vw"
-          className="object-cover"
-        />
+        {pictures.cover !== undefined && (
+          <Image
+            src={pictures.cover}
+            alt={`${business.name} storefront`}
+            fill
+            sizes="(min-width: 1024px) 290px, (min-width: 640px) 46vw, 94vw"
+            className="object-cover"
+          />
+        )}
       </div>
 
       {/* Store Identity */}
       <div className="flex flex-1 flex-col justify-between p-3.5">
         <div className="flex items-start gap-3">
-          <div
-            aria-hidden="true"
-            style={{ backgroundColor: business.avatarBg }}
-            className={
-              business.overlayAvatar
-                ? "relative z-10 -mt-7 flex size-10.5 shrink-0 items-center justify-center rounded-full ring-2 ring-surface"
-                : "flex size-10 shrink-0 items-center justify-center rounded-full"
-            }
-          >
-            <BusinessAvatarIcon
-              kind={business.iconKind}
-              color={business.avatarText}
+          {pictures.logo !== undefined && (
+            <Avatar
+              name={business.name}
+              src={pictures.logo}
+              size="md"
+              decorative
+              className={avatarPosition}
             />
-          </div>
+          )}
+          {pictures.logo === undefined && (
+            <div
+              aria-hidden="true"
+              style={{ backgroundColor: business.avatarBg }}
+              className={`flex shrink-0 items-center justify-center rounded-full ${
+                business.overlayAvatar ? "size-10.5" : "size-10"
+              } ${avatarPosition}`}
+            >
+              <BusinessAvatarIcon
+                kind={business.iconKind}
+                color={business.avatarText}
+              />
+            </div>
+          )}
 
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-heading text-sm font-bold text-foreground">
