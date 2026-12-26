@@ -58,6 +58,14 @@
      White text on it is 8.0:1. */
   --color-primary-light: #1e5a4d;
 
+  /* Marketplace (17.23) */
+  /* The dark green of the navbar, banners and deals bar. White text on it
+     is 11.9:1, lime text 9.5:1. */
+  --color-forest: #02402b;
+  /* The warm sand behind the top strip, tiles and footer. Grey text
+     (#5B6C63) on it is 4.9:1. */
+  --color-sand: #f7f0e7;
+
   /* Store websites (Phase 16 & Multi-Template System).
      Each store website's frame (StoreTheme) sets these CSS variables to
      the active template's default palette or the vendor's contrast-checked

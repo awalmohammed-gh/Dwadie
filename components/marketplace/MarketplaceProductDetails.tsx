@@ -272,7 +272,7 @@ export function MarketplaceProductDetails({
         <ul role="list" className={shelfStyles}>
           {cards.map((item) => (
             <li key={item.id} className="min-w-0">
-              <MarketplaceProductCard product={item} onAddToBag={bag.addItem} catalog showCartLabel />
+              <MarketplaceProductCard product={item} onAddToBag={bag.addItem} />
             </li>
           ))}
         </ul>

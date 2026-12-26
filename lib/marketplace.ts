@@ -6,6 +6,11 @@ import type {
 export const startSellingPageHref = "/start-selling";
 export const marketplacePageHref = "/marketplace";
 export const marketplaceDealsHref = `${marketplacePageHref}?deals=1`;
+export const favoritesPageHref = "/favorites";
+
+/** "Gadgets & Accessories" is not a category stores can choose, so its
+    links open a search instead. */
+export const gadgetsSearchHref = `${marketplacePageHref}?q=gadgets`;
 
 export function marketplaceCategoryHref(category: HomeCategoryId) {
   return category === "All"
@@ -32,6 +37,7 @@ export const ghanaLocations = [
   "Eastern Region",
 ] as const;
 
+/** The five stores in "Featured stores" on the homepage, in order. */
 export const featuredBusinesses: HomeBusiness[] = [
   {
     id: "amas-fashion",
@@ -43,13 +49,13 @@ export const featuredBusinesses: HomeBusiness[] = [
     coverImage: "/images/marketplace/biz-amas-fashion.jpg",
   },
   {
-    id: "amas-kitchen",
-    storeSlug: "amaskitchen",
-    name: "Ama's Kitchen",
-    tagline: "Ghanaian food",
-    location: "Kumasi",
-    category: "Food & Drinks",
-    coverImage: "/images/marketplace/biz-amas-kitchen.jpg",
+    id: "abenas-naturals",
+    storeSlug: "abenasnaturals",
+    name: "Abena's Naturals",
+    tagline: "Natural skincare & oils",
+    location: "Accra",
+    category: "Beauty",
+    coverImage: "/images/marketplace/biz-abenas-naturals.jpg",
   },
   {
     id: "kojos-gadgets",
@@ -69,18 +75,19 @@ export const featuredBusinesses: HomeBusiness[] = [
     category: "Arts & Crafts",
     coverImage: "/images/marketplace/biz-bolga-weavers.jpg",
   },
+  {
+    id: "amas-kitchen",
+    storeSlug: "amaskitchen",
+    name: "Ama's Kitchen",
+    tagline: "Ghanaian food",
+    location: "Kumasi",
+    category: "Food & Drinks",
+    coverImage: "/images/marketplace/biz-amas-kitchen.jpg",
+  },
 ];
 
+/** The stores "View all stores" adds to them. */
 export const moreBusinesses: HomeBusiness[] = [
-  {
-    id: "abenas-naturals",
-    storeSlug: "abenasnaturals",
-    name: "Abena's Naturals",
-    tagline: "Natural skincare & oils",
-    location: "Accra",
-    category: "Beauty",
-    coverImage: "/images/marketplace/biz-abenas-naturals.jpg",
-  },
   {
     id: "gold-coast-chocolate",
     storeSlug: "goldcoastchocolate",

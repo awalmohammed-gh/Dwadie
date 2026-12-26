@@ -14,6 +14,7 @@ const pages = [
   "/",
   "/marketplace",
   "/marketplace/amasfashion/ankara-dress",
+  "/favorites",
   "/start-selling",
   "/sign-in",
   "/sign-up",

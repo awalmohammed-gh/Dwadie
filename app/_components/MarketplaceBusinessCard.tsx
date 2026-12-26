@@ -6,43 +6,57 @@ import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import { useStorePictures } from "@/components/store-website/useStorePictures";
 import { Avatar } from "@/components/ui/Avatar";
 import type { HomeBusinessCard } from "@/lib/types";
+import { categoryIcons } from "./categoryIcons";
 
-// A business on the marketplace homepage: its cover photo, name, category
-// and town. The name is the card's link, stretched over the whole card
-// (after:absolute after:inset-0), so a tap anywhere opens the store's
-// website. "Visit Store" only looks like a button: it is hidden from screen
-// readers because the name already says where the card goes.
+// A store on the marketplace homepage: its cover photo, a round icon for
+// what it sells, its name, category and town. The name is the card's link,
+// stretched over the whole card (after:absolute after:inset-0), so a tap
+// anywhere opens the store's website. "Visit store" only looks like a
+// button: it is hidden from screen readers because the name already says
+// where the card goes.
 //
 // Client Component: it shows the cover and logo the vendor saved in this
-// browser (17.18). The logo sits over the photo's bottom right corner.
+// browser (17.18). A saved logo takes the place of the icon.
+
+// ── Styles ───────────────────────────────────────────────────
+
+const cardStyles =
+  "relative flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface shadow-xs hover:shadow-md";
+
+const coverStyles = "relative aspect-[2] overflow-hidden rounded-t-xl bg-sand lg:aspect-[2.2]";
 
 // "Verified" on the photo's top left corner, solid green.
 const verifiedBadgeStyles =
   "absolute top-2 left-2 inline-flex items-center gap-1 rounded-full " +
-  "bg-[#087241] px-2 py-0.5 text-[11px] font-bold text-surface";
+  "bg-[#087241] px-2 py-0.5 text-xs font-bold text-surface";
 
-// "Visit Store" across the bottom of the card. -mx-2.5 pulls it out over
-// the text area's side padding so it runs edge to edge; mt-auto keeps it at
-// the bottom when cards in a row have different heights.
-const visitStoreStyles =
-  "-mx-2.5 mt-auto flex min-h-8 items-center justify-center gap-1.5 px-2 " +
-  "rounded-b-xl border-t border-border bg-[#fbfaf7] " +
-  "text-xs font-bold text-primary";
+// The round icon or logo: 44px with a white ring, half over the photo.
+const roundStyles = "-mt-5.5 size-11 shrink-0 rounded-full ring-3 ring-surface";
+const iconStyles = `${roundStyles} relative grid place-items-center bg-forest text-surface`;
 
-// The logo: over the photo's bottom right corner, with a white ring.
-const logoStyles = "absolute right-2 bottom-2 ring-2 ring-surface";
+const nameLinkStyles =
+  "rounded-xs after:absolute after:inset-0 hover:underline hover:underline-offset-2";
+
+// The town and "Visit store": side by side, or one above the other where the
+// cards are narrow (phones, and five in a row from 1024px to 1279px).
+const bottomRowStyles =
+  "flex flex-col items-start gap-2.5 px-3 pb-4 " +
+  "sm:flex-row sm:items-center sm:justify-between " +
+  "lg:max-xl:flex-col lg:max-xl:items-start";
+
+const visitStyles =
+  "inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 " +
+  "text-xs font-bold whitespace-nowrap text-forest";
 
 export function MarketplaceBusinessCard({ business }: { business: HomeBusinessCard }) {
   const pictures = useStorePictures(business.storeSlug, { cover: business.coverImage });
+  const CategoryIcon = categoryIcons[business.category];
 
   return (
-    <article className="relative flex min-w-0 flex-col rounded-xl border border-border bg-surface shadow-xs hover:shadow-sm">
-      <div className="relative aspect-[2.75] overflow-hidden rounded-t-xl bg-muted">
+    <article className={cardStyles}>
+      <div className={coverStyles}>
         {pictures.cover !== undefined && (
-          <Image src={pictures.cover} alt="" fill sizes="(min-width: 1280px) 290px, (min-width: 1024px) 24vw, (min-width: 360px) 48vw, 94vw" className="object-cover" />
-        )}
-        {pictures.logo !== undefined && (
-          <Avatar name={business.name} src={pictures.logo} size="md" decorative className={logoStyles} />
+          <Image src={pictures.cover} alt="" fill sizes="(min-width: 1280px) 240px, (min-width: 1024px) 19vw, 48vw" className="object-cover" />
         )}
         {business.verified && (
           <span className={verifiedBadgeStyles}>
@@ -51,17 +65,31 @@ export function MarketplaceBusinessCard({ business }: { business: HomeBusinessCa
         )}
       </div>
 
-      <div className="flex flex-1 flex-col px-2.5 pt-2.5">
-        <h3 className="font-heading text-sm leading-snug font-extrabold text-primary">
-          <Link href={business.storeHref} className="rounded-xs after:absolute after:inset-0 hover:underline hover:underline-offset-2">{business.name}</Link>
-        </h3>
-        <p className="text-xs text-muted-foreground">{business.category}</p>
-        <p className="mt-0.5 mb-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-          <MapPin aria-hidden="true" className="size-3 shrink-0 text-primary" />
+      <div className="flex flex-1 flex-col gap-2 px-3 pb-4 sm:flex-row sm:gap-2.5">
+        {pictures.logo !== undefined && (
+          <Avatar name={business.name} src={pictures.logo} size="md" decorative className={`${roundStyles} relative`} />
+        )}
+        {pictures.logo === undefined && (
+          <span className={iconStyles}>
+            <CategoryIcon aria-hidden="true" className="size-5.5" />
+          </span>
+        )}
+
+        <div className="min-w-0 sm:pt-2">
+          <h3 className="text-sm leading-snug font-bold text-foreground">
+            <Link href={business.storeHref} className={nameLinkStyles}>{business.name}</Link>
+          </h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">{business.category}</p>
+        </div>
+      </div>
+
+      <div className={bottomRowStyles}>
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          <MapPin aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
           {business.location}
         </p>
-        <span aria-hidden="true" className={visitStoreStyles}>
-          Visit Store <ArrowRight className="size-3.5" />
+        <span aria-hidden="true" className={visitStyles}>
+          Visit store <ArrowRight className="size-3" />
         </span>
       </div>
     </article>

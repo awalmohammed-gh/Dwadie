@@ -39,7 +39,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatCedis } from "@/lib/format-price";
 import { allOfGhana } from "@/lib/locations";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
-import { marketplaceCategories, marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
+import { marketplaceCategories, marketplaceCategoryHref, marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
 import { countActiveFilters, countAvailable, countBusinesses, emptyFilters, findProducts } from "@/lib/marketplace-filters";
 import type { CartShop, HomeCategoryId, MarketplaceFilters, MarketplaceListing, ProductSort, SuggestionSource } from "@/lib/types";
 
@@ -347,14 +347,12 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
     setCategoryState({ source: categoryParam, values });
   }
 
-  // The category bar chooses one category, replacing any ticked ones.
+  // The category bar opens one category, replacing any ticked ones and
+  // leaving any search or deals: "Gadgets & Accessories" is a search, so
+  // going from it to Fashion must not look for "gadgets" in Fashion.
   function chooseBarCategory(nextCategory: HomeCategoryId) {
-    let values: HomeCategoryId[] = [nextCategory];
-    if (nextCategory === "All") {
-      values = [];
-    }
-    setCategoryState({ source: categoryParam, values });
-    window.scrollTo({ top: 0 });
+    setCategoryState({ source: nextCategory, values: [nextCategory] });
+    router.push(marketplaceCategoryHref(nextCategory));
   }
 
   // Moves focus to the results (for screen readers and keyboards) and
@@ -434,8 +432,9 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
 
           {/* tabIndex={-1}: goToPage can move focus here; the outline is
               hidden because the focus only marks where reading starts.
-              scroll-mt-44 keeps it clear of the sticky header. */}
-          <section ref={results} tabIndex={-1} aria-labelledby="catalog-products-heading" className="min-w-0 scroll-mt-44 focus:outline-none">
+              scroll-mt keeps it clear of the sticky header, which is
+              taller below 768px. */}
+          <section ref={results} tabIndex={-1} aria-labelledby="catalog-products-heading" className="min-w-0 scroll-mt-52 focus:outline-none md:scroll-mt-44">
             <h2 id="catalog-products-heading" className="sr-only">Products</h2>
             <div className={toolbarStyles}>
               <ResultsSummary count={shownProducts.length} total={choiceCount} query={query} className="col-span-2 min-w-0" />
@@ -481,7 +480,7 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
                 {visibleProducts.map((product, index) => (
                   <li key={product.id} className="min-w-0">
                     {/* The first photo loads straight away: it is the largest thing on screen. */}
-                    <MarketplaceProductCard product={toMarketplaceCard(product)} onAddToBag={bag.addItem} catalog showCartLabel preloadImage={index === 0} />
+                    <MarketplaceProductCard product={toMarketplaceCard(product)} onAddToBag={bag.addItem} preloadImage={index === 0} />
                   </li>
                 ))}
               </ul>

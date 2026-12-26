@@ -1,30 +1,36 @@
 "use client";
 
-// The marketplace header, sticky at the top of the homepage, the catalog and
-// product pages. Three bands:
+// The marketplace header, sticky at the top of the homepage, the catalog,
+// the product pages and Favorites. Three bands:
 //
-//   top strip     "Deliver to" location picker on the left; "Help Center"
-//                 and "Become a Vendor" on the right
-//   main row      logo, search, bag and account. Below 768px the search
-//                 drops to its own full width line under the others
+//   top strip     sand: the delivery location on the left, help and vendor
+//                 links on the right
+//   main row      logo, delivery location, search, account, favorites and
+//                 cart. Below 768px the search drops to its own line
 //   children      what the page puts under it, usually the category bar
 //
 // The search: a page can pass its own (with suggestions, wired to its own
 // results) as `search`. Without one, a plain form sends the words to
 // /marketplace?q=... .
 
-import { useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { ChevronDown, Globe2, MapPin, Search, ShoppingCart, User } from "lucide-react";
+import { Heart, Search, ShieldCheck, ShoppingCart, Star, User } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { ghanaLocations, marketplacePageHref, startSellingPageHref } from "@/lib/marketplace";
+import {
+  favoritesPageHref,
+  ghanaLocations,
+  marketplacePageHref,
+  startSellingPageHref,
+} from "@/lib/marketplace";
+import { DeliveryLocationPicker } from "./DeliveryLocationPicker";
 
 type MarketplaceHeaderProps = {
   selectedLocation: string;
   onLocationChange: (location: string) => void;
-  /** Items in the bag, for the red count on the bag button. */
+  /** Items in the bag, for the count on the cart. */
   bagCount: number;
   onOpenBag: () => void;
   /** The places in the location menu. Defaults to the usual Ghana list. */
@@ -35,60 +41,69 @@ type MarketplaceHeaderProps = {
   children?: ReactNode;
 };
 
-// ── Styles ───────────────────────────────────────────────────
+// ── Top strip styles ─────────────────────────────────────────
 
-// The main row: logo, search, bag and account.
-// Below 768px it wraps, and the search (order-last, full width) drops to
-// its own line. From 768px it is one row that never wraps.
+const stripRowStyles =
+  "flex min-h-8 items-center justify-between gap-3 " +
+  "text-xs whitespace-nowrap text-foreground";
+
+// "All of Ghana" and "Support Local Businesses": an icon and words, with a
+// thin line before them. Only where there is room for them.
+const stripNoteStyles = "hidden items-center gap-1.5 border-l border-primary/20 pl-4";
+
+const stripLinkStyles = "rounded-xs hover:text-primary hover:underline";
+
+// ── Main row styles ──────────────────────────────────────────
+
+// Below 768px the row wraps, and the search (order-last, full width) drops
+// to its own line. From 768px it is one row that never wraps.
 const mainRowStyles =
   "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 " +
-  "md:flex-nowrap lg:gap-9";
+  "md:flex-nowrap md:gap-x-5 lg:py-2.5 xl:gap-x-7";
+
+// The delivery location in the main row, from 1024px, after a thin line.
+const mainLocationStyles = "hidden shrink-0 border-l border-border pl-5 lg:block xl:pl-7";
 
 // Where the search sits: last and full width below 768px; from 768px back
-// in its place between the logo and buttons, centred, at most 672px wide.
-const searchPlacement =
-  "order-last min-w-0 basis-full " +
-  "md:order-0 md:mx-auto md:max-w-2xl md:flex-1";
+// in its place, filling the space between the logo and the buttons.
+const searchPlacement = "order-last min-w-0 basis-full md:order-0 md:flex-1";
 
-// The plain search form: one 40px bar with a light edge. The whole bar shows
+// The plain search form: one 44px bar with a light edge. The whole bar shows
 // the focus outline (focus-within), so the field inside has none.
 const searchFormStyles =
-  `${searchPlacement} flex items-center rounded-xl ` +
-  "border border-border bg-[#fbfaf7] transition-colors " +
-  "hover:border-primary/60 hover:bg-surface " +
-  "focus-within:bg-surface focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary";
+  `${searchPlacement} flex items-center rounded-lg ` +
+  "border border-border bg-surface transition-colors hover:border-primary/60 " +
+  "focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary";
 
-// The field: transparent so the bar shows. 16px text on phones stops
-// iPhones zooming in; 14px from 768px.
+// The field. 16px text on phones stops iPhones zooming in; 14px from 768px.
 const searchFieldStyles =
-  "h-10 min-w-0 flex-1 rounded-l-xl bg-transparent px-3.5 " +
+  "h-11 min-w-0 flex-1 bg-transparent px-3 text-ellipsis " +
   "text-base text-foreground placeholder:text-muted-foreground md:text-sm " +
   "focus-visible:outline-none";
 
-// The green search button with a white icon. Its keyboard outline is white
-// and drawn inside, so it shows against the green.
+// "Search": dark green inside the bar. Its keyboard outline is white and
+// drawn inside, so it shows against the green.
 const searchButtonStyles =
-  "grid h-10 w-12 shrink-0 place-items-center rounded-xl bg-primary text-surface hover:bg-primary-hover " +
+  "mr-1 h-9 shrink-0 rounded-md bg-forest px-4 lg:px-5 " +
+  "text-sm font-bold text-surface hover:bg-primary-hover " +
   "focus-visible:-outline-offset-4 focus-visible:outline-surface";
 
-// The bag and account buttons: 40px tall, round, a light edge on cream.
-const roundButtonColours = "border border-border bg-[#fbfaf7] text-primary hover:bg-primary-soft";
-const bagButtonStyles = `relative grid size-10 place-items-center rounded-full ${roundButtonColours}`;
-const accountLinkStyles =
-  `inline-flex min-h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold sm:px-3 ${roundButtonColours}`;
+// Favorites and Cart: an icon over a word. Phones show only the icon, in a
+// 44px square.
+const actionStyles =
+  "relative flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg " +
+  "text-xs font-bold text-foreground hover:text-primary";
+const actionLabelStyles = "hidden sm:block";
 
-// The red count on the bag, over its top right corner.
+// Account: an icon beside "Account" and a second line from 1280px.
+const accountStyles =
+  "flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-lg " +
+  "text-xs font-bold text-foreground hover:text-primary";
+
+// The count, over the cart's top right corner.
 const bagCountStyles =
-  "absolute -top-0.5 -right-0.5 grid size-4.5 place-items-center rounded-full " +
-  "bg-error text-[10px] font-bold text-surface";
-
-// The location menu: a 176px white card under the button, scrolling if
-// it is taller than 60% of the screen.
-const locationMenuStyles =
-  "absolute top-full left-0 z-40 mt-1 max-h-[60dvh] w-44 overflow-y-auto " +
-  "rounded-xl border border-border bg-surface p-1.5 shadow-lg";
-const locationOptionStyles = "flex min-h-9 w-full items-center rounded-lg px-3 text-left text-xs hover:bg-muted";
-const chosenLocationStyles = "bg-primary-soft font-semibold text-primary";
+  "absolute -top-0.5 right-0 grid h-4.5 min-w-4.5 place-items-center rounded-full px-1 " +
+  "bg-forest text-[11px] font-bold text-surface";
 
 // The plain form sends nothing when the field is empty or only spaces, so
 // an empty search never opens the catalog. (`required` alone lets spaces through.)
@@ -108,28 +123,28 @@ export function MarketplaceHeader({
   search,
   children,
 }: MarketplaceHeaderProps) {
-  let bagLabel = "Open shopping bag";
+  // The visible word "Cart" comes first, so voice control finds the button.
+  let bagLabel = "Cart. Open shopping bag";
   if (bagCount === 1) {
-    bagLabel = "Open shopping bag (1 item)";
+    bagLabel = "Cart. Open shopping bag (1 item)";
   } else if (bagCount > 1) {
-    bagLabel = `Open shopping bag (${bagCount} items)`;
+    bagLabel = `Cart. Open shopping bag (${bagCount} items)`;
   }
 
   let searchArea = (
     <Form action={marketplacePageHref} role="search" onSubmit={stopEmptySearch} className={searchFormStyles}>
+      <Search aria-hidden="true" className="ml-3.5 size-5 shrink-0 text-primary" />
       <input
         type="search"
         name="q"
         aria-label="Search marketplace"
-        placeholder="Search for products, stores…"
+        placeholder="Search for products, stores, and categories..."
         enterKeyHint="search"
         autoComplete="off"
         required
         className={searchFieldStyles}
       />
-      <button type="submit" aria-label="Submit marketplace search" className={searchButtonStyles}>
-        <Search aria-hidden="true" className="size-5" />
-      </button>
+      <button type="submit" className={searchButtonStyles}>Search</button>
     </Form>
   );
   if (search) {
@@ -139,105 +154,68 @@ export function MarketplaceHeader({
   return (
     // z-40: above the page, below dialogs and the bag drawer.
     <header className="sticky top-0 z-40 border-b border-primary/10 bg-surface">
-      {/* relative z-10: the location menu opens over the main row below. */}
-      <div className="relative z-10 bg-[#faf4e9]">
-        <PageContainer className="flex min-h-7 items-center justify-between gap-3 text-[11px] text-foreground">
-          <LocationPicker selectedLocation={selectedLocation} onLocationChange={onLocationChange} locations={locations} />
-          <div className="flex items-center gap-2.5 whitespace-nowrap">
-            <Link href={`${startSellingPageHref}#faq`} className="hover:text-primary hover:underline">Help Center</Link>
-            <Link href={startSellingPageHref} className="border-l border-border pl-2.5 font-bold text-primary hover:underline">Become a Vendor</Link>
+      {/* relative z-20: the location menu opens over the rows below. */}
+      <div className="relative z-20 bg-sand">
+        <PageContainer className={stripRowStyles}>
+          <div className="flex items-center gap-4">
+            <DeliveryLocationPicker
+              selectedLocation={selectedLocation}
+              onLocationChange={onLocationChange}
+              locations={locations}
+            />
+            <span className={`${stripNoteStyles} md:flex`}>
+              <ShieldCheck aria-hidden="true" className="size-4 text-primary" /> All of Ghana
+            </span>
+            <span className={`${stripNoteStyles} lg:flex`}>
+              <Star aria-hidden="true" className="size-4 text-primary" /> Support Local Businesses
+            </span>
+          </div>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <Link href="/help" className={stripLinkStyles}>Help Center</Link>
+            <Link href={startSellingPageHref} className={`${stripLinkStyles} font-bold text-primary`}>
+              Become a Vendor
+            </Link>
+            <Link href="/contact" className={`${stripLinkStyles} hidden sm:inline`}>Contact Us</Link>
           </div>
         </PageContainer>
       </div>
 
-      <PageContainer className={mainRowStyles}>
-        {/* 24px on phones (max-sm), so the logo, bag and account fit one row. */}
-        <Logo size="md" className="shrink-0 max-sm:text-[1.5rem]" />
+      <div className="relative z-10">
+        <PageContainer className={mainRowStyles}>
+          <Logo size="md" className="shrink-0" />
 
-        {searchArea}
+          <div className={mainLocationStyles}>
+            <DeliveryLocationPicker
+              selectedLocation={selectedLocation}
+              onLocationChange={onLocationChange}
+              locations={locations}
+              stacked
+            />
+          </div>
 
-        <div className="flex shrink-0 items-center gap-2.5">
-          <button type="button" onClick={onOpenBag} aria-label={bagLabel} className={bagButtonStyles}>
-            <ShoppingCart aria-hidden="true" className="size-5" />
-            {bagCount > 0 && <span className={bagCountStyles}>{bagCount}</span>}
-          </button>
-          <Link href="/sign-in" aria-label="Sign in to your account" className={accountLinkStyles}>
-            <User aria-hidden="true" className="size-4.5" />
-            {/* Only the icon on phones. */}
-            <span className="hidden sm:inline">Account</span>
-          </Link>
-        </div>
-      </PageContainer>
+          {searchArea}
+
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3 xl:gap-5">
+            <Link href="/sign-in" className={accountStyles}>
+              <User aria-hidden="true" className="size-5.5 text-primary" />
+              <span className="sr-only xl:not-sr-only">
+                <span className="block">Account</span>
+                <span className="block font-normal text-muted-foreground">Sign in or register</span>
+              </span>
+            </Link>
+            <Link href={favoritesPageHref} aria-label="Favorites" className={actionStyles}>
+              <Heart aria-hidden="true" className="size-5.5 text-primary" />
+              <span className={actionLabelStyles}>Favorites</span>
+            </Link>
+            <button type="button" onClick={onOpenBag} aria-label={bagLabel} className={actionStyles}>
+              <ShoppingCart aria-hidden="true" className="size-5.5 text-primary" />
+              <span className={actionLabelStyles}>Cart</span>
+              <span className={bagCountStyles}>{bagCount}</span>
+            </button>
+          </div>
+        </PageContainer>
+      </div>
       {children}
     </header>
-  );
-}
-
-type LocationPickerProps = {
-  selectedLocation: string;
-  onLocationChange: (location: string) => void;
-  locations: readonly string[];
-};
-
-// "Deliver to All of Ghana" with a menu of places.
-function LocationPicker({ selectedLocation, onLocationChange, locations }: LocationPickerProps) {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-
-  // Escape closes the menu and puts focus back on its button.
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && open) {
-      event.preventDefault();
-      setOpen(false);
-      trigger.current?.focus();
-    }
-  }
-
-  function chooseLocation(location: string) {
-    onLocationChange(location);
-    setOpen(false);
-    trigger.current?.focus();
-  }
-
-  return (
-    <div className="relative" onKeyDown={handleKeyDown}>
-      <button
-        ref={trigger}
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="inline-flex min-h-7 items-center gap-1 rounded-sm whitespace-nowrap text-primary hover:underline sm:gap-1.5"
-      >
-        <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
-        {/* Below 360px "Deliver to" is only read out, to leave room for the place. */}
-        <span className="mr-1 text-foreground max-[359px]:sr-only">Deliver to</span>
-        <Globe2 aria-hidden="true" className="hidden size-3 sm:block" />
-        {/* A long place name is cut short with "…" on phones. */}
-        <span className="max-w-28 truncate font-bold sm:max-w-none">{selectedLocation}</span>
-        <ChevronDown aria-hidden="true" className="size-3 shrink-0" />
-      </button>
-      {open && (
-        <>
-          {/* A see-through layer over the page: a tap anywhere else closes the menu. */}
-          <div aria-hidden="true" onClick={() => setOpen(false)} className="fixed inset-0 z-30" />
-          <ul aria-label="Shopping location" className={locationMenuStyles}>
-            {locations.map((location) => {
-              const selected = location === selectedLocation;
-              let optionStyles = locationOptionStyles;
-              if (selected) {
-                optionStyles = `${locationOptionStyles} ${chosenLocationStyles}`;
-              }
-              return (
-                <li key={location}>
-                  <button type="button" aria-pressed={selected} onClick={() => chooseLocation(location)} className={optionStyles}>
-                    {location}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
-    </div>
   );
 }

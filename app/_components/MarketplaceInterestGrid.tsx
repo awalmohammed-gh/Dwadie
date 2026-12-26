@@ -1,55 +1,56 @@
 import Image from "next/image";
 import Link from "next/link";
-import { marketplacePageHref } from "@/lib/marketplace";
-import type { HomeCategoryId } from "@/lib/types";
+import { gadgetsSearchHref, marketplaceCategoryHref } from "@/lib/marketplace";
 
-type CategoryTile = {
-  label: string;
-  image: string;
-} & ({ category: Exclude<HomeCategoryId, "All"> } | { href: string });
+// The five category tiles: a photo with the name underneath, each a link to
+// the marketplace showing that category.
+//
+// Phones: five equal tiles, three in the first row and two centred under
+// them. From 640px: all five in one row.
 
-const tiles: CategoryTile[] = [
-  { label: "Fashion", category: "Fashion", image: "/images/landing/product-ankara-dress.jpg" },
-  { label: "Beauty & Skincare", category: "Beauty", image: "/images/marketplace/prod-shea-butter.jpg" },
-  { label: "Food & Drinks", category: "Food & Drinks", image: "/images/marketplace/prod-jollof-pack.jpg" },
-  { label: "Electronics", category: "Electronics", image: "/images/templates/tech/prod-laptop.jpg" },
-  { label: "Home & Living", category: "Home & Living", image: "/images/marketplace/interest-home.jpg" },
-  { label: "Arts & Crafts", category: "Arts & Crafts", image: "/images/marketplace/prod-woven-basket.jpg" },
-  { label: "Gadgets", href: `${marketplacePageHref}?q=gadgets`, image: "/images/marketplace/prod-wireless-earbuds.jpg" },
-  { label: "Groceries", category: "Groceries", image: "/images/templates/fresh/cat-fruits.jpg" },
+const tiles = [
+  { label: "Fashion", href: marketplaceCategoryHref("Fashion"), photo: "/images/marketplace/fashion.webp" },
+  { label: "Beauty & Skincare", href: marketplaceCategoryHref("Beauty"), photo: "/images/marketplace/beauty.webp" },
+  { label: "Electronics", href: marketplaceCategoryHref("Electronics"), photo: "/images/marketplace/electronics-desk.webp" },
+  { label: "Gadgets & Accessories", href: gadgetsSearchHref, photo: "/images/marketplace/accessories.webp" },
+  { label: "Home & Living", href: marketplaceCategoryHref("Home & Living"), photo: "/images/marketplace/home-edit.webp" },
 ];
 
-type MarketplaceInterestGridProps = {
-  onSelectInterest: (category: Exclude<HomeCategoryId, "All">) => void;
-};
+// ── Styles ───────────────────────────────────────────────────
 
-const tileStyles = "group flex h-full flex-col overflow-hidden rounded-xl border border-[#f3eadb] bg-[#f8efe1] text-center hover:border-primary/40";
+// Phones: six narrow columns, two for each tile. The fourth tile starts at
+// the second column, which centres the last two. auto-rows-fr keeps both rows
+// the same height. From 640px: five columns, one for each tile.
+const gridStyles =
+  "grid auto-rows-fr grid-cols-6 gap-2.5 sm:gap-3 xl:gap-4 *:col-span-2 *:nth-4:col-start-2 " +
+  "sm:grid-cols-5 sm:*:col-span-1 sm:*:nth-4:col-start-auto";
 
-export function MarketplaceInterestGrid({ onSelectInterest }: MarketplaceInterestGridProps) {
+const tileStyles =
+  "group flex h-full flex-col overflow-hidden rounded-xl bg-sand hover:shadow-sm";
+
+const photoAreaStyles = "relative block aspect-[1.6] w-full overflow-hidden sm:aspect-[1.85]";
+
+// The photo zooms in a little on hover, unless the device asks for less motion.
+const photoStyles =
+  "object-cover object-right transition-transform duration-200 group-hover:scale-105 motion-reduce:transform-none";
+
+const labelStyles =
+  "flex min-h-12 flex-1 items-center justify-center px-1.5 py-2 text-center lg:min-h-13 " +
+  "text-[13px] leading-tight font-bold text-foreground group-hover:text-primary lg:text-[15px]";
+
+export function MarketplaceInterestGrid() {
   return (
-    <ul className="mt-3 grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-4 lg:grid-cols-8 lg:gap-3">
-      {tiles.map((tile) => {
-        const content = (
-          <>
-            <span className="relative block aspect-[1.8] w-full overflow-hidden">
-              <Image src={tile.image} alt="" fill sizes="(min-width: 1280px) 144px, (min-width: 1024px) 12vw, (min-width: 420px) 24vw, 48vw" className="object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transform-none" />
+    <ul className={gridStyles}>
+      {tiles.map(({ label, href, photo }) => (
+        <li key={label}>
+          <Link href={href} className={tileStyles}>
+            <span className={photoAreaStyles}>
+              <Image src={photo} alt="" fill sizes="(min-width: 1280px) 240px, (min-width: 640px) 28vw, 50vw" className={photoStyles} />
             </span>
-            <span className="flex min-h-8 w-full flex-1 items-center justify-center px-1.5 py-1.5 text-xs leading-tight font-bold text-primary">
-              {tile.label}
-            </span>
-          </>
-        );
-
-        return (
-          <li key={tile.label}>
-            {"category" in tile ? (
-              <button type="button" className={`${tileStyles} w-full`} onClick={() => onSelectInterest(tile.category)}>{content}</button>
-            ) : (
-              <Link href={tile.href} className={tileStyles}>{content}</Link>
-            )}
-          </li>
-        );
-      })}
+            <span className={labelStyles}>{label}</span>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

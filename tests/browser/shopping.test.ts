@@ -86,12 +86,50 @@ test("removing items and clearing the cart", async ({ page }) => {
 });
 
 test("the bag on the homepage", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/marketplace?q=shea oil");
   await page.getByRole("button", { name: "Add Shea Oil (250ml) to bag" }).click();
+  await page.goto("/");
   await page.getByRole("button", { name: "Open shopping bag (1 item)" }).click();
   const bag = page.getByRole("dialog");
   await expect(bag.getByText("Shea Oil (250ml)")).toBeVisible();
   await expect(bag.locator('a[href*="wa.me"]')).toHaveAttribute("href", /Shea%20Oil/);
+});
+
+test("ordering from a homepage card on WhatsApp", async ({ page }) => {
+  await page.goto("/");
+  expect(await whatsAppMessage(page, /^Order Shea Oil .* on WhatsApp$/)).toContain("1 x Shea Oil");
+  // Sizes can't be chosen on the card, so the message asks about them.
+  expect(await whatsAppMessage(page, /^Order Ankara Dress on WhatsApp$/)).toContain("Ankara Dress");
+});
+
+test("choosing a place on the homepage, and going back to all of Ghana", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Deliver to Ghana" }).first().click();
+  await page.getByRole("list", { name: "Shopping location" }).getByRole("button", { name: "Kumasi" }).click();
+  await expect(page.getByRole("heading", { name: "Shops in Kumasi", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ama's Fashion" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show all of Ghana" }).click();
+  await expect(page.getByRole("heading", { name: "Discover your next favourite.", level: 1 })).toBeVisible();
+});
+
+test("the green bar moves between a search and a category", async ({ page }) => {
+  await page.goto("/");
+  const bar = page.getByRole("navigation", { name: "Marketplace categories" });
+  await expect(bar.getByText("All Categories")).toHaveCount(0);
+  await bar.getByRole("link", { name: "Gadgets & Accessories" }).click();
+  await expect(page.getByRole("button", { name: "Add Wireless Earbuds to bag" })).toBeVisible();
+  await bar.getByRole("button", { name: "Fashion" }).click();
+  await expect(page.getByRole("link", { name: "Choose options for Ankara Dress" })).toBeVisible();
+});
+
+test("a product saved with its heart is on the Favorites page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Save Woven Stool to your wishlist" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Favorites" }).click();
+  await expect(page).toHaveURL("/favorites");
+  await expect(page.getByRole("link", { name: "Woven Stool", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Save Woven Stool to your wishlist" }).click();
+  await expect(page.getByText("Tap the heart on a product to save it here.")).toBeVisible();
 });
 
 test("the wishlist remembers a product", async ({ page }) => {

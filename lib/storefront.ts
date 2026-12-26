@@ -277,6 +277,15 @@ export function storeGreetingMessage(store: StorefrontStore): string {
   return `Hello ${store.name}! I found your store on Dwadie and I have a question.`;
 }
 
+/** An order for a product with sizes or colours, from a card where none is
+    chosen yet (17.23). */
+export function productOptionsMessage(
+  store: StorefrontStore,
+  productName: string,
+): string {
+  return `Hello ${store.name}! I'd like to order ${productName} from your store on Dwadie. Which options are available?`;
+}
+
 /** A question about a product that is out of stock (10.24). */
 export function backInStockMessage(
   store: StorefrontStore,

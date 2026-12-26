@@ -266,6 +266,9 @@ export type HomeProduct = {
       of stock, or when the shopper must first open its page, e.g. to choose
       a size. */
   quickAdd?: QuickAdd;
+  /** Opens WhatsApp with a message to the store about this product. Left
+      out when it is out of stock or the store has no usable number. */
+  whatsAppHref?: string;
 };
 
 export type MarketplaceCardProduct = Omit<HomeProduct, "category" | "location" | "imageSrc"> & {

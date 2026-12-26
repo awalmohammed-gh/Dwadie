@@ -1,111 +1,125 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { marketplacePageHref, startSellingPageHref } from "@/lib/marketplace";
+import { ArrowRight } from "lucide-react";
+import { marketplaceCategoryHref, marketplacePageHref } from "@/lib/marketplace";
 
-// The big green banner at the top of the marketplace homepage: a headline,
-// two actions and a photo that changes with the arrow buttons. No autoplay,
-// so nothing moves while someone is reading.
+// The top of the marketplace homepage: one large panel, "Discover your next
+// favourite.", and two smaller tiles that lead to a category.
 //
-// Phones: the photo on top, fading into green, with the words under it.
-// From 768px: the photo fills the banner behind the words, with a green
-// fade from the left so the white words stay readable.
-
-const slides = [
-  { src: "/images/marketplace/ghana-marketplace-hero.webp", alt: "Ghanaian shopper with green bags beside an Accra-inspired landmark illustration" },
-  { src: "/images/marketplace/hero-makola-market.jpg", alt: "Colorful stalls at a Ghanaian market" },
-  { src: "/images/marketplace/hero-sneaker-seller.jpg", alt: "A seller helping a customer choose sneakers" },
-] as const;
+// Phones: the panel's words sit above its photo, then the tiles side by side.
+// From 768px: the photo fills the panel, with the words over its empty side.
+// From 1024px: the tiles stack to the right of the panel.
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The green fade over the photo. Phones: from the bottom up, into the words
-// below. From 768px: from the left, solid green behind the words, clear by
-// 60% across for the first slide (an illustration that needs its right side
-// seen) and by 85% for the photos.
-const fadeBase =
-  "absolute inset-0 bg-linear-to-t from-[#074330] to-transparent " +
-  "md:bg-linear-to-r md:from-[#074330] md:from-13% md:via-[#074330]/80 md:via-34% md:to-transparent";
-const firstSlideFade = `${fadeBase} md:to-60%`;
-const otherSlidesFade = `${fadeBase} md:to-85%`;
+const layoutStyles = "grid gap-3 xl:gap-4 lg:grid-cols-[minmax(0,3.15fr)_minmax(0,1fr)]";
 
-// Both actions: rounded pills, 40px tall. Their keyboard outline is yellow
-// (accent) so it shows on the green.
-const pillShape =
-  "inline-flex min-h-10 items-center rounded-full px-4 sm:px-5 " +
-  "text-xs sm:text-sm focus-visible:outline-accent";
-// "Explore Marketplace": solid yellow with green words.
-const primaryActionStyles = `${pillShape} gap-2 bg-accent font-extrabold text-primary hover:bg-accent-hover`;
-// "Become a Vendor": a white outline.
-const secondaryActionStyles = `${pillShape} border border-surface/80 font-bold text-surface hover:bg-surface/10`;
+// The panel. #022518 is the photo's own background, so the photo's edges
+// can't be seen against it.
+const panelStyles =
+  "relative isolate overflow-hidden rounded-2xl bg-[#022518] text-surface " +
+  "md:flex md:items-center";
 
-// The round white arrow buttons.
-const arrowButtonStyles =
-  "grid size-9 place-items-center rounded-full bg-surface text-primary shadow-sm " +
-  "hover:bg-primary-soft focus-visible:outline-accent";
+// The photo: under the words on phones, behind them from 768px. From 1024px
+// to 1279px it starts further right, because the panel is narrower there.
+const panelPhotoStyles =
+  "relative aspect-[1.75] sm:aspect-[2.2] " +
+  "md:absolute md:inset-0 md:-z-10 md:aspect-auto lg:max-xl:left-[20%]";
+
+// From 768px the words keep to the photo's empty left side.
+const panelWordsStyles = "px-5 pt-6 sm:px-7 md:max-w-[42%] md:pr-0 md:py-6 xl:max-w-[46%] xl:py-8 xl:pl-12";
+
+const headingStyles =
+  "mt-1 font-heading text-[2.25rem] leading-[1.04] font-extrabold tracking-[-0.03em] [word-spacing:0.06em] " +
+  "md:text-[2rem] xl:text-[3rem]";
+
+const panelTextStyles =
+  "mt-2.5 max-w-[34ch] text-base leading-snug text-surface/90 " +
+  "md:max-w-[22ch] xl:max-w-[29ch] xl:text-lg xl:leading-snug";
+
+// "Shop now": a lime pill, 48px tall. Its keyboard outline is lime, with a
+// gap, so it shows on the green.
+const shopNowStyles =
+  "mt-5 inline-flex min-h-12 items-center gap-4 rounded-full bg-accent px-6 " +
+  "text-base font-extrabold text-forest hover:bg-accent-hover focus-visible:outline-accent";
+
+// A tile: the whole tile is the link. Its photo fills the right side, and
+// the tile's colour fades out over it, so the words stay readable.
+const tileStyles =
+  "group relative isolate flex min-h-36 flex-col justify-center overflow-hidden rounded-2xl p-4 lg:px-5";
+const tileHeadingStyles = "font-heading text-lg leading-[1.08] font-extrabold tracking-[-0.02em] sm:text-[1.375rem]";
+const tileTextStyles = "mt-1.5 hidden text-[13px] leading-snug sm:block";
+const tileActionStyles =
+  "mt-2.5 inline-flex items-center gap-1.5 self-start border-b border-current pb-0.5 text-[13px] font-bold";
+const tilePhotoStyles = "absolute inset-y-0 right-0 -z-20 h-full w-[62%] object-cover lg:max-xl:w-[52%]";
+const tileFadeStyles = "absolute inset-0 -z-10 bg-linear-to-r to-transparent";
+const tileArrowStyles = "size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none";
 
 export function MarketplaceHeroBanner() {
-  const [active, setActive] = useState(0);
-  const slide = slides[active] ?? slides[0];
-
-  let fadeStyles = otherSlidesFade;
-  if (active === 0) {
-    fadeStyles = firstSlideFade;
-  }
-
-  function moveSlide(direction: number) {
-    setActive((index) => (index + direction + slides.length) % slides.length);
-  }
-
   return (
-    <section id="marketplace-hero" aria-labelledby="marketplace-hero-heading" className="relative isolate overflow-hidden rounded-2xl bg-[#074330] text-surface shadow-sm">
-      <div className="relative aspect-[16/8] sm:aspect-[16/6] md:absolute md:inset-0">
-        <Image
-          src={slide.src}
-          alt={slide.alt}
-          fill
-          preload={active === 0}
-          sizes="(min-width: 1280px) 1216px, 95vw"
-          className="object-cover object-[76%_35%] md:object-[center_26%]"
-        />
-        <div
-          aria-hidden="true"
-          className={fadeStyles}
-        />
+    <section aria-labelledby="marketplace-hero-heading" className={layoutStyles}>
+      <div id="marketplace-hero" className={panelStyles}>
+        <div className={panelWordsStyles}>
+          {/* The logo is a picture here: the header's logo is the link home. */}
+          <p aria-hidden="true" className="font-heading text-2xl font-extrabold tracking-[-0.02em]">dwadie.</p>
+          <h1 id="marketplace-hero-heading" className={headingStyles}>
+            Discover your next <span className="text-accent">favourite.</span>
+          </h1>
+          <p className={panelTextStyles}>
+            Shop fashion, electronics, beauty and more from independent sellers.
+          </p>
+          <Link href={marketplacePageHref} className={shopNowStyles}>
+            Shop now <ArrowRight aria-hidden="true" className="size-5" />
+          </Link>
+        </div>
+        <div className={panelPhotoStyles}>
+          <Image
+            src="/images/marketplace/discovery.webp"
+            alt="Headphones, a laptop, a brown leather handbag, folded jeans and a smartwatch on a round stone table"
+            fill
+            preload
+            sizes="(min-width: 1280px) 920px, (min-width: 1024px) 85vw, (min-width: 768px) 115vw, 170vw"
+            className="object-cover object-right"
+          />
+        </div>
       </div>
 
-      <div className="relative z-10 px-5 pt-1 pb-6 sm:px-8 md:py-9 lg:px-11 lg:py-10">
-        <div className="md:max-w-[59%]">
-          <p className="mb-2.5 inline-flex rounded-full bg-[#15813e] px-3 py-1.5 text-xs font-extrabold text-surface">
-            Ghana’s Marketplace
-          </p>
-          <h1 id="marketplace-hero-heading" className="font-heading text-[clamp(2rem,4.2vw,4rem)] leading-[1.02] font-extrabold tracking-[-0.055em]">
-            <span className="block">Discover. Shop.</span>
-            <span className="block text-accent">Support Local.</span>
-          </h1>
-          <p className="mt-3 max-w-[34ch] text-sm leading-snug text-surface/95 sm:text-base lg:text-lg">
-            Explore amazing products from Ghanaian businesses.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 md:mt-6">
-            <Link href={marketplacePageHref} className={primaryActionStyles}>
-              Explore Marketplace <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-            <Link href={startSellingPageHref} className={secondaryActionStyles}>
-              Become a Vendor
-            </Link>
-          </div>
-        </div>
-        <div className="mt-4 flex justify-end gap-2 md:absolute md:right-4 md:bottom-4 md:mt-0" aria-label="Banner slides" role="group">
-          <button type="button" aria-label="Previous slide" onClick={() => moveSlide(-1)} className={arrowButtonStyles}>
-            <ChevronLeft aria-hidden="true" className="size-4" />
-          </button>
-          <button type="button" aria-label="Next slide" onClick={() => moveSlide(1)} className={arrowButtonStyles}>
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </button>
-        </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:gap-4">
+        <Link href={marketplaceCategoryHref("Fashion")} className={`${tileStyles} bg-[#ead3be] text-forest`}>
+          <Image
+            src="/images/marketplace/fashion-edit.webp"
+            alt=""
+            width={768}
+            height={354}
+            sizes="(min-width: 1024px) 400px, 80vw"
+            className={`${tilePhotoStyles} object-[88%_50%] lg:object-right`}
+          />
+          <span aria-hidden="true" className={`${tileFadeStyles} from-[#ead3be] from-52% to-80% lg:from-48% lg:to-72% xl:from-38% xl:to-62%`} />
+          <h2 className={tileHeadingStyles}>Fashion<br />Finds</h2>
+          <p className={`${tileTextStyles} max-w-[17ch] text-foreground`}>Everyday looks from boutique sellers.</p>
+          <span className={tileActionStyles}>
+            Shop fashion <ArrowRight aria-hidden="true" className={tileArrowStyles} />
+          </span>
+        </Link>
+
+        <Link
+          href={marketplaceCategoryHref("Home & Living")}
+          className={`${tileStyles} bg-forest text-surface focus-visible:outline-primary`}
+        >
+          <Image
+            src="/images/marketplace/interest-home.jpg"
+            alt=""
+            width={480}
+            height={480}
+            className={`${tilePhotoStyles} object-[60%_45%]`}
+          />
+          <span aria-hidden="true" className={`${tileFadeStyles} from-forest from-42% to-85%`} />
+          <h2 className={tileHeadingStyles}>Home &amp; Living<br />Essentials</h2>
+          <p className={`${tileTextStyles} max-w-[17ch] text-surface/90`}>Make your space more comfortable.</p>
+          <span className={tileActionStyles}>
+            Shop home <ArrowRight aria-hidden="true" className={tileArrowStyles} />
+          </span>
+        </Link>
       </div>
     </section>
   );

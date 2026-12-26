@@ -2,11 +2,8 @@ import type { Metadata } from "next";
 import {
   featuredBusinessCards,
   moreBusinessCards,
-  featuredHomeProducts,
-  flashSaleHomeProducts,
   marketplaceHomeProducts,
   newArrivalHomeProducts,
-  topSellingHomeProducts,
   trendingHomeProducts,
 } from "@/lib/marketplace-listings";
 import { cartShops } from "@/lib/storefront";
@@ -26,10 +23,7 @@ export default function HomePage() {
     <MarketplaceClient
       featuredBusinesses={featuredBusinessCards()}
       moreBusinesses={moreBusinessCards()}
-      flashSaleProducts={flashSaleHomeProducts()}
-      topSellingProducts={topSellingHomeProducts()}
       trendingProducts={trendingHomeProducts()}
-      featuredProducts={featuredHomeProducts()}
       newArrivals={newArrivalHomeProducts()}
       products={marketplaceHomeProducts()}
       shops={cartShops()}

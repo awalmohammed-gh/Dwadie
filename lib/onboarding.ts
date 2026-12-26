@@ -187,6 +187,7 @@ const siteSlugs = [
   "cookies",
   "dashboard",
   "dev",
+  "favorites",
   "forgot-password",
   "help",
   "marketplace",

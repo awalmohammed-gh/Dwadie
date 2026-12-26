@@ -1,3 +1,4 @@
+import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import {
   featuredBusinesses,
   marketplaceCategories,
@@ -10,14 +11,17 @@ import { townOf } from "@/lib/store-website";
 import {
   findStorefront,
   findStorefrontProduct,
+  productOptionsMessage,
   productPhotos,
   productPrice,
   quickAddFor,
   sampleStorefronts,
+  singleCartItem,
   storefrontCategoryDetails,
   storefrontHref,
   storefrontProducts,
 } from "@/lib/storefront";
+import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type {
   BusinessSuggestion,
   HomeBusiness,
@@ -88,36 +92,45 @@ type ProductReference = {
   productSlug: string;
 };
 
-/** A curated selection of products for the homepage's trending shelf. */
+/** The rest of the "Trending products" row, after the sample store's own
+    most viewed products. */
 const trendingProductReferences: ProductReference[] = [
-  { storeSlug: "amasfashion", productSlug: "ankara-dress" },
-  { storeSlug: "kojosgadgets", productSlug: "wireless-earbuds" },
-  { storeSlug: "bolgaweavers", productSlug: "wooden-utensil-set" },
-  { storeSlug: "hoodhub", productSlug: "leather-sandals" },
+  { storeSlug: "kojosgadgets", productSlug: "everyday-work-laptop" },
   { storeSlug: "bolgaweavers", productSlug: "kente-handbag" },
-  { storeSlug: "kojosgadgets", productSlug: "smartwatch" },
-  { storeSlug: "amasfashion", productSlug: "adinkra-earrings" },
-  { storeSlug: "amasfashion", productSlug: "kente-top" },
-  { storeSlug: "bolgaweavers", productSlug: "woven-basket" },
-  { storeSlug: "abenasnaturals", productSlug: "shea-butter" },
+  { storeSlug: "abenasnaturals", productSlug: "shea-oil" },
+  { storeSlug: "bolgaweavers", productSlug: "woven-stool" },
+  { storeSlug: "hoodhub", productSlug: "leather-sandals" },
   { storeSlug: "amaskitchen", productSlug: "jollof-party-pack" },
-  { storeSlug: "kojosgadgets", productSlug: "bluetooth-speaker" },
 ];
 
-const featuredProductReferences: ProductReference[] = [
-  { storeSlug: "bolgaweavers", productSlug: "kente-cushion" },
-  { storeSlug: "naaksbeads", productSlug: "beaded-necklace" },
-  { storeSlug: "bolgaweavers", productSlug: "earthenware-pot" },
-  { storeSlug: "abenasnaturals", productSlug: "shea-oil" },
-];
+/** How many products the trending row shows, and the most it takes from
+    one store, so a single store never fills it. */
+const trendingLimit = 6;
+const trendingPerStore = 2;
 
 /** Editorial order for the demo catalog, which has no published dates. */
 const newArrivalReferences: ProductReference[] = [
   { storeSlug: "amasfashion", productSlug: "kente-tunic" },
-  { storeSlug: "kojosgadgets", productSlug: "everyday-work-laptop" },
+  { storeSlug: "kojosgadgets", productSlug: "bluetooth-speaker" },
+  { storeSlug: "hoodhub", productSlug: "structured-city-bag" },
   { storeSlug: "abenasnaturals", productSlug: "brightening-face-cream" },
+  { storeSlug: "naaksbeads", productSlug: "beaded-necklace" },
   { storeSlug: "kofissnacks", productSlug: "plantain-chips" },
+  { storeSlug: "kojosgadgets", productSlug: "smart-phone-pro" },
 ];
+
+/** The WhatsApp link on a homepage card: an order for one, or, when there
+    are sizes or colours to choose, a message that asks about them. */
+function productWhatsAppHref(store: StorefrontStore, product: VendorProduct): string | undefined {
+  if (product.availability === "out_of_stock") {
+    return undefined;
+  }
+  let message = buildOrderMessage({ storeName: store.name, items: [singleCartItem(product)] });
+  if (product.optionGroups.length > 0) {
+    message = productOptionsMessage(store, product.name);
+  }
+  return buildWhatsAppUrl(store.whatsAppNumber, message);
+}
 
 /** A store's product as a homepage card, or undefined when it cannot show:
     the store or product is gone or not published, it has no photo, or its
@@ -142,12 +155,13 @@ function toHomeProduct(store: StorefrontStore, product: VendorProduct): HomeProd
     vendorHref: storefrontHref(store),
     price: formatCedis(current),
     originalPrice: hasDiscount ? formatCedis(original) : undefined,
-    discountPercent: hasDiscount ? Math.round((1 - current / original) * 100) : undefined,
+    discountPercent: hasDiscount ? discountPercentage(original, current) : undefined,
     inStock: product.availability !== "out_of_stock",
     location: townOf(store.location),
     category,
     imageSrc,
     quickAdd: quickAddFor(store, product),
+    whatsAppHref: productWhatsAppHref(store, product),
   };
 }
 
@@ -165,25 +179,9 @@ function homeProductsFor(references: ProductReference[]): HomeProduct[] {
   return products;
 }
 
-/** "Flash Sales" on the homepage: products on a timed sale. The sample
-    stores have no timed sales, so this is empty and the shelf shows its
-    "no timed sales" message. When the backend sends sales with an end
-    time, build the cards here and the shelf fills in by itself. */
-export function flashSaleHomeProducts(): HomeProduct[] {
-  return [];
-}
-
-/** "Top Selling Products" on the homepage: best sellers, highest first.
-    There is no sales data yet, so this is empty and the panel shows "Sales
-    rankings are coming soon". When the backend sends order totals, rank
-    the products here and the panel shows them. */
-export function topSellingHomeProducts(): HomeProduct[] {
-  return [];
-}
-
-/** "Trending Products" on the homepage: the sample store's most viewed
-    products (from the dashboard's sample figures) first, then a curated
-    list, with any product that appears twice kept once. */
+/** "Trending products" on the homepage: the sample store's most viewed
+    products (from the dashboard's sample figures) first, then the list
+    above. Each product shows once, and each store at most twice. */
 export function trendingHomeProducts(): HomeProduct[] {
   const demoStore = findStorefront(sampleStoreSlug);
   const demoProducts = demoStore ? storefrontProducts(demoStore) : [];
@@ -191,19 +189,25 @@ export function trendingHomeProducts(): HomeProduct[] {
     const match = demoProducts.find((product) => product.name === name);
     return match ? [{ storeSlug: sampleStoreSlug, productSlug: match.slug }] : [];
   });
-  const products = homeProductsFor([...viewed, ...trendingProductReferences]);
-  const unique = new Map(products.map((product) => [product.id, product]));
-  return [...unique.values()];
+
+  const trending: HomeProduct[] = [];
+  for (const product of homeProductsFor([...viewed, ...trendingProductReferences])) {
+    const isRepeated = trending.some((shown) => shown.id === product.id);
+    const fromSameStore = trending.filter((shown) => shown.vendorSlug === product.vendorSlug);
+    if (!isRepeated && fromSameStore.length < trendingPerStore) {
+      trending.push(product);
+    }
+  }
+  return trending.slice(0, trendingLimit);
 }
 
-export function featuredHomeProducts(): HomeProduct[] {
-  return homeProductsFor(featuredProductReferences);
-}
-
+/** "New arrivals" on the homepage. */
 export function newArrivalHomeProducts(): HomeProduct[] {
   return homeProductsFor(newArrivalReferences);
 }
 
+/** Every product with a homepage card, for the deals, the location filter
+    and the Favorites page. */
 export function marketplaceHomeProducts(): HomeProduct[] {
   return sampleStorefronts.flatMap((store) =>
     storefrontProducts(store).flatMap((product) => {
@@ -226,12 +230,12 @@ function toBusinessCards(businesses: HomeBusiness[]): HomeBusinessCard[] {
   return cards;
 }
 
-/** "Discover businesses" on the marketplace homepage. */
+/** "Featured stores" on the marketplace homepage. */
 export function featuredBusinessCards(): HomeBusinessCard[] {
   return toBusinessCards(featuredBusinesses);
 }
 
-/** "More businesses to discover" on the marketplace homepage. */
+/** The other stores, shown by "View all stores". */
 export function moreBusinessCards(): HomeBusinessCard[] {
   return toBusinessCards(moreBusinesses);
 }
