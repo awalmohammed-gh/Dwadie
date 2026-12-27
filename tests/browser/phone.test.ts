@@ -15,7 +15,7 @@ const pages = [
   "/marketplace",
   "/marketplace/amasfashion/ankara-dress",
   "/marketplace/hoodhub/classic-low-sneakers",
-  "/checkout/hoodhub",
+  "/checkout",
   "/checkout/hoodhub?product=classic-low-sneakers&option=White/Burgundy / 42&quantity=1",
   "/favorites",
   "/start-selling",
@@ -121,7 +121,7 @@ test("the cart window fits a phone, with its buttons in reach", async ({ page })
   await page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" }).click();
   const cartWindow = page.getByRole("dialog", { name: "Your cart" });
   await expect(cartWindow.getByRole("link", { name: "View full cart" })).toBeInViewport({ ratio: 1 });
-  await expect(cartWindow.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeInViewport({ ratio: 1 });
+  await expect(cartWindow.getByRole("link", { name: "Check out" })).toBeInViewport({ ratio: 1 });
   const isTooWide = await cartWindow.evaluate((element) => element.scrollWidth > element.clientWidth);
   expect(isTooWide).toBe(false);
 });

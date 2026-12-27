@@ -8,6 +8,8 @@ export const marketplacePageHref = "/marketplace";
 export const marketplaceDealsHref = `${marketplacePageHref}?deals=1`;
 export const favoritesPageHref = "/favorites";
 export const cartPageHref = "/cart";
+/** One checkout for everything in the cart, whichever shops it is from. */
+export const checkoutPageHref = "/checkout";
 
 /** "Gadgets & Accessories" is not a category stores can choose, so its
     links open a search instead. */
@@ -128,6 +130,11 @@ export const moreBusinesses: HomeBusiness[] = [
     Left empty, the bag shows "hasn't added a WhatsApp number yet" in
     place of the order buttons, and nothing can be sent. */
 export const testWhatsAppNumber = "+233 20 125 9784";
+
+/** Where an order from several shops goes, as one message, until there is a
+    backend. The backend will take the whole order and send each shop its
+    part, and this number can then go (17.28). */
+export const sharedOrderWhatsAppNumber = testWhatsAppNumber;
 
 // The homepage's product shelves are built from the stores' own
 // products in lib/marketplace-listings.ts (Phase 16, 16.37).

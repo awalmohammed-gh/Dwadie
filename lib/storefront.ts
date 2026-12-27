@@ -290,7 +290,7 @@ export function isValueAvailable(
 // WhatsApp, are built in lib/whatsapp.ts (CA4).
 
 /** The first message from the store page's WhatsApp button (10.10). */
-export function storeGreetingMessage(store: StorefrontStore): string {
+export function storeGreetingMessage(store: Pick<StorefrontStore, "name">): string {
   return `Hello ${store.name}! I found your store on Dwadie and I have a question.`;
 }
 
@@ -351,22 +351,21 @@ export function quickAddFor(
   return { storeSlug: store.slug, item: singleCartItem(product) };
 }
 
-/** The marketplace's checkout for one store, with everything the bag holds
-    from it: /checkout/hoodhub (17.26). */
-export function checkoutHref(storeSlug: string): string {
-  return `/checkout/${storeSlug}`;
-}
-
-/** Every store, as the marketplace's bag and cart page need it. */
-export function cartShops(): CartShop[] {
-  return sampleStorefronts.map((store) => ({
+/** A store, as the marketplace's cart and checkout need it. */
+export function cartShop(store: StorefrontStore): CartShop {
+  return {
     slug: store.slug,
     name: store.name,
     logoSrc: store.logoSrc,
     href: storefrontHref(store),
-    checkoutHref: checkoutHref(store.slug),
+    location: store.location,
     whatsAppNumber: store.whatsAppNumber,
-  }));
+  };
+}
+
+/** Every store, for the marketplace's cart and checkout. */
+export function cartShops(): CartShop[] {
+  return sampleStorefronts.map(cartShop);
 }
 
 /** A cart item's option in words, with the product's group names: "Size: M",

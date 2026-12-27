@@ -6,7 +6,7 @@
 // given: each returns new carts, which is what React needs to notice a
 // change. lib/cart-store.ts keeps the current carts and runs these.
 
-import type { BusinessCart, CartItem, CartsByStore } from "@/lib/types";
+import type { BusinessCart, CartItem, CartLine, CartsByStore, ShopOrder } from "@/lib/types";
 
 // ── Items ────────────────────────────────────────────────────
 
@@ -65,6 +65,11 @@ export function itemsForStore(carts: CartsByStore, storeSlug: string): CartItem[
     return noItems;
   }
   return cart.items;
+}
+
+/** Every shop's items as one list, each with the shop it comes from. */
+export function orderLines(orders: ShopOrder[]): CartLine[] {
+  return orders.flatMap(({ shop, items }) => items.map((item) => ({ shop, item })));
 }
 
 /** How many things are in a list of items, counting quantities: 2 dresses

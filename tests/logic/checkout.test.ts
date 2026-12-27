@@ -4,14 +4,16 @@ import {
   buyNowHref,
   buyNowItem,
   checkCheckout,
+  checkoutOrderUrl,
   emptyCheckout,
   formatGpsAddress,
   hasErrors,
+  optionsByProduct,
   shortOptionText,
   type CheckoutValues,
 } from "@/lib/checkout";
-import { findStorefront, findStorefrontProduct } from "@/lib/storefront";
-import type { VendorProduct } from "@/lib/types";
+import { cartShops, findStorefront, findStorefrontProduct } from "@/lib/storefront";
+import type { CartShop, VendorProduct } from "@/lib/types";
 
 // The marketplace's checkout (lib/checkout.ts): its checks, its "Buy now"
 // addresses and the message it writes.
@@ -32,6 +34,14 @@ function sampleProduct(storeSlug: string, productSlug: string): VendorProduct {
     throw new Error(`No sample product ${productSlug}`);
   }
   return product;
+}
+
+function sampleShop(storeSlug: string): CartShop {
+  const shop = cartShops().find(({ slug }) => slug === storeSlug);
+  if (shop === undefined) {
+    throw new Error(`No sample shop ${storeSlug}`);
+  }
+  return shop;
 }
 
 const sneakers = sampleProduct("hoodhub", "classic-low-sneakers");
@@ -67,10 +77,10 @@ test("a GhanaPost GPS address is optional, and tidied", () => {
 
 test("the message says what, who and where", () => {
   const item = buyNowItem(sneakers, "White/Burgundy / 42", 2);
-  const items = item === undefined ? [] : [item];
+  const orders = [{ shop: sampleShop("hoodhub"), items: [item!] }];
   const values = { ...complete, gpsAddress: "ga1234567", landmark: " White gate. " };
 
-  expect(buildCheckoutMessage("Hood Hub", items, values)).toBe(
+  expect(buildCheckoutMessage(orders, values)).toBe(
     [
       "Hello Hood Hub! I'd like to order from your store on Dwadie:",
       "",
@@ -91,9 +101,47 @@ test("the message says what, who and where", () => {
   );
 
   // An address typed before choosing pickup is not sent.
-  const pickupMessage = buildCheckoutMessage("Hood Hub", items, { ...values, deliveryMethod: "pickup" });
+  const pickupMessage = buildCheckoutMessage(orders, { ...values, deliveryMethod: "pickup" });
   expect(pickupMessage).toContain("Self pickup");
   expect(pickupMessage).not.toContain("Spintex");
+});
+
+test("an order from several shops is one message, with one total", () => {
+  const dress = buyNowItem(sampleProduct("amasfashion", "ankara-dress"), "M", 1);
+  const pair = buyNowItem(sneakers, "White/Burgundy / 42", 2);
+  const orders = [
+    { shop: sampleShop("amasfashion"), items: [dress!] },
+    { shop: sampleShop("hoodhub"), items: [pair!] },
+  ];
+
+  const message = buildCheckoutMessage(orders, complete);
+  expect(message).toContain(
+    [
+      "Hello Dwadie! I'd like to order these items:",
+      "",
+      "From Ama's Fashion",
+      "• 1 x Ankara Dress (M): GH₵248.00",
+      "",
+      "From Hood Hub",
+      "• 2 x Classic Leather Sneakers (White/Burgundy / 42): GH₵640.00",
+      "",
+      "Items total: GH₵888.00",
+      "",
+      "Name: Kwame Mensah",
+    ].join("\n"),
+  );
+  expect(buildCheckoutMessage(orders, { ...complete, deliveryMethod: "pickup" })).toContain(
+    "I will collect the items from each shop.",
+  );
+});
+
+test("an order from one shop goes to that shop, if it has a number", () => {
+  const item = buyNowItem(sneakers, "White/Burgundy / 42", 1);
+  const shop = { ...sampleShop("hoodhub"), whatsAppNumber: "024 555 0000" };
+  expect(checkoutOrderUrl([{ shop, items: [item!] }], complete)).toContain("https://wa.me/233245550000?text=");
+
+  const shopWithoutNumber = { ...shop, whatsAppNumber: "" };
+  expect(checkoutOrderUrl([{ shop: shopWithoutNumber, items: [item!] }], complete)).toBeUndefined();
 });
 
 test("a Buy now address leads back to the same item, at the shop's price", () => {
@@ -121,6 +169,9 @@ test("a Buy now address changed by hand can't order what isn't sold", () => {
 test("options in few words", () => {
   expect(shortOptionText(sneakers, "White/Burgundy / 42")).toBe("White/Burgundy • EU\u00a042");
   expect(shortOptionText(sampleProduct("amasfashion", "ankara-dress"), "M")).toBe("Size\u00a0M");
+  // From the short list of option names the checkout page is given.
+  const options = optionsByProduct("hoodhub", [sneakers]);
+  expect(shortOptionText(options["hoodhub/classic-low-sneakers"], "Black/White / 43")).toBe("Black/White • EU\u00a043");
   // A product that has left the store since it was added.
   expect(shortOptionText(undefined, "M")).toBe("M");
   expect(shortOptionText(undefined, "")).toBe("");

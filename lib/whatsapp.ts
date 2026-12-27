@@ -88,17 +88,37 @@ export function buildOrderMessage(order: OrderMessageInput): string {
   }
 
   return composeOrderMessage({
-    storeName: order.storeName,
-    items: order.items,
+    greeting: storeOrderGreeting(order.storeName),
+    itemGroups: [{ items: order.items }],
     totalLabel: "Total",
     details: [details],
     closing: "Please confirm the items are available, and how I can pay and receive them.",
   });
 }
 
-type OrderMessageParts = {
-  storeName: string;
+/** The first line of an order to one store. */
+export function storeOrderGreeting(storeName: string): string {
+  return `Hello ${storeName}! I'd like to order from your store on Dwadie:`;
+}
+
+/** Items listed together, under a heading when there is one. */
+export type ItemGroup = {
+  heading?: string;
   items: CartItem[];
+};
+
+function itemGroupText({ heading, items }: ItemGroup): string {
+  const lines = items.map(itemLine);
+  if (heading !== undefined) {
+    lines.unshift(heading);
+  }
+  return lines.join("\n");
+}
+
+type OrderMessageParts = {
+  greeting: string;
+  /** What is ordered: one group, or one for each shop. */
+  itemGroups: ItemGroup[];
   /** The word before the items' price, e.g. "Total". */
   totalLabel: string;
   /** Groups of lines about the shopper. An empty group is left out. */
@@ -110,10 +130,11 @@ type OrderMessageParts = {
 /** Puts an order message together, as described above. Shared by a store's
     own cart and the marketplace's checkout (lib/checkout.ts, 17.26). */
 export function composeOrderMessage(order: OrderMessageParts): string {
+  const allItems = order.itemGroups.flatMap(({ items }) => items);
   const parts = [
-    `Hello ${order.storeName}! I'd like to order from your store on Dwadie:`,
-    order.items.map(itemLine).join("\n"),
-    `${order.totalLabel}: ${formatCedis(cartSubtotal(order.items))}`,
+    order.greeting,
+    ...order.itemGroups.map(itemGroupText),
+    `${order.totalLabel}: ${formatCedis(cartSubtotal(allItems))}`,
     ...order.details.map((lines) => lines.join("\n")),
     order.closing,
   ];

@@ -3,8 +3,7 @@ import { cartShops } from "@/lib/storefront";
 import { CartView } from "./_components/CartView";
 
 // The marketplace's full cart page, /cart: everything the shopper has added,
-// shop by shop. Each shop's order is finished on its own checkout page
-// (/checkout/amasfashion, 17.26).
+// in one list. It is ordered on one checkout page, /checkout (17.28).
 //
 // Server Component: CartView runs in the browser, where the saved carts are.
 

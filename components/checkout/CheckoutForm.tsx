@@ -2,7 +2,8 @@
 
 // The checkout's form (17.26): the shopper's details on the left, the order
 // on the right. Sending checks the details, then opens WhatsApp with the
-// whole order written out for the shopper to send.
+// whole order written out for the shopper to send. The order can be from one
+// shop or several (17.28): it is filled in and sent once.
 //
 // Opening WhatsApp doesn't place the order or empty the bag (CA5): the order
 // exists once the shop replies. What the shopper types is never saved (CT6).
@@ -11,7 +12,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { MapPin, ShoppingBag } from "lucide-react";
-import { useCart, useCartRestored } from "@/components/cart/useCart";
+import { useAllCarts, useCartRestored } from "@/components/cart/useCart";
 import { CheckoutPhoneField } from "@/components/checkout/CheckoutPhoneField";
 import { CheckoutSummary } from "@/components/checkout/CheckoutSummary";
 import { DeliveryMethodPicker } from "@/components/checkout/DeliveryMethodPicker";
@@ -22,25 +23,26 @@ import { Input } from "@/components/ui/Input";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
 import {
-  buildCheckoutMessage,
   checkCheckout,
+  checkoutOrderUrl,
   emptyCheckout,
   hasErrors,
   type CheckoutErrors,
   type CheckoutValues,
+  type OptionsByProduct,
 } from "@/lib/checkout";
 import { focusFirstFieldWithError } from "@/lib/form-focus";
 import { marketplacePageHref } from "@/lib/marketplace";
-import { storeGreetingMessage } from "@/lib/storefront";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import type { CartItem, StorefrontStore, VendorProduct } from "@/lib/types";
+import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 
 type CheckoutFormProps = {
-  store: StorefrontStore;
-  /** The store's products, to name the chosen options. */
-  products: VendorProduct[];
-  /** "Buy now": order only this. Left out, everything in the bag from the
-      store is ordered. */
+  /** The shops that can be ordered from: every shop, or for "Buy now" the
+      one that sells the product. */
+  shops: CartShop[];
+  /** What the products' options are called. */
+  productOptions: OptionsByProduct;
+  /** "Buy now": order only this. Left out, everything in the bag is
+      ordered. */
   buyNow?: CartItem;
 };
 
@@ -62,8 +64,8 @@ const fieldLookStyles =
 
 const optionalMark = <span className="font-normal text-muted-foreground">(optional)</span>;
 
-export function CheckoutForm({ store, products, buyNow }: CheckoutFormProps) {
-  const cart = useCart(store.slug);
+export function CheckoutForm({ shops, productOptions, buyNow }: CheckoutFormProps) {
+  const cart = useAllCarts(shops);
   const bagIsRead = useCartRestored();
   const [values, setValues] = useState<CheckoutValues>(emptyCheckout);
 
@@ -71,16 +73,16 @@ export function CheckoutForm({ store, products, buyNow }: CheckoutFormProps) {
   const [triedToSend, setTriedToSend] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const items = buyNow !== undefined ? [buyNow] : cart.items;
+  let orders: ShopOrder[] = cart.orders;
+  if (buyNow !== undefined) {
+    orders = shops.map((shop) => ({ shop, items: [buyNow] }));
+  }
+
   const currentErrors = checkCheckout(values);
   const isComplete = !hasErrors(currentErrors);
   const errors: CheckoutErrors = triedToSend ? currentErrors : {};
 
-  const contactHref = buildWhatsAppUrl(store.whatsAppNumber, storeGreetingMessage(store));
-  const orderHref = buildWhatsAppUrl(
-    store.whatsAppNumber,
-    buildCheckoutMessage(store.name, items, values),
-  );
+  const orderHref = checkoutOrderUrl(orders, values);
 
   function change(field: keyof CheckoutValues, value: string) {
     setValues({ ...values, [field]: value });
@@ -105,12 +107,12 @@ export function CheckoutForm({ store, products, buyNow }: CheckoutFormProps) {
     );
   }
 
-  if (items.length === 0) {
+  if (orders.length === 0) {
     return (
       <EmptyState
         icon={<ShoppingBag />}
-        title={`Nothing from ${store.name} in your bag`}
-        description="Add a product to your bag first, then come back to check out."
+        title="Your cart is empty"
+        description="Add a product to your cart first, then come back to check out."
         action={<ButtonLink href={marketplacePageHref}>Browse the marketplace</ButtonLink>}
       />
     );
@@ -151,13 +153,7 @@ export function CheckoutForm({ store, products, buyNow }: CheckoutFormProps) {
 
         {values.deliveryMethod === "pickup" && (
           <CheckoutCard id="pickup-title" title="Pickup">
-            <p className="flex items-start gap-3 text-[15px] leading-relaxed text-muted-foreground">
-              <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-forest" />
-              <span>
-                <strong className="text-foreground">{store.name}, {store.location}.</strong>{" "}
-                The seller will tell you the exact place and time on WhatsApp.
-              </span>
-            </p>
+            <PickupPlaces orders={orders} />
           </CheckoutCard>
         )}
 
@@ -214,15 +210,32 @@ export function CheckoutForm({ store, products, buyNow }: CheckoutFormProps) {
       </div>
 
       <CheckoutSummary
-        storeName={store.name}
-        items={items}
-        products={products}
+        orders={orders}
+        productOptions={productOptions}
         deliveryMethod={values.deliveryMethod}
-        contactHref={contactHref}
+        canBeSent={orderHref !== undefined}
         sentHref={sent && isComplete ? orderHref : undefined}
         className={summaryPosition}
       />
     </form>
+  );
+}
+
+/** Where the shopper collects the order: each shop has its own place. */
+function PickupPlaces({ orders }: { orders: ShopOrder[] }) {
+  const seller = orders.length === 1 ? "The seller" : "Each seller";
+  return (
+    <div className="flex items-start gap-3 text-[15px] leading-relaxed text-muted-foreground">
+      <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-forest" />
+      <div>
+        <ul role="list" className="font-bold text-foreground">
+          {orders.map(({ shop }) => (
+            <li key={shop.slug}>{shop.name}, {shop.location}</li>
+          ))}
+        </ul>
+        <p className="mt-0.5">{seller} will tell you the exact place and time on WhatsApp.</p>
+      </div>
+    </div>
   );
 }
 

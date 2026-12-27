@@ -1,4 +1,4 @@
-// The marketplace's checkout, /checkout/hoodhub (17.26): what the shopper
+// The marketplace's checkout, /checkout (17.26, 17.28): what the shopper
 // fills in, the checks on it, and the WhatsApp message it becomes.
 //
 // Plain functions with no React. Dwadie takes no payment and keeps none of
@@ -12,21 +12,27 @@ import {
   formatWhatsAppNumber,
   ghanaDialCode,
 } from "@/lib/onboarding";
-import { checkoutHref, productPhotos, productPrice } from "@/lib/storefront";
-import { composeOrderMessage } from "@/lib/whatsapp";
-import type { CartItem, VendorProduct } from "@/lib/types";
+import { checkoutPageHref, sharedOrderWhatsAppNumber } from "@/lib/marketplace";
+import { productPhotos, productPrice } from "@/lib/storefront";
+import {
+  buildWhatsAppUrl,
+  composeOrderMessage,
+  storeOrderGreeting,
+  type ItemGroup,
+} from "@/lib/whatsapp";
+import type { CartItem, ShopOrder, VendorProduct } from "@/lib/types";
 
 // ── Addresses ────────────────────────────────────────────────
 
-/** "Buy now": the shop's checkout with one product only. The bag stays as
-    it is. The price is never in the address: the page looks it up. */
+/** "Buy now": a checkout with one product only. The cart stays as it is.
+    The price is never in the address: the page looks it up. */
 export function buyNowHref(storeSlug: string, item: CartItem): string {
   const choices = new URLSearchParams({ product: item.productSlug });
   if (item.variantName !== "") {
     choices.set("option", item.variantName);
   }
   choices.set("quantity", String(item.quantity));
-  return `${checkoutHref(storeSlug)}?${choices}`;
+  return `${checkoutPageHref}/${storeSlug}?${choices}`;
 }
 
 /** The product a "Buy now" address asks for, at today's price. Undefined
@@ -58,10 +64,37 @@ export function buyNowItem(
   };
 }
 
+// ── The order ────────────────────────────────────────────────
+
+/** What a product's options are called, e.g. "Colour" and "EU Shoe Size". */
+export type ProductOptions = { optionGroups: { name: string }[] };
+
+/** The options of many products, found by shop and product:
+    "hoodhub/classic-low-sneakers". */
+export type OptionsByProduct = Record<string, ProductOptions>;
+
+export function productKey(storeSlug: string, productSlug: string): string {
+  return `${storeSlug}/${productSlug}`;
+}
+
+/** The option names the checkout needs, without the rest of each product.
+    Products with no options are left out. */
+export function optionsByProduct(storeSlug: string, products: VendorProduct[]): OptionsByProduct {
+  const options: OptionsByProduct = {};
+  for (const { slug, optionGroups } of products) {
+    if (optionGroups.length > 0) {
+      options[productKey(storeSlug, slug)] = {
+        optionGroups: optionGroups.map(({ name }) => ({ name })),
+      };
+    }
+  }
+  return options;
+}
+
 /** The chosen option in few words: "White/Burgundy • EU 42", "Size M". The
     space in "EU 42" keeps the two on one line. */
 export function shortOptionText(
-  product: VendorProduct | undefined,
+  product: ProductOptions | undefined,
   variantName: string,
 ): string {
   // The option's name is its values in group order, joined with " / ".
@@ -164,9 +197,13 @@ export function hasErrors(errors: CheckoutErrors): boolean {
 // ── The WhatsApp message ─────────────────────────────────────
 
 /** Where the order goes, as lines of the message. */
-function deliveryLines(values: CheckoutValues): string[] {
+function deliveryLines(values: CheckoutValues, hasSeveralShops: boolean): string[] {
   if (values.deliveryMethod === "pickup") {
-    return ["Self pickup: I will collect it from you."];
+    return [
+      hasSeveralShops
+        ? "Self pickup: I will collect the items from each shop."
+        : "Self pickup: I will collect it from you.",
+    ];
   }
 
   const address = [values.streetAddress, values.city, values.region].map((part) => part.trim());
@@ -198,12 +235,21 @@ function deliveryLines(values: CheckoutValues): string[] {
       GhanaPost GPS: GA-123-4567
 
       Please confirm the items are available, the delivery fee, and how I
-      can pay. */
-export function buildCheckoutMessage(
-  storeName: string,
-  items: CartItem[],
-  values: CheckoutValues,
-): string {
+      can pay.
+
+    An order from several shops is one message too. It greets Dwadie, and
+    lists the items under each shop's name. */
+export function buildCheckoutMessage(orders: ShopOrder[], values: CheckoutValues): string {
+  const onlyOrder = orders.length === 1 ? orders[0] : undefined;
+  const hasSeveralShops = onlyOrder === undefined;
+
+  let greeting = "Hello Dwadie! I'd like to order these items:";
+  let itemGroups: ItemGroup[] = orders.map(({ shop, items }) => ({ heading: `From ${shop.name}`, items }));
+  if (onlyOrder !== undefined) {
+    greeting = storeOrderGreeting(onlyOrder.shop.name);
+    itemGroups = [{ items: onlyOrder.items }];
+  }
+
   const contactLines = [
     `Name: ${values.fullName.trim()}`,
     `WhatsApp: ${formatWhatsAppNumber(values.dialCode, values.whatsAppNumber)}`,
@@ -216,10 +262,25 @@ export function buildCheckoutMessage(
   }
 
   return composeOrderMessage({
-    storeName,
-    items,
+    greeting,
+    itemGroups,
     totalLabel: "Items total",
-    details: [contactLines, deliveryLines(values)],
+    details: [contactLines, deliveryLines(values, hasSeveralShops)],
     closing,
   });
+}
+
+/** The one place a checkout is sent from: a WhatsApp link with the whole
+    order written out. Undefined when the shop has no usable number.
+
+    One shop gets its order itself. An order from several shops goes to
+    Dwadie as one message. The backend will replace this: it will take
+    `orders` and `values` together and send each shop its own part. */
+export function checkoutOrderUrl(
+  orders: ShopOrder[],
+  values: CheckoutValues,
+): string | undefined {
+  const onlyShop = orders.length === 1 ? orders[0]?.shop : undefined;
+  const phoneNumber = onlyShop?.whatsAppNumber ?? sharedOrderWhatsAppNumber;
+  return buildWhatsAppUrl(phoneNumber, buildCheckoutMessage(orders, values));
 }

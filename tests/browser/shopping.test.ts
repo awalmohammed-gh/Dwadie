@@ -28,7 +28,7 @@ test("choose a size, add it and send the order on WhatsApp", async ({ page }) =>
   );
 });
 
-test("the marketplace and the shops share one cart, kept after a reload", async ({ page }) => {
+test("items from two shops are one list, with one checkout, kept after a reload", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
   await page.goto("/marketplace?q=shea oil");
@@ -36,26 +36,35 @@ test("the marketplace and the shops share one cart, kept after a reload", async 
   await page.reload();
   await page.getByRole("banner").getByRole("button", { name: "Open your cart (2 items)" }).click();
 
-  // One order for each shop, in the cart window and on the full cart page.
+  // One list, not grouped by shop, in the window and on the full page. Each
+  // item names its vendor, and a line says there is more than one.
   const cartWindow = page.getByRole("dialog", { name: "Your cart" });
-  await expect(cartWindow.getByText("2 items from 2 shops.")).toBeVisible();
-  await expect(cartWindow.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeVisible();
-  await expect(cartWindow.getByRole("link", { name: "Check out with Abena's Naturals" })).toBeVisible();
+  await expect(cartWindow.getByText("2 items", { exact: true })).toBeVisible();
+  await expect(cartWindow.getByRole("list").getByRole("listitem")).toHaveCount(2);
+  await expect(cartWindow.getByText("Your items are from 2 different vendors.")).toBeVisible();
+  await expect(cartWindow.getByText("Sold by Ama's Fashion")).toBeVisible();
+  await expect(cartWindow.getByText("Sold by Abena's Naturals")).toBeVisible();
+  await expect(cartWindow.getByRole("link", { name: "Check out" })).toHaveCount(1);
   await cartWindow.getByRole("link", { name: "View full cart" }).click();
 
   await expect(page).toHaveURL("/cart");
-  await expect(page.getByRole("region", { name: "Items from Ama's Fashion" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Summary" }).getByText("Abena's Naturals")).toBeVisible();
-  await page.getByRole("link", { name: "Check out with Abena's Naturals" }).click();
+  const items = page.getByRole("region", { name: "Cart items" });
+  await expect(items.getByRole("listitem")).toHaveCount(2);
+  await expect(items.getByText("Your items are from 2 different vendors.")).toBeVisible();
+  await expect(items.getByText("Sold by Abena's Naturals")).toBeVisible();
+  await page.getByRole("link", { name: "Check out" }).click();
 
-  await expect(page).toHaveURL("/checkout/abenasnaturals");
+  await expect(page).toHaveURL("/checkout");
+  const order = page.getByRole("region", { name: "Order summary" });
+  await expect(order.getByText("Sold by Ama's Fashion")).toBeVisible();
+  await expect(order.getByText("Sold by Abena's Naturals")).toBeVisible();
   await page.getByRole("radio", { name: /^Self pickup/ }).check();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
   await page.getByRole("textbox", { name: "WhatsApp number" }).fill("024 123 4567");
   const message = await sendCheckout(page);
-  expect(message).toContain("1 x Shea Oil");
+  expect(message).toContain("From Ama's Fashion\n• 1 x Adinkra Earrings");
+  expect(message).toContain("From Abena's Naturals\n• 1 x Shea Oil");
   expect(message).toContain("Self pickup");
-  expect(message).not.toContain("Adinkra Earrings");
 });
 
 test("a product with sizes can't be added without choosing one", async ({ page }) => {
@@ -71,7 +80,7 @@ test("a size chosen on the marketplace is in the shop's own cart", async ({ page
   await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
   await page.getByRole("button", { name: "Add to bag", exact: true }).first().click();
   await expect(page.getByText("1 × Ankara Dress (M) added to your bag.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout/amasfashion");
+  await expect(page.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
   await page.goto("/amasfashion/cart");
   await expect(page.getByRole("group", { name: "Quantity of Ankara Dress (M)" })).toBeVisible();
 });
@@ -167,27 +176,32 @@ test("the full cart page: quantities, the summary and clearing", async ({ page }
   const summary = page.getByRole("region", { name: "Summary" });
   await page.getByRole("button", { name: "Increase quantity" }).click();
   await expect(summary.getByText("GH₵280.00").first()).toBeVisible();
-  // With one shop, its checkout is in the summary.
-  await expect(summary.getByRole("link", { name: "Check out with Ama's Fashion" })).toBeVisible();
+  await expect(summary.getByRole("link", { name: "Check out" })).toBeVisible();
+  // One vendor: named on the item, with no line about several.
+  await expect(page.getByText("Sold by Ama's Fashion")).toBeVisible();
+  await expect(page.getByText(/different vendors/)).toHaveCount(0);
 
   await page.getByRole("button", { name: "Clear cart" }).click();
   await expect(page.getByText("Your cart is empty")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your cart", level: 1 })).toBeFocused();
 });
 
-test("the cart window leads to the shop's checkout, and closes on the way", async ({ page }) => {
+test("the cart window leads to the checkout, and closes on the way", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
   await page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" }).click();
-  await page.getByRole("link", { name: "Check out with Ama's Fashion" }).click();
-  await expect(page).toHaveURL("/checkout/amasfashion");
+  await page.getByRole("link", { name: "Check out" }).click();
+  await expect(page).toHaveURL("/checkout");
   await expect(page.getByRole("region", { name: "Order summary" }).getByText("Adinkra Earrings")).toBeVisible();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
 
   await page.getByRole("link", { name: "Back to shopping bag" }).click();
   await expect(page).toHaveURL("/cart");
+  await page.getByRole("button", { name: "Clear cart" }).click();
+  // An old address of one shop's checkout leads to the one for everything.
   await page.goto("/checkout/hoodhub");
-  await expect(page.getByText("Nothing from Hood Hub in your bag")).toBeVisible();
+  await expect(page).toHaveURL("/checkout");
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
 test("a product's photos, its larger photo and its tabs", async ({ page }) => {
@@ -236,10 +250,7 @@ test("the cart window on the homepage", async ({ page }) => {
   await page.getByRole("button", { name: "Open your cart (1 item)" }).click();
   const bag = page.getByRole("dialog");
   await expect(bag.getByText("Shea Oil (250ml)")).toBeVisible();
-  await expect(bag.getByRole("link", { name: "Check out with Abena's Naturals" })).toHaveAttribute(
-    "href",
-    "/checkout/abenasnaturals",
-  );
+  await expect(bag.getByRole("link", { name: "Check out" })).toHaveAttribute("href", "/checkout");
 });
 
 test("ordering from a homepage card on WhatsApp", async ({ page }) => {

@@ -768,9 +768,21 @@ export type CartShop = {
   logoSrc?: string;
   /** The store's website, e.g. "/amasfashion". */
   href: string;
-  /** The marketplace's checkout for this store, e.g. "/checkout/amasfashion". */
-  checkoutHref: string;
+  /** The town, for collecting an order. */
+  location: string;
   whatsAppNumber: string;
+};
+
+/** One store's part of what the shopper is buying. */
+export type ShopOrder = {
+  shop: CartShop;
+  items: CartItem[];
+};
+
+/** One item in the marketplace's cart, with the store it comes from. */
+export type CartLine = {
+  shop: CartShop;
+  item: CartItem;
 };
 
 /** One business's cart (CT2): the store it belongs to and its items, in

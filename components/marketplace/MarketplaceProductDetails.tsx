@@ -37,9 +37,13 @@ import { cartItemId, itemName, largestQuantity } from "@/lib/cart";
 import { buyNowHref } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
 import { allOfGhana } from "@/lib/locations";
-import { ghanaLocations, marketplaceCategoryHref, marketplacePageHref } from "@/lib/marketplace";
 import {
-  checkoutHref,
+  checkoutPageHref,
+  ghanaLocations,
+  marketplaceCategoryHref,
+  marketplacePageHref,
+} from "@/lib/marketplace";
+import {
   descriptionParts,
   firstSelection,
   productPhotos,
@@ -172,7 +176,7 @@ export function MarketplaceProductDetails({
     imageSrc: photos[0],
   };
   // How many of this option the bag already holds.
-  const storeCart = bag.shopCarts.find(({ shop }) => shop.slug === store.slug);
+  const storeCart = bag.orders.find(({ shop }) => shop.slug === store.slug);
   const quantityInBag = storeCart?.items.find((item) => item.id === line.id)?.quantity ?? 0;
   // "Added to bag" shows only while it is still true: the same option and
   // quantity as the last add, and the bag still holds at least that many.
@@ -407,7 +411,7 @@ export function MarketplaceProductDetails({
                       <span>{added.label}</span>
                       <span className="flex gap-5">
                         <button type="button" className={textLinkStyles} onClick={openBag}>View cart</button>
-                        <Link href={checkoutHref(store.slug)} className={textLinkStyles}>Checkout</Link>
+                        <Link href={checkoutPageHref} className={textLinkStyles}>Checkout</Link>
                       </span>
                     </div>
                   )}

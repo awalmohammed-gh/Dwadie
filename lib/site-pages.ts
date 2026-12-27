@@ -59,13 +59,13 @@ export const helpPage: SitePage = {
     {
       heading: "How do I order?",
       paragraphs: [
-        "Add products to your cart, open the cart and choose the shop. Fill in your details and how you want to receive the order, and WhatsApp opens with everything written out. Send it, and the shop replies to confirm what is available, how to pay and how you will receive it.",
+        "Add products to your cart, open the cart and check out. Fill in your details and how you want to receive the order, and WhatsApp opens with everything written out. Send it, and the shop replies to confirm what is available, how to pay and how you will receive it.",
       ],
     },
     {
       heading: "Can I order from several shops?",
       paragraphs: [
-        "Yes. Your cart keeps each shop's items together, and each shop gets its own order.",
+        "Yes. Everything you add is in one cart, whichever shop it is from, and you check out once.",
       ],
       link: { label: "Open your cart", href: "/cart" },
     },

@@ -2,23 +2,20 @@
 
 // The parts shared by the marketplace's cart window (MarketplaceCartWindow)
 // and its full cart page, /cart (17.27), so the two always look and work the
-// same: a shop's heading, one item, a checkout button and the empty cart.
+// same: the list of items, the buttons and the empty cart.
 //
 // Client Components: their buttons change the saved cart.
 
 import Image from "next/image";
 import Link from "next/link";
-import { ImageOff, ShoppingCart } from "lucide-react";
+import { ImageOff, ShoppingCart, Store } from "lucide-react";
 import { CartQuantityControl } from "@/components/cart/CartQuantityControl";
 import { CartRemoveButton } from "@/components/cart/CartRemoveButton";
-import type { ShopCart } from "@/components/cart/useCart";
-import { StoreAvatar } from "@/components/store-website/StoreAvatar";
 import { itemTotal } from "@/lib/cart";
 import { shortOptionText } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
 import { marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
-import { formatWhatsAppNumber } from "@/lib/whatsapp";
-import type { CartItem, CartShop } from "@/lib/types";
+import type { CartItem, CartLine, CartShop } from "@/lib/types";
 
 // ── Buttons ──────────────────────────────────────────────────
 
@@ -36,56 +33,41 @@ export function itemCountText(count: number): string {
   return count === 1 ? "1 item" : `${count} items`;
 }
 
-// ── One shop's checkout ──────────────────────────────────────
+// ── The items ────────────────────────────────────────────────
 
-type CartCheckoutLinkProps = {
-  shop: CartShop;
-  /** Shows only "Check out". Screen readers still hear the shop's name. */
-  short?: boolean;
-  /** Called on the way to the checkout, e.g. to close the cart window. */
+type CartItemListProps = {
+  lines: CartLine[];
+  /** Larger photos, for the full cart page. */
+  large?: boolean;
+  /** Called after an item is removed, with its name. */
+  onRemoved: (name: string) => void;
+  /** Called on the way to a product, e.g. to close the cart window. */
   onLeave?: () => void;
 };
 
-/** To one shop's checkout, because each shop gets its own order. A shop with
-    no usable WhatsApp number can't be sent one, so a short note shows. */
-export function CartCheckoutLink({ shop, short = false, onLeave }: CartCheckoutLinkProps) {
-  if (formatWhatsAppNumber(shop.whatsAppNumber) === undefined) {
-    return (
-      <p className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-strong">
-        {shop.name} hasn&apos;t added a WhatsApp number yet, so this order can&apos;t be sent.
-      </p>
-    );
-  }
+/** Everything in the cart as one list, whichever shops it is from (17.28).
+    Each item names its vendor, and a line above the list says so when there
+    is more than one. */
+export function CartItemList({ lines, ...rowProps }: CartItemListProps) {
+  const vendorCount = new Set(lines.map(({ shop }) => shop.slug)).size;
 
   return (
-    <Link href={shop.checkoutHref} onClick={onLeave} className={cartSolidButton}>
-      {/* One text, so the words keep their spaces between them. */}
-      <span>
-        Check out <span className={short ? "sr-only" : ""}>with {shop.name}</span>
-      </span>
-    </Link>
-  );
-}
-
-// ── A shop's heading ─────────────────────────────────────────
-
-type CartShopHeadingProps = {
-  shopCart: ShopCart;
-  onLeave?: () => void;
-};
-
-export function CartShopHeading({ shopCart, onLeave }: CartShopHeadingProps) {
-  const { shop, itemCount } = shopCart;
-  return (
-    <div className="flex items-center gap-3">
-      <StoreAvatar storeSlug={shop.slug} name={shop.name} logoSrc={shop.logoSrc} size="sm" />
-      <h3 className="min-w-0 font-heading font-extrabold">
-        <Link href={shop.href} onClick={onLeave} className="rounded-sm hover:text-forest hover:underline">
-          {shop.name}
-        </Link>
-      </h3>
-      <span className="ml-auto shrink-0 text-sm text-muted-foreground">{itemCountText(itemCount)}</span>
-    </div>
+    <>
+      {vendorCount > 1 && (
+        <p className="mt-3 mb-1 flex items-start gap-2.5 rounded-xl bg-sand px-4 py-3 text-sm leading-relaxed">
+          <Store aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-forest" />
+          <span>
+            Your items are from <strong>{vendorCount} different vendors</strong>.
+          </span>
+        </p>
+      )}
+      <ul role="list" className="divide-y divide-border">
+        {lines.map(({ shop, item }) => (
+          // Two shops can sell a product with the same address name.
+          <CartItemRow key={`${shop.slug}/${item.id}`} shop={shop} item={item} {...rowProps} />
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -94,9 +76,7 @@ export function CartShopHeading({ shopCart, onLeave }: CartShopHeadingProps) {
 type CartItemRowProps = {
   shop: CartShop;
   item: CartItem;
-  /** A larger photo, for the full cart page. */
   large?: boolean;
-  /** Called after the item is removed, with its name. */
   onRemoved: (name: string) => void;
   onLeave?: () => void;
 };
@@ -106,7 +86,7 @@ type CartItemRowProps = {
 const photoStyles =
   "relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-muted";
 
-export function CartItemRow({ shop, item, large = false, onRemoved, onLeave }: CartItemRowProps) {
+function CartItemRow({ shop, item, large = false, onRemoved, onLeave }: CartItemRowProps) {
   const optionText = shortOptionText(undefined, item.variantName);
   const photoSize = large ? "size-18 sm:size-28" : "size-18 sm:size-22";
 
@@ -139,6 +119,12 @@ export function CartItemRow({ shop, item, large = false, onRemoved, onLeave }: C
             >
               {item.productName}
             </Link>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Sold by{" "}
+              <Link href={shop.href} onClick={onLeave} className="rounded-sm font-semibold text-forest hover:underline">
+                {shop.name}
+              </Link>
+            </p>
             {optionText !== "" && <p className="mt-0.5 text-sm text-muted-foreground">{optionText}</p>}
             {item.quantity > 1 && (
               <p className="mt-0.5 text-sm text-muted-foreground">{formatCedis(item.unitPrice)} each</p>
