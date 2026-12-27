@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { CartItem } from "@/components/cart/CartItem";
 import { CartItemList } from "@/components/cart/CartItemList";
 import { CartSummary } from "@/components/cart/CartSummary";
@@ -40,6 +42,10 @@ import type { CheckoutDetails, StorefrontStore, VendorProduct } from "@/lib/type
 // come from the store website's frame (app/[storeSlug]/layout.tsx), and the
 // page sets the width. "Home" in the breadcrumbs is the store's homepage.
 //
+// A store whose design has a checkout of its own (Fresh, 17.41) passes its
+// address: the summary then has a "Checkout" button in place of the details
+// and the WhatsApp button.
+//
 // Only this store's items are here (CA1). The WhatsApp link is rebuilt as
 // the shopper types, so it always carries the latest cart and details.
 // Sending doesn't empty the cart (CA5): the shopper can come back to it.
@@ -51,6 +57,8 @@ type CartPageAssemblyProps = {
   /** The store's visible products, to link items to their pages and name
       their options (storefrontProducts). */
   products: VendorProduct[];
+  /** The store's own checkout. Left out, the order is sent from here. */
+  checkoutHref?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -84,13 +92,19 @@ const fieldsStyles = "mt-4 flex flex-col gap-4";
 const checkoutSpacing = "mt-6";
 const disclaimerSpacing = "mt-3";
 
+// "Checkout", in the store's colour, and the words under it.
+const checkoutLinkStyles =
+  "inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-store-primary px-5 text-base " +
+  "font-bold text-surface transition-colors duration-150 hover:bg-store-primary-hover";
+const checkoutNote = "mt-3 text-sm leading-5.5 text-muted-foreground";
+
 // Under the items: "Continue shopping" and "Clear cart", side by side.
 const listActions = "mt-4 flex flex-wrap items-center justify-between gap-3";
 
 /** No details typed yet. */
 const noDetails: CheckoutDetails = { customerName: "", deliveryArea: "", notes: "" };
 
-export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
+export function CartPageAssembly({ store, products, checkoutHref }: CartPageAssemblyProps) {
   const cart = useCart(store.slug);
   const restored = useCartRestored();
 
@@ -188,31 +202,46 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
           subtotal={cart.subtotal}
           className={summaryPosition}
         >
-          <h3 className={detailsHeading}>Your details</h3>
-          <p className={detailsNote}>
-            Optional. They are added to your WhatsApp message.
-          </p>
-          <div className={fieldsStyles}>
-            <CustomerNameField
-              value={details.customerName}
-              onChange={(value) => changeDetail("customerName", value)}
-            />
-            <DeliveryAreaField
-              value={details.deliveryArea}
-              onChange={(value) => changeDetail("deliveryArea", value)}
-            />
-            <CustomerNotes
-              value={details.notes}
-              onChange={(value) => changeDetail("notes", value)}
-            />
-          </div>
+          {checkoutHref !== undefined && (
+            <>
+              <Link href={checkoutHref} className={checkoutLinkStyles}>
+                Checkout
+                <ArrowRight aria-hidden="true" className="size-4.5" />
+              </Link>
+              <p className={checkoutNote}>
+                Choose delivery or pickup next. Nothing is paid on this website.
+              </p>
+            </>
+          )}
+          {checkoutHref === undefined && (
+            <>
+              <h3 className={detailsHeading}>Your details</h3>
+              <p className={detailsNote}>
+                Optional. They are added to your WhatsApp message.
+              </p>
+              <div className={fieldsStyles}>
+                <CustomerNameField
+                  value={details.customerName}
+                  onChange={(value) => changeDetail("customerName", value)}
+                />
+                <DeliveryAreaField
+                  value={details.deliveryArea}
+                  onChange={(value) => changeDetail("deliveryArea", value)}
+                />
+                <CustomerNotes
+                  value={details.notes}
+                  onChange={(value) => changeDetail("notes", value)}
+                />
+              </div>
 
-          <WhatsAppCheckoutButton
-            href={whatsAppHref}
-            storeName={store.name}
-            className={checkoutSpacing}
-          />
-          <CheckoutDisclaimer storeName={store.name} className={disclaimerSpacing} />
+              <WhatsAppCheckoutButton
+                href={whatsAppHref}
+                storeName={store.name}
+                className={checkoutSpacing}
+              />
+              <CheckoutDisclaimer storeName={store.name} className={disclaimerSpacing} />
+            </>
+          )}
         </CartSummary>
       </div>
     );

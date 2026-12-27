@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Heart,
-  ShoppingBasket,
-  ShoppingCart,
-} from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
 import { NavbarSearch } from "@/components/layout/NavbarSearch";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
@@ -14,14 +10,14 @@ import { StoreCategoriesMenu } from "@/components/store-website/StoreCategoriesM
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
 import { useWishlist } from "@/components/store-website/useWishlist";
-import { Avatar } from "@/components/ui/Avatar";
+import { FreshBrand } from "@/components/store-website/fresh/FreshBrand";
 import {
   isCurrentLink,
   storeMenuLinks,
   storeSearchHref,
   storeWishlistHref,
 } from "@/lib/store-website";
-import { storefrontCartHref, storefrontHref } from "@/lib/storefront";
+import { storefrontCartHref } from "@/lib/storefront";
 import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 
 // Template 3 (Fresh) Phase 1: Header and navigation.
@@ -59,20 +55,6 @@ const topRowStyles =
 
 const brandGroupStyles =
   "flex min-w-0 flex-1 items-center gap-1.5 lg:flex-none";
-
-const brandLinkStyles =
-  "inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-control pr-1";
-
-const basketBadgeStyles =
-  "flex size-10 shrink-0 items-center justify-center rounded-xl " +
-  "bg-store-band text-store-primary ring-1 ring-store-primary/15";
-
-const brandTitleStyles =
-  "max-sm:line-clamp-2 max-sm:leading-tight sm:truncate font-heading text-lg font-extrabold tracking-tight sm:leading-tight " +
-  "text-store-primary sm:text-xl lg:text-[22px]";
-
-const taglineStyles =
-  "hidden max-w-48 truncate text-[11px] leading-4 text-muted-foreground xl:block";
 
 // Desktop navigation row with Fresh Green pill highlight on active link.
 const desktopNavStyles = "hidden items-center lg:flex";
@@ -114,22 +96,6 @@ function countLabel(
     return `${name}, 1 ${singular}`;
   }
   return `${name}, ${count} ${plural}`;
-}
-
-/** Styles multi-word grocery store names in Fresh Green + warm Orange accent. */
-function FreshWordmark({ name }: { name: string }) {
-  const words = name.trim().split(/\s+/);
-  if (words.length <= 1) {
-    return <span className={brandTitleStyles}>{name}</span>;
-  }
-  const lastWord = words[words.length - 1];
-  const firstWords = words.slice(0, -1).join(" ");
-
-  return (
-    <span className={brandTitleStyles}>
-      {firstWords} <span className="text-[#CE5F14]">{lastWord}</span>
-    </span>
-  );
 }
 
 export function FreshHeader({
@@ -192,26 +158,7 @@ export function FreshHeader({
             <div className={brandGroupStyles}>
               <StorePhoneMenu store={store} categories={categories} />
 
-              <Link href={storefrontHref(store)} className={brandLinkStyles}>
-                {store.logoSrc !== undefined ? (
-                  <Avatar
-                    name={store.name}
-                    src={store.logoSrc}
-                    size="md"
-                    decorative
-                  />
-                ) : (
-                  <span aria-hidden="true" className={basketBadgeStyles}>
-                    <ShoppingBasket className="size-5 text-[#CE5F14]" />
-                  </span>
-                )}
-                <span className="flex min-w-0 flex-col">
-                  <FreshWordmark name={store.name} />
-                  {tagline !== undefined && (
-                    <span className={taglineStyles}>{tagline}</span>
-                  )}
-                </span>
-              </Link>
+              <FreshBrand store={store} tagline={tagline} />
             </div>
 
             {/* Center: Home, Shop, Categories, About, Contact */}

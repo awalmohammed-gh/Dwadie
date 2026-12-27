@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { useStoreTemplate } from "@/components/store-website/useStoreTemplate";
 import type { StoreTemplateId } from "@/lib/types";
 
-// Shows a page's own design in a Beauty (17.35) or Fragrance store, and the
-// design the other templates share everywhere else.
+// Shows a page's own design in a Beauty (17.35), Fragrance or Fresh store, and
+// the design the other templates share everywhere else.
 //
 // Client Component: the vendor may have saved another design in this browser.
 
@@ -16,6 +16,8 @@ type StoreDesignSwitchProps = {
   beauty: ReactNode;
   /** Left out where Fragrance shares the other designs' page. */
   fragrance?: ReactNode;
+  /** Left out where Fresh shares the other designs' page. */
+  fresh?: ReactNode;
   /** The page in the other designs. */
   children: ReactNode;
 };
@@ -25,6 +27,7 @@ export function StoreDesignSwitch({
   builtTemplateId,
   beauty,
   fragrance,
+  fresh,
   children,
 }: StoreDesignSwitchProps) {
   const templateId = useStoreTemplate(storeSlug, builtTemplateId);
@@ -33,6 +36,9 @@ export function StoreDesignSwitch({
   }
   if (templateId === "fragrance" && fragrance !== undefined) {
     return fragrance;
+  }
+  if (templateId === "fresh" && fresh !== undefined) {
+    return fresh;
   }
   return children;
 }

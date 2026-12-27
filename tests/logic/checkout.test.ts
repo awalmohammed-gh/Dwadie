@@ -119,6 +119,18 @@ test("notes and a reference are in the message when there are any", () => {
   expect(withNeither).not.toMatch(/notes|reference/i);
 });
 
+test("what to do if an item runs out is in the message only when it was asked", () => {
+  const orders = [
+    { shop: sampleShop("hoodhub"), items: [buyNowItem(sneakers, "White/Burgundy / 42", 1)!] },
+  ];
+  expect(buildCheckoutMessage(orders, complete)).not.toContain("runs out");
+
+  const swap = buildCheckoutMessage(orders, { ...complete, ifRunsOut: "swap", notes: "Call first" });
+  expect(swap).toContain(
+    "If an item runs out: please swap it for something similar.\nNotes: Call first",
+  );
+});
+
 test("an order from several shops is one message, with one total", () => {
   const dress = buyNowItem(sampleProduct("amasfashion", "ankara-dress"), "M", 1);
   const pair = buyNowItem(sneakers, "White/Burgundy / 42", 2);

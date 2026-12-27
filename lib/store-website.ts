@@ -908,7 +908,7 @@ export const kofisSnacksWebsite: StoreWebsite = {
     {
       question: "How do I order groceries?",
       answer:
-        "Add items to your cart, adjust quantities as needed, and choose Order on WhatsApp. " +
+        "Add items to your cart, go to the checkout, and send the order on WhatsApp. " +
         "We confirm availability, delivery fee and payment right away.",
     },
     {
@@ -1425,7 +1425,7 @@ export function storeDealsHref(store: StorefrontStore): string {
   return `${storefrontHref(store)}/deals`;
 }
 
-/** The store's own checkout (17.35). Only the Beauty and Fragrance designs link
+/** The store's own checkout (17.35). The Beauty, Fragrance and Fresh designs link
     to it. */
 export function storeCheckoutHref(store: { slug: string }): string {
   return `/${store.slug}/checkout`;

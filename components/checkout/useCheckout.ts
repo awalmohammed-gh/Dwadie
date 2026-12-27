@@ -14,8 +14,8 @@ import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 
 // What a checkout does, without how it looks (17.26, 17.28): the shopper's
 // details, the checks on them, and the order's WhatsApp link. The marketplace's
-// checkout (CheckoutForm) and the stores' own (BeautyCheckout, 17.35, and
-// FragranceCheckout) share it.
+// checkout (CheckoutForm) and the stores' own (BeautyCheckout, 17.35,
+// FragranceCheckout and FreshCheckout, 17.41) share it.
 //
 // Opening WhatsApp doesn't place the order or empty the bag (CA5): the order
 // exists once the shop replies. What the shopper types is never saved (CT6).
@@ -32,10 +32,15 @@ type CheckoutInput = {
       its own to show afterwards. Left out, WhatsApp opens and the checkout
       stays as it is. */
   onSend?: (orders: ShopOrder[], values: CheckoutValues) => void;
+  /** Choices already made when the page opens. */
+  startValues?: Partial<CheckoutValues>;
+  /** The address comes before the name and number on the page, so the
+      keyboard goes to it first when something is missing. */
+  asksAddressFirst?: boolean;
 };
 
-/** What a store's own checkout is given (17.35): BeautyCheckout and
-    FragranceCheckout. */
+/** What a store's own checkout is given (17.35): BeautyCheckout,
+    FragranceCheckout and FreshCheckout. */
 export type StoreCheckoutProps = {
   shop: CartShop;
   /** What the products' options are called. */
@@ -68,10 +73,16 @@ export type Checkout = {
   clearedHere: boolean;
 };
 
-export function useCheckout({ shops, buyNow, onSend }: CheckoutInput): Checkout {
+export function useCheckout({
+  shops,
+  buyNow,
+  onSend,
+  startValues,
+  asksAddressFirst = false,
+}: CheckoutInput): Checkout {
   const cart = useAllCarts(shops);
   const bagIsRead = useCartRestored();
-  const [values, setValues] = useState<CheckoutValues>(emptyCheckout);
+  const [values, setValues] = useState<CheckoutValues>({ ...emptyCheckout, ...startValues });
   const [triedToSend, setTriedToSend] = useState(false);
   const [clearedHere, setClearedHere] = useState(false);
 
@@ -93,7 +104,12 @@ export function useCheckout({ shops, buyNow, onSend }: CheckoutInput): Checkout 
     event.preventDefault();
     setTriedToSend(true);
     if (!isComplete) {
-      focusFirstFieldWithError(event.currentTarget, currentErrors);
+      let errorsInOrder = currentErrors;
+      if (asksAddressFirst) {
+        const { fullName, whatsAppNumber, ...addressErrors } = currentErrors;
+        errorsInOrder = { ...addressErrors, fullName, whatsAppNumber };
+      }
+      focusFirstFieldWithError(event.currentTarget, errorsInOrder);
       return;
     }
     if (onSend !== undefined) {

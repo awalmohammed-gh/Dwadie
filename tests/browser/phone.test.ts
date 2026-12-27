@@ -136,6 +136,25 @@ test("the featured stores slide to the next one, only when the customer slides t
   await expect(cards.nth(0)).not.toBeInViewport({ ratio: 0.1 });
 });
 
+test("a Fresh store's checkout keeps the total and the button in view", async ({ page }) => {
+  await page.goto("/kofissnacks/shop");
+  for (const product of ["Fresh Vine Tomatoes (1kg)", "Gari (5kg)", "Plantain Chips"]) {
+    await page.getByRole("button", { name: `Add to Cart, ${product}` }).click();
+  }
+  await page.goto("/kofissnacks/checkout");
+
+  const sendButton = page.getByRole("button", { name: "Send order via WhatsApp" });
+  await expect(sendButton).toHaveCount(1);
+  await expect(sendButton).toBeInViewport({ ratio: 1 });
+  await page.getByRole("textbox", { name: "Full name" }).scrollIntoViewIfNeeded();
+  await expect(sendButton).toBeInViewport({ ratio: 1 });
+
+  const widerThanScreen = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(widerThanScreen).toBeLessThanOrEqual(0);
+});
+
 test("the marketplace's filters open from the bottom and count what they show", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Filters", exact: true }).click();

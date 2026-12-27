@@ -128,6 +128,9 @@ export function shortOptionText(
 
 export type DeliveryMethod = "delivery" | "pickup";
 
+/** What the shop does when something ordered has run out (17.41). */
+export type RunsOutChoice = "ask" | "swap" | "leaveOut";
+
 export type CheckoutValues = {
   fullName: string;
   /** The country code, e.g. "+233". */
@@ -140,6 +143,8 @@ export type CheckoutValues = {
   streetAddress: string;
   gpsAddress: string;
   landmark: string;
+  /** Empty where the checkout doesn't ask: only Fresh does. */
+  ifRunsOut: RunsOutChoice | "";
   /** Anything else for the store. Only some checkouts ask. */
   notes: string;
 };
@@ -154,6 +159,7 @@ export const emptyCheckout: CheckoutValues = {
   streetAddress: "",
   gpsAddress: "",
   landmark: "",
+  ifRunsOut: "",
   notes: "",
 };
 
@@ -233,6 +239,13 @@ function deliveryLines(values: CheckoutValues, hasSeveralShops: boolean): string
   return lines;
 }
 
+/** The shopper's choice for a product that has run out, as the shop reads it. */
+const runsOutWords: Record<RunsOutChoice, string> = {
+  ask: "please message me first",
+  swap: "please swap it for something similar",
+  leaveOut: "please leave it out",
+};
+
 /** The whole order, for a filled-in checkout:
 
       Hello Hood Hub! I'd like to order from your store on Dwadie:
@@ -274,6 +287,9 @@ export function buildCheckoutMessage(
   ];
 
   const extraLines: string[] = [];
+  if (values.ifRunsOut !== "") {
+    extraLines.push(`If an item runs out: ${runsOutWords[values.ifRunsOut]}.`);
+  }
   if (values.notes.trim() !== "") {
     extraLines.push(`Notes: ${values.notes.trim()}`);
   }
