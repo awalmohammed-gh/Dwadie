@@ -16,9 +16,9 @@ import { SidebarNavigationItem } from "@/components/dashboard/SidebarNavigationI
 import {
   dashboardPageGroups,
   sampleBusiness,
+  type DashboardBusiness,
   type DashboardPageKey,
 } from "@/lib/dashboard";
-import { sampleStoreSlug } from "@/lib/sample-store";
 
 // Everything inside the dashboard sidebar, top to bottom: logo, business,
 // pages and footer (SN6). Server Component: no state.
@@ -30,6 +30,8 @@ import { sampleStoreSlug } from "@/lib/sample-store";
 type SidebarContentProps = {
   /** The page being shown. Its link is highlighted. */
   currentPage: DashboardPageKey;
+  /** The sample business unless given (17.37). */
+  business?: DashboardBusiness;
 };
 
 // One icon per page (SN1).
@@ -52,15 +54,16 @@ const columnStyles = "flex min-h-full flex-col";
 // 20px between groups if there is ever more than one.
 const navigationStyles = "flex flex-col gap-5 px-3.5 pt-5 pb-6";
 
-export function SidebarContent({ currentPage }: SidebarContentProps) {
+export function SidebarContent({ currentPage, business = sampleBusiness }: SidebarContentProps) {
   return (
     <div className={columnStyles}>
       <SidebarBrand />
 
       <BusinessWorkspace
-        storeSlug={sampleStoreSlug}
-        name={sampleBusiness.name}
-        category={sampleBusiness.category}
+        storeSlug={business.storeSlug}
+        name={business.name}
+        category={business.category}
+        logoSrc={business.logoSrc}
       />
 
       <nav aria-label="Dashboard" className={navigationStyles}>

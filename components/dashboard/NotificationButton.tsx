@@ -17,6 +17,8 @@ import { NotificationList } from "@/components/dashboard/NotificationList";
 type NotificationButtonProps = {
   /** How many notifications haven't been read. 0 hides the dot. */
   unreadCount: number;
+  /** False shows that nothing has happened yet, instead of the list. */
+  hasActivity?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -50,7 +52,7 @@ const panelTitleStyles = "font-heading text-sm font-bold text-foreground";
 // page draws its own header, and the dot shouldn't come back on each one.
 let readOnThisVisit = false;
 
-export function NotificationButton({ unreadCount }: NotificationButtonProps) {
+export function NotificationButton({ unreadCount, hasActivity = true }: NotificationButtonProps) {
   const panelId = useId();
   const titleId = `${panelId}-title`;
   const [isRead, setIsRead] = useState(readOnThisVisit);
@@ -96,7 +98,11 @@ export function NotificationButton({ unreadCount }: NotificationButtonProps) {
         <h2 id={titleId} className={panelTitleStyles}>
           Notifications
         </h2>
-        <NotificationList />
+        {hasActivity ? (
+          <NotificationList />
+        ) : (
+          <p className="pt-2 pb-3 text-[13.5px] text-muted-foreground">Nothing new yet.</p>
+        )}
       </div>
     </>
   );

@@ -2532,7 +2532,7 @@ export default function ComponentPreviewPage() {
       <PreviewSection
         id="completion-panel"
         title="Completion panel"
-        description="After Create my store: a green tick, Your store is ready, the store link and a button to the dashboard (which shows page not found until the dashboard exists)."
+        description="After Create my store: a green tick, Your store is set up, the store link and buttons to the dashboard and the website."
       >
         <div className={onboardingPanelPreview}>
           <CompletionPanel businessName="Ama's Kitchen" storeLinkText="dwadie.co/amas-kitchen" />

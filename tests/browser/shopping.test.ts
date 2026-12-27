@@ -1,12 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, sendCheckout, test, whatsAppMessage } from "./site-test";
+import { choose, expect, sendCheckout, test, whatsAppMessage } from "./site-test";
 
 // A shopper's way through the site, up to the WhatsApp message.
 
 test("choose a size, add it and send the order on WhatsApp", async ({ page }) => {
   await page.goto("/amasfashion/products/ankara-dress");
   await expect(page.getByRole("radio", { name: /^XL/ })).toBeDisabled();
-  await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
+  await choose(page.getByRole("radio", { name: "M", exact: true }));
   await page.getByRole("button", { name: "Increase quantity" }).click();
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await expect(page.getByText("Added 2 x Ankara Dress (M) to your cart.")).toBeVisible();
@@ -94,7 +94,7 @@ test("a product with sizes can't be added without choosing one", async ({ page }
 
 test("a size chosen on the marketplace is in the shop's own cart", async ({ page }) => {
   await page.goto("/marketplace/amasfashion/ankara-dress");
-  await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
+  await choose(page.getByRole("radio", { name: "M", exact: true }));
   await page.getByRole("button", { name: "Add to bag", exact: true }).first().click();
   await expect(page.getByText("1 × Ankara Dress (M) added to your bag.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
@@ -121,7 +121,7 @@ test("a colour and size chosen on the marketplace go into the order and the bag"
 
 test("Buy now: the checkout asks for what is missing, then writes the order", async ({ page }) => {
   await page.goto("/marketplace/amasfashion/ankara-dress");
-  await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
+  await choose(page.getByRole("radio", { name: "M", exact: true }));
   await page.getByRole("link", { name: "Buy now" }).click();
   await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
   const summary = page.getByRole("region", { name: "Order summary" });
@@ -439,6 +439,18 @@ test("filtering the marketplace", async ({ page }) => {
   const list = page.getByRole("list", { name: "All products" });
   await expect(list.getByRole("link", { name: "Ankara Dress" })).toHaveCount(0);
   await expect(list.getByRole("link", { name: "Sobolo Drink (1L)" })).toBeVisible();
+});
+
+test("a store with one product fills its row and shows no lone category", async ({
+  page,
+}) => {
+  await page.goto("/naaksbeads");
+  const products = page.getByRole("list", { name: "Featured products" });
+  await expect(products.getByRole("heading", { name: "Beaded Necklace" })).toBeVisible();
+  await expect(
+    products.getByRole("link", { name: /^Looking for something else/ }),
+  ).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+  await expect(page.getByRole("heading", { name: "Explore our collections" })).toHaveCount(0);
 });
 
 test("a Tech store's homepage: search it, and add a deal to the cart", async ({

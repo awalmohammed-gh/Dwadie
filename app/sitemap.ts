@@ -14,7 +14,7 @@ import {
   websiteFor,
 } from "@/lib/store-website";
 import {
-  sampleStorefronts,
+  openStorefronts,
   storefrontHref,
   storefrontProductHref,
   storefrontProducts,
@@ -24,7 +24,8 @@ import type { StorefrontStore } from "@/lib/types";
 // The list of pages for search engines, at /sitemap.xml (17.20): every page
 // they may show, so none waits to be found through a link.
 //
-// Left out: private pages (dashboard, admin, carts), search results, and the
+// Left out: private pages (dashboard, admin, carts), search results, stores
+// that aren't open yet (17.37), and the
 // marketplace's product pages, which name the store's own page as the main
 // one. tests/browser/links.test.ts fails when a page is missing here.
 
@@ -72,6 +73,6 @@ function storePages(store: StorefrontStore): string[] {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = [...dwadiePages, ...sampleStorefronts.flatMap(storePages)];
+  const pages = [...dwadiePages, ...openStorefronts().flatMap(storePages)];
   return pages.map((page) => ({ url: new URL(page, siteAddress()).href }));
 }

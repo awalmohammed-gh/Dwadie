@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
 
 // The browser tests' `test`: Playwright's own, which also fails a test when
 // any page it opened reported an error, even if everything looked right.
@@ -39,6 +39,14 @@ export async function openEditor(page: Page, address: string) {
   await page.goto(address);
   await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   await expect(page.locator("[inert] form")).toHaveCount(0);
+}
+
+/** Presses a choice drawn as a card or button, whose real radio or checkbox is
+    hidden. The card is pressed, as a person would, once it stands still:
+    pressing the hidden one missed it on a slow computer. */
+export async function choose(option: Locator, { checked = true } = {}) {
+  await option.locator("xpath=ancestor::label").click();
+  await expect(option).toBeChecked({ checked });
 }
 
 export async function saveChanges(page: Page) {

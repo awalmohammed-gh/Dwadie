@@ -29,6 +29,8 @@ type StoreFeaturedProductsProps = {
   templateId?: StoreTemplateId;
   /** Full shop URL for the "Shop all" link. */
   shopHref: string;
+  /** Opens a WhatsApp chat with the store, if its number can be used. */
+  whatsAppHref?: string;
 };
 
 const headerRowStyles =
@@ -40,6 +42,7 @@ export function StoreFeaturedProducts({
   layoutStyle,
   templateId = "artisan",
   shopHref,
+  whatsAppHref,
 }: StoreFeaturedProductsProps) {
   if (cards.length === 0) {
     return null;
@@ -110,6 +113,7 @@ export function StoreFeaturedProducts({
           templateId={templateId}
           label="Featured products"
           oneRow
+          askHref={whatsAppHref}
           className={sectionContentSpacing}
         />
       </StoreContainer>

@@ -26,6 +26,9 @@ export default defineConfig({
   forbidOnly: process.env.CI !== undefined,
   // No second tries: a test that only sometimes passes needs fixing.
   retries: 0,
+  // Each check waits up to 10 seconds, so a slow computer, such as GitHub's,
+  // has time to start a page. A quick one never waits that long.
+  expect: { timeout: 10_000 },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: siteAddress,

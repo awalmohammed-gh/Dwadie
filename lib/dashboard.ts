@@ -77,10 +77,26 @@ export const dashboardAccountLinks = {
 
 // ── The business ─────────────────────────────────────────────
 
+/** What the dashboard's sidebar and header show about a business. */
+export type DashboardBusiness = {
+  name: string;
+  category: string;
+  storeSlug: string;
+  /** Leave out to show the business's initials. */
+  logoSrc?: string;
+  /** The page "View storefront" opens. */
+  storeUrl: string;
+  ownerName: string;
+  unreadNotifications: number;
+  /** False for a new store, where nothing has happened yet (17.37). */
+  hasActivity: boolean;
+};
+
 /** The signed-in vendor's business, shown in the sidebar, header, and status bar. */
 export const sampleBusiness = {
   name: sampleStore.name,
   category: "Fashion",
+  storeSlug: sampleStoreSlug,
   ownerFirstName: sampleStore.ownerFirstName,
   ownerName: `${sampleStore.ownerFirstName} Mensah`,
   /** The store address as written in the storefront status bar, without
@@ -95,6 +111,7 @@ export const sampleBusiness = {
   storeUrl: `/${sampleStoreSlug}`,
   /** How many notifications haven't been read yet. */
   unreadNotifications: 3,
+  hasActivity: true,
 };
 
 // ── Numbers ──────────────────────────────────────────────────

@@ -11,6 +11,8 @@ import { townOf } from "@/lib/store-website";
 import {
   findStorefront,
   findStorefrontProduct,
+  isOpen,
+  openStorefronts,
   productOptionsMessage,
   productPhotos,
   productPrice,
@@ -320,12 +322,12 @@ export function marketplaceHomeProducts(): HomeProduct[] {
 }
 
 /** A business card with its store website's address (16.38). A business
-    whose store has no website is left out. */
+    whose store has no website, or isn't open yet (17.37), is left out. */
 function toBusinessCards(businesses: HomeBusiness[]): HomeBusinessCard[] {
   const cards: HomeBusinessCard[] = [];
   for (const business of businesses) {
     const store = findStorefront(business.storeSlug);
-    if (store !== undefined) {
+    if (store !== undefined && isOpen(store)) {
       cards.push({ ...business, storeHref: storefrontHref(store), verified: store.verified });
     }
   }
@@ -386,12 +388,12 @@ export function marketplaceProducts(): MarketplaceListing[] {
 }
 
 /** What the /marketplace search suggests: every store's products and the
-    stores themselves, whose suggestions lead to their websites. */
+    open stores themselves, whose suggestions lead to their websites. */
 export function marketplaceSuggestionSource(): SuggestionSource {
   const products: ProductSuggestion[] = [];
   const businesses: BusinessSuggestion[] = [];
 
-  for (const store of sampleStorefronts) {
+  for (const store of openStorefronts()) {
     businesses.push({
       kind: "business",
       name: store.name,

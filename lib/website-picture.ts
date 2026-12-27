@@ -16,10 +16,10 @@ export const logoLongestSide = 256;
 /** How much detail the JPEG keeps, from 0 to 1. */
 const jpegQuality = 0.8;
 
-/** The picture made smaller, as a "data:" address, or undefined when the
+/** The picture (a chosen file) made smaller, as a "data:" address, or undefined when the
     browser cannot read the file as a picture. */
 export async function preparePicture(
-  file: File,
+  file: Blob,
   longestSide = pictureLongestSide,
 ): Promise<string | undefined> {
   let picture: ImageBitmap;

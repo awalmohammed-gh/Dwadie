@@ -68,6 +68,18 @@ for (const sample of otherSampleStores) {
   categoriesByStore[sample.store.slug] = sample.categories;
 }
 
+/** Whether customers can buy yet: from the first published product (17.37).
+    Until then the store's own link shows that it is opening soon, and the
+    marketplace and search engines leave it out. */
+export function isOpen(store: StorefrontStore): boolean {
+  return storefrontProducts(store).length > 0;
+}
+
+/** The stores to list: every open one. */
+export function openStorefronts(): StorefrontStore[] {
+  return sampleStorefronts.filter(isOpen);
+}
+
 /** The store with this address part, or undefined when there is none. */
 export function findStorefront(slug: string): StorefrontStore | undefined {
   return sampleStorefronts.find((store) => store.slug === slug);
@@ -120,6 +132,15 @@ export function findStorefrontProduct(
     category would only lead to an empty grid. */
 export function storefrontCategories(store: StorefrontStore): string[] {
   return storefrontCategoryDetails(store).map((category) => category.name);
+}
+
+/** What a store that isn't open yet will sell (17.37): the active categories
+    it has set up, or else what kind of store it is. */
+export function plannedCategories(store: StorefrontStore): string[] {
+  const names = (categoriesByStore[store.slug] ?? [])
+    .filter((category) => category.status === "active")
+    .map((category) => category.name);
+  return names.length > 0 ? names : [store.category];
 }
 
 /** The same categories as storefrontCategories, with all their details

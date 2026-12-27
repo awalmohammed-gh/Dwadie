@@ -7,7 +7,8 @@
 // the button can say "Copied" or "Couldn't copy", and screen readers hear
 // the same result.
 
-import { Check, CircleAlert, Copy, ExternalLink, Link2 } from "lucide-react";
+import { ExternalLink, Link2 } from "lucide-react";
+import { CopyLinkLabel } from "@/components/dashboard/CopyLinkLabel";
 import { useCopyStoreLink } from "@/components/dashboard/useCopyStoreLink";
 import { sampleBusiness } from "@/lib/dashboard";
 
@@ -53,30 +54,6 @@ const viewStoreStyles =
 export function StorefrontStatusBar() {
   const { copyState, announcement, copyStoreLink } = useCopyStoreLink();
 
-  // The button's icon and words for each state.
-  let copyButtonContent = (
-    <>
-      <Copy aria-hidden="true" className="size-3.5 text-muted-foreground" />
-      Copy link
-    </>
-  );
-  if (copyState === "copied") {
-    copyButtonContent = (
-      <>
-        <Check aria-hidden="true" className="size-3.5 text-primary" />
-        Copied
-      </>
-    );
-  }
-  if (copyState === "failed") {
-    copyButtonContent = (
-      <>
-        <CircleAlert aria-hidden="true" className="size-3.5 text-error-hover" />
-        Couldn&apos;t copy
-      </>
-    );
-  }
-
   return (
     <div className={barStyles}>
       <div className={leftGroup}>
@@ -96,7 +73,7 @@ export function StorefrontStatusBar() {
 
       <div className={buttonGroup}>
         <button type="button" onClick={copyStoreLink} className={copyButtonStyles}>
-          {copyButtonContent}
+          <CopyLinkLabel copyState={copyState} />
         </button>
 
         {/* Hidden status message. Screen readers read out new text that

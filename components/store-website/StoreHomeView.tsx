@@ -109,7 +109,8 @@ export function StoreHomeView({
   const featuredCards = pinnedCards.length > 0 ? pinnedCards : cards.slice(0, 5);
 
   const showHighlights = visibility?.highlights !== false;
-  const showCategories = visibility?.categories !== false;
+  // One category is the same as the whole shop, so it isn't shown (17.37).
+  const showCategories = visibility?.categories !== false && categories.length > 1;
   const showFeaturedProducts = visibility?.featuredProducts !== false;
   const showPromoCollections = visibility?.promotionalCollections !== false;
   const showPromotion =
@@ -299,6 +300,7 @@ export function StoreHomeView({
             layoutStyle={layoutStyle}
             templateId="fresh"
             shopHref={shopHref}
+            whatsAppHref={whatsAppHref}
           />
         )}
 
@@ -367,6 +369,7 @@ export function StoreHomeView({
           layoutStyle={layoutStyle}
           templateId="artisan"
           shopHref={shopHref}
+          whatsAppHref={whatsAppHref}
         />
       )}
 

@@ -30,37 +30,38 @@ export const websiteStorageKey = "dwadie-websites";
 const savedShapeVersion = 1;
 
 // ── Checking what was saved ──────────────────────────────────
+// lib/new-store.ts uses these checks too.
 
 type PlainObject = Record<string, unknown>;
 
 /** A check: whether a value has the right kind and parts. */
 type Check = (value: unknown) => boolean;
 
-function isObject(value: unknown): value is PlainObject {
+export function isObject(value: unknown): value is PlainObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-const isText: Check = (value) => typeof value === "string";
-const isYesOrNo: Check = (value) => typeof value === "boolean";
+export const isText: Check = (value) => typeof value === "string";
+export const isYesOrNo: Check = (value) => typeof value === "boolean";
 const isNumber: Check = (value) => typeof value === "number" && Number.isFinite(value);
 
 /** One of these exact words. */
-function isOneOf(words: string[]): Check {
+export function isOneOf(words: string[]): Check {
   return (value) => typeof value === "string" && words.includes(value);
 }
 
 /** Missing, or passing the check. */
-function optional(check: Check): Check {
+export function optional(check: Check): Check {
   return (value) => value === undefined || check(value);
 }
 
 /** A list whose every item passes the check. */
-function listOf(check: Check): Check {
+export function listOf(check: Check): Check {
   return (value) => Array.isArray(value) && value.every(check);
 }
 
 /** An object whose named parts each pass their check. */
-function withParts(parts: Record<string, Check>): Check {
+export function withParts(parts: Record<string, Check>): Check {
   return (value) =>
     isObject(value) && Object.entries(parts).every(([name, check]) => check(value[name]));
 }
@@ -68,7 +69,7 @@ function withParts(parts: Record<string, Check>): Check {
 /** A picture on this site or one kept inside the saved website itself.
     Any other address would stop the page: Next.js only shows pictures from
     sites it was told about. */
-const isPictureAddress: Check = (value) =>
+export const isPictureAddress: Check = (value) =>
   typeof value === "string" && (/^\/[^/]/.test(value) || value.startsWith("data:image/"));
 
 const isImage = withParts({ src: isPictureAddress, alt: isText });

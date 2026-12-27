@@ -1,4 +1,5 @@
 import {
+  choose,
   expect,
   openEditor,
   samplePictures,
@@ -64,7 +65,7 @@ test("a removed cover is gone, and a shop without a logo shows its name", async 
 
 test("another template shows on every page of the store", async ({ context, page }) => {
   await openEditor(page, branding);
-  await page.getByRole("radio", { name: /^Tech/ }).check({ force: true });
+  await choose(page.getByRole("radio", { name: /^Tech/ }));
   await saveChanges(page);
 
   const store = await context.newPage();

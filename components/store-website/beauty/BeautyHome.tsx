@@ -97,6 +97,7 @@ export function BeautyHome({
             cards={rowCards.slice(0, mostInRow)}
             storeSlug={store.slug}
             areNew={areNew}
+            askHref={cards.length === 1 ? whatsAppHref : undefined}
             className={beautyContentSpacing}
           />
         </StoreContainer>

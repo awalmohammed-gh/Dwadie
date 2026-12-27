@@ -21,6 +21,8 @@ type DashboardHeaderProps = {
   ownerName: string;
   /** How many notifications haven't been read. */
   unreadNotifications: number;
+  /** False for a new store, where nothing has happened yet (17.37). */
+  hasActivity?: boolean;
   /** The current page's name, shown after "Dashboard /" from 1024px. */
   pageLabel?: string;
 };
@@ -58,6 +60,7 @@ export function DashboardHeader({
   storeUrl,
   ownerName,
   unreadNotifications,
+  hasActivity = true,
   pageLabel = "Overview",
 }: DashboardHeaderProps) {
   return (
@@ -82,7 +85,7 @@ export function DashboardHeader({
 
       <div className={rightGroup}>
         <ViewStorefrontButton href={storeUrl} />
-        <NotificationButton unreadCount={unreadNotifications} />
+        <NotificationButton unreadCount={unreadNotifications} hasActivity={hasActivity} />
         <ProfileDropdown name={ownerName} />
       </div>
     </header>

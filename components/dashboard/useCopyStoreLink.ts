@@ -27,7 +27,8 @@ const announcements: Record<CopyState, string> = {
   failed: "Couldn't copy the store link",
 };
 
-export function useCopyStoreLink() {
+/** `storeUrl` is the store's address on this site, e.g. "/amasfashion". */
+export function useCopyStoreLink(storeUrl = sampleBusiness.storeUrl) {
   const [copyState, setCopyState] = useState<CopyState>("ready");
   const timerRef = useRef<number | null>(null);
 
@@ -47,14 +48,16 @@ export function useCopyStoreLink() {
   }
 
   // The result shows only once the browser has answered, so "Copied" is
-  // never a guess.
-  async function copyStoreLink() {
+  // never a guess. Answers whether it was copied.
+  async function copyStoreLink(): Promise<boolean> {
     try {
-      const link = new URL(sampleBusiness.storeUrl, window.location.origin);
+      const link = new URL(storeUrl, window.location.origin);
       await navigator.clipboard.writeText(link.href);
       showResult("copied");
+      return true;
     } catch {
       showResult("failed");
+      return false;
     }
   }
 

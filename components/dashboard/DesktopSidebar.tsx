@@ -1,5 +1,5 @@
 import { SidebarContent } from "@/components/dashboard/SidebarContent";
-import type { DashboardPageKey } from "@/lib/dashboard";
+import type { DashboardBusiness, DashboardPageKey } from "@/lib/dashboard";
 
 // The dashboard sidebar on screens 1024px and wider (7.6).
 // Server Component: no state.
@@ -10,6 +10,7 @@ import type { DashboardPageKey } from "@/lib/dashboard";
 type DesktopSidebarProps = {
   /** The page being shown. Its link is highlighted. */
   currentPage: DashboardPageKey;
+  business: DashboardBusiness;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -25,13 +26,13 @@ const placement = "fixed inset-y-0 left-0 z-30 w-62";
 // window is too short for all the links.
 const appearance = "overflow-y-auto border-r border-border bg-surface";
 
-export function DesktopSidebar({ currentPage }: DesktopSidebarProps) {
+export function DesktopSidebar({ currentPage, business }: DesktopSidebarProps) {
   const classes = [visibility, placement, appearance].join(" ");
 
   return (
     // A plain box: the <nav> inside is the landmark screen readers jump to.
     <div className={classes}>
-      <SidebarContent currentPage={currentPage} />
+      <SidebarContent currentPage={currentPage} business={business} />
     </div>
   );
 }

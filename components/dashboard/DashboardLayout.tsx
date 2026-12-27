@@ -6,6 +6,7 @@ import { SidebarContent } from "@/components/dashboard/SidebarContent";
 import {
   dashboardPageLabels,
   sampleBusiness,
+  type DashboardBusiness,
   type DashboardPageKey,
 } from "@/lib/dashboard";
 
@@ -24,6 +25,8 @@ import {
 type DashboardLayoutProps = {
   /** The page being shown. Its sidebar link is highlighted. */
   currentPage: DashboardPageKey;
+  /** The business shown in the frame. The sample one unless given (17.37). */
+  business?: DashboardBusiness;
   /** The page's content. */
   children: ReactNode;
 };
@@ -46,23 +49,28 @@ const contentArea = "flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7";
 // don't stretch too far.
 const contentWidth = "mx-auto w-full max-w-7xl";
 
-export function DashboardLayout({ currentPage, children }: DashboardLayoutProps) {
+export function DashboardLayout({
+  currentPage,
+  business = sampleBusiness,
+  children,
+}: DashboardLayoutProps) {
   const mobileNavigation = (
     <MobileSidebarDrawer>
-      <SidebarContent currentPage={currentPage} />
+      <SidebarContent currentPage={currentPage} business={business} />
     </MobileSidebarDrawer>
   );
 
   return (
     <div className={pageBackground}>
-      <DesktopSidebar currentPage={currentPage} />
+      <DesktopSidebar currentPage={currentPage} business={business} />
 
       <div className={mainColumn}>
         <DashboardHeader
           mobileNavigation={mobileNavigation}
-          storeUrl={sampleBusiness.storeUrl}
-          ownerName={sampleBusiness.ownerName}
-          unreadNotifications={sampleBusiness.unreadNotifications}
+          storeUrl={business.storeUrl}
+          ownerName={business.ownerName}
+          unreadNotifications={business.unreadNotifications}
+          hasActivity={business.hasActivity}
           pageLabel={dashboardPageLabels[currentPage]}
         />
 

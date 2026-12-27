@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import { Fraunces } from "next/font/google";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
+import { StoreNotOpenYet } from "@/components/store-website/StoreNotOpenYet";
 import { StoreWebsiteFrame } from "@/components/store-website/StoreWebsiteFrame";
 import { storeOpenGraph } from "@/lib/link-preview";
 import { storeCategoryLinks, storeProductCards } from "@/lib/store-catalog";
 import { storeDeals } from "@/lib/store-home";
-import { storeDealsHref, websiteFor } from "@/lib/store-website";
-import { findStorefront, sampleStorefronts } from "@/lib/storefront";
+import {
+  dwadieMarketplaceLink,
+  dwadieWebsiteCredit,
+  storeDealsHref,
+  websiteFor,
+} from "@/lib/store-website";
+import { findStorefront, isOpen, plannedCategories, sampleStorefronts } from "@/lib/storefront";
 
 // The frame of a store's website (16.13, VS3): every page under the
 // store's address (/amasfashion, /amasfashion/shop, its product and cart
@@ -17,6 +24,9 @@ import { findStorefront, sampleStorefronts } from "@/lib/storefront";
 //
 // The browser tab shows the store's name only, without "| Dwadie" (VS3):
 // "Ama's Fashion" on the homepage, "Shop | Ama's Fashion" on the others.
+//
+// A store without products yet has one page, StoreNotOpenYet, at every one
+// of its addresses (17.37). Search engines are asked not to list it.
 //
 // Server Component: it finds the store once for all its pages.
 
@@ -56,6 +66,7 @@ export async function generateMetadata({
     },
     description: store.description,
     openGraph: storeOpenGraph(store),
+    robots: isOpen(store) ? undefined : { index: false },
   };
 }
 
@@ -71,6 +82,15 @@ export default function StoreWebsiteLayout(props: LayoutProps<"/[storeSlug]">) {
   );
 }
 
+/** Draws nothing. A store that isn't open shows the same page at every
+    address, but each address still has its own title, which Next.js can only
+    work out when the page is opened. It asks for this mark to allow that
+    (node_modules/next/dist/docs/messages/blocking-prerender-metadata-runtime.md). */
+async function TitleWhenOpened() {
+  await connection();
+  return null;
+}
+
 async function StoreWebsite({
   children,
   params,
@@ -80,6 +100,23 @@ async function StoreWebsite({
 
   if (store === undefined) {
     notFound();
+  }
+
+  if (!isOpen(store)) {
+    return (
+      <>
+        <StoreNotOpenYet
+          store={store}
+          builtWebsite={websiteFor(store)}
+          willSell={plannedCategories(store)}
+          dwadieLinks={[dwadieWebsiteCredit, dwadieMarketplaceLink]}
+          headingFontClassName={fraunces.variable}
+        />
+        <Suspense fallback={null}>
+          <TitleWhenOpened />
+        </Suspense>
+      </>
+    );
   }
 
   const hasDeals = storeDeals(storeProductCards(store)).length > 0;

@@ -2,10 +2,11 @@ import { CircleCheck } from "lucide-react";
 import type { Ref } from "react";
 import { AuthHeading } from "@/components/auth/AuthHeading";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { newStoreDashboardHref, newStoreWebsiteHref } from "@/lib/new-store";
 
 // Shown once the store is created (6.17): a green tick in a pale green
-// circle, "Your store is ready", the store's link, and a button to the
-// dashboard. Everything centred.
+// circle, "Your store is set up", the store's link, and buttons to the
+// vendor's to-do list and their empty website (17.37). Everything centred.
 //
 // Server Component (CM4): no state. The onboarding passes headingRef so the
 // keyboard moves to the heading when the panel appears (CM3).
@@ -15,15 +16,11 @@ type CompletionPanelProps = {
   businessName: string;
   /** The store link as shown, e.g. "dwadie.co/amas-kitchen". */
   storeLinkText: string;
-  /** Where the button goes (CM2). */
-  dashboardHref?: string;
   /** Lets the onboarding move focus to the heading. */
   headingRef?: Ref<HTMLHeadingElement>;
   /** For layout only. */
   className?: string;
 };
-
-const defaultDashboardHref = "/dashboard";
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -39,14 +36,13 @@ const iconCircleStyles =
 // breaks it only when it can't fit on a line by itself.
 const linkTextStyles = "break-words font-semibold text-foreground";
 
-// The button (CM2): the approved primary ButtonLink, full width on phones,
-// its own width from 640px, 32px under the text.
-const buttonStyles = "mt-8 w-full sm:w-auto";
+// The buttons (CM2): under each other and full width on phones, side by side
+// from 640px, 32px under the text.
+const buttonRowStyles = "mt-8 flex flex-col justify-center gap-3 sm:flex-row";
 
 export function CompletionPanel({
   businessName,
   storeLinkText,
-  dashboardHref = defaultDashboardHref,
   headingRef,
   className,
 }: CompletionPanelProps) {
@@ -61,19 +57,22 @@ export function CompletionPanel({
           pages and can take the focus. */}
       <AuthHeading
         align="center"
-        title="Your store preview is ready"
+        title="Your store is set up"
         headingRef={headingRef}
         description={
           <>
-            You’ve finished setting up the preview for {businessName}. Your chosen address is{" "}
-            <span className={linkTextStyles}>{storeLinkText}</span>. Your website starts empty.
-            Add your products and photos from your dashboard, and they appear on it.
+            The link for {businessName} is{" "}
+            <span className={linkTextStyles}>{storeLinkText}</span>. Your website says you are
+            opening soon, and fills up as you add products and photos.
           </>
         }
       />
-      <ButtonLink href={dashboardHref} className={buttonStyles}>
-        Go to your dashboard
-      </ButtonLink>
+      <div className={buttonRowStyles}>
+        <ButtonLink href={newStoreDashboardHref}>Go to your dashboard</ButtonLink>
+        <ButtonLink href={newStoreWebsiteHref} variant="outline">
+          See your website
+        </ButtonLink>
+      </div>
     </div>
   );
 }

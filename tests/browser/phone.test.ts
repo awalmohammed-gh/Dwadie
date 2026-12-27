@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
+  choose,
   expect,
   notFoundHeading,
   openEditor,
@@ -112,7 +113,7 @@ test("the shop's menu opens and leads to its pages", async ({ page }) => {
 
 test("a long cart total fits the screen", async ({ page }) => {
   await page.goto("/amasfashion/products/ankara-dress");
-  await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
+  await choose(page.getByRole("radio", { name: "M", exact: true }));
   const increaseButton = page.getByRole("button", { name: "Increase quantity" });
   for (let clicks = 0; clicks < 5; clicks += 1) {
     await increaseButton.click();
