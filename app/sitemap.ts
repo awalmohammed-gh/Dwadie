@@ -5,6 +5,7 @@ import { storeDeals } from "@/lib/store-home";
 import {
   storeAboutHref,
   storeCollectionHref,
+  storeConcernHref,
   storeContactHref,
   storeDealsHref,
   storeFaqHref,
@@ -42,8 +43,17 @@ const dwadiePages = [
     discounts to show (17.34). */
 function storeDealsPages(store: StorefrontStore): string[] {
   const hasDeals = storeDeals(storeProductCards(store)).length > 0;
-  const linksToDeals = websiteFor(store).templateId === "tech";
+  const linksToDeals = ["tech", "beauty"].includes(websiteFor(store).templateId);
   return hasDeals && linksToDeals ? [storeDealsHref(store)] : [];
+}
+
+/** Beauty is the only design with pages for a shopper's concerns (17.35). */
+function storeConcernPages(store: StorefrontStore): string[] {
+  const { templateId, promotionalCollections = [] } = websiteFor(store);
+  if (templateId !== "beauty") {
+    return [];
+  }
+  return promotionalCollections.map(({ id }) => storeConcernHref(store, id));
 }
 
 function storePages(store: StorefrontStore): string[] {
@@ -54,6 +64,7 @@ function storePages(store: StorefrontStore): string[] {
     storeContactHref(store),
     storeFaqHref(store),
     ...storeDealsPages(store),
+    ...storeConcernPages(store),
     ...storeCategoryLinks(store).map((category) => storeCollectionHref(store, category.slug)),
     ...storefrontProducts(store).map((product) => storefrontProductHref(store, product.slug)),
     ...websiteFor(store).policies.map((policy) => storePolicyHref(store, policy.key)),

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BeautyShop } from "@/components/store-website/beauty/BeautyShop";
 import { StoreCategoryLinks } from "@/components/store-website/StoreCategoryLinks";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { StoreDesignSwitch } from "@/components/store-website/StoreDesignSwitch";
 import { StorePageTitle } from "@/components/store-website/StorePageTitle";
 import { StoreProductListing } from "@/components/store-website/StoreProductListing";
 import { sectionSpacing } from "@/components/store-website/storeWebsiteStyles";
@@ -10,6 +12,7 @@ import {
   categoryProductCards,
   findStoreCategory,
   storeCategoryLinks,
+  storeProductCards,
 } from "@/lib/store-catalog";
 import { storeShopHref, websiteFor } from "@/lib/store-website";
 import {
@@ -24,6 +27,8 @@ import {
 // with this one marked, and its products with the count and order.
 // The address matches the dashboard's category links
 // (buildCategoryPublicUrl). A hidden or empty category has no page.
+//
+// A Beauty store shows it in its shop's design (17.35).
 //
 // Server Component: it reads the store's data.
 
@@ -73,9 +78,24 @@ export default async function StoreCategoryPage({
 
   const website = websiteFor(store);
   const shopHref = storeShopHref(store);
+  const cards = categoryProductCards(store, category);
+  const categories = storeCategoryLinks(store);
 
   return (
-    <>
+    <StoreDesignSwitch
+      storeSlug={store.slug}
+      builtTemplateId={website.templateId}
+      beauty={
+        <BeautyShop
+          store={store}
+          website={website}
+          cards={cards}
+          categories={categories}
+          shopCount={storeProductCards(store).length}
+          category={category}
+        />
+      }
+    >
       <StorePageTitle
         title={category.name}
         breadcrumbItems={[
@@ -87,19 +107,19 @@ export default async function StoreCategoryPage({
 
       <StoreContainer className={sectionSpacing}>
         <StoreCategoryLinks
-          categories={storeCategoryLinks(store)}
+          categories={categories}
           shopHref={shopHref}
           currentSlug={category.slug}
           className="mb-6"
         />
         <StoreProductListing
-          cards={categoryProductCards(store, category)}
+          cards={cards}
           storeSlug={store.slug}
           layoutStyle={layoutStyleFor(website.businessType)}
           templateId={website.templateId}
           label={category.name}
         />
       </StoreContainer>
-    </>
+    </StoreDesignSwitch>
   );
 }

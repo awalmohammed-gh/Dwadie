@@ -25,6 +25,9 @@ import type {
 // across, then 3 from 768px and 4 from 1024px. Its one full row is as wide as
 // the number of products in it: up to 5, and one or two have wide cards.
 //
+// A Beauty store has larger photos (17.35): 2 across, then 3 from 768px and 4
+// from 1024px.
+//
 // Dispatches each product card to the active template's card design
 // (Tech, Boutique, Fresh, Beauty or Artisan) so homepage featured rows,
 // Shop, Collections, Search and Wishlist pages all share one cohesive
@@ -59,6 +62,10 @@ const boutiqueGridStyles =
 const boutiqueRowStyles =
   "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6";
 const boutiquePhotoSizes = "(min-width: 1320px) 392px, (min-width: 768px) 33vw, 50vw";
+
+const beautyGridStyles =
+  "grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-12";
+const beautyPhotoSizes = "(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw";
 
 const techGaps = "grid gap-3 lg:gap-4";
 const techGridStyles = `${techGaps} grid-cols-2 md:grid-cols-3 lg:grid-cols-4`;
@@ -129,7 +136,7 @@ function renderTemplateCard(
         <BeautyProductCard
           card={card}
           storeSlug={storeSlug}
-          imageSizes={photoSizes}
+          imageSizes={beautyPhotoSizes}
         />
       );
     case "artisan":
@@ -174,6 +181,10 @@ export function StoreProductGrid({
       columns = boutiqueRowStyles;
       mostInOneRow = 4;
     }
+  }
+
+  if (templateId === "beauty") {
+    columns = beautyGridStyles;
   }
 
   if (templateId === "tech") {

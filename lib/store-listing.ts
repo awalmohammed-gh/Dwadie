@@ -1,9 +1,14 @@
+import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import type { ProductSort, SearchableStoreProduct, StoreProductCard } from "@/lib/types";
 
 // Sorting and searching a store website's product cards (Phase 16, 16.21
 // and 16.24). Kept apart from lib/store-catalog.ts on purpose: it imports
 // no store data, so the pages that run in the browser can use it without
 // carrying every store's products along.
+
+function discountOf(card: StoreProductCard): number {
+  return discountPercentage(card.originalPrice, card.price);
+}
 
 /** The cards in the chosen order (the marketplace's sorting choices,
     4.21). "recommended" keeps the store's own order. A copy is sorted, so
@@ -18,6 +23,9 @@ export function sortStoreProductCards(
   }
   if (sort === "price-high-low") {
     sorted.sort((first, second) => second.price - first.price);
+  }
+  if (sort === "highest-discount") {
+    sorted.sort((first, second) => discountOf(second) - discountOf(first));
   }
   return sorted;
 }

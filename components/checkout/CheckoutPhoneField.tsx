@@ -15,6 +15,8 @@ type CheckoutPhoneFieldProps = {
   onDialCodeChange: (dialCode: string) => void;
   onNumberChange: (number: string) => void;
   error?: string;
+  /** The example without "e.g.", for a narrower box (17.35). */
+  hasShortExample?: boolean;
 };
 
 // The flag, the code and an arrow, with the real list laid invisibly on top:
@@ -31,11 +33,13 @@ export function CheckoutPhoneField({
   onDialCodeChange,
   onNumberChange,
   error,
+  hasShortExample = false,
 }: CheckoutPhoneFieldProps) {
   const inputId = useId();
   const messageId = `${inputId}-message`;
   const country = countryDialCodes.find((candidate) => candidate.dialCode === dialCode);
-  const placeholder = dialCode === ghanaDialCode ? "e.g. 24 123 4567" : "Phone number";
+  const example = hasShortExample ? "24 123 4567" : "e.g. 24 123 4567";
+  const placeholder = dialCode === ghanaDialCode ? example : "Phone number";
 
   return (
     <FieldGroup

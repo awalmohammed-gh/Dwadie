@@ -11,14 +11,15 @@ type DeliveryMethodPickerProps = {
   onChange: (method: DeliveryMethod) => void;
 };
 
-type MethodChoice = {
+type DeliveryChoice = {
   method: DeliveryMethod;
   name: string;
   explanation: string;
   Icon: LucideIcon;
 };
 
-const choices: MethodChoice[] = [
+/** Both ways, for any checkout's design. */
+export const deliveryChoices: DeliveryChoice[] = [
   {
     method: "delivery",
     name: "Doorstep delivery",
@@ -54,7 +55,7 @@ const radioStyles =
 export function DeliveryMethodPicker({ value, onChange }: DeliveryMethodPickerProps) {
   return (
     <div role="radiogroup" aria-labelledby="delivery-method-title" className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-      {choices.map(({ method, name, explanation, Icon }) => (
+      {deliveryChoices.map(({ method, name, explanation, Icon }) => (
         <label key={method} className={choiceStyles}>
           <input
             type="radio"

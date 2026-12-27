@@ -30,6 +30,8 @@ type AddToCartButtonProps = {
   /** "solid" is filled with the main colour. "outline" (17.32) is quieter,
       for the Boutique design, and fills on hover. */
   look?: "solid" | "outline";
+  /** What the shop calls it: "Add to cart", or "Add to bag" (17.35). */
+  place?: "cart" | "bag";
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -76,6 +78,7 @@ export function AddToCartButton({
   disabled = false,
   showIcon = true,
   look = "solid",
+  place = "cart",
   className,
 }: AddToCartButtonProps) {
   // Whether "Added" is showing (AC4).
@@ -119,7 +122,7 @@ export function AddToCartButton({
   // What screen readers hear (AC3): the visible words first, so voice control
   // users can still say "click Add to cart", then the product name, so a grid
   // of buttons can be told apart.
-  const visibleWords = showAdded ? "Added" : "Add to cart";
+  const visibleWords = showAdded ? "Added" : `Add to ${place}`;
   const accessibleName = `${visibleWords}, ${productName}`;
   const buttonClasses = [buttonStyles, tapAreaStyles, colourStyles, className]
     .filter(Boolean)
@@ -142,7 +145,7 @@ export function AddToCartButton({
 
       {/* Screen readers hear "Ankara Dress added to cart" after a tap (AC4). */}
       <span role="status" className="sr-only">
-        {showAdded ? `${productName} added to cart` : ""}
+        {showAdded ? `${productName} added to ${place}` : ""}
       </span>
     </>
   );

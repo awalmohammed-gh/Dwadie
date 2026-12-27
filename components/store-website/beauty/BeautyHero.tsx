@@ -1,19 +1,24 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { StoreContainer } from "@/components/store-website/StoreContainer";
+import {
+  beautyArrowStyles,
+  beautyBlushButtonStyles,
+  beautyOutlineOnDarkStyles,
+} from "@/components/store-website/beauty/beautyStyles";
 import type { StoreHeroContent } from "@/lib/types";
 
-// Template 4 (Beauty) Phase 2: Cosmetics and skincare hero banner.
+// The opening of a Beauty homepage (17.35), from edge to edge: the vendor's
+// words on the store's colour, with their photo on the right.
 //
-// Full-width photographic banner featuring beauty products or natural
-// radiant lifestyle photography:
-//   - Subtle deep-plum directional overlay customizable via
-//     `hero.overlayOpacity` (clamped 0.45 to 0.95).
-//   - Fraunces serif display headline (e.g. "Care for the skin you're in"),
-//     concise description and a warm Dusty-Berry rounded CTA button
-//     ("Explore collection ->").
+//   phones  the photo, then the words under it
+//   wider   the photo behind the right two thirds, melting into the colour
+//           under the words, so they stay easy to read on any photo
+//
+// The sizes follow the width of the section itself (@container), because
+// store setup shows this hero in a small preview (OnboardingStorePreview).
+//
+// hero.overlayOpacity is not used here: the fade does its work.
 //
 // Server Component: no client state.
 
@@ -23,134 +28,69 @@ type BeautyHeroProps = {
   secondaryActionHref?: string;
 };
 
-const defaultOverlayOpacity = 0.82;
-const minOverlayOpacity = 0.45;
-const maxOverlayOpacity = 0.95;
-
-function resolveOverlayOpacity(configured: number | undefined): number {
-  if (configured === undefined || Number.isNaN(configured)) {
-    return defaultOverlayOpacity;
-  }
-  return Math.min(maxOverlayOpacity, Math.max(minOverlayOpacity, configured));
-}
-
 // ── Styles ───────────────────────────────────────────────────
 
-const sectionStyles =
-  "relative isolate flex min-h-[430px] items-center overflow-hidden " +
-  "bg-[#442431] py-18 lg:min-h-[530px] lg:py-26";
+const sectionStyles = "@container bg-store-primary text-surface";
+const frameStyles =
+  "relative isolate flex w-full flex-col overflow-hidden @2xl:min-h-[25rem] @2xl:justify-center " +
+  "@5xl:min-h-[33rem]";
 
-const photoWrapStyles = "absolute inset-0 -z-20";
-const photoStyles = "object-cover object-right lg:object-center";
+const photoFrameStyles =
+  "relative aspect-[5/4] @2xl:absolute @2xl:inset-y-0 @2xl:right-0 @2xl:-z-10 @2xl:aspect-auto " +
+  "@2xl:w-[68%]";
+const photoStyles = "object-cover object-right @2xl:object-[86%_30%]";
+const fadeStyles =
+  "absolute inset-0 hidden bg-linear-to-r from-store-primary via-store-primary/75 via-22% " +
+  "to-transparent to-50% @2xl:block";
 
-const mobileOverlayStyles = "absolute inset-0 -z-10 lg:hidden";
-const desktopOverlayStyles = "absolute inset-0 -z-10 hidden lg:block";
+// The same width and edges as the rest of the page (StoreContainer).
+const wordsStyles =
+  "mx-auto w-full max-w-330 px-4 pt-8 pb-10 sm:px-5 @2xl:py-14 lg:px-8 xl:px-12";
+const eyebrowStyles = "mb-3 text-[15px] font-medium text-surface/85";
+const headingStyles =
+  "max-w-[12ch] font-heading text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.03em] " +
+  "wrap-break-word @5xl:text-[4rem]";
+const textStyles =
+  "mt-4 max-w-[26rem] text-base leading-7 text-surface/90 @5xl:mt-6 @5xl:text-lg @5xl:leading-8";
+const actionsStyles = "mt-7 flex flex-wrap items-center gap-3 @5xl:mt-9";
 
-const fallbackGlowStyles =
-  "absolute inset-0 -z-10 bg-[radial-gradient(680px_420px_at_76%_50%,rgb(216_166_161/0.28),transparent_72%)]";
-
-const contentStyles = "max-w-xl lg:max-w-[500px]";
-
-const eyebrowStyles =
-  "mb-3 text-xs font-semibold tracking-[0.18em] text-surface/85 uppercase";
-
-const headlineStyles =
-  "font-heading text-4xl leading-[1.08] font-semibold tracking-[-0.015em] " +
-  "text-surface sm:text-5xl lg:text-[58px]";
-
-const descriptionStyles =
-  "mt-4 max-w-[420px] text-base leading-7 text-surface/92 lg:mt-5 lg:text-[17px]";
-
-const actionsStyles = "mt-8 flex flex-wrap items-center gap-3.5";
-
-// Accessible warm dusty-berry pill button (#9B5560 reaches >= 4.5 to 1 with white).
-const primaryButtonStyles =
-  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl " +
-  "bg-[#9B5560] px-6 py-3 text-[15px] font-semibold text-surface " +
-  "shadow-[0_10px_24px_-10px_rgb(68_36_49/0.55)] transition-colors duration-150 " +
-  "hover:bg-[#84454F] focus-visible:outline-surface";
-
-const secondaryButtonStyles =
-  "inline-flex min-h-12 items-center justify-center rounded-xl border " +
-  "border-surface/45 bg-surface/10 px-6 py-3 text-[15px] font-medium " +
-  "text-surface transition-colors duration-150 hover:bg-surface/20 " +
-  "focus-visible:outline-surface";
-
-export function BeautyHero({
-  hero,
-  actionHref,
-  secondaryActionHref,
-}: BeautyHeroProps) {
-  const strength = resolveOverlayOpacity(hero.overlayOpacity);
-  const strongPct = Math.round(strength * 100);
-  const midPct = Math.round(strength * 68);
-
-  const mobileOverlayStyle: CSSProperties = {
-    backgroundColor: `rgb(62 32 45 / ${strongPct}%)`,
-  };
-
-  const desktopOverlayStyle: CSSProperties = {
-    backgroundImage: `linear-gradient(90deg, rgb(62 32 45 / 95%) 0%, rgb(74 39 54 / ${strongPct}%) 36%, rgb(74 39 54 / ${midPct}%) 54%, transparent 76%)`,
-  };
-
-  const showSecondary =
-    hero.secondaryAction !== undefined && secondaryActionHref !== undefined;
-
+export function BeautyHero({ hero, actionHref, secondaryActionHref }: BeautyHeroProps) {
   return (
     <section aria-label="Beauty collection banner" className={sectionStyles}>
-      {hero.image !== undefined ? (
-        <>
-          <div className={photoWrapStyles}>
+      <div data-photo-beside className={frameStyles}>
+        {hero.image !== undefined && (
+          <div data-hero-photo className={photoFrameStyles}>
             <Image
               src={hero.image.src}
               alt={hero.image.alt}
               fill
               preload
-              sizes="100vw"
+              sizes="(min-width: 672px) 68vw, 100vw"
               className={photoStyles}
             />
+            <span aria-hidden="true" className={fadeStyles} />
           </div>
-          <div
-            aria-hidden="true"
-            style={mobileOverlayStyle}
-            className={mobileOverlayStyles}
-          />
-          <div
-            aria-hidden="true"
-            style={desktopOverlayStyle}
-            className={desktopOverlayStyles}
-          />
-        </>
-      ) : (
-        <div aria-hidden="true" className={fallbackGlowStyles} />
-      )}
+        )}
 
-      <StoreContainer>
-        <div className={contentStyles}>
-          {hero.eyebrow !== undefined && (
-            <p className={eyebrowStyles}>{hero.eyebrow}</p>
-          )}
-
-          <h1 className={headlineStyles}>{hero.heading}</h1>
-          <p className={descriptionStyles}>{hero.text}</p>
+        <div className={wordsStyles}>
+          {hero.eyebrow !== undefined && <p className={eyebrowStyles}>{hero.eyebrow}</p>}
+          <h1 className={headingStyles}>{hero.heading}</h1>
+          <p className={textStyles}>{hero.text}</p>
 
           <div className={actionsStyles}>
-            <Link href={actionHref} className={primaryButtonStyles}>
-              <span>{hero.action.label}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              />
+            <Link href={actionHref} className={beautyBlushButtonStyles}>
+              {hero.action.label}
+              <ArrowRight aria-hidden="true" className={beautyArrowStyles} />
             </Link>
 
-            {showSecondary && hero.secondaryAction !== undefined && (
-              <Link href={secondaryActionHref} className={secondaryButtonStyles}>
+            {hero.secondaryAction !== undefined && secondaryActionHref !== undefined && (
+              <Link href={secondaryActionHref} className={beautyOutlineOnDarkStyles}>
                 {hero.secondaryAction.label}
               </Link>
             )}
           </div>
         </div>
-      </StoreContainer>
+      </div>
     </section>
   );
 }

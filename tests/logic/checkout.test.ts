@@ -10,6 +10,7 @@ import {
   hasErrors,
   optionsByProduct,
   shortOptionText,
+  storeBuyNowHref,
   type CheckoutValues,
 } from "@/lib/checkout";
 import { cartShops, findStorefront, findStorefrontProduct } from "@/lib/storefront";
@@ -150,6 +151,7 @@ test("a Buy now address leads back to the same item, at the shop's price", () =>
 
   const address = new URL(buyNowHref("hoodhub", item!), "https://example.com");
   expect(address.pathname).toBe("/checkout/hoodhub");
+  expect(storeBuyNowHref({ slug: "hoodhub" }, item!)).toBe(`/hoodhub/checkout${address.search}`);
   expect(Object.fromEntries(address.searchParams)).toEqual({
     product: "classic-low-sneakers",
     option: "Black/White / 43",

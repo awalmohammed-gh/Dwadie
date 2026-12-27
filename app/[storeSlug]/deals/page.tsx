@@ -9,12 +9,18 @@ import { storeProductCards } from "@/lib/store-catalog";
 import { storeDeals } from "@/lib/store-home";
 import { websiteFor } from "@/lib/store-website";
 import { findStorefront, storefrontHref } from "@/lib/storefront";
+import type { StorefrontStore } from "@/lib/types";
 
 // A store's deals, for example /kojosgadgets/deals (17.34): its discounted
-// products in stock, the largest discount first. Only the Tech design links
-// to it, and only when the store has some.
+// products in stock, the largest discount first. Only the Tech
+// and Beauty designs link to it, and only when the store has some. Beauty calls
+// them offers (17.35).
 //
 // Server Component: it reads the store's products.
+
+function pageName(store: StorefrontStore): string {
+  return websiteFor(store).templateId === "beauty" ? "Offers" : "Deals";
+}
 
 export async function generateMetadata({
   params,
@@ -26,7 +32,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: "Deals",
+    title: pageName(store),
     description: `Lower prices from ${store.name}. Order on WhatsApp in a few taps.`,
   };
 }
@@ -44,7 +50,7 @@ export default async function StoreDealsPage({ params }: PageProps<"/[storeSlug]
   return (
     <>
       <StorePageTitle
-        title="Deals"
+        title={pageName(store)}
         breadcrumbItems={[{ label: "Home", href: storefrontHref(store) }]}
         description={`Lower prices from ${store.name}, the largest discounts first.`}
       />

@@ -13,6 +13,7 @@ import {
   ghanaDialCode,
 } from "@/lib/onboarding";
 import { checkoutPageHref, sharedOrderWhatsAppNumber } from "@/lib/marketplace";
+import { storeCheckoutHref } from "@/lib/store-website";
 import { productPhotos, productPrice } from "@/lib/storefront";
 import {
   buildWhatsAppUrl,
@@ -24,15 +25,25 @@ import type { CartItem, ShopOrder, VendorProduct } from "@/lib/types";
 
 // ── Addresses ────────────────────────────────────────────────
 
-/** "Buy now": a checkout with one product only. The cart stays as it is.
-    The price is never in the address: the page looks it up. */
-export function buyNowHref(storeSlug: string, item: CartItem): string {
+/** The chosen product, option and quantity as an address's last part. The
+    price is never in it: the page looks it up. */
+function buyNowChoices(item: CartItem): string {
   const choices = new URLSearchParams({ product: item.productSlug });
   if (item.variantName !== "") {
     choices.set("option", item.variantName);
   }
   choices.set("quantity", String(item.quantity));
-  return `${checkoutPageHref}/${storeSlug}?${choices}`;
+  return choices.toString();
+}
+
+/** "Buy now": a checkout with one product only. The cart stays as it is. */
+export function buyNowHref(storeSlug: string, item: CartItem): string {
+  return `${checkoutPageHref}/${storeSlug}?${buyNowChoices(item)}`;
+}
+
+/** "Buy now" in the store's own checkout (17.35). */
+export function storeBuyNowHref(store: { slug: string }, item: CartItem): string {
+  return `${storeCheckoutHref(store)}?${buyNowChoices(item)}`;
 }
 
 /** The product a "Buy now" address asks for, at today's price. Undefined

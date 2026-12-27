@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
 import { ProductDetailActions } from "@/components/storefront/ProductDetailActions";
@@ -12,22 +11,15 @@ import { ProductPolicies } from "@/components/storefront/ProductPolicies";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { RelatedProducts } from "@/components/storefront/RelatedProducts";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
+import { useProductChoice } from "@/components/storefront/useProductChoice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
+import { BeautyProductView } from "@/components/store-website/beauty/BeautyProductView";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { cartItemId, largestQuantity } from "@/lib/cart";
+import { largestQuantity } from "@/lib/cart";
 import { layoutStyleFor } from "@/lib/store-business-types";
 import { storeShopHref } from "@/lib/store-website";
-import {
-  firstSelection,
-  isValueAvailable,
-  productPhotos,
-  productPrice,
-  variantForSelection,
-  type OptionSelection,
-} from "@/lib/storefront";
 import type {
-  CartItem,
   StorefrontStore,
   StoreMenuLink,
   StoreProductCard,
@@ -46,8 +38,9 @@ import type {
 //                      (10.20), then delivery, returns and payment (17.32)
 //   RelatedProducts    more from the same store (10.25)
 //
-// Every template uses this page, in its own colours, corners and product
-// cards. Boutique also has tall photos and lighter headings (17.32).
+// Tech, Boutique, Fresh and Artisan use this page, in their own colours,
+// corners and product cards. Boutique also has tall photos and lighter
+// headings (17.32). Beauty has BeautyProductView (17.35).
 //
 // The store's header and footer come from the store website's frame
 // (app/[storeSlug]/layout.tsx, 16.34), and the page around this sets the
@@ -124,53 +117,29 @@ export function ProductDetailsAssembly({
   const website = useStoreWebsite(builtWebsite);
   const isBoutique = website.templateId === "boutique";
 
-  const [selection, setSelection] = useState<OptionSelection>(() =>
-    firstSelection(product),
-  );
-  const [quantity, setQuantity] = useState(1);
+  const choice = useProductChoice(product);
+  const { selection, quantity, photos, price, line, unavailableReason } = choice;
 
-  const hasOptions = product.optionGroups.length > 0;
-  const variant = variantForSelection(product, selection);
-  const price = productPrice(product, variant);
-  const photos = productPhotos(product);
-
-  // The option's name in the cart: the variant's own name, or the chosen
-  // values when no variant matches (it then can't be bought anyway).
-  let variantName = "";
-  if (hasOptions) {
-    variantName =
-      variant?.name ??
-      product.optionGroups.map((group) => selection[group.name]).join(" / ");
+  // Beauty has a page of its own (17.35).
+  if (website.templateId === "beauty") {
+    return (
+      <BeautyProductView
+        store={store}
+        website={website}
+        product={product}
+        choice={choice}
+        relatedCards={relatedCards}
+        breadcrumbItems={breadcrumbItems}
+        categoryHref={categoryHref}
+      />
+    );
   }
-
-  // Why it can't be bought, if it can't (SV16).
-  let unavailableReason: string | undefined;
-  if (product.availability === "out_of_stock") {
-    unavailableReason = "Out of stock";
-  } else if (hasOptions && (variant === undefined || !variant.available)) {
-    unavailableReason = "This option is unavailable. Choose another.";
-  }
-
-  // The item as it would go in the cart.
-  const line: CartItem = {
-    id: cartItemId(product.slug, variantName),
-    productSlug: product.slug,
-    productName: product.name,
-    variantName,
-    unitPrice: price.current,
-    quantity,
-    imageSrc: photos[0],
-  };
 
   // The stock label (4.13) shows only "Out of stock": the dashboard doesn't
   // count stock, so there is no number to show otherwise.
   let stockCount: number | undefined;
   if (product.availability === "out_of_stock") {
     stockCount = 0;
-  }
-
-  function chooseValue(groupName: string, value: string) {
-    setSelection({ ...selection, [groupName]: value });
   }
 
   return (
@@ -217,10 +186,8 @@ export function ProductDetailsAssembly({
           <VariantSelector
             groups={product.optionGroups}
             selection={selection}
-            onSelect={chooseValue}
-            isValueAvailable={(groupName, value) =>
-              isValueAvailable(product, selection, groupName, value)
-            }
+            onSelect={choice.chooseValue}
+            isValueAvailable={choice.canChoose}
             className={optionsSpacing}
           />
 
@@ -231,7 +198,7 @@ export function ProductDetailsAssembly({
             quantityControl={
               <QuantityControl
                 value={quantity}
-                onChange={setQuantity}
+                onChange={choice.setQuantity}
                 max={largestQuantity}
                 label="Quantity"
                 className="shrink-0"

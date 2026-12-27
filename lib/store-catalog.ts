@@ -28,7 +28,7 @@ import type {
 /** Extracts a trailing or parenthesized unit, weight or volume from a
     product name or description when actually stated (for example "5kg",
     "250g", "250ml", "1L"), without inventing measurements. */
-function extractProductUnit(product: VendorProduct): string | undefined {
+export function productUnit(product: VendorProduct): string | undefined {
   const unitPattern = /\b(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|oz|pack|pcs))\b/;
   const fromName = product.name.match(unitPattern)?.[1];
   if (fromName !== undefined) {
@@ -39,6 +39,12 @@ function extractProductUnit(product: VendorProduct): string | undefined {
     return fromDescription.replace(/\s+/g, "");
   }
   return undefined;
+}
+
+/** "Shea Oil (250ml)" as "Shea Oil", for a design that shows the size on a
+    line of its own (17.35). */
+export function nameWithoutSize(name: string): string {
+  return name.replace(/\s*\(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|oz|pack|pcs)\)$/i, "");
 }
 
 /** Extracts up to three concise specification lines from a product's real
@@ -108,7 +114,7 @@ export function toStoreProductCard(
     hasOptions: product.optionGroups.length > 0,
     cartItem: singleCartItem(product),
     specs: extractProductSpecs(product),
-    unitLabel: extractProductUnit(product),
+    unitLabel: productUnit(product),
     colourOptions: extractColourOptions(product),
     sizeOptions: extractSizeOptions(product),
   };

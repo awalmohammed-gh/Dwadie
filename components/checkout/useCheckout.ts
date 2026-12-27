@@ -1,0 +1,102 @@
+import { useState, type FormEvent } from "react";
+import { useAllCarts, useCartRestored } from "@/components/cart/useCart";
+import {
+  checkCheckout,
+  checkoutOrderUrl,
+  emptyCheckout,
+  hasErrors,
+  type CheckoutErrors,
+  type CheckoutValues,
+} from "@/lib/checkout";
+import { focusFirstFieldWithError } from "@/lib/form-focus";
+import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
+
+// What a checkout does, without how it looks (17.26, 17.28): the shopper's
+// details, the checks on them, and the order's WhatsApp link. The marketplace's
+// checkout (CheckoutForm) and a store's own (BeautyCheckout, 17.35) share it.
+//
+// Opening WhatsApp doesn't place the order or empty the bag (CA5): the order
+// exists once the shop replies. What the shopper types is never saved (CT6).
+//
+// A React hook, used by Client Components.
+
+type CheckoutInput = {
+  /** The shops that can be ordered from. */
+  shops: CartShop[];
+  /** "Buy now": order only this. Left out, everything in the bag is
+      ordered. */
+  buyNow?: CartItem;
+};
+
+export type ChangeCheckoutValue = (field: keyof CheckoutValues, value: string) => void;
+
+export type Checkout = {
+  /** False until the saved bag has been read. */
+  isReady: boolean;
+  orders: ShopOrder[];
+  values: CheckoutValues;
+  /** Empty until the first try to send, then follows the typing. */
+  errors: CheckoutErrors;
+  change: ChangeCheckoutValue;
+  submit: (event: FormEvent<HTMLFormElement>) => void;
+  /** False when the shop has no usable WhatsApp number. */
+  canBeSent: boolean;
+  /** The order's WhatsApp link, once the shopper has pressed send. */
+  sentHref?: string;
+  /** Empties the bag after sending. Left out for "Buy now", which never
+      touched it. */
+  clearCart?: () => void;
+  /** The bag was emptied on this page. */
+  clearedHere: boolean;
+};
+
+export function useCheckout({ shops, buyNow }: CheckoutInput): Checkout {
+  const cart = useAllCarts(shops);
+  const bagIsRead = useCartRestored();
+  const [values, setValues] = useState<CheckoutValues>(emptyCheckout);
+  const [triedToSend, setTriedToSend] = useState(false);
+  const [clearedHere, setClearedHere] = useState(false);
+
+  // The order last written out in WhatsApp. Once the cart or the details
+  // change, the order on the page is a new one that has not been sent (17.29).
+  const [sentOrderHref, setSentOrderHref] = useState<string>();
+
+  let orders: ShopOrder[] = cart.orders;
+  if (buyNow !== undefined) {
+    orders = shops.map((shop) => ({ shop, items: [buyNow] }));
+  }
+
+  const currentErrors = checkCheckout(values);
+  const isComplete = !hasErrors(currentErrors);
+  const orderHref = checkoutOrderUrl(orders, values);
+  const orderIsSent = isComplete && orderHref === sentOrderHref;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setTriedToSend(true);
+    if (!isComplete) {
+      focusFirstFieldWithError(event.currentTarget, currentErrors);
+      return;
+    }
+    window.open(orderHref, "_blank", "noopener,noreferrer");
+    setSentOrderHref(orderHref);
+  }
+
+  function clearCart() {
+    cart.clearAll();
+    setClearedHere(true);
+  }
+
+  return {
+    isReady: buyNow !== undefined || bagIsRead,
+    orders,
+    values,
+    errors: triedToSend ? currentErrors : {},
+    change: (field, value) => setValues({ ...values, [field]: value }),
+    submit,
+    canBeSent: orderHref !== undefined,
+    sentHref: orderIsSent ? orderHref : undefined,
+    clearCart: buyNow === undefined ? clearCart : undefined,
+    clearedHere,
+  };
+}

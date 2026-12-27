@@ -115,16 +115,16 @@ export const storeTemplateDefinitions: Record<
     applicableBusinesses:
       "Cosmetics, skincare, haircare, fragrances and beauty products",
     description:
-      "Soft cream surfaces, deep plum and dusty rose tones, borderless product cards and WhatsApp product guidance.",
+      "Soft cream surfaces, deep plum and dusty rose tones, offers on plum, routines by concern and orders on WhatsApp.",
     headingFont: "serif",
     palette: {
-      primary: "#633849",
-      action: "#633849",
-      accent: "#633849",
+      primary: "#5B2C3E",
+      action: "#5B2C3E",
+      accent: "#5B2C3E",
       highlight: "#D8A6A1",
-      page: "#FFF8F4",
-      band: "#F5EAE4",
-      footer: "#633849",
+      page: "#FDF9F6",
+      band: "#F7ECE9",
+      footer: "#5B2C3E",
     },
   },
   artisan: {

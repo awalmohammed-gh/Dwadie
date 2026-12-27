@@ -7,11 +7,7 @@ import { StoreHighlights } from "@/components/store-website/StoreHighlights";
 import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
 import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
-import { BeautyCollections } from "@/components/store-website/beauty/BeautyCollections";
-import { BeautyHero } from "@/components/store-website/beauty/BeautyHero";
-import { BeautyHighlights } from "@/components/store-website/beauty/BeautyHighlights";
-import { BeautyRoutineBanner } from "@/components/store-website/beauty/BeautyRoutineBanner";
-import { BeautyStoryAndConsult } from "@/components/store-website/beauty/BeautyStoryAndConsult";
+import { BeautyHome } from "@/components/store-website/beauty/BeautyHome";
 import { BoutiqueCampaignBanner } from "@/components/store-website/boutique/BoutiqueCampaignBanner";
 import { BoutiqueCollections } from "@/components/store-website/boutique/BoutiqueCollections";
 import { BoutiqueHero } from "@/components/store-website/boutique/BoutiqueHero";
@@ -333,54 +329,14 @@ export function StoreHomeView({
   // ── Template 4: Beauty ───────────────────────────────────────
   if (website.templateId === "beauty") {
     return (
-      <>
-        <BeautyHero
-          hero={website.hero}
-          actionHref={heroActionHref}
-          secondaryActionHref={secondaryActionHref}
-        />
-
-        {showHighlights && (
-          <BeautyHighlights
-            storeName={store.name}
-            highlights={website.highlights}
-          />
-        )}
-
-        {showCategories && (
-          <BeautyCollections
-            categories={categoriesToShow}
-            shopHref={shopHref}
-          />
-        )}
-
-        {showFeaturedProducts && (
-          <StoreFeaturedProducts
-            cards={featuredCards}
-            storeSlug={store.slug}
-            layoutStyle={layoutStyle}
-            templateId="beauty"
-            shopHref={shopHref}
-          />
-        )}
-
-        {showPromotion &&
-          website.promotion !== undefined &&
-          promotionHref !== undefined && (
-            <BeautyRoutineBanner
-              promotion={website.promotion}
-              actionHref={promotionHref}
-            />
-          )}
-
-        <BeautyStoryAndConsult
-          story={website.story}
-          aboutHref={aboutHref}
-          whatsAppHref={whatsAppHref}
-          showStory={showStory}
-          showWhatsAppHelp={showWhatsAppHelp}
-        />
-      </>
+      <BeautyHome
+        store={store}
+        website={website}
+        categories={categoriesToShow}
+        featuredCards={featuredCards}
+        cards={cards}
+        whatsAppHref={whatsAppHref}
+      />
     );
   }
 

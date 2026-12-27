@@ -303,6 +303,11 @@ export function productOptionsMessage(
   return `Hello ${store.name}! I'd like to order ${productName} from your store on Dwadie. Which options are available?`;
 }
 
+/** A question about one product (17.35). */
+export function productQuestionMessage(store: StorefrontStore, productName: string): string {
+  return `Hello ${store.name}! I have a question about ${productName}, which I saw on Dwadie.`;
+}
+
 /** A question about a product that is out of stock (10.24). */
 export function backInStockMessage(
   store: StorefrontStore,

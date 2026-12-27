@@ -12,9 +12,9 @@ import type { StoreBrandColours, StoreTemplateId } from "@/lib/types";
 //   2. Points `--font-heading` at Plus Jakarta Sans for clean sans-serif
 //      templates (Tech, Fresh) or Fraunces for editorial serif templates
 //      (Boutique, Beauty, Artisan), while keeping Inter for body text.
-//   3. Gives Boutique nearly square corners (17.32) and Tech small ones
-//      (17.33) on every photo, card, button and field; the other templates
-//      keep Dwadie's rounded ones.
+//   3. Gives Boutique nearly square corners (17.32), Tech small ones (17.33)
+//      and Beauty softer ones (17.35) on every photo, card, button and field;
+//      the other templates keep Dwadie's rounded ones.
 //   4. Applies the template's page background (`bg-store-page`) across the
 //      full viewport height so internal pages and footers align cleanly.
 //
@@ -47,6 +47,7 @@ function cornersOf(size: string) {
 const templateCorners: Partial<Record<StoreTemplateId, ReturnType<typeof cornersOf>>> = {
   boutique: cornersOf("2px"),
   tech: cornersOf("8px"),
+  beauty: cornersOf("10px"),
 };
 
 export function StoreTheme({

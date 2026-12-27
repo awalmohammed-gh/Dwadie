@@ -127,6 +127,8 @@ const sampleStoreDefaults = {
 
 // The marketplace's product photos.
 const photos = "/images/marketplace";
+// The photos made for the Beauty design (17.35).
+const beautyPhotos = "/images/templates/beauty";
 
 // ── The stores ───────────────────────────────────────────────
 
@@ -337,7 +339,7 @@ const abenasNaturals = sampleStoreData(
       name: "Face Care",
       slug: "face-care",
       description: "Gentle daily face creams and cleansers.",
-      imageSrc: "/images/templates/beauty/col-skincare.jpg",
+      imageSrc: `${beautyPhotos}/col-skincare.jpg`,
     },
     {
       name: "Body Care",
@@ -357,6 +359,12 @@ const abenasNaturals = sampleStoreData(
       description: "Moisture-sealing oils and butters for natural curls.",
       imageSrc: `${photos}/biz-abenas-naturals.jpg`,
     },
+    {
+      name: "Beauty Sets",
+      slug: "beauty-sets",
+      description: "Products that go together, packed as one.",
+      imageSrc: `${beautyPhotos}/prod-routine-set.jpg`,
+    },
   ],
   [
     {
@@ -366,13 +374,15 @@ const abenasNaturals = sampleStoreData(
       price: 80,
       discountPrice: 65,
       imageSrc: `${photos}/prod-shea-butter.jpg`,
+      moreImageSrcs: [`${beautyPhotos}/story-shea.jpg`],
       description: "Pure unrefined shea butter for dry skin and hair. 250g jar.",
     },
     {
       slug: "brightening-face-cream",
       name: "Brightening Face Cream",
       category: "Face Care",
-      price: 120,
+      price: 135,
+      discountPrice: 120,
       imageSrc: `${photos}/prod-face-cream.jpg`,
       description: "A light daily moisturising cream with shea. 50ml jar.",
     },
@@ -380,7 +390,8 @@ const abenasNaturals = sampleStoreData(
       slug: "shea-oil",
       name: "Shea Oil (250ml)",
       category: "Natural Oils",
-      price: 60,
+      price: 67,
+      discountPrice: 60,
       imageSrc: `${photos}/prod-shea-oil.jpg`,
       description: "Light pressed shea oil for skin, hair and massage. 250ml.",
     },
@@ -388,17 +399,86 @@ const abenasNaturals = sampleStoreData(
       slug: "gentle-botanical-cleanser",
       name: "Gentle Botanical Cleanser (200ml)",
       category: "Face Care",
-      price: 95,
-      imageSrc: "/images/templates/beauty/col-skincare.jpg",
+      price: 113,
+      discountPrice: 95,
+      imageSrc: `${beautyPhotos}/prod-cleanser.jpg`,
+      moreImageSrcs: [`${beautyPhotos}/col-skincare.jpg`, `${beautyPhotos}/prod-routine-set.jpg`],
       description: "Mild daily foaming wash formulated for soft, refreshed skin. 200ml.",
     },
     {
       slug: "curl-nourish-butter",
       name: "Curl Nourish Hair Butter (200g)",
       category: "Hair Care",
-      price: 85,
+      price: 100,
+      discountPrice: 85,
       imageSrc: `${photos}/biz-abenas-naturals.jpg`,
       description: "Whipped shea and baobab oil blend for soft coils and braids. 200g.",
+    },
+    {
+      slug: "whipped-body-butter",
+      name: "Whipped Body Butter (200g)",
+      category: "Body Care",
+      price: 95,
+      imageSrc: `${beautyPhotos}/prod-body-butter.jpg`,
+      description: "Shea butter whipped light, so it spreads easily after a bath. 200g jar.",
+    },
+    {
+      slug: "baobab-face-oil",
+      name: "Baobab Face Oil (30ml)",
+      category: "Natural Oils",
+      price: 85,
+      imageSrc: `${beautyPhotos}/prod-face-oil.jpg`,
+      description: "A light face oil with a dropper, for a few drops at a time. 30ml.",
+    },
+    {
+      slug: "liquid-black-soap",
+      name: "Liquid Black Soap (300ml)",
+      category: "Body Care",
+      price: 70,
+      imageSrc: `${beautyPhotos}/prod-black-soap.jpg`,
+      description: "Ghanaian black soap in a pump bottle, for the shower or the sink. 300ml.",
+    },
+    {
+      slug: "shea-hair-conditioner",
+      name: "Shea Hair Conditioner (250ml)",
+      category: "Hair Care",
+      price: 90,
+      imageSrc: `${beautyPhotos}/prod-conditioner.jpg`,
+      description: "A creamy conditioner with shea, for combing through curls and coils. 250ml.",
+    },
+    {
+      slug: "shea-body-lotion",
+      name: "Shea Body Lotion (250ml)",
+      category: "Body Care",
+      price: 80,
+      imageSrc: `${beautyPhotos}/prod-body-lotion.jpg`,
+      moreImageSrcs: [`${beautyPhotos}/story-shea.jpg`],
+      description: "An everyday lotion with shea, lighter than our butters. 250ml pump bottle.",
+    },
+    {
+      slug: "overnight-face-cream",
+      name: "Overnight Face Cream (50ml)",
+      category: "Face Care",
+      price: 130,
+      imageSrc: `${beautyPhotos}/prod-night-cream.jpg`,
+      description: "A richer shea cream to put on before bed. 50ml jar.",
+    },
+    {
+      slug: "everyday-routine-set",
+      name: "Everyday Routine Set",
+      category: "Beauty Sets",
+      price: 260,
+      imageSrc: `${beautyPhotos}/prod-routine-set.jpg`,
+      moreImageSrcs: [`${beautyPhotos}/prod-cleanser.jpg`, `${beautyPhotos}/prod-night-cream.jpg`],
+      description: "Our cleanser, body oil and face cream together, with a cotton towel.",
+    },
+    {
+      slug: "oil-and-cream-duo",
+      name: "Body Oil and Cream Duo",
+      category: "Beauty Sets",
+      price: 175,
+      imageSrc: `${beautyPhotos}/prod-oil-cream-duo.jpg`,
+      description: "Body oil and face cream, packed together with a cotton towel.",
     },
   ],
 );

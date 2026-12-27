@@ -1,21 +1,10 @@
-import type { ReactElement } from "react";
-import {
-  Headphones,
-  Leaf,
-  Scissors,
-  ShoppingBag,
-  Sparkles,
-  Store,
-  Truck,
-} from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
-import type { StoreHighlight, StoreHighlightIcon } from "@/lib/types";
+import { storeHighlightIcons } from "@/components/store-website/StoreHighlights";
+import type { StoreHighlight } from "@/lib/types";
 
-// Template 4 (Beauty) Service Highlights Strip.
-//
-// Elegant slim row right beneath the Beauty hero banner showing only the
-// highlights configured by the vendor (up to four), separated by delicate
-// vertical dividers on desktop.
+// Reasons to buy from a Beauty store (17.35), in one strip right under the
+// hero: an icon, a title and a line under it. Two across on tablets, one row
+// with lines between them from 1024px.
 //
 // Server Component: no client state.
 
@@ -24,65 +13,39 @@ type BeautyHighlightsProps = {
   highlights: StoreHighlight[];
 };
 
-const icons: Record<StoreHighlightIcon, ReactElement> = {
-  delivery: <Truck aria-hidden="true" strokeWidth={1.6} className="size-6" />,
-  pickup: <Store aria-hidden="true" strokeWidth={1.6} className="size-6" />,
-  quality: <Leaf aria-hidden="true" strokeWidth={1.6} className="size-6" />,
-  whatsapp: (
-    <ShoppingBag aria-hidden="true" strokeWidth={1.6} className="size-6" />
-  ),
-  support: (
-    <Headphones aria-hidden="true" strokeWidth={1.6} className="size-6" />
-  ),
-  handmade: <Scissors aria-hidden="true" strokeWidth={1.6} className="size-6" />,
-  selection: (
-    <Sparkles aria-hidden="true" strokeWidth={1.6} className="size-6" />
-  ),
-};
+const mostHighlights = 4;
 
 // ── Styles ───────────────────────────────────────────────────
 
-const stripStyles = "border-b border-border/70 bg-surface/75 py-5";
-
-const gridStyles =
-  "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0";
-
+const stripStyles = "border-b border-store-primary/12 py-7 lg:py-8";
+const listStyles =
+  "grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0";
 const itemStyles =
-  "flex items-center gap-3.5 lg:border-l lg:border-border lg:px-6 " +
-  "lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0";
+  "flex items-center gap-4 lg:border-l lg:border-store-primary/15 lg:px-7 lg:first:border-l-0 " +
+  "lg:first:pl-0 lg:last:pr-0";
+const iconStyles = "shrink-0 text-store-primary [&_svg]:size-7 [&_svg]:stroke-[1.4]";
+const titleStyles = "font-heading text-[17px] leading-6 font-semibold text-foreground";
+const textStyles = "text-sm leading-5 text-muted-foreground";
 
-const iconStyles = "shrink-0 text-store-primary";
-
-const titleStyles = "text-sm leading-5 font-semibold text-[#292529]";
-const descStyles = "text-xs leading-4.5 text-muted-foreground";
-
-export function BeautyHighlights({
-  storeName,
-  highlights,
-}: BeautyHighlightsProps) {
+export function BeautyHighlights({ storeName, highlights }: BeautyHighlightsProps) {
   if (highlights.length === 0) {
     return null;
   }
 
-  const shown = highlights.slice(0, 4);
-
   return (
-    <section
-      aria-labelledby="beauty-highlights-heading"
-      className={stripStyles}
-    >
+    <section aria-labelledby="store-highlights-heading" className={stripStyles}>
       <StoreContainer>
-        <h2 id="beauty-highlights-heading" className="sr-only">
+        <h2 id="store-highlights-heading" className="sr-only">
           Why shop with {storeName}
         </h2>
-        <ul role="list" className={gridStyles}>
-          {shown.map((item) => (
-            <li key={item.title} className={itemStyles}>
-              <span className={iconStyles}>{icons[item.icon]}</span>
+        <ul role="list" className={listStyles}>
+          {highlights.slice(0, mostHighlights).map((highlight) => (
+            <li key={highlight.title} className={itemStyles}>
+              <span className={iconStyles}>{storeHighlightIcons[highlight.icon]}</span>
               <div className="min-w-0">
-                <p className={titleStyles}>{item.title}</p>
-                {item.description !== undefined && (
-                  <p className={descStyles}>{item.description}</p>
+                <p className={titleStyles}>{highlight.title}</p>
+                {highlight.description !== undefined && (
+                  <p className={textStyles}>{highlight.description}</p>
                 )}
               </div>
             </li>

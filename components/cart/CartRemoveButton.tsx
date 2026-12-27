@@ -20,6 +20,8 @@ type CartRemoveButtonProps = {
   /** Called after the item is taken out, with its name, e.g.
       "Ankara Dress (M)". */
   onRemoved?: (name: string) => void;
+  /** What the shop calls it: "cart", or "bag" (17.35). */
+  place?: "cart" | "bag";
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -40,6 +42,7 @@ export function CartRemoveButton({
   storeSlug,
   item,
   onRemoved,
+  place = "cart",
   className,
 }: CartRemoveButtonProps) {
   const cart = useCart(storeSlug);
@@ -59,7 +62,7 @@ export function CartRemoveButton({
     <button
       type="button"
       onClick={removeFromCart}
-      aria-label={`Remove ${name} from your cart`}
+      aria-label={`Remove ${name} from your ${place}`}
       className={buttonClasses}
     >
       <Trash2 aria-hidden="true" className={iconStyles} />

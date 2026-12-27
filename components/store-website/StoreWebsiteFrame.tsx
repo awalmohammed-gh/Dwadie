@@ -1,10 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
 import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
 import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
 import { StoreTheme } from "@/components/store-website/StoreTheme";
+import { BeautyCheckoutHeader } from "@/components/store-website/beauty/BeautyCheckoutHeader";
 import { BeautyFooter } from "@/components/store-website/beauty/BeautyFooter";
 import { BeautyHeader } from "@/components/store-website/beauty/BeautyHeader";
 import { BoutiqueFooter } from "@/components/store-website/boutique/BoutiqueFooter";
@@ -14,6 +16,7 @@ import { FreshHeader } from "@/components/store-website/fresh/FreshHeader";
 import { TechFooter } from "@/components/store-website/tech/TechFooter";
 import { TechHeader } from "@/components/store-website/tech/TechHeader";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
+import { storeCheckoutHref } from "@/lib/store-website";
 import { storeGreetingMessage } from "@/lib/storefront";
 import type { StoreCategoryLink, StorefrontStore, StoreWebsite } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -28,7 +31,8 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 //
 // Each template (Tech, Boutique, Fresh, Beauty) has its own header and
 // footer. Artisan uses StoreAnnouncementBar, StoreSiteHeader and
-// StoreSiteFooter.
+// StoreSiteFooter. Beauty's checkout has a shorter header and the same footer
+// as its other pages (17.35).
 //
 // Client Component: it shows the vendor's edited website when this browser
 // has one (useStoreWebsite).
@@ -38,8 +42,8 @@ type StoreWebsiteFrameProps = {
   /** The website the page was built with (websiteFor). */
   builtWebsite: StoreWebsite;
   categories: StoreCategoryLink[];
-  /** The deals page (17.34). Only the Tech design links to it. Left out when
-      nothing is discounted. */
+  /** The deals page (17.34). Only the Tech and Beauty designs link to it.
+      Left out when nothing is discounted. */
   dealsHref?: string;
   /** The serif heading font's class (StoreTheme). */
   headingFontClassName: string;
@@ -55,6 +59,7 @@ export function StoreWebsiteFrame({
   children,
 }: StoreWebsiteFrameProps) {
   const website = useStoreWebsite(builtWebsite);
+  const isCheckout = usePathname() === storeCheckoutHref(store);
 
   // The store with the logo saved in the Branding tab, if any (17.18).
   let shownStore = store;
@@ -107,10 +112,15 @@ export function StoreWebsiteFrame({
         />
       )}
 
-      {website.templateId === "beauty" && (
+      {website.templateId === "beauty" && isCheckout && (
+        <BeautyCheckoutHeader store={shownStore} whatsAppHref={whatsAppHref} />
+      )}
+
+      {website.templateId === "beauty" && !isCheckout && (
         <BeautyHeader
           store={shownStore}
           categories={categories}
+          offersHref={dealsHref}
           announcement={announcementMessage}
           whatsAppHref={announcementWhatsApp}
         />
@@ -161,6 +171,7 @@ export function StoreWebsiteFrame({
           store={shownStore}
           website={website}
           categories={categories}
+          offersHref={dealsHref}
         />
       )}
 

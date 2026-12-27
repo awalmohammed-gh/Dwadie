@@ -1032,21 +1032,49 @@ export const abenasNaturalsWebsite: StoreWebsite = {
     "natural-oils",
   ],
   featuredProductSlugs: [
-    "shea-butter",
-    "shea-oil",
-    "gentle-botanical-cleanser",
-    "brightening-face-cream",
-    "curl-nourish-butter",
+    "whipped-body-butter",
+    "baobab-face-oil",
+    "liquid-black-soap",
+    "shea-hair-conditioner",
+  ],
+  newArrivalSlugs: [
+    "shea-body-lotion",
+    "overnight-face-cream",
+    "everyday-routine-set",
+    "oil-and-cream-duo",
+  ],
+  // "Shop by concern" on the homepage (17.35).
+  promotionalCollections: [
+    {
+      id: "dry-skin",
+      title: "Dry skin",
+      productSlugs: ["whipped-body-butter", "shea-butter", "shea-body-lotion", "shea-oil"],
+    },
+    {
+      id: "daily-hydration",
+      title: "Daily hydration",
+      productSlugs: ["baobab-face-oil", "brightening-face-cream", "overnight-face-cream"],
+    },
+    {
+      id: "hair-moisture",
+      title: "Hair moisture",
+      productSlugs: ["shea-hair-conditioner", "curl-nourish-butter", "shea-oil"],
+    },
+    {
+      id: "gentle-cleansing",
+      title: "Gentle cleansing",
+      productSlugs: ["liquid-black-soap", "gentle-botanical-cleanser", "everyday-routine-set"],
+    },
   ],
 
   promotion: {
     heading: "Your Beauty Routine, Simplified",
     text:
-      "Build a gentle everyday routine with our cleanser, pressed shea oil " +
-      "and whipped body butter.",
+      "Our cleanser, body oil and face cream in one set, for a gentle " +
+      "routine you can keep up every day.",
     action: {
       label: "Shop the Routine",
-      to: { page: "shop" },
+      to: { page: "product", productSlug: "everyday-routine-set" },
     },
     image: {
       src: "/images/templates/beauty/promo-routine.jpg",
@@ -1064,8 +1092,8 @@ export const abenasNaturalsWebsite: StoreWebsite = {
         "heavy synthetic perfume, so your daily routine feels calm and nourishing.",
     ],
     image: {
-      src: "/images/marketplace/prod-shea-butter.jpg",
-      alt: "Bowl of unrefined creamy shea butter beside natural shea nuts and green leaves",
+      src: "/images/templates/beauty/story-shea.jpg",
+      alt: "Shea body lotion and raw shea butter beside a woven basket, shea nuts and printed cloth",
     },
     foundedYear: 2020,
     values: [
@@ -1390,6 +1418,17 @@ export function storeCollectionHref(
 /** The discounted products, e.g. "/kojosgadgets/deals" (17.34). */
 export function storeDealsHref(store: StorefrontStore): string {
   return `${storefrontHref(store)}/deals`;
+}
+
+/** The store's own checkout (17.35). Only the Beauty design links to it. */
+export function storeCheckoutHref(store: { slug: string }): string {
+  return `/${store.slug}/checkout`;
+}
+
+/** The products for one concern, e.g. "/abenasnaturals/concerns/dry-skin"
+    (17.35): one of the website's promotionalCollections. */
+export function storeConcernHref(store: StorefrontStore, concernId: string): string {
+  return `${storefrontHref(store)}/concerns/${concernId}`;
 }
 
 /** The search page, e.g. "/amasfashion/search?q=kente+top". With no words

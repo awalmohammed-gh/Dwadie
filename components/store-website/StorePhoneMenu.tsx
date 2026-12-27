@@ -22,6 +22,8 @@ type StorePhoneMenuProps = {
   categories: StoreCategoryLink[];
   /** The deals page, for a template that has one in its menu (17.34). */
   dealsHref?: string;
+  /** What that page is called. Beauty says "Offers" (17.35). */
+  dealsLabel?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -45,7 +47,12 @@ const linkStyles =
 // The current page: the store's colour, bold, on its pale tint.
 const currentLinkStyles = "bg-store-primary-soft font-semibold text-store-primary";
 
-export function StorePhoneMenu({ store, categories, dealsHref }: StorePhoneMenuProps) {
+export function StorePhoneMenu({
+  store,
+  categories,
+  dealsHref,
+  dealsLabel = "Deals",
+}: StorePhoneMenuProps) {
   const pathname = usePathname();
 
   const mainLinks = [
@@ -53,7 +60,7 @@ export function StorePhoneMenu({ store, categories, dealsHref }: StorePhoneMenuP
     { label: "Questions and answers", href: storeFaqHref(store) },
   ];
   if (dealsHref !== undefined) {
-    mainLinks.splice(2, 0, { label: "Deals", href: dealsHref });
+    mainLinks.splice(2, 0, { label: dealsLabel, href: dealsHref });
   }
 
   // A link and its marking when it is the current page.

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CartPageAssembly } from "@/components/cart/CartPageAssembly";
+import { StoreCartView } from "@/components/cart/StoreCartView";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { storeProductCards } from "@/lib/store-catalog";
+import { websiteFor } from "@/lib/store-website";
 import { findStorefront, sampleStorefronts, storefrontProducts } from "@/lib/storefront";
 
 // A store's cart page, for example /amasfashion/cart (11.23, CA2). A Server
-// Component: it finds the store and hands it to CartPageAssembly, which
-// runs in the browser, where the shopper's saved cart is (11.21).
+// Component: it finds the store and hands it to StoreCartView, which runs
+// in the browser, where the shopper's saved cart is (11.21).
 // Phase 16: it sits inside the store website's frame (16.34).
 
 // Builds the cart page of each sample store ahead of time, empty: the
@@ -30,7 +32,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: "Your cart",
+    title: websiteFor(store).templateId === "beauty" ? "Shopping bag" : "Your cart",
     robots: { index: false },
   };
 }
@@ -48,7 +50,13 @@ export default async function StoreCartPage({
   // 64px under the cart, before the footer.
   return (
     <StoreContainer className="pb-16">
-      <CartPageAssembly store={store} products={storefrontProducts(store)} />
+      <StoreCartView
+        store={store}
+        products={storefrontProducts(store)}
+        cards={storeProductCards(store)}
+        builtTemplateId={websiteFor(store).templateId}
+        businessType={websiteFor(store).businessType}
+      />
     </StoreContainer>
   );
 }
