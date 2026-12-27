@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { websiteFor } from "@/lib/store-website";
 import { findStorefront } from "@/lib/storefront";
-import { expect, sendCheckout, test } from "./site-test";
+import { confirmSent, expect, sendCheckout, test } from "./site-test";
 
 // A Fresh store's checkout (17.41): the cart leads to it, the basket is
 // changed on it, and it works for a store that sells something else.
@@ -57,8 +57,14 @@ test("the cart leads to a checkout where the basket can still be changed", async
   expect(message).toContain("If an item runs out: please leave it out.");
   expect(message).toContain("Notes: Not too soft");
 
-  await page.getByRole("button", { name: "Clear your basket" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your basket is empty" })).toBeFocused();
+  await expect(page).toHaveURL(`${store}/order`);
+  await confirmSent(page, "Kofi's Snacks");
+  const slip = page.getByRole("region", { name: "Your order", exact: true }).filter({ visible: true });
+  await expect(slip).toContainText("2 x Fresh Vine Tomatoes (1kg)");
+  await expect(slip).toContainText("Leave it out");
+  // The checkout has nothing left to order.
+  await page.goto(`${store}/checkout`);
+  await expect(page.getByRole("heading", { level: 1, name: "Your basket is empty" })).toBeVisible();
 });
 
 test("pickup asks for no address", async ({ page }) => {

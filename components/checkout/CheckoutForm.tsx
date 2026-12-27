@@ -7,13 +7,14 @@
 //   Your order         one box per vendor (17.28: all sent in one go)
 //   Payment method     arranged with the vendor, never paid here
 //
-// and the order summary on the right, with the button that opens WhatsApp.
+// and the order summary on the right, with the button that opens WhatsApp and
+// then the order's own page (18.4).
 //
 // What it does is in useCheckout, which a store's own checkout shares (17.35).
 //
 // Client Component: it reads the saved bag and keeps what is typed.
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, MessageCircle, ShoppingBag } from "lucide-react";
 import { CheckoutCard } from "@/components/checkout/CheckoutCard";
@@ -28,7 +29,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
 import { checkCheckout, hasErrors, type OptionsByProduct } from "@/lib/checkout";
-import { marketplacePageHref } from "@/lib/marketplace";
+import { marketplacePageHref, orderPageHref } from "@/lib/marketplace";
 import { storeGreetingMessage } from "@/lib/storefront";
 import type { CartItem, CartShop } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -70,7 +71,7 @@ const textLinkStyles =
   "inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[15px] font-bold text-forest hover:underline";
 
 export function CheckoutForm({ shops, productOptions, buyNow, changeOrder }: CheckoutFormProps) {
-  const checkout = useCheckout({ shops, buyNow });
+  const checkout = useCheckout({ shops, productOptions, orderPageHref, buyNow });
   const { orders, values } = checkout;
 
   const [isFillingIn, setIsFillingIn] = useState(true);
@@ -95,9 +96,6 @@ export function CheckoutForm({ shops, productOptions, buyNow, changeOrder }: Che
       return;
     }
     checkout.submit(event);
-    if (isComplete) {
-      setIsFillingIn(false);
-    }
   }
 
   if (!checkout.isReady) {
@@ -109,7 +107,7 @@ export function CheckoutForm({ shops, productOptions, buyNow, changeOrder }: Che
   }
 
   if (orders.length === 0) {
-    return <NothingToOrder takesFocus={checkout.clearedHere} />;
+    return <NothingToOrder />;
   }
 
   return (
@@ -159,8 +157,6 @@ export function CheckoutForm({ shops, productOptions, buyNow, changeOrder }: Che
         orders={orders}
         deliveryMethod={values.deliveryMethod}
         canBeSent={checkout.canBeSent}
-        sentHref={checkout.sentHref}
-        onClearCart={checkout.clearCart}
       />
 
       <Link href={marketplacePageHref} className={`${textLinkStyles} ${goBackPosition}`}>
@@ -198,18 +194,10 @@ function PaymentMethod({ shops }: { shops: CartShop[] }) {
   );
 }
 
-/** The cart is empty. After "Clear cart" the keyboard moves here, because the
-    button it was on is gone. */
-function NothingToOrder({ takesFocus }: { takesFocus: boolean }) {
-  const messageRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (takesFocus) {
-      messageRef.current?.focus();
-    }
-  }, [takesFocus]);
-
+/** The cart is empty. */
+function NothingToOrder() {
   return (
-    <div ref={messageRef} tabIndex={-1} className="py-6 focus:outline-none">
+    <div className="py-6">
       <EmptyState
         icon={<ShoppingBag />}
         title="Your cart is empty"

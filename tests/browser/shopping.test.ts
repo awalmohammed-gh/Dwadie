@@ -1,4 +1,4 @@
-import { choose, expect, sendCheckout, test, whatsAppMessage } from "./site-test";
+import { choose, confirmSent, expect, sendCheckout, test, whatsAppMessage } from "./site-test";
 
 // A shopper's way through the site, up to the WhatsApp message.
 
@@ -76,6 +76,17 @@ test("items from two shops are one list, with one checkout, kept after a reload"
   expect(message).toContain("From Ama's Fashion\n• 1 x Adinkra Earrings");
   expect(message).toContain("From Abena's Naturals\n• 1 x Shea Oil");
   expect(message).toContain("Self pickup");
+
+  // The order page has a box for each vendor too, and waits for both.
+  await expect(page).toHaveURL("/order");
+  await confirmSent(page, "2 vendors");
+  const sentOrders = page.getByRole("region", { name: "Your orders" }).filter({ visible: true });
+  await expect(sentOrders.getByText("Order 2 of 2")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Order summary" }).filter({ visible: true })).toContainText(
+    "Abena's Naturals, Accra, Ghana",
+  );
+  await page.goto("/cart");
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
 test("a product with sizes can't be added without choosing one", async ({ page }) => {
@@ -153,12 +164,13 @@ test("Buy now: the checkout asks for what is missing, then writes the order", as
   expect(message).toContain("• 1 x Ankara Dress (M): GH₵248.00");
   expect(message).toContain("Name: Kwame Mensah\nWhatsApp: +233 54 123 4567");
   expect(message).toContain("Doorstep delivery to:\nSpintex, Accra, Greater Accra");
-  await expect(page.getByRole("link", { name: "Open WhatsApp" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Clear cart" })).toHaveCount(0);
+  await expect(page).toHaveURL("/order");
+  await expect(page.getByText("takes these items out")).toHaveCount(0);
+  await confirmSent(page, "Ama's Fashion");
 
-  // Buying one thing leaves the bag alone.
-  await page.goto("/cart");
-  await expect(page.getByText("Your cart is empty")).toBeVisible();
+  // The order isn't saved, so a refresh says where to find it.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "There is no order to show" })).toBeVisible();
 });
 
 test("the full cart page: quantities, the summary and clearing", async ({ page }) => {
@@ -196,29 +208,31 @@ test("the cart page leads to the checkout, and back", async ({ page }) => {
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
-test("after sending: a changed order is not shown as sent, and the cart can be cleared", async ({ page }) => {
+test("a changed order gets a new number, and sending empties the cart only once confirmed", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
   await page.goto("/checkout");
   await page.getByRole("radio", { name: /^Self pickup/ }).check();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
   await page.getByRole("textbox", { name: "WhatsApp number" }).fill("024 123 4567");
-  await sendCheckout(page, "Confirm order");
-  const sentNote = page.getByText("Your order is written out in WhatsApp.");
-  await expect(sentNote).toBeVisible();
+  const orderNumber = /DW-\w{6}/;
+  const firstNumber = orderNumber.exec(await sendCheckout(page, "Confirm order"))?.[0] ?? "missing";
+  await expect(page).toHaveURL("/order");
+  await expect(page.getByText(firstNumber).filter({ visible: true })).toBeVisible();
 
-  // One more of the same item: this order has not been sent.
+  // Not sent after all: the item is still in the cart, and one more is added.
+  await page.goBack();
   await page.getByRole("link", { name: "Modify cart" }).click();
   await page.getByRole("region", { name: "Cart items" }).getByRole("button", { name: "Increase quantity" }).click();
   await page.getByRole("link", { name: "Checkout" }).click();
   await expect(page.getByRole("region", { name: "Your order" }).getByText("Qty: 2")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Delivery details" }).getByText("Kofi")).toBeVisible();
-  await expect(sentNote).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Full name" }).filter({ visible: true })).toHaveValue("Kofi");
 
-  expect(await sendCheckout(page, "Confirm order")).toContain("2 x Adinkra Earrings");
-  await expect(sentNote).toBeVisible();
-  await page.getByRole("button", { name: "Clear cart" }).click();
-  await expect(page.getByText("Your cart is empty")).toBeVisible();
+  const message = await sendCheckout(page, "Confirm order");
+  expect(message).toContain("2 x Adinkra Earrings");
+  expect(message).toMatch(orderNumber);
+  expect(message).not.toContain(firstNumber);
+  await confirmSent(page, "Ama's Fashion");
   await page.goto("/cart");
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });

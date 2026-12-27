@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, sendCheckout, test } from "./site-test";
+import { confirmSent, expect, sendCheckout, test } from "./site-test";
 
 // A Beauty store from its shop to the WhatsApp message (17.35).
 
@@ -38,8 +38,13 @@ test("a bag goes to the store's own checkout and out on WhatsApp", async ({ page
   expect(message).toContain("• 2 x Shea Butter: GH₵130.00");
   expect(message).toContain("Self pickup");
 
-  await page.getByRole("button", { name: "Clear your bag" }).click();
-  await expect(page.getByRole("heading", { name: "Your shopping bag is empty" })).toBeFocused();
+  await expect(page).toHaveURL(`${store}/order`);
+  await confirmSent(page, "Abena's Naturals");
+  const order = page.getByRole("region", { name: "Your order", exact: true });
+  await expect(order.filter({ visible: true })).toContainText("GH₵130.00");
+  // The checkout has nothing left to order.
+  await page.goto(`${store}/checkout`);
+  await expect(page.getByRole("heading", { name: "Your shopping bag is empty" })).toBeVisible();
 });
 
 test("Buy now orders one product and leaves the bag alone", async ({ page }) => {
@@ -103,7 +108,7 @@ test("every page has the same footer", async ({ page }) => {
   }
 
   const homepageFooter = await footerWords(store);
-  for (const path of ["/shop", "/products/shea-butter", "/cart", "/checkout", "/about"]) {
+  for (const path of ["/shop", "/products/shea-butter", "/cart", "/checkout", "/order", "/about"]) {
     expect(await footerWords(store + path), path).toBe(homepageFooter);
   }
 });

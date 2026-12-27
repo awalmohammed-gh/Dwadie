@@ -1,4 +1,17 @@
-// Class lists the Artisan checkout's parts share (17.55).
+// Class lists the Artisan checkout (17.55) and order page (18.4) share.
+
+/** Around the card. Phones: it reaches the screen's edges. Wider: it stands on
+    the page's cream. */
+export const artisanPageStyles = "sm:px-5 sm:py-10 lg:py-16";
+
+/** The white order card, 760px wide at most. */
+export const artisanCardStyles =
+  "mx-auto max-w-[47.5rem] bg-surface " +
+  "sm:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_18px_40px_-28px_rgb(0_0_0/0.35)]";
+
+export const artisanPageHeadingStyles =
+  "font-heading text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] text-foreground " +
+  "lg:text-[2.5rem]";
 
 /** The main button, in the store's colour. */
 export const artisanButtonStyles =

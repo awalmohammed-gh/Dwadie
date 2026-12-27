@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   CheckoutAddressFields,
@@ -23,10 +22,7 @@ import {
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
-import { checkoutOrderUrl, type CheckoutValues } from "@/lib/checkout";
-import { keepOrderRequest, orderReferenceFor } from "@/lib/order-request-store";
 import { storeOrderHref } from "@/lib/store-website";
-import type { ShopOrder } from "@/lib/types";
 
 // A Fragrance store's checkout, e.g. /scentatelier/checkout (17.50, from the
 // owner's design): white cards on ivory with the details on the left, and the
@@ -59,28 +55,15 @@ const radioStyles =
   "checked:border-store-action checked:before:bg-store-action focus-visible:outline-none";
 
 export function FragranceCheckout({ shop, productOptions, buyNow, back }: StoreCheckoutProps) {
-  const router = useRouter();
-  const checkout = useCheckout({ shops: [shop], buyNow, onSend: sendOrder });
+  const checkout = useCheckout({
+    shops: [shop],
+    productOptions,
+    orderPageHref: storeOrderHref(shop),
+    buyNow,
+  });
   const { values, errors, change } = checkout;
   const [order] = checkout.orders;
   const fields = { values, errors, change };
-
-  function sendOrder(orders: ShopOrder[], customer: CheckoutValues) {
-    const [sentOrder] = orders;
-    if (sentOrder === undefined) {
-      return;
-    }
-    const reference = orderReferenceFor(sentOrder, customer);
-    window.open(checkoutOrderUrl(orders, customer, reference), "_blank", "noopener,noreferrer");
-    keepOrderRequest({
-      reference,
-      sentAt: new Date().toISOString(),
-      order: sentOrder,
-      customer,
-      isFromBag: buyNow === undefined,
-    });
-    router.push(storeOrderHref(shop));
-  }
 
   if (!checkout.isReady) {
     return (

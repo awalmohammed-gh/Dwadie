@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { websiteFor } from "@/lib/store-website";
 import { findStorefront } from "@/lib/storefront";
-import { expect, sendCheckout, test } from "./site-test";
+import { confirmSent, expect, sendCheckout, test } from "./site-test";
 
 // A Tech store's checkout (17.46): one step at a time, steps that can be
 // opened again, and questions that fit what is ordered.
@@ -68,8 +68,14 @@ test("the cart leads to a checkout that goes one step at a time", async ({ page 
     "Please also confirm:\n• Warranty and returns\n• It works with my device: iPhone 13",
   );
 
-  await page.getByRole("button", { name: "Clear your cart" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeFocused();
+  await expect(page).toHaveURL(`${store}/order`);
+  await confirmSent(page, "Kojo's Gadgets");
+  const details = page.getByRole("region", { name: "Order details" });
+  await expect(details).toContainText("It works with my device: iPhone 13");
+  await expect(details).toContainText(/DW-\w{6}/);
+  // The checkout has nothing left to order.
+  await page.goto(`${store}/checkout`);
+  await expect(page.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeVisible();
 });
 
 test("a store in this design that sells something else is asked other questions", async ({ page }) => {
@@ -95,8 +101,10 @@ test("a store in this design that sells something else is asked other questions"
   await expect(page.getByRole("checkbox", { name: "How returns work" })).toBeVisible();
   await expect(page.getByRole("main").getByText(/device|warranty|in the box/i)).toHaveCount(0);
 
-  // One product ordered at once has no cart to edit or clear.
+  // One product ordered at once has no cart to edit or take items out of.
   await expect(page.getByRole("link", { name: "Edit cart" })).toHaveCount(0);
   expect(await sendCheckout(page)).toContain("1 x Ankara Dress (M)");
-  await expect(page.getByRole("button", { name: "Clear your cart" })).toHaveCount(0);
+  await expect(page).toHaveURL("/amasfashion/order");
+  await expect(page.getByRole("region", { name: "Order details" })).toBeVisible();
+  await expect(page.getByText("takes these items out")).toHaveCount(0);
 });

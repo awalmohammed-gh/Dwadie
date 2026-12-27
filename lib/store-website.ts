@@ -1430,8 +1430,7 @@ export function storeCheckoutHref(store: { slug: string }): string {
   return `/${store.slug}/checkout`;
 }
 
-/** The order just sent from the store's checkout. Only the Fragrance design
-    opens it. */
+/** The order just sent from the store's checkout (18.4). */
 export function storeOrderHref(store: { slug: string }): string {
   return `/${store.slug}/order`;
 }

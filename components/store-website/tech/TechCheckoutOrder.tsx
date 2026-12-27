@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { ProductImage } from "@/components/marketplace/ProductImage";
@@ -9,8 +9,8 @@ import { productKey, shortOptionText, type OptionsByProduct } from "@/lib/checko
 import { formatCedis } from "@/lib/format-price";
 import type { ShopOrder } from "@/lib/types";
 
-// The order at a Tech store's checkout (17.46), on the store's dark colour.
-// From 1024px it is a panel that stays in view beside the steps. Below that it
+// The order at a Tech store's checkout (17.46) and on the page after it (18.4),
+// on the store's dark colour. From 1024px it is a panel that stays in view beside the steps. Below that it
 // is a bar with the total, and a tap opens the products under it.
 //
 // Client Component: it remembers whether it is open.
@@ -22,6 +22,8 @@ type TechCheckoutOrderProps = {
   isDelivery: boolean;
   /** The cart, to change what is ordered. Left out for "Buy now". */
   cartHref?: string;
+  /** Below 1024px: the products show without a tap. */
+  startsOpen?: boolean;
   /** For layout only (its place on the page). */
   className?: string;
 };
@@ -50,9 +52,12 @@ export function TechCheckoutOrder({
   productOptions,
   isDelivery,
   cartHref,
+  startsOpen = false,
   className = "",
 }: TechCheckoutOrderProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(startsOpen);
+  // Its own name, because Next.js keeps the page before this one hidden.
+  const orderId = useId();
   const { shop, items } = order;
   const count = countItems(items);
   const total = formatCedis(cartSubtotal(items));
@@ -62,7 +67,7 @@ export function TechCheckoutOrder({
       <button
         type="button"
         aria-expanded={isOpen}
-        aria-controls="checkout-order"
+        aria-controls={orderId}
         onClick={() => setIsOpen(!isOpen)}
         className={barStyles}
       >
@@ -73,7 +78,7 @@ export function TechCheckoutOrder({
         <span className="font-heading text-lg font-extrabold tabular-nums">{total}</span>
       </button>
 
-      <div id="checkout-order" className={`${bodyStyles} ${isOpen ? "" : "max-lg:hidden"}`}>
+      <div id={orderId} className={`${bodyStyles} ${isOpen ? "" : "max-lg:hidden"}`}>
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-heading text-lg font-bold max-lg:sr-only">Your order</h2>
           {cartHref !== undefined && (

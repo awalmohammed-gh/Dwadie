@@ -24,6 +24,23 @@ export const boutiqueButtonStyles =
   "text-[15px] font-semibold whitespace-nowrap text-surface transition-colors duration-150 " +
   "hover:bg-store-action-hover";
 
+// ── The spread ───────────────────────────────────────────────
+//
+// The checkout (17.54) and the order page (18.4) are laid out like an open
+// lookbook: photos on the left page, words on the right one. Their outer edges
+// line up with the rest of the website (StoreContainer: 1320px wide, 48px
+// inside it). The element around the spread is a "@container".
+
+export const boutiqueSpreadStyles = "grid grid-cols-1 lg:grid-cols-2";
+
+export const boutiquePhotoPageStyles =
+  "min-w-0 bg-store-band px-4 pt-3 pb-6 sm:px-5 " +
+  "lg:pt-0 lg:pb-0 lg:pr-10 lg:pl-8 xl:pr-14 xl:pl-[max(3rem,calc((100cqw-82.5rem)/2+3rem))]";
+
+export const boutiqueFormPageStyles =
+  "min-w-0 px-4 pt-9 sm:px-5 " +
+  "lg:pt-12 lg:pb-20 lg:pr-8 lg:pl-10 xl:pr-[max(3rem,calc((100cqw-82.5rem)/2+3rem))] xl:pl-14";
+
 /** The boxes to fill in, each on a thin line in place of a box (17.54). It is
     set once, on the form, and restyles the shared fields (data-field):
       at rest     a thin warm grey line

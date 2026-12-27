@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { websiteFor } from "@/lib/store-website";
 import { findStorefront } from "@/lib/storefront";
-import { expect, sendCheckout, test } from "./site-test";
+import { confirmSent, expect, sendCheckout, test, whatsAppMessage } from "./site-test";
 
 // A Fragrance store from its homepage to the page after sending an order, and
 // the same design on a store that sells something else.
@@ -65,8 +65,13 @@ test("an order goes out on WhatsApp, then has a page of its own", async ({ page 
   const reference = /Order reference: (DW-\w{6})/.exec(message)?.[1] ?? "missing";
   await expect(receipt.getByText(reference)).toBeVisible();
 
-  await page.getByRole("button", { name: "Clear your bag" }).click();
-  await expect(page.getByText("Your shopping bag is empty.")).toBeVisible();
+  // Only "I have sent it" takes the perfume out of the bag.
+  await expect(page.getByRole("link", { name: "Bag, 2 items" }).filter({ visible: true })).toBeVisible();
+  await confirmSent(page, "Scent Atelier");
+  await expect(page.getByRole("link", { name: "Bag, 2 items" })).toHaveCount(0);
+  const chat = await whatsAppMessage(page, /^Continue in WhatsApp/);
+  expect(chat).toBe(`Hello Scent Atelier! This is about my order ${reference}.`);
+  expect(await whatsAppMessage(page, /^Open the order again/)).toBe(message);
 
   // The order isn't saved, so a refresh says so instead of making one up.
   await page.reload();
@@ -83,7 +88,8 @@ test("Buy now orders one perfume, with its size, and leaves the bag alone", asyn
   await page.getByRole("radio", { name: /Self pickup/ }).check();
   expect(await sendCheckout(page)).toContain("• 1 x Bloom Atelier (50 ml): GH₵185.00");
   await expect(page).toHaveURL(`${store}/order`);
-  await expect(page.getByRole("button", { name: "Clear your bag" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "I have sent it" })).toBeVisible();
+  await expect(page.getByText("takes these items out")).toHaveCount(0);
 });
 
 test("another vendor in this design keeps their words and their choices", async ({ page }) => {

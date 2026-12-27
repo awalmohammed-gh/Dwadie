@@ -22,10 +22,12 @@ import {
 import { useCheckout, type StoreCheckoutProps } from "@/components/checkout/useCheckout";
 import { FreshCheckoutBasket } from "@/components/store-website/fresh/FreshCheckoutBasket";
 import { FreshSendOrder } from "@/components/store-website/fresh/FreshSendOrder";
+import { freshButtonStyles, freshPageHeadingStyles } from "@/components/store-website/fresh/freshStyles";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
-import type { DeliveryMethod, RunsOutChoice } from "@/lib/checkout";
+import { runsOutNames, type DeliveryMethod, type RunsOutChoice } from "@/lib/checkout";
+import { storeOrderHref } from "@/lib/store-website";
 import type { CartShop } from "@/lib/types";
 
 // A Fresh store's checkout, e.g. /kofissnacks/checkout (17.41): delivery or
@@ -36,8 +38,8 @@ import type { CartShop } from "@/lib/types";
 // button that sends the order. Below that it comes first, and the total and
 // the button stay at the bottom of the screen.
 //
-// Sending checks the details, then opens WhatsApp with the whole order written
-// out (useCheckout).
+// Sending checks the details, opens WhatsApp with the whole order written out,
+// then shows the order's own page (FreshOrder).
 //
 // Client Component: it reads the saved basket and keeps what is typed.
 
@@ -53,15 +55,13 @@ const deliveryMethods: Choice<DeliveryMethod>[] = [
 ];
 
 const runsOutChoices: Choice<RunsOutChoice>[] = [
-  { value: "ask", name: "Message me first", Icon: MessageCircle },
-  { value: "swap", name: "Swap for something similar", Icon: Repeat2 },
-  { value: "leaveOut", name: "Leave it out", Icon: CircleMinus },
+  { value: "ask", name: runsOutNames.ask, Icon: MessageCircle },
+  { value: "swap", name: runsOutNames.swap, Icon: Repeat2 },
+  { value: "leaveOut", name: runsOutNames.leaveOut, Icon: CircleMinus },
 ];
 
 // ── Styles ───────────────────────────────────────────────────
 
-const pageHeadingStyles =
-  "font-heading text-[1.75rem] leading-tight font-extrabold tracking-tight text-foreground lg:text-4xl";
 const backLinkStyles =
   "inline-flex min-h-11 items-center gap-2 rounded-control text-[15px] font-semibold text-store-primary hover:underline";
 
@@ -111,6 +111,8 @@ const bottomBarStyles =
 export function FreshCheckout({ shop, productOptions, buyNow, back }: StoreCheckoutProps) {
   const checkout = useCheckout({
     shops: [shop],
+    productOptions,
+    orderPageHref: storeOrderHref(shop),
     buyNow,
     startValues: { ifRunsOut: "ask" },
     asksAddressFirst: true,
@@ -139,15 +141,13 @@ export function FreshCheckout({ shop, productOptions, buyNow, back }: StoreCheck
   }
 
   if (order === undefined) {
-    return <EmptyBasket shop={shop} takesFocus={checkout.clearedHere || removedItem !== ""} />;
+    return <EmptyBasket shop={shop} takesFocus={removedItem !== ""} />;
   }
 
   const sending = {
     items: order.items,
     shopName: shop.name,
     canBeSent: checkout.canBeSent,
-    sentHref: checkout.sentHref,
-    onClearBasket: checkout.clearCart,
   };
   const isDelivery = values.deliveryMethod === "delivery";
 
@@ -157,7 +157,7 @@ export function FreshCheckout({ shop, productOptions, buyNow, back }: StoreCheck
         <ArrowLeft aria-hidden="true" className="size-4" />
         {buyNow === undefined ? "Back to cart" : back.label}
       </Link>
-      <h1 className={`${pageHeadingStyles} mt-1`}>Checkout</h1>
+      <h1 className={`${freshPageHeadingStyles} mt-1`}>Checkout</h1>
 
       {/* noValidate: the page shows its own messages, not the browser's. */}
       <form noValidate onSubmit={checkout.submit}>
@@ -285,7 +285,7 @@ function CheckoutPart({ id, title, Icon, children }: CheckoutPartProps) {
   );
 }
 
-/** Nothing to order. When the shopper emptied the basket here, the keyboard
+/** Nothing to order. When the shopper removed the last item here, the keyboard
     moves to the heading, because the button it was on is gone. */
 function EmptyBasket({ shop, takesFocus }: { shop: CartShop; takesFocus: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -297,16 +297,13 @@ function EmptyBasket({ shop, takesFocus }: { shop: CartShop; takesFocus: boolean
 
   return (
     <StoreContainer className="py-16 lg:py-24">
-      <h1 ref={heading} tabIndex={-1} className={`${pageHeadingStyles} focus:outline-none`}>
+      <h1 ref={heading} tabIndex={-1} className={`${freshPageHeadingStyles} focus:outline-none`}>
         Your basket is empty
       </h1>
       <p className="mt-3 max-w-[34rem] text-base leading-7 text-foreground/85">
         Add something first, then come back here to order it.
       </p>
-      <Link
-        href={`${shop.href}/shop`}
-        className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-store-primary px-6 font-bold text-surface hover:bg-store-primary-hover"
-      >
+      <Link href={`${shop.href}/shop`} className={`${freshButtonStyles} mt-6`}>
         Go to the shop
       </Link>
     </StoreContainer>

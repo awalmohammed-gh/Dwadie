@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   CheckoutAddressFields,
@@ -15,13 +15,17 @@ import { ArtisanWeave } from "@/components/store-website/artisan/ArtisanWeave";
 import {
   artisanButtonStyles,
   artisanCardSides,
+  artisanCardStyles,
   artisanDots,
   artisanFieldStyles,
+  artisanPageHeadingStyles,
+  artisanPageStyles,
   artisanTextLinkStyles,
 } from "@/components/store-website/artisan/artisanStyles";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
 import type { DeliveryMethod } from "@/lib/checkout";
+import { storeOrderHref } from "@/lib/store-website";
 import type { CartShop } from "@/lib/types";
 
 // An Artisan store's checkout, e.g. /bolgaweavers/checkout (17.55): one order
@@ -33,8 +37,8 @@ import type { CartShop } from "@/lib/types";
 //   Your details
 //   the total and the button
 //
-// Sending checks the details, then opens WhatsApp with the whole order written
-// out (useCheckout).
+// Sending checks the details, opens WhatsApp with the whole order written out,
+// then shows the order's own page (ArtisanOrder).
 //
 // Client Component: it reads the saved cart and keeps what is typed.
 
@@ -50,19 +54,17 @@ const receivingAnswers: { value: DeliveryMethod; label: string }[] = [
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Phones: the card reaches the screen's edges. Wider: it stands on the page's
-// cream, 760px wide at most.
-const pageStyles = "sm:px-5 sm:py-10 lg:py-16";
-const cardStyles =
-  "mx-auto max-w-[47.5rem] bg-surface sm:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_18px_40px_-28px_rgb(0_0_0/0.35)]";
-
-const headingStyles =
-  "font-heading text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] text-foreground lg:text-[2.5rem]";
 const partHeadingStyles = "font-heading text-[22px] leading-7 font-semibold text-foreground lg:text-2xl";
 const fieldsStyles = "mt-5 grid grid-cols-1 items-start gap-x-5 gap-y-5 sm:grid-cols-2";
 
 export function ArtisanCheckout({ shop, productOptions, buyNow, back }: StoreCheckoutProps) {
-  const checkout = useCheckout({ shops: [shop], buyNow, asksAddressFirst: true });
+  const checkout = useCheckout({
+    shops: [shop],
+    productOptions,
+    orderPageHref: storeOrderHref(shop),
+    buyNow,
+    asksAddressFirst: true,
+  });
   const { values, errors, change } = checkout;
   const [order] = checkout.orders;
   const fields = { values, errors, change };
@@ -76,24 +78,24 @@ export function ArtisanCheckout({ shop, productOptions, buyNow, back }: StoreChe
   }
 
   if (order === undefined) {
-    return <EmptyCard shop={shop} takesFocus={checkout.clearedHere} />;
+    return <EmptyCard shop={shop} />;
   }
 
   const isDelivery = values.deliveryMethod === "delivery";
 
   return (
-    <div className={pageStyles}>
+    <div className={artisanPageStyles}>
       {/* noValidate: the page shows its own messages, not the browser's. */}
       <form
         noValidate
         onSubmit={checkout.submit}
-        className={`${cardStyles} ${artisanFieldStyles}`}
+        className={`${artisanCardStyles} ${artisanFieldStyles}`}
       >
         <ArtisanWeave />
 
         <section aria-labelledby="checkout-order" className={`pt-6 lg:pt-11 ${artisanCardSides}`}>
           <div className="flex items-baseline justify-between gap-4">
-            <h1 id="checkout-order" className={headingStyles}>
+            <h1 id="checkout-order" className={artisanPageHeadingStyles}>
               Your order card
             </h1>
             <Link href={back.href} className={artisanTextLinkStyles}>
@@ -164,8 +166,6 @@ export function ArtisanCheckout({ shop, productOptions, buyNow, back }: StoreChe
           shopName={shop.name}
           isDelivery={isDelivery}
           canBeSent={checkout.canBeSent}
-          sentHref={checkout.sentHref}
-          onClearCart={checkout.clearCart}
         />
       </form>
     </div>
@@ -192,24 +192,14 @@ function CardPart({ id, title, children }: CardPartProps) {
   );
 }
 
-/** Nothing to order. When the shopper emptied the cart here, the keyboard
-    moves to the heading, because the button it was on is gone. */
-function EmptyCard({ shop, takesFocus }: { shop: CartShop; takesFocus: boolean }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (takesFocus) {
-      heading.current?.focus();
-    }
-  }, [takesFocus]);
-
+/** Nothing to order. */
+function EmptyCard({ shop }: { shop: CartShop }) {
   return (
-    <div className={pageStyles}>
-      <div className={cardStyles}>
+    <div className={artisanPageStyles}>
+      <div className={artisanCardStyles}>
         <ArtisanWeave />
         <div className={`py-12 lg:py-16 ${artisanCardSides}`}>
-          <h1 ref={heading} tabIndex={-1} className={`${headingStyles} focus:outline-none`}>
-            Your cart is empty
-          </h1>
+          <h1 className={artisanPageHeadingStyles}>Your cart is empty</h1>
           <p className="mt-3 max-w-[34rem] text-base leading-7 text-foreground/85">
             Add something first, then come back here to order it.
           </p>

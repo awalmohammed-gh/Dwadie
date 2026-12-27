@@ -1,4 +1,4 @@
-import { expect, sendCheckout, test } from "./site-test";
+import { confirmSent, expect, sendCheckout, test } from "./site-test";
 
 // A Boutique store's checkout (17.54): photos of the order beside one form,
 // and questions that fit clothes.
@@ -49,8 +49,14 @@ test("the cart leads to a checkout that asks about delivery and sizes", async ({
   );
   expect(message).toContain("Notes: I need it before Saturday");
 
-  await page.getByRole("button", { name: "Clear your cart" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeFocused();
+  await expect(page).toHaveURL(`${store}/order`);
+  await confirmSent(page, "Ama's Fashion");
+  const details = page.getByRole("region", { name: "What you filled in" });
+  await expect(details).toContainText("How exchanges work");
+  await expect(details).toContainText("I need it before Saturday");
+  // The checkout has nothing left to order.
+  await page.goto(`${store}/checkout`);
+  await expect(page.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeVisible();
 });
 
 test("collecting needs no address, and a piece without sizes no question about them", async ({ page }) => {
@@ -65,15 +71,17 @@ test("collecting needs no address, and a piece without sizes no question about t
 
   await page.getByRole("textbox", { name: "Full name" }).fill("Efua Boateng");
   await page.getByRole("textbox", { name: "WhatsApp number" }).fill("054 123 4567");
+  // One product ordered at once has no cart to edit.
+  await expect(page.getByRole("link", { name: "Edit cart" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to product" })).toBeVisible();
   const message = await sendCheckout(page);
   expect(message).toContain("2 x Adinkra Earrings");
   expect(message).toContain("Self pickup");
   expect(message).not.toContain("Before I pay");
 
-  // One product ordered at once has no cart to edit or clear.
-  await expect(page.getByRole("link", { name: "Edit cart" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Back to product" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Clear your cart" })).toHaveCount(0);
+  await expect(page).toHaveURL(`${store}/order`);
+  await expect(page.getByRole("button", { name: "I have sent it" })).toBeVisible();
+  await expect(page.getByText("takes these items out")).toHaveCount(0);
 });
 
 test("on a laptop the photos and the total stay in view beside the form", async ({ page }) => {

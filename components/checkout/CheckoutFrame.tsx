@@ -6,7 +6,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { copyrightYear } from "@/lib/footer";
 
 // What is around the marketplace's checkout (17.26, redesigned in 17.47 to the
-// owner's reference): the logo, the page's title and a way to get help. No
+// owner's reference) and the page after it (18.4): the logo, the page's title and a way to get help. No
 // search or menus, so nothing pulls the shopper away from the order.
 //
 // Server Component: no state.
@@ -30,13 +30,18 @@ const footerRow =
   "sm:flex-row sm:justify-between";
 const footerLink = "inline-flex min-h-8 items-center rounded-sm text-foreground hover:underline";
 
-export function CheckoutFrame({ children }: { children: ReactNode }) {
+type CheckoutFrameProps = {
+  title?: string;
+  children: ReactNode;
+};
+
+export function CheckoutFrame({ title = "Place your order", children }: CheckoutFrameProps) {
   return (
     <div className={pageStyles}>
       <header className="bg-surface shadow-sm">
         <PageContainer className={headerRow}>
           <Logo className="justify-self-start" />
-          <h1 className={titleStyles}>Place your order</h1>
+          <h1 className={titleStyles}>{title}</h1>
           <Link href="/contact" className={helpLinkStyles}>
             <Headset aria-hidden="true" className="size-6 shrink-0 text-forest" />
             <span className="max-sm:sr-only">

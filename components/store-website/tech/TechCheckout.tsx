@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { WhatsAppIcon } from "@/app/_components/WhatsAppIcon";
@@ -14,6 +14,11 @@ import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { TechCheckoutOrder } from "@/components/store-website/tech/TechCheckoutOrder";
 import { TechCheckoutStep } from "@/components/store-website/tech/TechCheckoutStep";
 import { TechConfirmChoices } from "@/components/store-website/tech/TechConfirmChoices";
+import {
+  techCheckoutButtonStyles,
+  techCheckoutLayoutStyles,
+  techPageHeadingStyles,
+} from "@/components/store-website/tech/techStyles";
 import { Spinner } from "@/components/ui/Spinner";
 import { cartSubtotal } from "@/lib/cart";
 import {
@@ -26,6 +31,7 @@ import {
 import { focusFirstFieldWithError } from "@/lib/form-focus";
 import { formatCedis } from "@/lib/format-price";
 import { formatWhatsAppNumber } from "@/lib/onboarding";
+import { storeOrderHref } from "@/lib/store-website";
 import type { CartShop } from "@/lib/types";
 
 // A Tech store's checkout, e.g. /kojosgadgets/checkout (17.46), one step at a
@@ -34,6 +40,7 @@ import type { CartShop } from "@/lib/types";
 //   1  Delivery        delivery or pickup, and the address
 //   2  Your details    name and WhatsApp number
 //   3  Check and send  questions for the shop, then the order goes to WhatsApp
+//                      and the order's own page opens (TechOrder)
 //
 // "Continue" checks the open step and goes to the next one that isn't filled
 // in. A finished step folds to one line and can be opened again. The order
@@ -67,14 +74,9 @@ function deliverySummary(values: CheckoutValues, shop: CartShop): string {
 
 // ── Styles ───────────────────────────────────────────────────
 
-const pageHeadingStyles =
-  "font-heading text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-foreground lg:text-4xl";
 const backLinkStyles =
   "inline-flex min-h-11 items-center gap-2 rounded-control text-[15px] font-semibold text-store-action hover:underline";
 
-const layoutStyles =
-  "mt-5 flex flex-col gap-4 lg:mt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-8 " +
-  "xl:grid-cols-[minmax(0,1fr)_27rem]";
 const orderPlaceStyles = "max-lg:order-first lg:sticky lg:top-6";
 
 const fieldsStyles = "grid grid-cols-1 items-start gap-5 sm:grid-cols-2 [&_label]:text-sm";
@@ -85,10 +87,6 @@ const methodStyles =
   "has-checked:border-store-action has-checked:bg-store-action-soft has-checked:ring-1 has-checked:ring-store-action " +
   "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-store-action";
 
-const buttonStyles =
-  "inline-flex min-h-13 w-full items-center justify-center gap-2.5 rounded-control bg-store-action px-7 " +
-  "text-base font-bold text-surface transition-colors duration-150 hover:bg-store-action-hover sm:w-auto";
-const textLinkStyles = "font-bold text-store-action underline underline-offset-4";
 
 export function TechCheckout({
   shop,
@@ -97,8 +95,13 @@ export function TechCheckout({
   buyNow,
   back,
 }: StoreCheckoutProps) {
-  const checkout = useCheckout({ shops: [shop], buyNow });
-  const { values, change, sentHref } = checkout;
+  const checkout = useCheckout({
+    shops: [shop],
+    productOptions,
+    orderPageHref: storeOrderHref(shop),
+    buyNow,
+  });
+  const { values, change } = checkout;
   const [order] = checkout.orders;
 
   const [openStep, setOpenStep] = useState<StepId>("delivery");
@@ -143,7 +146,7 @@ export function TechCheckout({
   }
 
   if (order === undefined) {
-    return <EmptyCart shop={shop} takesFocus={checkout.clearedHere} />;
+    return <EmptyCart shop={shop} />;
   }
 
   function stepProps(step: StepId) {
@@ -166,9 +169,9 @@ export function TechCheckout({
         <ArrowLeft aria-hidden="true" className="size-4" />
         {buyNow === undefined ? "Back to cart" : back.label}
       </Link>
-      <h1 className={`${pageHeadingStyles} mt-1`}>Checkout</h1>
+      <h1 className={`${techPageHeadingStyles} mt-1`}>Checkout</h1>
 
-      <div className={layoutStyles}>
+      <div className={`mt-5 lg:mt-7 ${techCheckoutLayoutStyles}`}>
         {/* noValidate: the page shows its own messages, not the browser's. */}
         <form noValidate onSubmit={submit} className="min-w-0">
           <ol role="list" className="flex flex-col gap-3 lg:gap-4">
@@ -240,32 +243,8 @@ export function TechCheckout({
                 <span className="tabular-nums">{formatCedis(cartSubtotal(order.items))}</span>
               </p>
 
-              {/* Always there, so screen readers read the words when they
-                  appear. */}
-              <div role="status">
-                {sentHref !== undefined && (
-                  <div className="mt-5 rounded-control bg-store-action-soft p-4 text-[15px] leading-6 text-foreground">
-                    <p>
-                      <strong className="font-bold">Your order is written out in WhatsApp.</strong> Press
-                      send there, and {shop.name} will reply to confirm it. Nothing opened?{" "}
-                      <a href={sentHref} target="_blank" rel="noreferrer" className={textLinkStyles}>
-                        Open WhatsApp
-                      </a>
-                    </p>
-                    {checkout.clearCart !== undefined && (
-                      <p className="mt-2">
-                        Already sent it?{" "}
-                        <button type="button" onClick={checkout.clearCart} className={textLinkStyles}>
-                          Clear your cart
-                        </button>
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
               {checkout.canBeSent && (
-                <button type="submit" className={`${buttonStyles} mt-5`}>
+                <button type="submit" className={`${techCheckoutButtonStyles} mt-5`}>
                   <WhatsAppIcon className="size-5.5 shrink-0" />
                   Send order via WhatsApp
                 </button>
@@ -293,32 +272,22 @@ export function TechCheckout({
 
 function ContinueButton() {
   return (
-    <button type="submit" className={`${buttonStyles} mt-6`}>
+    <button type="submit" className={`${techCheckoutButtonStyles} mt-6`}>
       Continue
       <ArrowRight aria-hidden="true" className="size-4.5" />
     </button>
   );
 }
 
-/** Nothing to order. When the shopper emptied the cart here, the keyboard
-    moves to the heading, because the button it was on is gone. */
-function EmptyCart({ shop, takesFocus }: { shop: CartShop; takesFocus: boolean }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (takesFocus) {
-      heading.current?.focus();
-    }
-  }, [takesFocus]);
-
+/** Nothing to order. */
+function EmptyCart({ shop }: { shop: CartShop }) {
   return (
     <StoreContainer className="py-16 lg:py-24">
-      <h1 ref={heading} tabIndex={-1} className={`${pageHeadingStyles} focus:outline-none`}>
-        Your cart is empty
-      </h1>
+      <h1 className={techPageHeadingStyles}>Your cart is empty</h1>
       <p className="mt-3 max-w-[34rem] text-base leading-7 text-foreground/85">
         Add something first, then come back here to order it.
       </p>
-      <Link href={`${shop.href}/shop`} className={`${buttonStyles} mt-6`}>
+      <Link href={`${shop.href}/shop`} className={`${techCheckoutButtonStyles} mt-6`}>
         Go to the shop
       </Link>
     </StoreContainer>

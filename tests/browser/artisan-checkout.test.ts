@@ -1,4 +1,4 @@
-import { expect, sendCheckout, test } from "./site-test";
+import { confirmSent, expect, sendCheckout, test } from "./site-test";
 
 // An Artisan store's checkout (17.55): one order card, for the shopper or as a
 // gift for someone else.
@@ -56,8 +56,16 @@ test("the cart leads to an order card that can be sent as a gift", async ({ page
   );
   expect(message).toContain("Doorstep delivery to:\nSpintex, Accra, Greater Accra");
 
-  await page.getByRole("button", { name: "Clear your cart" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeFocused();
+  // The order page keeps the same card, now filled in.
+  await expect(page).toHaveURL(`${store}/order`);
+  await confirmSent(page, "Bolga Weavers");
+  const sentOrder = page.getByRole("main").filter({ visible: true });
+  await expect(sentOrder).toContainText("Woven Basket");
+  await expect(sentOrder).toContainText("Your message: Happy new home!");
+  await expect(sentOrder).toContainText("You asked to leave the price out of the parcel");
+  // The checkout has nothing left to order.
+  await page.goto(`${store}/checkout`);
+  await expect(page.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeVisible();
 });
 
 test("an order for the shopper, collected, needs only a name and a number", async ({ page }) => {
@@ -80,7 +88,8 @@ test("an order for the shopper, collected, needs only a name and a number", asyn
   expect(message).toContain("Notes: Green and red, please");
   expect(message).not.toContain("gift");
 
-  // One product ordered at once has no cart to edit or clear.
-  await expect(page.getByRole("link", { name: "Back to product" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Clear your cart" })).toHaveCount(0);
+  // One product ordered at once has no cart to take items out of.
+  await expect(page).toHaveURL(`${store}/order`);
+  await expect(page.getByText("Green and red, please").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("takes these items out")).toHaveCount(0);
 });

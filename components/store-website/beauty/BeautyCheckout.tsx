@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
@@ -20,14 +20,15 @@ import {
 import { Spinner } from "@/components/ui/Spinner";
 import { cartSubtotal } from "@/lib/cart";
 import { formatCedis } from "@/lib/format-price";
+import { storeOrderHref } from "@/lib/store-website";
 import type { CartShop } from "@/lib/types";
 
 // A Beauty store's checkout, e.g. /abenasnaturals/checkout (17.35): three
 // numbered parts on one white sheet, and beside it the order with the button
 // that sends it, which stays in view while the form scrolls.
 //
-// Sending checks the details, then opens WhatsApp with the whole order written
-// out (useCheckout).
+// Sending checks the details, opens WhatsApp with the whole order written out,
+// then shows the order's own page (BeautyOrder).
 //
 // Client Component: it reads the saved bag and keeps what is typed.
 
@@ -65,7 +66,12 @@ const radioStyles =
   "checked:before:bg-store-primary focus-visible:outline-none";
 
 export function BeautyCheckout({ shop, productOptions, buyNow, back }: StoreCheckoutProps) {
-  const checkout = useCheckout({ shops: [shop], buyNow });
+  const checkout = useCheckout({
+    shops: [shop],
+    productOptions,
+    orderPageHref: storeOrderHref(shop),
+    buyNow,
+  });
   const { values, errors, change } = checkout;
   const [order] = checkout.orders;
   const fields = { values, errors, change };
@@ -79,7 +85,7 @@ export function BeautyCheckout({ shop, productOptions, buyNow, back }: StoreChec
   }
 
   if (order === undefined) {
-    return <NothingToOrder shop={shop} takesFocus={checkout.clearedHere} />;
+    return <NothingToOrder shop={shop} />;
   }
 
   return (
@@ -162,9 +168,7 @@ export function BeautyCheckout({ shop, productOptions, buyNow, back }: StoreChec
           productOptions={productOptions}
           deliveryMethod={values.deliveryMethod}
           canBeSent={checkout.canBeSent}
-          sentHref={checkout.sentHref}
           bagHref={buyNow === undefined ? `${shop.href}/cart` : undefined}
-          onClearBag={checkout.clearCart}
         />
       </form>
     </StoreContainer>
@@ -192,25 +196,11 @@ function CheckoutPart({ id, number, title, children }: CheckoutPartProps) {
   );
 }
 
-/** The bag is empty. After "Clear bag" the keyboard moves here, because the
-    button it was on is gone. */
-function NothingToOrder({ shop, takesFocus }: { shop: CartShop; takesFocus: boolean }) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (takesFocus) {
-      headingRef.current?.focus();
-    }
-  }, [takesFocus]);
-
+/** The bag is empty. */
+function NothingToOrder({ shop }: { shop: CartShop }) {
   return (
     <StoreContainer className="py-16 lg:py-24">
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className={`${beautyPageHeadingStyles} focus:outline-none`}
-      >
-        Your shopping bag is empty
-      </h1>
+      <h1 className={beautyPageHeadingStyles}>Your shopping bag is empty</h1>
       <p className="mt-3 max-w-[34rem] text-lg leading-8 text-foreground/85">
         Add something to your bag first, then come back here to order it.
       </p>

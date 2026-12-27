@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { useAllCarts, useCartRestored } from "@/components/cart/useCart";
 import {
   checkCheckout,
@@ -10,6 +11,7 @@ import {
   type OptionsByProduct,
 } from "@/lib/checkout";
 import { focusFirstFieldWithError } from "@/lib/form-focus";
+import { keepOrderRequest, orderReferenceFor } from "@/lib/order-request-store";
 import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 
 // What a checkout does, without how it looks (17.26, 17.28): the shopper's
@@ -18,7 +20,8 @@ import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 // FragranceCheckout, FreshCheckout, 17.45, TechCheckout, 17.46,
 // BoutiqueCheckout, 17.54, and ArtisanCheckout, 17.55) share it.
 //
-// Opening WhatsApp doesn't place the order or empty the bag (CA5): the order
+// Sending opens WhatsApp with the order written out, then shows the order's own
+// page (18.4). That doesn't place the order or empty the bag (CA5): the order
 // exists once the shop replies. What the shopper types is never saved (CT6).
 //
 // A React hook, used by Client Components.
@@ -26,13 +29,13 @@ import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 type CheckoutInput = {
   /** The shops that can be ordered from. */
   shops: CartShop[];
+  /** What the products' options are called, for the receipt. */
+  productOptions: OptionsByProduct;
+  /** The page shown after sending. */
+  orderPageHref: string;
   /** "Buy now": order only this. Left out, everything in the bag is
       ordered. */
   buyNow?: CartItem;
-  /** Sends an order whose details are complete, for a checkout with a page of
-      its own to show afterwards. Left out, WhatsApp opens and the checkout
-      stays as it is. */
-  onSend?: (orders: ShopOrder[], values: CheckoutValues) => void;
   /** Choices already made when the page opens. */
   startValues?: Partial<CheckoutValues>;
   /** The address comes before the name and number on the page, so the
@@ -70,31 +73,21 @@ export type Checkout = {
   submit: (event: FormEvent<HTMLFormElement>) => void;
   /** False when the shop has no usable WhatsApp number. */
   canBeSent: boolean;
-  /** The order's WhatsApp link, once the shopper has pressed send. */
-  sentHref?: string;
-  /** Empties the bag after sending. Left out for "Buy now", which never
-      touched it. */
-  clearCart?: () => void;
-  /** The bag was emptied on this page. */
-  clearedHere: boolean;
 };
 
 export function useCheckout({
   shops,
+  productOptions,
+  orderPageHref,
   buyNow,
-  onSend,
   startValues,
   asksAddressFirst = false,
 }: CheckoutInput): Checkout {
+  const router = useRouter();
   const cart = useAllCarts(shops);
   const bagIsRead = useCartRestored();
   const [values, setValues] = useState<CheckoutValues>({ ...emptyCheckout, ...startValues });
   const [triedToSend, setTriedToSend] = useState(false);
-  const [clearedHere, setClearedHere] = useState(false);
-
-  // The order last written out in WhatsApp. Once the cart or the details
-  // change, the order on the page is a new one that has not been sent (17.29).
-  const [sentOrderHref, setSentOrderHref] = useState<string>();
 
   let orders: ShopOrder[] = cart.orders;
   if (buyNow !== undefined) {
@@ -103,8 +96,6 @@ export function useCheckout({
 
   const currentErrors = checkCheckout(values);
   const isComplete = !hasErrors(currentErrors);
-  const orderHref = checkoutOrderUrl(orders, values);
-  const orderIsSent = isComplete && orderHref === sentOrderHref;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -118,17 +109,18 @@ export function useCheckout({
       focusFirstFieldWithError(event.currentTarget, errorsInOrder);
       return;
     }
-    if (onSend !== undefined) {
-      onSend(orders, values);
-      return;
-    }
-    window.open(orderHref, "_blank", "noopener,noreferrer");
-    setSentOrderHref(orderHref);
-  }
 
-  function clearCart() {
-    cart.clearAll();
-    setClearedHere(true);
+    const reference = orderReferenceFor(orders, values);
+    window.open(checkoutOrderUrl(orders, values, reference), "_blank", "noopener,noreferrer");
+    keepOrderRequest({
+      reference,
+      writtenAt: new Date().toISOString(),
+      orders,
+      productOptions,
+      customer: values,
+      isFromBag: buyNow === undefined,
+    });
+    router.push(orderPageHref);
   }
 
   return {
@@ -138,9 +130,6 @@ export function useCheckout({
     errors: triedToSend ? currentErrors : {},
     change: (field, value) => setValues({ ...values, [field]: value }),
     submit,
-    canBeSent: orderHref !== undefined,
-    sentHref: orderIsSent ? orderHref : undefined,
-    clearCart: buyNow === undefined ? clearCart : undefined,
-    clearedHere,
+    canBeSent: checkoutOrderUrl(orders, values) !== undefined,
   };
 }

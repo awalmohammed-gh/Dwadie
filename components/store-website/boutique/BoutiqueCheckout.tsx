@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   CheckoutAddressFields,
@@ -13,12 +13,17 @@ import { BoutiqueSendOrder } from "@/components/store-website/boutique/BoutiqueS
 import {
   boutiqueButtonStyles,
   boutiqueFieldStyles,
+  boutiqueFormPageStyles,
   boutiqueHeadingStyles,
+  boutiquePhotoPageStyles,
+  boutiqueSpreadStyles,
+  boutiqueTextLinkStyles,
 } from "@/components/store-website/boutique/boutiqueStyles";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
 import { fashionChoicesFor, orderHasSizes, type DeliveryMethod } from "@/lib/checkout";
+import { storeOrderHref } from "@/lib/store-website";
 import type { CartShop } from "@/lib/types";
 
 // A Boutique store's checkout, e.g. /amasfashion/checkout (17.54), laid out
@@ -29,8 +34,8 @@ import type { CartShop } from "@/lib/types";
 // come first, in a row to swipe, and the total and the button stay at the
 // bottom of the screen.
 //
-// Sending checks the details, then opens WhatsApp with the whole order written
-// out (useCheckout).
+// Sending checks the details, opens WhatsApp with the whole order written out,
+// then shows the order's own page (BoutiqueOrder).
 //
 // Client Component: it reads the saved cart and keeps what is typed.
 
@@ -41,17 +46,7 @@ const receivingChoices: { method: DeliveryMethod; name: string }[] = [
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The two pages of the spread. Their outer edges line up with the rest of the
-// website (StoreContainer: 1320px wide, 48px inside it).
-const spreadStyles = "@container";
-const pagesStyles = "grid grid-cols-1 lg:grid-cols-2";
-const photoPageStyles =
-  "min-w-0 bg-store-band px-4 pt-3 pb-6 sm:px-5 " +
-  "lg:pt-0 lg:pb-0 lg:pr-10 lg:pl-8 xl:pr-14 xl:pl-[max(3rem,calc((100cqw-82.5rem)/2+3rem))]";
 const photosInView = "lg:sticky lg:top-0 lg:py-8";
-const formPageStyles =
-  "min-w-0 px-4 pt-9 sm:px-5 " +
-  "lg:pt-12 lg:pb-20 lg:pr-8 lg:pl-10 xl:pr-[max(3rem,calc((100cqw-82.5rem)/2+3rem))] xl:pl-14";
 
 // How to receive the order: two words on a thin line. The chosen one is
 // underlined in the store's colour.
@@ -67,7 +62,12 @@ const partHeadingStyles = "font-heading text-xl leading-tight text-foreground lg
 const fieldsStyles = "mt-5 grid grid-cols-1 items-start gap-x-8 gap-y-6 sm:grid-cols-2";
 
 export function BoutiqueCheckout({ shop, productOptions, buyNow, back }: StoreCheckoutProps) {
-  const checkout = useCheckout({ shops: [shop], buyNow });
+  const checkout = useCheckout({
+    shops: [shop],
+    productOptions,
+    orderPageHref: storeOrderHref(shop),
+    buyNow,
+  });
   const { values, errors, change } = checkout;
   const [order] = checkout.orders;
   const fields = { values, errors, change };
@@ -81,22 +81,26 @@ export function BoutiqueCheckout({ shop, productOptions, buyNow, back }: StoreCh
   }
 
   if (order === undefined) {
-    return <EmptyCart shop={shop} takesFocus={checkout.clearedHere} />;
+    return <EmptyCart shop={shop} />;
   }
 
   const isDelivery = values.deliveryMethod === "delivery";
   const questions = fashionChoicesFor(orderHasSizes(order, productOptions));
 
   return (
-    <div className={spreadStyles}>
-      <div className={pagesStyles}>
-        <div className={photoPageStyles}>
+    <div className="@container">
+      <div className={boutiqueSpreadStyles}>
+        <div className={boutiquePhotoPageStyles}>
           <div className={photosInView}>
             <BoutiqueCheckoutOrder
               order={order}
               productOptions={productOptions}
               isDelivery={isDelivery}
-              back={buyNow === undefined ? { label: "Edit cart", href: back.href } : back}
+              aside={
+                <Link href={back.href} className={boutiqueTextLinkStyles}>
+                  {buyNow === undefined ? "Edit cart" : back.label}
+                </Link>
+              }
             />
           </div>
         </div>
@@ -105,7 +109,7 @@ export function BoutiqueCheckout({ shop, productOptions, buyNow, back }: StoreCh
         <form
           noValidate
           onSubmit={checkout.submit}
-          className={`${formPageStyles} ${boutiqueFieldStyles}`}
+          className={`${boutiqueFormPageStyles} ${boutiqueFieldStyles}`}
         >
           <h1 className={boutiqueHeadingStyles}>Complete your order</h1>
 
@@ -173,8 +177,6 @@ export function BoutiqueCheckout({ shop, productOptions, buyNow, back }: StoreCh
             items={order.items}
             shopName={shop.name}
             canBeSent={checkout.canBeSent}
-            sentHref={checkout.sentHref}
-            onClearCart={checkout.clearCart}
           />
         </form>
       </div>
@@ -199,21 +201,11 @@ function CheckoutPart({ id, title, children }: CheckoutPartProps) {
   );
 }
 
-/** Nothing to order. When the shopper emptied the cart here, the keyboard
-    moves to the heading, because the button it was on is gone. */
-function EmptyCart({ shop, takesFocus }: { shop: CartShop; takesFocus: boolean }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (takesFocus) {
-      heading.current?.focus();
-    }
-  }, [takesFocus]);
-
+/** Nothing to order. */
+function EmptyCart({ shop }: { shop: CartShop }) {
   return (
     <StoreContainer className="py-16 lg:py-24">
-      <h1 ref={heading} tabIndex={-1} className={`${boutiqueHeadingStyles} focus:outline-none`}>
-        Your cart is empty
-      </h1>
+      <h1 className={boutiqueHeadingStyles}>Your cart is empty</h1>
       <p className="mt-3 max-w-[34rem] text-base leading-7 text-foreground/85">
         Add something first, then come back here to order it.
       </p>

@@ -124,12 +124,24 @@ export function shortOptionText(
   return words.join(" • ");
 }
 
+/** The same words for an item in the cart or on a receipt. */
+export function itemOptionText(options: OptionsByProduct, storeSlug: string, item: CartItem): string {
+  return shortOptionText(options[productKey(storeSlug, item.productSlug)], item.variantName);
+}
+
 // ── What the shopper fills in ────────────────────────────────
 
 export type DeliveryMethod = "delivery" | "pickup";
 
 /** What the shop does when something ordered has run out (17.41). */
 export type RunsOutChoice = "ask" | "swap" | "leaveOut";
+
+/** The same choices in the shopper's words, as they are picked. */
+export const runsOutNames: Record<RunsOutChoice, string> = {
+  ask: "Message me first",
+  swap: "Swap for something similar",
+  leaveOut: "Leave it out",
+};
 
 /** What a shopper can ask the shop before paying, in the words both read. Only
     Tech (17.46) and Boutique (17.54) offer these. */
@@ -325,21 +337,26 @@ const runsOutWords: Record<RunsOutChoice, string> = {
   leaveOut: "please leave it out",
 };
 
-/** What the shop is asked before paying, as lines of the message. */
-function confirmLines({ toConfirm, device, usualSize }: CheckoutValues): string[] {
+/** What the shopper asks before paying, with what they typed beside it. */
+export function questionsAsked({ toConfirm, device, usualSize }: CheckoutValues): string[] {
+  return toConfirm.map((choice) => {
+    if (choice === "fitsDevice" && device.trim() !== "") {
+      return `${confirmWords.fitsDevice}: ${device.trim()}`;
+    }
+    if (choice === "mySize" && usualSize.trim() !== "") {
+      return `${confirmWords.mySize}: I usually wear ${usualSize.trim()}`;
+    }
+    return confirmWords[choice];
+  });
+}
+
+/** The same questions as lines of the message. */
+function confirmLines(values: CheckoutValues): string[] {
+  const { toConfirm } = values;
   if (toConfirm.length === 0) {
     return [];
   }
-
-  const questions = toConfirm.map((choice) => {
-    if (choice === "fitsDevice" && device.trim() !== "") {
-      return `• ${confirmWords.fitsDevice}: ${device.trim()}`;
-    }
-    if (choice === "mySize" && usualSize.trim() !== "") {
-      return `• ${confirmWords.mySize}: I usually wear ${usualSize.trim()}`;
-    }
-    return `• ${confirmWords[choice]}`;
-  });
+  const questions = questionsAsked(values).map((question) => `• ${question}`);
 
   // Boutique's are things to help with, not to confirm.
   const isFashion = toConfirm.some((choice) => fashionChoicesFor(true).includes(choice));
@@ -439,6 +456,12 @@ export function buildCheckoutMessage(
   });
 }
 
+/** Where an order goes: to its shop, or to Dwadie when it is from several. */
+function orderPhoneNumber(orders: ShopOrder[]): string {
+  const onlyShop = orders.length === 1 ? orders[0]?.shop : undefined;
+  return onlyShop?.whatsAppNumber ?? sharedOrderWhatsAppNumber;
+}
+
 /** The one place a checkout is sent from: a WhatsApp link with the whole
     order written out. Undefined when the shop has no usable number.
 
@@ -450,7 +473,12 @@ export function checkoutOrderUrl(
   values: CheckoutValues,
   reference?: string,
 ): string | undefined {
-  const onlyShop = orders.length === 1 ? orders[0]?.shop : undefined;
-  const phoneNumber = onlyShop?.whatsAppNumber ?? sharedOrderWhatsAppNumber;
-  return buildWhatsAppUrl(phoneNumber, buildCheckoutMessage(orders, values, reference));
+  return buildWhatsAppUrl(orderPhoneNumber(orders), buildCheckoutMessage(orders, values, reference));
+}
+
+/** The chat about an order that was already sent (18.4). It names the order and
+    doesn't write it out again, so nobody orders twice by mistake. */
+export function orderChatUrl(orders: ShopOrder[], reference: string): string | undefined {
+  const name = orders.length === 1 ? orders[0]?.shop.name : "Dwadie";
+  return buildWhatsAppUrl(orderPhoneNumber(orders), `Hello ${name}! This is about my order ${reference}.`);
 }

@@ -60,14 +60,21 @@ test("the design only speaks of fragrances in a store that sells them", () => {
 });
 
 test("sending the same order again keeps its reference", () => {
-  const order: ShopOrder = { shop: cartShop(sampleStore("scentatelier")), items: [] };
+  const orders: ShopOrder[] = [{ shop: cartShop(sampleStore("scentatelier")), items: [] }];
   const customer: CheckoutValues = { ...emptyCheckout, fullName: "Kwame Mensah" };
 
-  const reference = orderReferenceFor(order, customer);
+  const reference = orderReferenceFor(orders, customer);
   expect(reference).toMatch(/^DW-[2-9A-HJ-NP-Z]{6}$/);
-  keepOrderRequest({ reference, sentAt: "2026-12-27T12:00:00Z", order, customer, isFromBag: true });
+  keepOrderRequest({
+    reference,
+    writtenAt: "2026-12-27T12:00:00Z",
+    orders,
+    productOptions: {},
+    customer,
+    isFromBag: true,
+  });
   expect(readOrderRequest()?.reference).toBe(reference);
 
-  expect(orderReferenceFor(order, { ...customer })).toBe(reference);
-  expect(orderReferenceFor(order, { ...customer, notes: "A gift" })).not.toBe(reference);
+  expect(orderReferenceFor(orders, { ...customer })).toBe(reference);
+  expect(orderReferenceFor(orders, { ...customer, notes: "A gift" })).not.toBe(reference);
 });

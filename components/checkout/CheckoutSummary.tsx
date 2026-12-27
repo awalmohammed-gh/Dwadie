@@ -20,11 +20,6 @@ type CheckoutSummaryProps = {
   deliveryMethod: DeliveryMethod;
   /** False when the shop has no usable WhatsApp number. */
   canBeSent: boolean;
-  /** The order's WhatsApp link, once the shopper has pressed send. */
-  sentHref: string | undefined;
-  /** Empties the cart, offered after sending so the same order isn't sent
-      twice. Left out for "Buy now". */
-  onClearCart?: () => void;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -53,15 +48,11 @@ const sendButtonStyles =
   "sm:max-lg:min-w-72 lg:w-full";
 
 const noNumberStyles = "rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-strong";
-const sentStyles = "mb-3 rounded-lg bg-primary-soft px-4 py-3 text-sm leading-relaxed text-forest";
-const textLinkStyles = "font-bold underline underline-offset-4";
 
 export function CheckoutSummary({
   orders,
   deliveryMethod,
   canBeSent,
-  sentHref,
-  onClearCart,
 }: CheckoutSummaryProps) {
   const items = orderLines(orders).map(({ item }) => item);
   const total = formatCedis(cartSubtotal(items));
@@ -104,31 +95,6 @@ export function CheckoutSummary({
 
         {canBeSent && (
           <>
-            {/* role="status" stays on the page even when empty, so screen
-                readers read the words when they appear. */}
-            <div role="status">
-              {sentHref !== undefined && (
-                <div className={sentStyles}>
-                  <p>
-                    <strong>Your order is written out in WhatsApp.</strong> Press send there, and{" "}
-                    {onlyShop === undefined ? "you will get a reply" : `${onlyShop.name} will reply`} to
-                    confirm it. Nothing opened?{" "}
-                    <a href={sentHref} target="_blank" rel="noreferrer" className={textLinkStyles}>
-                      Open WhatsApp
-                    </a>
-                  </p>
-                  {onClearCart !== undefined && (
-                    <p className="mt-1.5">
-                      Already sent it?{" "}
-                      <button type="button" onClick={onClearCart} className={textLinkStyles}>
-                        Clear cart
-                      </button>
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
             <div className="flex items-center justify-between gap-4">
               <p className="text-[13px] leading-4 text-muted-foreground lg:hidden">
                 Total

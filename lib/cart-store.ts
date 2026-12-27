@@ -19,9 +19,9 @@
 // Reading storage while the page is first built in the browser would make
 // it differ from the server's version, which React reports as an error.
 
-import { applyCartAction, noCarts, type CartAction } from "@/lib/cart";
+import { applyCartAction, itemsForStore, noCarts, type CartAction } from "@/lib/cart";
 import { cartStorageKey, readSavedCarts, saveCarts } from "@/lib/cart-storage";
-import type { CartsByStore } from "@/lib/types";
+import type { CartsByStore, ShopOrder } from "@/lib/types";
 
 /** The carts in this tab. Undefined until first read from storage. */
 let currentCarts: CartsByStore | undefined;
@@ -80,4 +80,25 @@ export function dispatchCartAction(action: CartAction): void {
   currentCarts = applyCartAction(readCarts(), action);
   saveCarts(currentCarts);
   tellListeners();
+}
+
+/** Takes what was ordered out of the carts (18.4). Anything the shopper added
+    since then stays. */
+export function takeOutOrdered(orders: ShopOrder[]): void {
+  for (const { shop, items } of orders) {
+    for (const { id, quantity } of items) {
+      const inCart = itemsForStore(readCarts(), shop.slug).find((item) => item.id === id);
+      const quantityLeft = (inCart?.quantity ?? 0) - quantity;
+      if (quantityLeft > 0) {
+        dispatchCartAction({
+          type: "setQuantity",
+          storeSlug: shop.slug,
+          itemId: id,
+          quantity: quantityLeft,
+        });
+      } else {
+        dispatchCartAction({ type: "remove", storeSlug: shop.slug, itemId: id });
+      }
+    }
+  }
 }

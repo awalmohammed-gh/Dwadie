@@ -1,9 +1,10 @@
-import type { CheckoutValues } from "@/lib/checkout";
+import type { CheckoutValues, OptionsByProduct } from "@/lib/checkout";
 import type { ShopOrder } from "@/lib/types";
 
-// The last order a shopper sent from a store's checkout, for the page they
-// see afterwards (/scentatelier/order). It is kept only while the website is
-// open: nothing is saved, so a refresh forgets it.
+// The last order a shopper sent from a checkout, for the page they see
+// afterwards: /scentatelier/order for a store's own checkout, /order for the
+// marketplace's (18.4). It is kept only while the website is open: nothing is
+// saved, so a refresh forgets it.
 //
 // TEMPORARY until the backend, which will keep every order and say where it
 // has got to.
@@ -11,9 +12,15 @@ import type { ShopOrder } from "@/lib/types";
 export type OrderRequest = {
   /** Written in the WhatsApp message too, so both sides mean the same order. */
   reference: string;
-  /** When it was sent, as an ISO date. */
-  sentAt: string;
-  order: ShopOrder;
+  /** When it was written out in WhatsApp, as an ISO date. */
+  writtenAt: string;
+  /** When the shopper said they had pressed send there, as an ISO date. The
+      website can't see it, so it asks. Undefined until then. */
+  sentAt?: string;
+  /** One order for each shop. A store's own checkout has only one. */
+  orders: ShopOrder[];
+  /** What the products' options are called. */
+  productOptions: OptionsByProduct;
   customer: CheckoutValues;
   /** False for "Buy now", which never touched the bag. */
   isFromBag: boolean;
@@ -48,6 +55,13 @@ export function keepOrderRequest(request: OrderRequest): void {
   }
 }
 
+/** The shopper says they have pressed send in WhatsApp. */
+export function markOrderSent(sentAt: string): void {
+  if (lastRequest !== undefined) {
+    keepOrderRequest({ ...lastRequest, sentAt });
+  }
+}
+
 /** Letters and digits that can't be mistaken for each other: no 0, O, 1 or I. */
 const referenceCharacters = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const referenceLength = 6;
@@ -62,8 +76,8 @@ function newReference(): string {
 
 /** A short name for an order, e.g. "DW-7K3MQ9". Sending the same order again
     keeps its name, so the store can see it is not a second one. */
-export function orderReferenceFor(order: ShopOrder, customer: CheckoutValues): string {
-  const lastSent = JSON.stringify([lastRequest?.order, lastRequest?.customer]);
-  const isSameOrder = lastSent === JSON.stringify([order, customer]);
+export function orderReferenceFor(orders: ShopOrder[], customer: CheckoutValues): string {
+  const lastWritten = JSON.stringify([lastRequest?.orders, lastRequest?.customer]);
+  const isSameOrder = lastWritten === JSON.stringify([orders, customer]);
   return isSameOrder && lastRequest !== undefined ? lastRequest.reference : newReference();
 }

@@ -10,6 +10,8 @@ export const favoritesPageHref = "/favorites";
 export const cartPageHref = "/cart";
 /** One checkout for everything in the cart, whichever shops it is from. */
 export const checkoutPageHref = "/checkout";
+/** The order just sent from the marketplace's checkout (18.4). */
+export const orderPageHref = "/order";
 
 /** "Under GH₵100" on the homepage: the limit in cedis, and the catalog with
     that as its highest price. */

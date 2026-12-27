@@ -81,6 +81,15 @@ export async function sendCheckout(
   return message;
 }
 
+/** On the page after checkout (18.4): the shopper says the message is sent,
+    and the page waits for the shop. */
+export async function confirmSent(page: Page, vendors: string) {
+  await expect(page.getByRole("heading", { name: "One step left: press send in WhatsApp" })).toBeFocused();
+  await page.getByRole("button", { name: "I have sent it" }).click();
+  await expect(page.getByRole("heading", { name: `Waiting for ${vendors} to confirm` })).toBeFocused();
+  await expect(page.getByRole("listitem").filter({ hasText: "You sent the order" })).toBeVisible();
+}
+
 /** Pictures already in the project, used as a vendor's own. */
 export const samplePictures = {
   logo: "public/images/landing/product-gold-earrings.jpg",

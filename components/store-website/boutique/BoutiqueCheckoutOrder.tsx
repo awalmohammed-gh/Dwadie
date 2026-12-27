@@ -1,6 +1,5 @@
-import Link from "next/link";
+import { useId, type ReactNode } from "react";
 import { ProductImage } from "@/components/marketplace/ProductImage";
-import { boutiqueTextLinkStyles } from "@/components/store-website/boutique/boutiqueStyles";
 import { cartSubtotal, itemTotal } from "@/lib/cart";
 import { productKey, shortOptionText, type OptionsByProduct } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
@@ -14,15 +13,19 @@ import type { ShopOrder } from "@/lib/types";
 //   smaller      one row of tall photos to swipe. A single piece has its
 //                words beside the photo.
 //
-// Used inside BoutiqueCheckout, a Client Component.
+// Used inside BoutiqueCheckout and the page after it, BoutiqueOrder (18.4), both
+// Client Components.
 
 type BoutiqueCheckoutOrderProps = {
   order: ShopOrder;
   /** What the products' options are called. */
   productOptions: OptionsByProduct;
   isDelivery: boolean;
-  /** The cart, to change what is ordered, or the product with "Buy now". */
-  back: { label: string; href: string };
+  /** On the heading's right: a link to change the order, or its number. */
+  aside: ReactNode;
+  /** Below 1024px the checkout has the total in the bar at the bottom of the
+      screen. Without that bar, it shows here. */
+  hasTotalOnPhones?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -57,8 +60,6 @@ const leadNameStyles = `${nameStyles} lg:text-2xl lg:leading-7`;
 const detailStyles = "mt-1 text-[15px] leading-6 text-foreground/80";
 const priceStyles = "mt-1 text-[15px] leading-6 font-medium text-foreground tabular-nums";
 
-// Below 1024px the total itself is in the bar at the bottom of the screen
-// (BoutiqueSendOrder), so only the words about delivery are here.
 const totalStyles =
   "mt-4 flex items-baseline justify-between gap-4 lg:mt-6 lg:border-t lg:border-foreground/70 lg:pt-4";
 
@@ -66,10 +67,14 @@ export function BoutiqueCheckoutOrder({
   order,
   productOptions,
   isDelivery,
-  back,
+  aside,
+  hasTotalOnPhones = false,
 }: BoutiqueCheckoutOrderProps) {
   const { shop, items } = order;
   const isSinglePiece = items.length === 1;
+  // Its own name, because Next.js keeps the page before this one hidden.
+  const headingId = useId();
+  const totalPlace = hasTotalOnPhones ? "" : "max-lg:hidden";
 
   /** The photo's size, by the piece's place in the list. */
   function photoSizeOf(index: number): string {
@@ -83,14 +88,12 @@ export function BoutiqueCheckoutOrder({
   }
 
   return (
-    <section aria-labelledby="checkout-order">
+    <section aria-labelledby={headingId}>
       <div className={headerStyles}>
-        <h2 id="checkout-order" className="font-heading text-xl leading-tight">
+        <h2 id={headingId} className="font-heading text-xl leading-tight">
           Your order
         </h2>
-        <Link href={back.href} className={boutiqueTextLinkStyles}>
-          {back.label}
-        </Link>
+        {aside}
       </div>
 
       <ul role="list" className={listStyles}>
@@ -120,12 +123,12 @@ export function BoutiqueCheckoutOrder({
 
       <div className={totalStyles}>
         <p className="text-[15px] leading-6">
-          <span className="max-lg:hidden">Items total</span>
+          <span className={totalPlace}>Items total</span>
           <span className="block text-sm leading-5 text-foreground/75">
             {isDelivery ? "The shop confirms the delivery fee" : "No delivery fee"}
           </span>
         </p>
-        <p className="font-heading text-[1.75rem] tabular-nums max-lg:hidden">
+        <p className={`font-heading text-[1.75rem] tabular-nums ${totalPlace}`}>
           {formatCedis(cartSubtotal(items))}
         </p>
       </div>

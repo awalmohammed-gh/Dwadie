@@ -38,6 +38,29 @@ export const techOutlineOnDarkStyles =
   `${techButtonBase} border border-surface/45 text-surface hover:border-surface ` +
   "hover:bg-surface/10 focus-visible:outline-surface";
 
+// ── The checkout and the order page ──────────────────────────
+
+/** A page's heading. */
+export const techPageHeadingStyles =
+  "font-heading text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-foreground lg:text-4xl";
+
+/** The steps or details on the left, the dark order panel on the right. */
+export const techCheckoutLayoutStyles =
+  "flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-8 " +
+  "xl:grid-cols-[minmax(0,1fr)_27rem]";
+
+const techTallButtonBase =
+  "inline-flex min-h-13 w-full items-center justify-center gap-2.5 rounded-control px-7 text-base " +
+  "font-bold transition-colors duration-150 sm:w-auto";
+
+/** The main button, 52px tall and as wide as a phone. */
+export const techCheckoutButtonStyles =
+  `${techTallButtonBase} bg-store-action text-surface hover:bg-store-action-hover`;
+
+/** The second button beside it. */
+export const techCheckoutOutlineStyles =
+  `${techTallButtonBase} border border-store-action text-store-action hover:bg-store-action-soft`;
+
 // ── Words beside a photo ─────────────────────────────────────
 
 /** Laid over a photo's left side, so the photo melts into its tile and the
