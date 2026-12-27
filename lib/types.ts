@@ -321,7 +321,7 @@ export type VendorProductStatus = "published" | "draft" | "archived";
 
 export type VendorProductAvailability = "in_stock" | "out_of_stock";
 
-/** How much is left: "low" is only a few (lowStockLimit in lib/product-list.ts). */
+/** How much is left: "low" is only a few (lowStockLimit in lib/product-stock.ts). */
 export type ProductStockLevel = "in" | "low" | "out";
 
 /** Where shoppers can find a published product (18.1). A product is added

@@ -1,3 +1,5 @@
+import { lowStockLimit } from "@/lib/product-stock";
+
 // A small line on a product card saying whether it can be bought (4.13):
 // "In stock", "Only 3 left" or "Out of stock".
 //
@@ -16,9 +18,6 @@ type ProductAvailabilityProps = {
 };
 
 type AvailabilityState = "inStock" | "lowStock" | "outOfStock";
-
-// Low stock means 5 or fewer (PA2).
-const lowStockLimit = 5;
 
 // ── Styles ───────────────────────────────────────────────────
 

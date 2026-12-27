@@ -2,6 +2,7 @@
 // counting, publishing, copying, deleting and downloading the vendor's
 // products. Every change gives a new list, so the page only shows it.
 
+import { lowStockLimit } from "@/lib/product-stock";
 import { sampleStoreSlug } from "@/lib/sample-store";
 import { productStatusLabels, sampleVendorProducts } from "@/lib/products";
 import type {
@@ -12,9 +13,6 @@ import type {
 } from "@/lib/types";
 
 // ── Stock ────────────────────────────────────────────────────
-
-/** With this many left or fewer, the vendor is told stock is low. */
-export const lowStockLimit = 5;
 
 /** How many are left, all options together. Undefined when the vendor
     doesn't count them. */

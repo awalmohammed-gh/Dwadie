@@ -9,6 +9,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { shopperDetails } from "@/lib/product-details";
 import type { VendorProduct } from "@/lib/types";
 
 export type ProductPolicyLink = { title: string; summary: string; href: string };
@@ -53,9 +54,13 @@ export function MarketplaceProductInformation({
   const [chosenIndex, setChosenIndex] = useState(0);
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
 
+  // The category, what the vendor filled in (18.3), the options and the store.
+  const { short, long } = shopperDetails(product);
   const specifications = [
     { label: "Category", value: product.category },
+    ...short.map(({ name, value }) => ({ label: name, value })),
     ...product.optionGroups.map((group) => ({ label: group.name, value: group.values.join(", ") })),
+    ...long.map(({ name, value }) => ({ label: name, value })),
     { label: "Sold by", value: storeName },
   ].filter(({ value }) => value.trim() !== "");
 
@@ -74,10 +79,10 @@ export function MarketplaceProductInformation({
       label: "Specifications",
       content: (
         <dl className="divide-y divide-border">
-          {specifications.map(({ label, value }) => (
-            <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 py-2.5 first:pt-0 last:pb-0">
+          {specifications.map(({ label, value }, index) => (
+            <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 py-2.5 first:pt-0 last:pb-0">
               <dt className="wrap-anywhere font-semibold text-foreground">{label}</dt>
-              <dd className="wrap-anywhere">{value}</dd>
+              <dd className="wrap-anywhere whitespace-pre-line">{value}</dd>
             </div>
           ))}
         </dl>

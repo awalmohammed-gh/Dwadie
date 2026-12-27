@@ -35,7 +35,8 @@ import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
-import { cartItemId, itemName, largestQuantity } from "@/lib/cart";
+import { cartItemId, itemName } from "@/lib/cart";
+import { mostToChoose, stockLeft, stockNote } from "@/lib/product-stock";
 import { buyNowHref } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
 import { allOfGhana } from "@/lib/locations";
@@ -152,7 +153,7 @@ export function MarketplaceProductDetails({
   const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
   const [location, setLocation] = useState<string>(allOfGhana);
   const [selection, setSelection] = useState<OptionSelection>(() => firstSelection(product));
-  const [quantity, setQuantity] = useState(1);
+  const [chosenQuantity, setChosenQuantity] = useState(1);
   const [added, setAdded] = useState<{ id: string; quantity: number; label: string }>();
   const sizeGuide = useRef<HTMLDialogElement>(null);
 
@@ -169,6 +170,11 @@ export function MarketplaceProductDetails({
   } else if (hasOptions && !variant?.available) {
     unavailable = "Selected option unavailable";
   }
+  // Another size can have fewer left than the shopper already chose (18.3).
+  const left = stockLeft(product, variant);
+  const mostAvailable = unavailable ? 1 : mostToChoose(left);
+  const quantity = Math.min(chosenQuantity, mostAvailable);
+  const stock = stockNote(product, left, quantity);
   const line: CartItem = {
     id: cartItemId(product.slug, variant?.name ?? ""),
     productSlug: product.slug,
@@ -221,10 +227,10 @@ export function MarketplaceProductDetails({
     return null;
   }
 
-  let stockColours = inStockColours;
-  if (unavailable) {
-    stockColours = unavailableColours;
-  }
+  // "In stock", "Only 4 left in this size" or why it can't be bought.
+  const isPlentiful = !unavailable && !stock?.isLow;
+  const stockText = unavailable ?? stock?.text ?? "In stock";
+  const stockColours = isPlentiful ? inStockColours : unavailableColours;
 
   // The words and icon on "Add to cart". The phone bar has the words only.
   let addButtonContent = (
@@ -378,8 +384,8 @@ export function MarketplaceProductDetails({
                     )}
                   </div>
                   <p className={`mt-2.5 ${stockStyles} ${stockColours}`}>
-                    {!unavailable && <Check aria-hidden="true" className="size-4" />}
-                    {unavailable ?? "In stock"}
+                    {isPlentiful && <Check aria-hidden="true" className="size-4" />}
+                    {stockText}
                   </p>
                 </div>
 
@@ -405,7 +411,7 @@ export function MarketplaceProductDetails({
 
                 <div className="mt-5 flex items-center justify-between gap-3">
                   <span aria-hidden="true" className="text-sm font-bold">Quantity</span>
-                  <QuantityControl value={quantity} onChange={setQuantity} max={unavailable ? 1 : largestQuantity} />
+                  <QuantityControl value={quantity} onChange={setChosenQuantity} max={mostAvailable} />
                 </div>
 
                 {/* Alone (the store has no WhatsApp number), "Add to cart" is full width. */}

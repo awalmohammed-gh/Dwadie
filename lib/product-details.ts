@@ -1,5 +1,5 @@
 import { sampleVendorCategories } from "@/lib/vendor-categories";
-import type { ProductDetail } from "@/lib/types";
+import type { ProductDetail, VendorProduct } from "@/lib/types";
 
 // What the product form asks about each kind of product (18.2): a dress has
 // a material and a fit, a phone has a brand and a warranty.
@@ -303,4 +303,43 @@ export function setDetail(details: ProductDetail[], name: string, value: string)
     return details.map((detail) => (detail.name === name ? { name, value } : detail));
   }
   return [...details, { name, value }];
+}
+
+// ── On the product's page (18.3) ─────────────────────────────
+
+const longAnswerNames = new Set(
+  Object.values(questionsByKind)
+    .flatMap(({ fields, types }) => [...fields, ...types.flatMap((type) => type.fields ?? [])])
+    .filter(({ isLong }) => isLong)
+    .map(({ label }) => label),
+);
+
+/** More letters than this don't fit beside the detail's name. */
+const longestShortAnswer = 60;
+
+export type ShopperDetails = {
+  /** A few words each, e.g. "Material". They go in a list. */
+  short: ProductDetail[];
+  /** Ingredients, how to use and the like. They read as text. */
+  long: ProductDetail[];
+};
+
+/** The vendor's answers as shoppers see them. Unanswered questions are left
+    out, and so is anything the shopper chooses on the page, such as the
+    bottle size. */
+export function shopperDetails(
+  product: Pick<VendorProduct, "details" | "optionGroups">,
+): ShopperDetails {
+  const optionNames = product.optionGroups.map(({ name }) => name);
+  const answers = (product.details ?? []).filter(
+    ({ name, value }) =>
+      name.trim() !== "" && value.trim() !== "" && !optionNames.includes(name),
+  );
+  const isLong = ({ name, value }: ProductDetail) =>
+    longAnswerNames.has(name) || value.length > longestShortAnswer;
+
+  return {
+    short: answers.filter((answer) => !isLong(answer)),
+    long: answers.filter(isLong),
+  };
 }

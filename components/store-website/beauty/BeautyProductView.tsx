@@ -20,11 +20,13 @@ import { beautyWords } from "@/components/store-website/beauty/beautyWords";
 import { FragranceProductRow } from "@/components/store-website/fragrance/FragranceProductRow";
 import { FragranceProfile } from "@/components/store-website/fragrance/FragranceProfile";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
+import { ProductStockNote } from "@/components/storefront/ProductStockNote";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import type { ProductChoice } from "@/components/storefront/useProductChoice";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { itemName, largestQuantity } from "@/lib/cart";
+import { itemName } from "@/lib/cart";
+import { shopperDetails } from "@/lib/product-details";
 import { storeBuyNowHref } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
 import { nameWithoutSize, productUnit } from "@/lib/store-catalog";
@@ -183,15 +185,16 @@ export function BeautyProductView({
               onSelect={choice.chooseValue}
               isValueAvailable={choice.canChoose}
             />
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <span aria-hidden="true" className="text-[15px] font-semibold">
                 Quantity
               </span>
               <QuantityControl
                 value={choice.quantity}
                 onChange={choice.setQuantity}
-                max={largestQuantity}
+                max={choice.mostToChoose}
               />
+              <ProductStockNote stock={choice.stock} />
             </div>
           </div>
 
@@ -264,6 +267,7 @@ export function BeautyProductView({
 
       <BeautyProductTabs
         description={product.description}
+        details={isFragrance ? undefined : shopperDetails(product)}
         policies={website.policies}
         className="mt-14 lg:mt-20"
       />

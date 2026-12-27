@@ -8,6 +8,8 @@ import { ProductDetailPrice } from "@/components/storefront/ProductDetailPrice";
 import { ProductDetailTitle } from "@/components/storefront/ProductDetailTitle";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { ProductPolicies } from "@/components/storefront/ProductPolicies";
+import { ProductStockNote } from "@/components/storefront/ProductStockNote";
+import { ProductVendorDetails } from "@/components/storefront/ProductVendorDetails";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { RelatedProducts } from "@/components/storefront/RelatedProducts";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
@@ -16,7 +18,6 @@ import { StoreWishlistButton } from "@/components/store-website/StoreWishlistBut
 import { BeautyProductView } from "@/components/store-website/beauty/BeautyProductView";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { largestQuantity } from "@/lib/cart";
 import { layoutStyleFor } from "@/lib/store-business-types";
 import { storeShopHref } from "@/lib/store-website";
 import type {
@@ -35,7 +36,8 @@ import type {
 //   details            category, title with the wishlist heart (16.27),
 //                      price, stock, options, quantity and actions (10.18 to
 //                      10.24), how soon the store replies, the description
-//                      (10.20), then delivery, returns and payment (17.32)
+//                      (10.20), the vendor's details in the template's own
+//                      look (18.3), then delivery, returns and payment (17.32)
 //   RelatedProducts    more from the same store (10.25)
 //
 // Tech, Boutique, Fresh and Artisan use this page, in their own colours,
@@ -94,9 +96,11 @@ const titleSpacing = "mt-1";
 const priceSpacing = "mt-3";
 const stockSpacing = "mt-1";
 const optionsSpacing = "mt-6";
+const stockNoteSpacing = "mt-4";
 const actionsSpacing = "mt-6";
 const descriptionSpacing = "mt-8";
-const policiesSpacing = "mt-6";
+const vendorDetailsSpacing = "mt-9";
+const policiesSpacing = "mt-9";
 
 // How soon the store replies: small and grey, under the WhatsApp button.
 const replyStyles = "mt-3 text-[13px] leading-5 text-muted-foreground";
@@ -135,12 +139,22 @@ export function ProductDetailsAssembly({
     );
   }
 
-  // The stock label (4.13) shows only "Out of stock": the dashboard doesn't
-  // count stock, so there is no number to show otherwise.
+  // The label under the price (4.13) shows only "Out of stock". How many are
+  // left depends on the chosen option, so it goes under the options.
   let stockCount: number | undefined;
   if (product.availability === "out_of_stock") {
     stockCount = 0;
   }
+
+  const vendorDetails = (
+    <ProductVendorDetails
+      product={product}
+      templateId={website.templateId}
+      className={vendorDetailsSpacing}
+    />
+  );
+  // Groceries: the weight and how to store it come before the description.
+  const detailsComeFirst = website.templateId === "fresh";
 
   return (
     <>
@@ -190,6 +204,7 @@ export function ProductDetailsAssembly({
             isValueAvailable={choice.canChoose}
             className={optionsSpacing}
           />
+          <ProductStockNote stock={choice.stock} className={stockNoteSpacing} />
 
           <ProductDetailActions
             store={store}
@@ -199,7 +214,7 @@ export function ProductDetailsAssembly({
               <QuantityControl
                 value={quantity}
                 onChange={choice.setQuantity}
-                max={largestQuantity}
+                max={choice.mostToChoose}
                 label="Quantity"
                 className="shrink-0"
               />
@@ -208,10 +223,13 @@ export function ProductDetailsAssembly({
           />
           <p className={replyStyles}>{website.contact.responseTime}</p>
 
+          {detailsComeFirst && vendorDetails}
           <div className={descriptionSpacing}>
             <h2 className={descriptionHeadingStyles}>Description</h2>
             <ProductDetailDescription>{product.description}</ProductDetailDescription>
           </div>
+
+          {!detailsComeFirst && vendorDetails}
 
           <ProductPolicies policies={website.policies} className={policiesSpacing} />
         </div>

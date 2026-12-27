@@ -1,11 +1,13 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { StorePolicy, StorePolicyKey } from "@/lib/types";
+import type { ShopperDetails } from "@/lib/product-details";
+import type { ProductDetail, StorePolicy, StorePolicyKey } from "@/lib/types";
 
 // What there is to read about a product, on a Beauty product page (17.35):
-// its description, then how the store delivers, takes returns and is paid.
-// The last three are the store's own policies.
+// its description with the vendor's short answers beside it, a tab for each
+// long one, such as "Ingredients" (18.3), then how the store delivers, takes
+// returns and is paid. The last three are the store's own policies.
 //
 // One part shows at a time. The left and right arrow keys move between the
 // tabs, as in any tab list.
@@ -14,6 +16,8 @@ import type { StorePolicy, StorePolicyKey } from "@/lib/types";
 
 type BeautyProductTabsProps = {
   description: string;
+  /** What the vendor filled in. Leave out when the page shows it elsewhere. */
+  details?: ShopperDetails;
   policies: StorePolicy[];
   /** For layout only (outer spacing). */
   className?: string;
@@ -36,9 +40,22 @@ const shownTabStyles = "border-b-store-primary text-store-primary";
 
 const panelStyles = "pt-6 lg:pt-7";
 const textStyles = "max-w-[42rem] text-base leading-7 text-foreground/85";
+
+// The short answers: under the description on phones, beside it from 1024px.
+const descriptionLayout =
+  "grid gap-6 lg:grid-cols-[minmax(0,42rem)_minmax(0,26rem)] lg:justify-between lg:gap-14";
+const factListStyles =
+  "divide-y divide-store-primary/15 self-start border-y border-store-primary/15 text-base leading-6";
+const factStyles = "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3";
+
 const partHeadingStyles = "mb-1 font-sans text-base font-semibold text-foreground";
 
-export function BeautyProductTabs({ description, policies, className }: BeautyProductTabsProps) {
+export function BeautyProductTabs({
+  description,
+  details,
+  policies,
+  className,
+}: BeautyProductTabsProps) {
   const idPrefix = useId();
   const [shownIndex, setShownIndex] = useState(0);
 
@@ -46,9 +63,16 @@ export function BeautyProductTabs({ description, policies, className }: BeautyPr
     {
       key: "description",
       label: "Description",
-      content: <p className={textStyles}>{description}</p>,
+      content: <DescriptionText description={description} facts={details?.short ?? []} />,
     },
   ];
+  details?.long.forEach(({ name, value }, index) => {
+    tabs.push({
+      key: `detail-${index}`,
+      label: name,
+      content: <p className={`${textStyles} wrap-break-word whitespace-pre-line`}>{value}</p>,
+    });
+  });
   for (const key of shownPolicies) {
     const policy = policies.find((candidate) => candidate.key === key);
     if (policy !== undefined) {
@@ -101,6 +125,25 @@ export function BeautyProductTabs({ description, policies, className }: BeautyPr
         {shownTab?.content}
       </div>
     </section>
+  );
+}
+
+function DescriptionText({ description, facts }: { description: string; facts: ProductDetail[] }) {
+  if (facts.length === 0) {
+    return <p className={textStyles}>{description}</p>;
+  }
+  return (
+    <div className={descriptionLayout}>
+      <p className={textStyles}>{description}</p>
+      <dl className={factListStyles}>
+        {facts.map(({ name, value }, index) => (
+          <div key={index} className={factStyles}>
+            <dt className="wrap-break-word text-muted-foreground">{name}</dt>
+            <dd className="font-medium wrap-break-word">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 

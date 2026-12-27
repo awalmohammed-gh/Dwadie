@@ -40,7 +40,10 @@ type SampleFragrance = {
   concentration?: string;
   size: string;
   /** For a fragrance sold in several sizes, the smallest first. */
-  sizes?: { name: string; price: number }[];
+  sizes?: { name: string; price: number; stock?: number }[];
+  /** How many are left, when it comes in one size. Leave out when the store
+      doesn't count (18.3). */
+  stock?: number;
   family: string;
   /** What is smelled first, then in the middle, then last. */
   notes: [string, string, string];
@@ -49,12 +52,12 @@ type SampleFragrance = {
 const fragrances: SampleFragrance[] = [
   {
     name: "Rose Elixir", collection: "For her",
-    price: 220, offerPrice: 195, size: "50 ml",
+    price: 220, offerPrice: 195, size: "50 ml", stock: 14,
     family: "Floral", notes: ["Pink pepper", "Rose", "White musk"],
   },
   {
     name: "Nocturne Oud", collection: "For him",
-    price: 395, offerPrice: 360, size: "100 ml",
+    price: 395, offerPrice: 360, size: "100 ml", stock: 3,
     family: "Woody", notes: ["Cardamom", "Leather", "Oud"],
   },
   {
@@ -80,7 +83,7 @@ const fragrances: SampleFragrance[] = [
   {
     name: "Bloom Atelier", collection: "For her",
     price: 155, size: "30 ml",
-    sizes: [{ name: "30 ml", price: 155 }, { name: "50 ml", price: 185 }],
+    sizes: [{ name: "30 ml", price: 155, stock: 9 }, { name: "50 ml", price: 185, stock: 2 }],
     family: "Floral", notes: ["Pear", "Magnolia", "Musk"],
   },
   {
@@ -177,6 +180,7 @@ function toProduct(fragrance: SampleFragrance): VendorProduct {
     discountPrice: fragrance.offerPrice,
     status: "published",
     availability: "in_stock",
+    stock: fragrance.stock,
     soldIn: "everywhere",
     images: [{ id: `img-${store.slug}-${slug}`, url: photoOf(name), isPrimary: true }],
     optionGroups:
@@ -188,6 +192,7 @@ function toProduct(fragrance: SampleFragrance): VendorProduct {
       name: size.name,
       price: size.price,
       available: true,
+      stock: size.stock,
     })),
     updatedAt: "2026-12-26T10:00:00Z",
   };

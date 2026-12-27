@@ -2,6 +2,7 @@ import { testWhatsAppNumber } from "@/lib/marketplace";
 import { optionCombinations, slugifyProduct } from "@/lib/products";
 import { scentAtelier } from "@/lib/scent-atelier";
 import type {
+  ProductDetail,
   StorefrontStore,
   VendorCategory,
   VendorProduct,
@@ -48,6 +49,11 @@ type SampleProductInput = {
   /** Optional choices, e.g. colour and size. Every combination is in stock
       at the price to pay. */
   optionGroups?: VendorProductOptionGroup[];
+  /** How many are left, for a product without choices. Leave out when the
+      store doesn't count (18.3). */
+  stock?: number;
+  /** What the vendor answered in the product form, e.g. "Material" (18.3). */
+  details?: ProductDetail[];
 };
 
 /** A published, in stock product. */
@@ -66,6 +72,8 @@ function sampleProduct(storeSlug: string, input: SampleProductInput): VendorProd
     slug: input.slug,
     description: input.description,
     category: input.category,
+    details: input.details,
+    stock: input.stock,
     price: input.price,
     discountPrice: input.discountPrice,
     status: "published",
@@ -240,6 +248,17 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-earbuds.jpg",
       description:
         "Bluetooth 5.3 wireless connection. Up to 20 hours play with charging case. Touch music and call controls.",
+      stock: 12,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "6 months" },
+        { name: "Battery", value: "Up to 20 hours with the case" },
+        { name: "Works with", value: "Any phone or laptop with Bluetooth" },
+        {
+          name: "In the box",
+          value: "Earbuds, charging case, USB-C cable and three sizes of ear tips",
+        },
+      ],
     },
     {
       slug: "bluetooth-speaker",
@@ -250,6 +269,14 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-speaker.jpg",
       description:
         "Bluetooth 5.0 wireless audio. Clear 10W stereo sound. Up to 12 hours playback.",
+      stock: 8,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "6 months" },
+        { name: "Battery", value: "Up to 12 hours" },
+        { name: "Works with", value: "Any phone or laptop with Bluetooth" },
+        { name: "In the box", value: "Speaker, USB-C cable and a quick start guide" },
+      ],
     },
     {
       slug: "smartwatch",
@@ -260,6 +287,14 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-smartwatch.jpg",
       description:
         "1.96-inch bright HD display. Heart rate and activity tracking. Up to 7 days battery life.",
+      stock: 3,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "6 months" },
+        { name: "Screen size", value: "1.96 inches" },
+        { name: "Battery", value: "Up to 7 days" },
+        { name: "In the box", value: "Watch, strap and charging cable" },
+      ],
     },
     {
       slug: "usbc-fast-charger",
@@ -270,6 +305,12 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-charger.jpg",
       description:
         "20W fast charging output. USB-C Power Delivery. Compact UK three-pin plug.",
+      stock: 24,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "3 months" },
+        { name: "Works with", value: "Phones and tablets that charge by USB-C" },
+      ],
     },
     {
       slug: "smart-phone-pro",
@@ -280,6 +321,15 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-smartphone.jpg",
       description:
         "6.6-inch bright HD display. 128GB storage with Dual SIM. All-day 5000mAh battery.",
+      stock: 7,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "12 months" },
+        { name: "Storage", value: "128 GB" },
+        { name: "Screen size", value: "6.6 inches" },
+        { name: "Battery", value: "5,000 mAh" },
+        { name: "In the box", value: "Phone, USB-C cable and SIM tool" },
+      ],
     },
     {
       slug: "over-ear-headphones",
@@ -290,6 +340,14 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-headphones.jpg",
       description:
         "Soft over-ear cushions. Bluetooth 5.3 wireless connection. Up to 40 hours playback.",
+      stock: 5,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "6 months" },
+        { name: "Battery", value: "Up to 40 hours" },
+        { name: "Works with", value: "Any phone or laptop with Bluetooth" },
+        { name: "In the box", value: "Headphones, USB-C cable and a carry pouch" },
+      ],
     },
     {
       slug: "everyday-work-laptop",
@@ -299,6 +357,15 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-laptop.jpg",
       description:
         "14-inch Full HD anti-glare screen. 8GB RAM and 256GB SSD storage. Lightweight aluminium body.",
+      stock: 2,
+      details: [
+        { name: "Condition", value: "Refurbished" },
+        { name: "Warranty", value: "6 months" },
+        { name: "Storage", value: "256 GB SSD" },
+        { name: "Memory (RAM)", value: "8 GB" },
+        { name: "Screen size", value: "14 inches" },
+        { name: "In the box", value: "Laptop and charger" },
+      ],
     },
     {
       slug: "smart-phone-256gb",
@@ -308,6 +375,13 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-phone-pro.jpg",
       description:
         "Triple rear camera. 256GB storage with Dual SIM. Fast USB-C charging.",
+      stock: 6,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "12 months" },
+        { name: "Storage", value: "256 GB" },
+        { name: "In the box", value: "Phone, USB-C cable and SIM tool" },
+      ],
     },
     {
       slug: "large-screen-laptop",
@@ -317,6 +391,15 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/prod-laptop-large.jpg",
       description:
         "15.6-inch Full HD display. 16GB RAM and 512GB SSD storage. Full-size backlit keyboard.",
+      stock: 4,
+      details: [
+        { name: "Condition", value: "New" },
+        { name: "Warranty", value: "12 months" },
+        { name: "Storage", value: "512 GB SSD" },
+        { name: "Memory (RAM)", value: "16 GB" },
+        { name: "Screen size", value: "15.6 inches" },
+        { name: "In the box", value: "Laptop and charger" },
+      ],
     },
     {
       slug: "charger-and-cable-set",
@@ -384,6 +467,16 @@ const abenasNaturals = sampleStoreData(
       imageSrc: `${photos}/prod-shea-butter.jpg`,
       moreImageSrcs: [`${beautyPhotos}/story-shea.jpg`],
       description: "Pure unrefined shea butter for dry skin and hair. 250g jar.",
+      stock: 18,
+      details: [
+        { name: "Amount", value: "250 g" },
+        { name: "Skin type", value: "Dry" },
+        { name: "Ingredients", value: "Unrefined shea butter" },
+        {
+          name: "How to use",
+          value: "Warm a little between your hands, then smooth it over clean skin or the ends of your hair.",
+        },
+      ],
     },
     {
       slug: "brightening-face-cream",
@@ -393,6 +486,16 @@ const abenasNaturals = sampleStoreData(
       discountPrice: 120,
       imageSrc: `${photos}/prod-face-cream.jpg`,
       description: "A light daily moisturising cream with shea. 50ml jar.",
+      stock: 9,
+      details: [
+        { name: "Amount", value: "50 ml" },
+        { name: "Skin type", value: "All skin types" },
+        { name: "Ingredients", value: "Water, shea butter, coconut oil, glycerine" },
+        {
+          name: "How to use",
+          value: "Smooth a small amount over a clean face, morning and night.",
+        },
+      ],
     },
     {
       slug: "shea-oil",
@@ -402,6 +505,16 @@ const abenasNaturals = sampleStoreData(
       discountPrice: 60,
       imageSrc: `${photos}/prod-shea-oil.jpg`,
       description: "Light pressed shea oil for skin, hair and massage. 250ml.",
+      stock: 14,
+      details: [
+        { name: "Amount", value: "250 ml" },
+        { name: "Skin type", value: "All skin types" },
+        { name: "Ingredients", value: "Pressed shea oil" },
+        {
+          name: "How to use",
+          value: "Work a few drops into damp skin or hair, or use it for massage.",
+        },
+      ],
     },
     {
       slug: "gentle-botanical-cleanser",
@@ -412,6 +525,13 @@ const abenasNaturals = sampleStoreData(
       imageSrc: `${beautyPhotos}/prod-cleanser.jpg`,
       moreImageSrcs: [`${beautyPhotos}/col-skincare.jpg`, `${beautyPhotos}/prod-routine-set.jpg`],
       description: "Mild daily foaming wash formulated for soft, refreshed skin. 200ml.",
+      stock: 11,
+      details: [
+        { name: "Amount", value: "200 ml" },
+        { name: "Skin type", value: "All skin types" },
+        { name: "Ingredients", value: "Water, coconut based cleanser, aloe, glycerine" },
+        { name: "How to use", value: "Lather with water, massage over a wet face, then rinse." },
+      ],
     },
     {
       slug: "curl-nourish-butter",
@@ -421,6 +541,13 @@ const abenasNaturals = sampleStoreData(
       discountPrice: 85,
       imageSrc: `${photos}/biz-abenas-naturals.jpg`,
       description: "Whipped shea and baobab oil blend for soft coils and braids. 200g.",
+      stock: 4,
+      details: [
+        { name: "Amount", value: "200 g" },
+        { name: "Hair type", value: "Coils, curls and braids" },
+        { name: "Ingredients", value: "Shea butter, baobab oil" },
+        { name: "How to use", value: "Work through damp hair from the ends up, then style." },
+      ],
     },
     {
       slug: "whipped-body-butter",
@@ -429,6 +556,16 @@ const abenasNaturals = sampleStoreData(
       price: 95,
       imageSrc: `${beautyPhotos}/prod-body-butter.jpg`,
       description: "Shea butter whipped light, so it spreads easily after a bath. 200g jar.",
+      stock: 10,
+      details: [
+        { name: "Amount", value: "200 g" },
+        { name: "Skin type", value: "Dry" },
+        { name: "Ingredients", value: "Shea butter, coconut oil" },
+        {
+          name: "How to use",
+          value: "Smooth over the body after a bath, while the skin is still damp.",
+        },
+      ],
     },
     {
       slug: "baobab-face-oil",
@@ -530,6 +667,13 @@ const bolgaWeavers = sampleStoreData(
       price: 185,
       imageSrc: `${photos}/prod-woven-basket.jpg`,
       description: "A strong market basket with leather handles, woven from elephant grass.",
+      stock: 3,
+      details: [
+        { name: "Material", value: "Elephant grass and leather" },
+        { name: "Measurements", value: "40 x 30 cm" },
+        { name: "Handmade", value: "Yes" },
+        { name: "Care", value: "Wipe with a damp cloth and dry in the shade" },
+      ],
     },
     {
       slug: "wooden-utensil-set",
@@ -538,6 +682,12 @@ const bolgaWeavers = sampleStoreData(
       price: 95,
       imageSrc: `${photos}/prod-wooden-utensils.jpg`,
       description: "Five carved wooden spoons and ladles for everyday cooking.",
+      stock: 9,
+      details: [
+        { name: "Material", value: "Carved wood" },
+        { name: "Handmade", value: "Yes" },
+        { name: "Care", value: "Wash by hand and dry straight away" },
+      ],
     },
     {
       slug: "woven-fan",
@@ -546,6 +696,12 @@ const bolgaWeavers = sampleStoreData(
       price: 45,
       imageSrc: `${photos}/prod-woven-fan.jpg`,
       description: "A colourful hand fan with a leather edge.",
+      stock: 15,
+      details: [
+        { name: "Material", value: "Straw with a leather edge" },
+        { name: "Handmade", value: "Yes" },
+        { name: "Care", value: "Keep dry" },
+      ],
     },
     {
       slug: "kente-handbag",
@@ -554,6 +710,13 @@ const bolgaWeavers = sampleStoreData(
       price: 275,
       imageSrc: `${photos}/prod-kente-handbag.jpg`,
       description: "A structured handbag with a woven Kente front and leather straps.",
+      stock: 2,
+      details: [
+        { name: "Material", value: "Woven Kente and leather" },
+        { name: "Measurements", value: "30 x 22 x 10 cm" },
+        { name: "Handmade", value: "Yes" },
+        { name: "Care", value: "Wipe the leather with a dry cloth" },
+      ],
     },
     {
       slug: "woven-stool",
@@ -562,6 +725,13 @@ const bolgaWeavers = sampleStoreData(
       price: 240,
       imageSrc: `${photos}/prod-woven-stool.jpg`,
       description: "A low wooden stool with a woven seat, for inside or out.",
+      stock: 4,
+      details: [
+        { name: "Material", value: "Wood with a woven seat" },
+        { name: "Measurements", value: "35 x 35 x 30 cm" },
+        { name: "Handmade", value: "Yes" },
+        { name: "Care", value: "Bring inside when it rains" },
+      ],
     },
     {
       slug: "earthenware-pot",
@@ -570,6 +740,13 @@ const bolgaWeavers = sampleStoreData(
       price: 110,
       imageSrc: `${photos}/prod-earthenware-pot.jpg`,
       description: "A hand shaped clay pot for plants or cool water.",
+      stock: 6,
+      details: [
+        { name: "Material", value: "Fired clay" },
+        { name: "Measurements", value: "28 cm high" },
+        { name: "Handmade", value: "Yes" },
+        { name: "Care", value: "Rinse with water, without soap" },
+      ],
     },
     {
       slug: "kente-cushion",
@@ -579,6 +756,13 @@ const bolgaWeavers = sampleStoreData(
       discountPrice: 85,
       imageSrc: `${photos}/prod-kente-cushion.jpg`,
       description: "A square cushion cover in woven Kente cloth, with a zip.",
+      stock: 8,
+      details: [
+        { name: "Material", value: "Woven Kente cloth" },
+        { name: "Measurements", value: "45 x 45 cm" },
+        { name: "Handmade", value: "Yes" },
+        { name: "Care", value: "Hand wash in cold water" },
+      ],
     },
     {
       slug: "nesting-basket-pair",
@@ -751,6 +935,11 @@ const kofisSnacks = sampleStoreData(
       price: 24,
       imageSrc: "/images/templates/fresh/cat-vegetables.jpg",
       description: "Firm ripe farm tomatoes for stews and salads. 1kg basket.",
+      stock: 20,
+      details: [
+        { name: "Weight or amount", value: "1 kg" },
+        { name: "How to store it", value: "In a cool place, out of the sun" },
+      ],
     },
     {
       slug: "gari-5kg",
@@ -759,6 +948,12 @@ const kofisSnacks = sampleStoreData(
       price: 75,
       imageSrc: `${photos}/prod-gari.jpg`,
       description: "Fine white gari, dry and clean, in a 5kg bag.",
+      stock: 12,
+      details: [
+        { name: "Weight or amount", value: "5 kg" },
+        { name: "How to store it", value: "In a dry place, tightly closed" },
+        { name: "Ingredients", value: "Cassava" },
+      ],
     },
     {
       slug: "tropical-fruit-box",
@@ -767,6 +962,11 @@ const kofisSnacks = sampleStoreData(
       price: 45,
       imageSrc: "/images/templates/fresh/cat-fruits.jpg",
       description: "Seasonal sweet bananas, oranges and pineapple. 2kg pack.",
+      stock: 5,
+      details: [
+        { name: "Weight or amount", value: "2 kg" },
+        { name: "How to store it", value: "In a cool place, or the fridge once ripe" },
+      ],
     },
     {
       slug: "plantain-chips",
@@ -775,6 +975,12 @@ const kofisSnacks = sampleStoreData(
       price: 35,
       imageSrc: `${photos}/prod-plantain-chips.jpg`,
       description: "Thin, crunchy plantain chips, lightly salted. 250g pack.",
+      stock: 30,
+      details: [
+        { name: "Weight or amount", value: "250 g" },
+        { name: "How to store it", value: "In a dry place, closed after opening" },
+        { name: "Ingredients", value: "Plantain, vegetable oil, salt" },
+      ],
     },
     {
       slug: "natural-cocoa-tin",
@@ -783,6 +989,12 @@ const kofisSnacks = sampleStoreData(
       price: 85,
       imageSrc: `${photos}/prod-cocoa-powder.jpg`,
       description: "Pure Ghanaian cocoa powder for breakfast drinks and baking. 500g.",
+      stock: 16,
+      details: [
+        { name: "Weight or amount", value: "500 g" },
+        { name: "How to store it", value: "In a cool, dry place" },
+        { name: "Ingredients", value: "Cocoa powder" },
+      ],
     },
     {
       slug: "chilled-sobolo-1l",
@@ -791,6 +1003,12 @@ const kofisSnacks = sampleStoreData(
       price: 25,
       imageSrc: `${photos}/prod-sobolo.jpg`,
       description: "Refreshing hibiscus drink brewed with ginger. 1L bottle.",
+      stock: 8,
+      details: [
+        { name: "Weight or amount", value: "1 litre" },
+        { name: "How to store it", value: "In the fridge" },
+        { name: "Ingredients", value: "Water, hibiscus flowers, ginger, sugar" },
+      ],
     },
   ],
 );
