@@ -79,7 +79,7 @@ export const storeTemplateDefinitions: Record<
     applicableBusinesses:
       "Clothing, sneakers, footwear, bags and fashion accessories",
     description:
-      "Editorial serif headings, tall 3 to 4 product photography, warm ivory surfaces and charcoal-burgundy contrast.",
+      "Laid out like a fashion lookbook: large serif headings, tall photos in uneven sizes, warm ivory with charcoal and burgundy.",
     headingFont: "serif",
     palette: {
       primary: "#202020",

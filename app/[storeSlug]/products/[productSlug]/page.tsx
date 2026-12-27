@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { ProductDetailsAssembly } from "@/components/storefront/ProductDetailsAssembly";
 import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
-import { categoryOfProduct } from "@/lib/store-catalog";
-import { storeCollectionHref } from "@/lib/store-website";
+import { categoryOfProduct, toStoreProductCard } from "@/lib/store-catalog";
+import { storeCollectionHref, websiteFor } from "@/lib/store-website";
 import {
   findStorefront,
   findStorefrontProduct,
@@ -24,7 +24,7 @@ import type { StoreMenuLink } from "@/lib/types";
 // (16.25), e.g. "Home > Dresses > Ankara Dress".
 
 // The most related products shown under the product (SV17).
-const relatedProductCount = 4;
+const relatedProductCount = 5;
 
 // 64px under the related products, before the footer.
 const pageSpacing = "pb-16";
@@ -81,12 +81,15 @@ export default async function StoreProductPage({
   // Home, then the product's category when the website lists it.
   const breadcrumbItems: StoreMenuLink[] = [{ label: "Home", href: storefrontHref(store) }];
   const category = categoryOfProduct(store, product);
+  let categoryHref: string | undefined;
   if (category !== undefined) {
-    breadcrumbItems.push({
-      label: category.name,
-      href: storeCollectionHref(store, category.slug),
-    });
+    categoryHref = storeCollectionHref(store, category.slug);
+    breadcrumbItems.push({ label: category.name, href: categoryHref });
   }
+
+  const relatedCards = relatedProducts(store, product, relatedProductCount).map(
+    (relatedProduct) => toStoreProductCard(store, relatedProduct),
+  );
 
   // key: a new product starts with its own options and a quantity of 1,
   // instead of keeping the last product's choices.
@@ -95,9 +98,11 @@ export default async function StoreProductPage({
       <ProductDetailsAssembly
         key={product.slug}
         store={store}
+        builtWebsite={websiteFor(store)}
         product={product}
-        related={relatedProducts(store, product, relatedProductCount)}
+        relatedCards={relatedCards}
         breadcrumbItems={breadcrumbItems}
+        categoryHref={categoryHref}
       />
     </StoreContainer>
   );

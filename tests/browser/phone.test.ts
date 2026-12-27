@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import {
   expect,
   notFoundHeading,
@@ -59,6 +60,28 @@ for (const address of pages) {
   });
 }
 
+/** Whether part of the shop's name at the top of its page is cut off. */
+async function isNameCut(page: Page, storeSlug: string): Promise<boolean> {
+  const homeLink = page.locator(`header a[href="/${storeSlug}"]:visible`).first();
+  await expect(homeLink).toBeInViewport();
+  return homeLink.evaluate((link) =>
+    [link, ...link.querySelectorAll("span")].some(
+      (element) =>
+        getComputedStyle(element).overflow === "hidden" &&
+        (element.scrollWidth > element.clientWidth + 1 ||
+          element.scrollHeight > element.clientHeight + 2),
+    ),
+  );
+}
+
+// One store of each design.
+for (const slug of ["amasfashion", "kojosgadgets", "abenasnaturals", "amaskitchen", "bolgaweavers"]) {
+  test(`the whole name of /${slug} shows at the top`, async ({ page }) => {
+    await page.goto(`/${slug}`);
+    expect(await isNameCut(page, slug)).toBe(false);
+  });
+}
+
 test("the shop's whole name shows beside its logo", async ({ context, page }) => {
   await openEditor(page, "/dashboard/settings/branding");
   await page.locator("input[name=logo]").setInputFiles(samplePictures.logo);
@@ -68,13 +91,7 @@ test("the shop's whole name shows beside its logo", async ({ context, page }) =>
   const store = await context.newPage();
   await store.goto("/amasfashion");
   await expect(store.locator("header img")).toBeVisible();
-  const name = store.locator("header").getByText("Ama's Fashion", { exact: true }).first();
-  const isCut = await name.evaluate(
-    (element) =>
-      element.scrollWidth > element.clientWidth + 1 ||
-      element.scrollHeight > element.clientHeight + 2,
-  );
-  expect(isCut).toBe(false);
+  expect(await isNameCut(store, "amasfashion")).toBe(false);
 });
 
 test("the shop's menu opens and leads to its pages", async ({ page }) => {

@@ -13,6 +13,8 @@ type ProductDetailPriceProps = {
   currentPrice: number;
   /** The price before the discount, in cedis. */
   originalPrice?: number;
+  /** Quieter, in the body font, for the Boutique design (17.32). */
+  isEditorial?: boolean;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -27,11 +29,14 @@ const currentPriceStyles =
   "font-heading text-[1.75rem] font-extrabold leading-tight tabular-nums text-primary";
 
 // 16px grey with a line through it.
+const editorialPriceStyles = "text-xl font-semibold leading-7 tabular-nums text-primary";
+
 const originalPriceStyles = "text-base tabular-nums text-muted-foreground line-through";
 
 export function ProductDetailPrice({
   currentPrice,
   originalPrice,
+  isEditorial = false,
   className,
 }: ProductDetailPriceProps) {
   const showOriginalPrice =
@@ -43,9 +48,14 @@ export function ProductDetailPrice({
     lineClasses = `${lineStyles} ${className}`;
   }
 
+  let priceClasses = currentPriceStyles;
+  if (isEditorial) {
+    priceClasses = editorialPriceStyles;
+  }
+
   return (
     <p className={lineClasses}>
-      <span className={currentPriceStyles}>{formatCedis(currentPrice)}</span>
+      <span className={priceClasses}>{formatCedis(currentPrice)}</span>
 
       {showOriginalPrice && (
         <span className={originalPriceStyles}>

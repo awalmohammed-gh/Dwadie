@@ -18,6 +18,9 @@ import type {
 //   from 1024px  4 across (laptops)
 //   from 1280px  5 across (wide desktops)
 //
+// A Boutique store shows its photos larger (17.32): 2 across, then 3 from
+// 768px. Its one full row is 4 across from 1024px.
+//
 // Dispatches each product card to the active template's card design
 // (Tech, Boutique, Fresh, Beauty or Artisan) so homepage featured rows,
 // Shop, Collections, Search and Wishlist pages all share one cohesive
@@ -47,6 +50,12 @@ type StoreProductGridProps = {
 const gridStyles =
   "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5";
 
+const boutiqueGridStyles =
+  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12";
+const boutiqueRowStyles =
+  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6";
+const boutiquePhotoSizes = "(min-width: 1320px) 392px, (min-width: 768px) 33vw, 50vw";
+
 const photoSizes =
   "(min-width: 1320px) 240px, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, " +
   "(min-width: 768px) 33vw, 50vw";
@@ -73,7 +82,7 @@ function renderTemplateCard(
         <BoutiqueProductCard
           card={card}
           storeSlug={storeSlug}
-          imageSizes={photoSizes}
+          imageSizes={boutiquePhotoSizes}
         />
       );
     case "fresh":
@@ -126,8 +135,18 @@ export function StoreProductGrid({
     );
   }
 
-  const gridClasses = [gridStyles, className].filter(Boolean).join(" ");
-  const shownCards = oneRow ? cards.slice(0, oneRowVisibility.length) : cards;
+  let columns = gridStyles;
+  let mostInOneRow = oneRowVisibility.length;
+  if (templateId === "boutique") {
+    columns = boutiqueGridStyles;
+    if (oneRow) {
+      columns = boutiqueRowStyles;
+      mostInOneRow = 4;
+    }
+  }
+
+  const gridClasses = [columns, className].filter(Boolean).join(" ");
+  const shownCards = oneRow ? cards.slice(0, mostInOneRow) : cards;
 
   return (
     <ul role="list" aria-label={label} className={gridClasses}>

@@ -24,6 +24,9 @@ import { VariantOption } from "@/components/storefront/VariantOption";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
 import { Button } from "@/components/ui/Button";
 import { cartItemId, largestQuantity } from "@/lib/cart";
+import { layoutStyleFor } from "@/lib/store-business-types";
+import { toStoreProductCard } from "@/lib/store-catalog";
+import { storeShopHref } from "@/lib/store-website";
 import {
   amasFashion,
   findStorefrontProduct,
@@ -103,7 +106,7 @@ const storeProductCards = storeProducts.map((product) =>
   toProductCard(amasFashion, product),
 );
 const relatedCards = relatedProducts(amasFashion, ankaraDress, 4).map(
-  (product) => toProductCard(amasFashion, product),
+  (product) => toStoreProductCard(amasFashion, product),
 );
 
 export function StorefrontInteractivePreviews() {
@@ -370,12 +373,15 @@ export function StorefrontInteractivePreviews() {
         <h2 className={sectionTitleStyles}>Related products</h2>
         <p className={sectionDescriptionStyles}>
           Up to 4 more products from the same store, the same category
-          first, on the approved cards.
+          first, on the cards of the store&apos;s own template.
         </p>
         <RelatedProducts
-          products={relatedCards}
+          cards={relatedCards}
+          storeSlug={amasFashion.slug}
           storeName={amasFashion.name}
-          onAddProduct={handleAddProduct}
+          shopHref={storeShopHref(amasFashion)}
+          templateId="boutique"
+          layoutStyle={layoutStyleFor("fashion")}
           className="mt-6"
         />
       </section>

@@ -59,7 +59,7 @@ const petalMarkStyles =
   "bg-store-band text-[#9E5A63]";
 
 const wordmarkStyles =
-  "truncate font-heading text-xl font-bold tracking-[-0.01em] " +
+  "max-sm:line-clamp-2 max-sm:leading-tight sm:truncate font-heading text-xl font-bold tracking-[-0.01em] " +
   "text-[#292529] sm:text-2xl lg:text-[26px]";
 
 const desktopNavStyles = "hidden flex-1 justify-center lg:flex";

@@ -32,9 +32,9 @@ const nameStyles =
   "font-heading font-semibold text-store-primary sm:max-w-90 sm:truncate sm:text-xl " +
   "lg:text-2xl";
 
-// On phones a name alone is 20px on one line, ending with dots past 200px.
-// Beside a logo there is less room, so it is 16px on up to two lines (17.18).
-const nameAlonePhone = "max-w-50 truncate text-xl";
+// On phones a long name takes two lines (17.32): 20px on its own, and 16px
+// beside a logo, where there is less room (17.18).
+const nameAlonePhone = "text-xl max-sm:line-clamp-2 max-sm:leading-tight";
 const nameWithLogoPhone = "max-sm:line-clamp-2 max-sm:text-base max-sm:leading-tight";
 
 export function StoreWordmark({ name, logoSrc, href }: StoreWordmarkProps) {

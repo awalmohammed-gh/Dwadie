@@ -1,36 +1,37 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { useCart } from "@/components/cart/useCart";
+import { useState } from "react";
+import Link from "next/link";
 import { ProductAvailability } from "@/components/marketplace/ProductAvailability";
 import { ProductDetailActions } from "@/components/storefront/ProductDetailActions";
 import { ProductDetailDescription } from "@/components/storefront/ProductDetailDescription";
 import { ProductDetailPrice } from "@/components/storefront/ProductDetailPrice";
 import { ProductDetailTitle } from "@/components/storefront/ProductDetailTitle";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
+import { ProductPolicies } from "@/components/storefront/ProductPolicies";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { RelatedProducts } from "@/components/storefront/RelatedProducts";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
+import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { cartItemId, largestQuantity } from "@/lib/cart";
+import { layoutStyleFor } from "@/lib/store-business-types";
+import { storeShopHref } from "@/lib/store-website";
 import {
   firstSelection,
   isValueAvailable,
-  productForCard,
   productPhotos,
   productPrice,
-  singleCartItem,
-  toProductCard,
   variantForSelection,
   type OptionSelection,
 } from "@/lib/storefront";
 import type {
-  MarketplaceProduct,
   CartItem,
   StorefrontStore,
   StoreMenuLink,
+  StoreProductCard,
+  StoreWebsite,
   VendorProduct,
 } from "@/lib/types";
 
@@ -40,16 +41,17 @@ import type {
 //   Breadcrumbs        the levels above, then this product (16.25)
 //   ProductGallery     photos (10.15 to 10.17), beside the details from 1024px
 //   details            category, title with the wishlist heart (16.27),
-//                      price, stock, options, quantity, actions
-//                      (10.18 to 10.24), an extra part when given (the
-//                      marketplace's "Sold by", 16.39), then the
-//                      description (10.20)
+//                      price, stock, options, quantity and actions (10.18 to
+//                      10.24), how soon the store replies, the description
+//                      (10.20), then delivery, returns and payment (17.32)
 //   RelatedProducts    more from the same store (10.25)
 //
-// Phase 16 (16.34): the store's header and footer now come from the store
-// website's frame (app/[storeSlug]/layout.tsx), and the page around this
-// sets the width, so the same parts also serve the marketplace's product
-// page (16.39).
+// Every template uses this page, in its own colours, corners and product
+// cards. Boutique also has tall photos and lighter headings (17.32).
+//
+// The store's header and footer come from the store website's frame
+// (app/[storeSlug]/layout.tsx, 16.34), and the page around this sets the
+// width. The marketplace has its own product page.
 //
 // Client Component: it keeps the chosen options and quantity.
 // The page gives it a key per product, so moving to another product starts
@@ -57,14 +59,16 @@ import type {
 
 type ProductDetailsAssemblyProps = {
   store: StorefrontStore;
+  /** The website the page was built with (websiteFor). */
+  builtWebsite: StoreWebsite;
   product: VendorProduct;
-  /** Other products from the store (relatedProducts). */
-  related: VendorProduct[];
+  /** Other products from the store. */
+  relatedCards: StoreProductCard[];
   /** The levels above this product, top first, e.g. Home, then its
       category (16.25). */
   breadcrumbItems: StoreMenuLink[];
-  /** Shown under the buttons, e.g. the marketplace's "Sold by" panel. */
-  extraDetails?: ReactNode;
+  /** The page of the product's category, when the website lists it. */
+  categoryHref?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -73,14 +77,21 @@ type ProductDetailsAssemblyProps = {
 const breadcrumbSpacing = "pt-4 pb-6";
 
 // Photos and details: stacked, side by side in two equal columns from
-// 1024px with 40px between them, their tops lined up.
-const productLayout = "grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10";
+// 1024px with 56px between them, their tops lined up.
+const productLayout = "grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-14";
+
+// While the longer column scrolls, the photo stays 104px from the top, just
+// under the store's header, on screens tall enough to show all of it.
+const galleryStyles = "lg:[@media(min-height:860px)]:sticky lg:top-26";
 
 // The details column, its parts spaced by the margins below.
-const detailsColumn = "flex flex-col";
+const detailsColumn = "flex max-w-[34rem] flex-col lg:pt-2";
 
-// The category above the title: 13px semibold grey.
+// The category above the title: 13px semibold grey, a link when it has a page.
 const categoryStyles = "text-[13px] font-semibold text-muted-foreground";
+const categoryLinkStyles =
+  "inline-flex min-h-6 items-center self-start rounded-sm underline-offset-4 " +
+  "hover:text-foreground hover:underline";
 
 // The title with the wishlist heart on its right, lined up at the top.
 const titleRowStyles = "flex items-start justify-between gap-4";
@@ -90,28 +101,28 @@ const titleSpacing = "mt-1";
 const priceSpacing = "mt-3";
 const stockSpacing = "mt-1";
 const optionsSpacing = "mt-6";
-const quantityBlock = "mt-6";
 const actionsSpacing = "mt-6";
-const descriptionSpacing = "mt-8 border-t border-border pt-6";
+const descriptionSpacing = "mt-8";
+const policiesSpacing = "mt-6";
 
-// The quantity's label above its control.
-const quantityLabelStyles = "mb-2.5 text-sm font-semibold text-foreground";
+// How soon the store replies: small and grey, under the WhatsApp button.
+const replyStyles = "mt-3 text-[13px] leading-5 text-muted-foreground";
 
-// The extra part, 24px under the buttons.
-const extraSpacing = "mt-6";
+const descriptionHeadingStyles = "mb-2 font-sans text-[15px] font-semibold text-foreground";
 
-// "More from..." 64px under the product.
-const relatedSpacing = "mt-16";
+// "More from..." 64px under the product, 88px from 1024px.
+const relatedSpacing = "mt-16 lg:mt-22";
 
 export function ProductDetailsAssembly({
   store,
+  builtWebsite,
   product,
-  related,
+  relatedCards,
   breadcrumbItems,
-  extraDetails,
+  categoryHref,
 }: ProductDetailsAssemblyProps) {
-  const router = useRouter();
-  const cart = useCart(store.slug);
+  const website = useStoreWebsite(builtWebsite);
+  const isBoutique = website.templateId === "boutique";
 
   const [selection, setSelection] = useState<OptionSelection>(() =>
     firstSelection(product),
@@ -162,20 +173,6 @@ export function ProductDetailsAssembly({
     setSelection({ ...selection, [groupName]: value });
   }
 
-  // A related card's add to cart button: the same rule as the store page
-  // (SV9). A product with options opens its page; any other goes in.
-  function handleAddRelated(card: MarketplaceProduct) {
-    const relatedProduct = productForCard(store, related, card);
-    if (relatedProduct === undefined) {
-      return;
-    }
-    if (relatedProduct.optionGroups.length > 0 && card.href !== undefined) {
-      router.push(card.href);
-      return;
-    }
-    cart.addItem(singleCartItem(relatedProduct));
-  }
-
   return (
     <>
       <Breadcrumbs
@@ -185,12 +182,23 @@ export function ProductDetailsAssembly({
       />
 
       <div className={productLayout}>
-        <ProductGallery photos={photos} productName={product.name} />
+        <ProductGallery
+          photos={photos}
+          productName={product.name}
+          photoShape={isBoutique ? "tall" : "square"}
+          className={galleryStyles}
+        />
 
         <div className={detailsColumn}>
-          <p className={categoryStyles}>{product.category}</p>
+          {categoryHref === undefined ? (
+            <p className={categoryStyles}>{product.category}</p>
+          ) : (
+            <Link href={categoryHref} className={`${categoryStyles} ${categoryLinkStyles}`}>
+              {product.category}
+            </Link>
+          )}
           <div className={`${titleRowStyles} ${titleSpacing}`}>
-            <ProductDetailTitle>{product.name}</ProductDetailTitle>
+            <ProductDetailTitle isEditorial={isBoutique}>{product.name}</ProductDetailTitle>
             <StoreWishlistButton
               storeSlug={store.slug}
               productSlug={product.slug}
@@ -201,6 +209,7 @@ export function ProductDetailsAssembly({
           <ProductDetailPrice
             currentPrice={price.current}
             originalPrice={price.original}
+            isEditorial={isBoutique}
             className={priceSpacing}
           />
           <ProductAvailability stockCount={stockCount} className={stockSpacing} />
@@ -215,41 +224,39 @@ export function ProductDetailsAssembly({
             className={optionsSpacing}
           />
 
-          <div className={quantityBlock}>
-            {/* Seen only: the control is already named "Quantity" for
-                screen readers, so this would be read twice. */}
-            <p aria-hidden="true" className={quantityLabelStyles}>
-              Quantity
-            </p>
-            <QuantityControl
-              value={quantity}
-              onChange={setQuantity}
-              max={largestQuantity}
-              label="Quantity"
-            />
-          </div>
-
           <ProductDetailActions
             store={store}
             line={line}
             unavailableReason={unavailableReason}
+            quantityControl={
+              <QuantityControl
+                value={quantity}
+                onChange={setQuantity}
+                max={largestQuantity}
+                label="Quantity"
+                className="shrink-0"
+              />
+            }
             className={actionsSpacing}
           />
+          <p className={replyStyles}>{website.contact.responseTime}</p>
 
-          {extraDetails !== undefined && (
-            <div className={extraSpacing}>{extraDetails}</div>
-          )}
+          <div className={descriptionSpacing}>
+            <h2 className={descriptionHeadingStyles}>Description</h2>
+            <ProductDetailDescription>{product.description}</ProductDetailDescription>
+          </div>
 
-          <ProductDetailDescription className={descriptionSpacing}>
-            {product.description}
-          </ProductDetailDescription>
+          <ProductPolicies policies={website.policies} className={policiesSpacing} />
         </div>
       </div>
 
       <RelatedProducts
-        products={related.map((relatedProduct) => toProductCard(store, relatedProduct))}
+        cards={relatedCards}
+        storeSlug={store.slug}
         storeName={store.name}
-        onAddProduct={handleAddRelated}
+        shopHref={storeShopHref(store)}
+        templateId={website.templateId}
+        layoutStyle={layoutStyleFor(website.businessType)}
         className={relatedSpacing}
       />
     </>

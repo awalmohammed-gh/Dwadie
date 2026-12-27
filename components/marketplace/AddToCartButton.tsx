@@ -27,6 +27,9 @@ type AddToCartButtonProps = {
   disabled?: boolean;
   /** Show the bag (and the tick once added). On by default. */
   showIcon?: boolean;
+  /** "solid" is filled with the main colour. "outline" (17.32) is quieter,
+      for the Boutique design, and fills on hover. */
+  look?: "solid" | "outline";
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -41,7 +44,7 @@ const confirmationTime = 2000;
 // an outline in Windows high contrast, where backgrounds are removed.
 const buttonStyles =
   "relative inline-flex h-10 w-full items-center justify-center gap-1.5 " +
-  "rounded-control border border-transparent px-3 " +
+  "rounded-control border px-3 " +
   "text-sm font-semibold whitespace-nowrap transition-colors duration-150";
 
 // Tap area (AC1): an invisible layer 3px above and below. It is measured from
@@ -53,11 +56,15 @@ const tapAreaStyles = "before:absolute before:inset-x-0 before:-inset-y-[3px]";
 // white card): the ring sits 2px outside the button, on the card, where a
 // lime ring would be too faint (1.24:1).
 const enabledStyles =
-  "bg-primary text-surface hover:bg-primary-hover active:bg-primary-hover";
+  "border-transparent bg-primary text-surface hover:bg-primary-hover active:bg-primary-hover";
+
+// Ready, outlined: near black words and a grey line, filled on hover.
+const outlineStyles =
+  "border-foreground/30 text-foreground hover:border-primary hover:bg-primary hover:text-surface";
 
 // Disabled (AC2): pale grey with muted words (4.92:1). Grey reads more plainly
 // as "not available" than a faded green.
-const disabledStyles = "bg-muted text-muted-foreground";
+const disabledStyles = "border-transparent bg-muted text-muted-foreground";
 
 const iconStyles = "size-4 shrink-0";
 
@@ -68,6 +75,7 @@ export function AddToCartButton({
   onAdd,
   disabled = false,
   showIcon = true,
+  look = "solid",
   className,
 }: AddToCartButtonProps) {
   // Whether "Added" is showing (AC4).
@@ -100,7 +108,13 @@ export function AddToCartButton({
   // A disabled button never shows "Added".
   const showAdded = isShowingAdded && !disabled;
 
-  const colourStyles = disabled ? disabledStyles : enabledStyles;
+  let colourStyles = enabledStyles;
+  if (look === "outline") {
+    colourStyles = outlineStyles;
+  }
+  if (disabled) {
+    colourStyles = disabledStyles;
+  }
 
   // What screen readers hear (AC3): the visible words first, so voice control
   // users can still say "click Add to cart", then the product name, so a grid

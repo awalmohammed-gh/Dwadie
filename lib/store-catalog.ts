@@ -69,6 +69,24 @@ function extractColourOptions(product: VendorProduct): string[] | undefined {
   return colourGroup.values;
 }
 
+/** The sizes a shopper can buy, when the product has sizes: those in at
+    least one available option. */
+function extractSizeOptions(product: VendorProduct): string[] | undefined {
+  const sizePlace = product.optionGroups.findIndex((group) =>
+    ["size", "sizes"].includes(group.name.trim().toLowerCase()),
+  );
+  const sizeGroup = product.optionGroups[sizePlace];
+  if (sizeGroup === undefined) {
+    return undefined;
+  }
+
+  // An option is named after its values in the groups' order: "White / 42".
+  const sizesToBuy = product.variants
+    .filter((variant) => variant.available)
+    .map((variant) => variant.name.split(" / ")[sizePlace]);
+  return sizeGroup.values.filter((size) => sizesToBuy.includes(size));
+}
+
 // ── Product cards ────────────────────────────────────────────
 
 /** A product as the website's product card shows it, derived strictly from
@@ -91,6 +109,7 @@ export function toStoreProductCard(
     specs: extractProductSpecs(product),
     unitLabel: extractProductUnit(product),
     colourOptions: extractColourOptions(product),
+    sizeOptions: extractSizeOptions(product),
   };
 }
 

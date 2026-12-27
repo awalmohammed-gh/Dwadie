@@ -44,11 +44,14 @@ type BoutiqueFooterProps = {
 const footerStyles =
   "bg-store-footer pt-16 pb-10 text-surface [&_a:focus-visible]:outline-surface";
 
+// On phones, Shop and Help stand side by side (17.32); the store and its
+// contact details have the whole width.
 const columnsStyles =
-  "grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1.1fr_1.4fr] lg:gap-12";
+  "grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.8fr_1fr_1.1fr_1.4fr] lg:gap-12";
 
 const brandColumnStyles =
-  "lg:border-r lg:border-surface/15 lg:pr-10";
+  "col-span-2 lg:col-span-1 lg:border-r lg:border-surface/15 lg:pr-10";
+const contactColumnStyles = "col-span-2 lg:col-span-1";
 
 const brandNameStyles =
   "font-heading text-2xl font-semibold tracking-[-0.01em] text-surface " +
@@ -161,7 +164,7 @@ export function BoutiqueFooter({
           <FooterColumn heading="Shop" links={shopLinks} />
           <FooterColumn heading="Help" links={supportLinks} />
 
-          <div>
+          <div className={contactColumnStyles}>
             <h2 className={columnHeadingStyles}>Contact</h2>
             <ul role="list" className={contactListStyles}>
               {whatsAppHref !== undefined && (

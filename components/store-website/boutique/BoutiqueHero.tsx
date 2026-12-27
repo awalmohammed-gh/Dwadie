@@ -1,23 +1,20 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { StoreContainer } from "@/components/store-website/StoreContainer";
 import type { StoreHeroContent } from "@/lib/types";
 
-// Template 2 (Boutique) Phase 2: Editorial hero banner.
+// The opening of a Boutique homepage (17.32): the photo on one side and the
+// words on the other, like a spread in a lookbook. Nothing is laid over the
+// photo, so the clothes always show in their own colours.
 //
-// Full-width fashion photography banner with text overlaid directly across
-// the photograph (never split into separate panels):
-//   - Tall, spacious editorial frame (min-h-[460px] on mobile, min-h-[560px]
-//     on desktop) with generous vertical padding.
-//   - Directional charcoal-burgundy overlay customizable via
-//     `hero.overlayOpacity` (clamped between 0.45 and 0.95) so white serif
-//     headlines read effortlessly while models and garments remain vivid on
-//     the right.
-//   - Large Fraunces editorial serif headline, concise description, primary
-//     Burgundy "Shop Collection ->" button and optional secondary outline
-//     button (such as "Explore new arrivals").
+//   phones   the photo first, the words under it
+//   wider    the words on the left, the photo on the right
+//
+// The sizes follow the width of the section itself (@container), not the
+// screen. Store setup shows this same hero in a small preview beside the
+// form (OnboardingStorePreview), where the screen is wide but the hero isn't.
+//
+// hero.overlayOpacity is not used here: there is no colour over the photo.
 //
 // Server Component: no client state.
 
@@ -27,137 +24,103 @@ type BoutiqueHeroProps = {
   secondaryActionHref?: string;
 };
 
-const defaultOverlayOpacity = 0.78;
-const minOverlayOpacity = 0.45;
-const maxOverlayOpacity = 0.95;
-
-function resolveOverlayOpacity(configured: number | undefined): number {
-  if (configured === undefined || Number.isNaN(configured)) {
-    return defaultOverlayOpacity;
-  }
-  return Math.min(maxOverlayOpacity, Math.max(minOverlayOpacity, configured));
-}
-
 // ── Styles ───────────────────────────────────────────────────
 
-const sectionStyles =
-  "relative isolate flex min-h-[460px] items-center overflow-hidden " +
-  "bg-[#241318] py-20 lg:min-h-[560px] lg:py-28";
+const sectionStyles = "@container bg-store-band";
 
-const photoWrapStyles = "absolute inset-0 -z-20";
-const photoStyles = "object-cover object-right lg:object-center";
+// One column, then words and photo side by side.
+const spreadStyles = "grid w-full @lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]";
+const heightWithPhoto = "@lg:min-h-[24rem] @3xl:min-h-[30rem] @5xl:min-h-[38.75rem]";
+const heightWithoutPhoto = "@5xl:min-h-[28rem]";
 
-const mobileOverlayStyles = "absolute inset-0 -z-10 lg:hidden";
-const desktopOverlayStyles = "absolute inset-0 -z-10 hidden lg:block";
+// First on phones, on the right when there is room. A wide photo is cropped
+// towards its right side, where the people stand in most of them, and a tall
+// one towards its top, so nobody's head is cut off.
+const photoFrameStyles =
+  "relative aspect-[10/11] overflow-hidden bg-store-primary/10 " +
+  "@lg:order-last @lg:aspect-auto";
+const photoStyles = "object-cover object-[85%_15%]";
 
-const fallbackBackdropStyles =
-  "absolute inset-0 -z-10 bg-[radial-gradient(760px_460px_at_75%_50%,color-mix(in_srgb,var(--color-store-action)_40%,transparent),transparent_72%)]";
+// The words, centred top to bottom. On wide screens their left edge lines up
+// with the rest of the page (StoreContainer: 1320px wide, 48px inside it).
+const wordsStyles =
+  "flex flex-col justify-center px-4 pt-8 pb-10 " +
+  "@lg:px-5 @lg:py-8 " +
+  "@3xl:py-12 " +
+  "@5xl:pr-12 @5xl:pl-[max(2rem,calc((100cqw-82.5rem)/2+3rem))]";
 
-const contentColumnStyles = "max-w-xl lg:max-w-[520px]";
+// With no photo, the words have the whole width.
+const wordsAloneStyles = "@lg:col-span-2";
 
-const eyebrowStyles =
-  "mb-4 text-xs font-medium tracking-[0.2em] text-surface/80 uppercase";
+const eyebrowStyles = "mb-3 text-[15px] font-medium text-store-action @5xl:mb-4";
 
-// High-fashion editorial serif display headline.
-const headlineStyles =
-  "font-heading text-4xl leading-[1.06] font-normal tracking-[-0.015em] " +
-  "text-surface sm:text-5xl lg:text-[62px]";
+const headingStyles =
+  "max-w-[12ch] font-heading text-[2.75rem] leading-[1.02] font-normal " +
+  "tracking-[-0.025em] wrap-break-word text-foreground " +
+  "@3xl:text-[3.25rem] @5xl:text-[4.25rem]";
 
-const descriptionStyles =
-  "mt-5 max-w-[420px] text-base leading-7 text-surface/90 lg:text-[17px]";
+const textStyles =
+  "mt-4 max-w-[26rem] text-base leading-7 text-foreground/80 @5xl:mt-6 @5xl:text-[17px]";
 
-const actionsStyles = "mt-8 flex flex-wrap items-center gap-3.5 lg:mt-9";
+const actionsStyles = "mt-7 flex flex-wrap items-center gap-3 @5xl:mt-9";
 
-// Rich Burgundy primary CTA button matching the Boutique mockup.
-const primaryCtaStyles =
-  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md " +
-  "bg-store-action px-6 py-3 text-sm font-medium tracking-wide text-surface " +
-  "transition-colors duration-150 hover:bg-store-action-hover " +
-  "focus-visible:outline-surface";
+const buttonBase =
+  "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm border px-6 " +
+  "py-3 text-sm font-semibold transition-colors duration-150";
+const mainButtonStyles =
+  `${buttonBase} group border-transparent bg-store-action text-surface ` +
+  "hover:bg-store-action-hover";
+const secondButtonStyles =
+  `${buttonBase} border-foreground/35 text-foreground hover:border-foreground`;
 
-const secondaryCtaStyles =
-  "inline-flex min-h-12 items-center justify-center rounded-md border " +
-  "border-surface/45 bg-transparent px-6 py-3 text-sm font-medium " +
-  "tracking-wide text-surface transition-colors duration-150 " +
-  "hover:bg-surface/12 focus-visible:outline-surface";
+const arrowStyles =
+  "size-4 transition-transform duration-150 group-hover:translate-x-0.5";
 
-export function BoutiqueHero({
-  hero,
-  actionHref,
-  secondaryActionHref,
-}: BoutiqueHeroProps) {
-  const strength = resolveOverlayOpacity(hero.overlayOpacity);
-  const strongPct = Math.round(strength * 100);
-  const midPct = Math.round(strength * 68);
+export function BoutiqueHero({ hero, actionHref, secondaryActionHref }: BoutiqueHeroProps) {
+  const hasPhoto = hero.image !== undefined;
 
-  const mobileOverlayStyle: CSSProperties = {
-    backgroundColor: `rgb(28 15 19 / ${strongPct}%)`,
-  };
-
-  const desktopOverlayStyle: CSSProperties = {
-    backgroundImage: `linear-gradient(90deg, rgb(28 15 19 / 94%) 0%, rgb(34 17 22 / ${strongPct}%) 36%, rgb(34 17 22 / ${midPct}%) 54%, transparent 76%)`,
-  };
-
-  const showSecondary =
-    hero.secondaryAction !== undefined && secondaryActionHref !== undefined;
+  let height = heightWithPhoto;
+  let wordsClasses = wordsStyles;
+  if (!hasPhoto) {
+    height = heightWithoutPhoto;
+    wordsClasses = `${wordsStyles} ${wordsAloneStyles}`;
+  }
 
   return (
     <section aria-label="Featured fashion collection" className={sectionStyles}>
-      {hero.image !== undefined ? (
-        <>
-          <div className={photoWrapStyles}>
+      <div data-photo-beside className={`${spreadStyles} ${height}`}>
+        {hero.image !== undefined && (
+          <div className={photoFrameStyles}>
             <Image
               src={hero.image.src}
               alt={hero.image.alt}
               fill
               preload
-              sizes="100vw"
+              sizes="(min-width: 640px) 60vw, 100vw"
               className={photoStyles}
             />
           </div>
-          <div
-            aria-hidden="true"
-            style={mobileOverlayStyle}
-            className={mobileOverlayStyles}
-          />
-          <div
-            aria-hidden="true"
-            style={desktopOverlayStyle}
-            className={desktopOverlayStyles}
-          />
-        </>
-      ) : (
-        <div aria-hidden="true" className={fallbackBackdropStyles} />
-      )}
+        )}
 
-      <StoreContainer>
-        <div className={contentColumnStyles}>
-          {hero.eyebrow !== undefined && (
-            <p className={eyebrowStyles}>{hero.eyebrow}</p>
-          )}
-
-          <h1 className={headlineStyles}>{hero.heading}</h1>
-
-          <p className={descriptionStyles}>{hero.text}</p>
+        <div className={wordsClasses}>
+          {hero.eyebrow !== undefined && <p className={eyebrowStyles}>{hero.eyebrow}</p>}
+          <h1 className={headingStyles}>{hero.heading}</h1>
+          <p className={textStyles}>{hero.text}</p>
 
           <div className={actionsStyles}>
-            <Link href={actionHref} className={primaryCtaStyles}>
-              <span>{hero.action.label}</span>
-              <ArrowRight
-                aria-hidden="true"
-                strokeWidth={1.75}
-                className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              />
+            <Link href={actionHref} className={mainButtonStyles}>
+              {hero.action.label}
+              <ArrowRight aria-hidden="true" strokeWidth={1.75} className={arrowStyles} />
             </Link>
 
-            {showSecondary && hero.secondaryAction !== undefined && (
-              <Link href={secondaryActionHref} className={secondaryCtaStyles}>
+            {hero.secondaryAction !== undefined && secondaryActionHref !== undefined && (
+              <Link href={secondaryActionHref} className={secondButtonStyles}>
                 {hero.secondaryAction.label}
               </Link>
             )}
           </div>
         </div>
-      </StoreContainer>
+      </div>
     </section>
   );
 }

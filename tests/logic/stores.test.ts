@@ -8,7 +8,7 @@ import {
 import { allCategories } from "@/components/marketplace/MarketplaceCategories";
 import { allOfGhana } from "@/lib/locations";
 import { marketplaceProducts } from "@/lib/marketplace-listings";
-import { storeCategoryLinks } from "@/lib/store-catalog";
+import { storeCategoryLinks, toStoreProductCard } from "@/lib/store-catalog";
 import { storeColours } from "@/lib/store-colours";
 import { websiteFor } from "@/lib/store-website";
 import {
@@ -161,4 +161,16 @@ test("the marketplace's search, filters and sorting", () => {
 
   const inStock = find({}, { ...emptyFilters, hideOutOfStock: true });
   expect(inStock.length).toBeLessThan(all.length);
+});
+
+test("a store's product card lists only the sizes that can be bought", () => {
+  const store = sampleStorefronts.find((one) => one.slug === "amasfashion")!;
+  const sizesOf = (slug: string) =>
+    storefrontProducts(store)
+      .filter((product) => product.slug === slug)
+      .map((product) => toStoreProductCard(store, product).sizeOptions);
+
+  // The dress also comes in XL, which is sold out.
+  expect(sizesOf("ankara-dress")).toEqual([["S", "M", "L"]]);
+  expect(sizesOf("adinkra-earrings")).toEqual([undefined]);
 });

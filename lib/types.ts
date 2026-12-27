@@ -677,6 +677,9 @@ export type StoreProductCard = {
   /** Available colour option names when the vendor configured a Colour
       option group on the product (used by Boutique and Beauty). */
   colourOptions?: string[];
+  /** The sizes that can be bought, when the product has sizes (used by
+      Boutique). */
+  sizeOptions?: string[];
 };
 
 /** A product card with the words the store's search looks in (16.24). */

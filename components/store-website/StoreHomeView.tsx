@@ -15,6 +15,7 @@ import { BeautyStoryAndConsult } from "@/components/store-website/beauty/BeautyS
 import { BoutiqueCampaignBanner } from "@/components/store-website/boutique/BoutiqueCampaignBanner";
 import { BoutiqueCollections } from "@/components/store-website/boutique/BoutiqueCollections";
 import { BoutiqueHero } from "@/components/store-website/boutique/BoutiqueHero";
+import { BoutiqueLookbook } from "@/components/store-website/boutique/BoutiqueLookbook";
 import { BoutiqueStorySection } from "@/components/store-website/boutique/BoutiqueStorySection";
 import { FreshBannerAndIntro } from "@/components/store-website/fresh/FreshBannerAndIntro";
 import { FreshBenefits } from "@/components/store-website/fresh/FreshBenefits";
@@ -176,19 +177,18 @@ export function StoreHomeView({
           />
         )}
 
-        {showCategories && (
-          <BoutiqueCollections
-            categories={categoriesToShow}
+        {/* The products come before the collections (17.32). */}
+        {showFeaturedProducts && (
+          <BoutiqueLookbook
+            cards={featuredCards}
+            storeSlug={store.slug}
             shopHref={shopHref}
           />
         )}
 
-        {showFeaturedProducts && (
-          <StoreFeaturedProducts
-            cards={featuredCards}
-            storeSlug={store.slug}
-            layoutStyle={layoutStyle}
-            templateId="boutique"
+        {showCategories && (
+          <BoutiqueCollections
+            categories={categoriesToShow}
             shopHref={shopHref}
           />
         )}
@@ -206,6 +206,7 @@ export function StoreHomeView({
           story={website.story}
           aboutHref={aboutHref}
           whatsAppHref={whatsAppHref}
+          responseTime={website.contact.responseTime}
           showStory={showStory}
           showWhatsAppHelp={showWhatsAppHelp}
         />

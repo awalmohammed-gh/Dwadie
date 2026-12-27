@@ -21,19 +21,15 @@ import {
 import { storefrontCartHref, storefrontHref } from "@/lib/storefront";
 import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 
-// Template 2 (Boutique) Phase 1: Header and navigation.
+// The top of every page of a Boutique store (17.32). It stays in place while
+// the page scrolls:
 //
-// Editorial, spacious navigation bar for clothing, sneakers, footwear,
-// handbags, jewellery and fashion accessories:
-//   - Warm Ivory (`bg-store-page`, #FAF8F5) sticky surface with a delicate
-//     hairline border and an optional top announcement bar.
-//   - Prominent Fraunces editorial serif wordmark in Burgundy (`text-store-action`,
-//     #783143 by default) paired with the vendor's uploaded logo when present.
-//   - Centered minimal navigation links (Home, Shop, Collections, About,
-//     Contact) with a slim 1.5px Burgundy underline on the current page.
-//   - Thin-outline (1.5px stroke) Search, Wishlist and Cart icons on the
-//     right with live item count badges, plus the responsive mobile drawer
-//     menu below 1024px.
+//   from 1024px  the links on the left, the store's name in the middle like a
+//                shop sign, and search, wishlist and cart on the right. The
+//                name leads to the homepage, so there is no "Home" link.
+//   smaller      the menu button and the name on the left, the icons on the
+//                right. A long name takes two lines; it is never cut short
+//                to a few letters.
 
 type BoutiqueHeaderProps = {
   store: StorefrontStore;
@@ -51,22 +47,29 @@ const headerWrapperStyles = "sticky top-0 z-40 bg-store-page";
 
 const barStyles = "border-b border-border/80 bg-store-page/95 backdrop-blur-xs";
 
-// Spacious 64px height on mobile, 80px on desktop.
-const rowStyles = "flex h-16 items-center justify-between gap-3 lg:h-20 lg:gap-8";
+// 64px tall on phones, 80px from 1024px, where the two sides are equally wide
+// so the name stands exactly in the middle.
+const rowStyles =
+  "flex h-16 items-center justify-between gap-2 " +
+  "lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:gap-6";
 
-const brandClusterStyles = "flex min-w-0 flex-1 items-center gap-2 lg:flex-none";
+const brandClusterStyles =
+  "flex min-w-0 flex-1 items-center gap-1.5 lg:col-start-2 lg:row-start-1 lg:justify-center";
 
 const brandLinkStyles =
   "inline-flex min-h-11 min-w-0 items-center gap-3 rounded-sm pr-1";
 
-// Prominent editorial serif wordmark in Burgundy (or vendor primary override).
+// The name in the serif font and the store's colour: up to two lines on
+// phones, one line from 640px.
 const wordmarkStyles =
-  "truncate font-heading text-2xl font-bold tracking-[-0.01em] " +
-  "text-store-action sm:text-[26px] lg:text-[28px]";
+  "font-heading font-semibold tracking-[-0.02em] text-store-action " +
+  "max-sm:line-clamp-2 max-sm:text-xl max-sm:leading-[1.05] " +
+  "sm:max-w-96 sm:truncate sm:text-[26px] lg:text-[32px]";
 
-// Centered desktop navigation links.
-const desktopNavStyles = "hidden flex-1 justify-center lg:flex";
-const navListStyles = "flex items-center gap-3 xl:gap-5";
+// The links, on the left from 1024px. -ml-2 lines the first word up with the
+// page's left edge.
+const desktopNavStyles = "hidden lg:col-start-1 lg:row-start-1 lg:-ml-2 lg:flex";
+const navListStyles = "flex items-center gap-1 xl:gap-3";
 
 const navItemStyles =
   "relative inline-flex min-h-11 items-center gap-1 px-2 text-[14.5px] " +
@@ -92,7 +95,8 @@ const dropdownCountStyles = "text-xs text-muted-foreground tabular-nums";
 const dropdownFooterStyles = "mt-1.5 border-t border-border pt-1.5";
 
 // Thin-outline right-hand shopping icon row.
-const iconsRowStyles = "flex shrink-0 items-center gap-0.5 sm:gap-1.5";
+const iconsRowStyles =
+  "-mr-2.5 flex shrink-0 items-center sm:gap-1 lg:col-start-3 lg:row-start-1 lg:justify-self-end";
 
 const iconButtonStyles =
   "relative inline-flex size-11 items-center justify-center rounded-full " +
@@ -136,7 +140,8 @@ export function BoutiqueHeader({
   const wrapperRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const [homeLink, shopLink, ...otherLinks] = storeMenuLinks(store);
+  // The first link is "Home", which the store's name already is.
+  const [, shopLink, ...otherLinks] = storeMenuLinks(store);
   const collectionsCurrent = isCurrentLink(
     store,
     pathname,
@@ -223,7 +228,7 @@ export function BoutiqueHeader({
       <div className={barStyles}>
         <StoreContainer>
           <div className={rowStyles}>
-            {/* Left: Responsive mobile drawer + prominent editorial logo/wordmark */}
+            {/* The phone menu, and the store's logo and name */}
             <div className={brandClusterStyles}>
               <StorePhoneMenu store={store} categories={categories} />
 
@@ -240,13 +245,12 @@ export function BoutiqueHeader({
               </Link>
             </div>
 
-            {/* Center: Minimal navigation links */}
+            {/* The links */}
             <nav
               aria-label={`${store.name} main navigation`}
               className={desktopNavStyles}
             >
               <ul role="list" className={navListStyles}>
-                {homeLink !== undefined && renderNavLink(homeLink)}
                 {shopLink !== undefined && renderNavLink(shopLink)}
 
                 {categories.length > 0 && (
@@ -321,7 +325,7 @@ export function BoutiqueHeader({
               </ul>
             </nav>
 
-            {/* Right: Thin-outline shopping icons (Search, Wishlist, Cart) */}
+            {/* Search, wishlist and cart */}
             <div className={iconsRowStyles}>
               <NavbarSearch
                 searchHref={storeSearchHref(store)}

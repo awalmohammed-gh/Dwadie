@@ -19,6 +19,8 @@ type ProductGalleryProps = {
   photos: string[];
   /** The product's name, for what screen readers hear. */
   productName: string;
+  /** The large photo's shape. Defaults to a square. */
+  photoShape?: "square" | "tall";
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -42,6 +44,7 @@ const thumbnailRow = "mt-3 flex gap-2 overflow-x-auto overscroll-x-none p-1 [scr
 export function ProductGallery({
   photos,
   productName,
+  photoShape,
   className,
 }: ProductGalleryProps) {
   const [shownIndex, setShownIndex] = useState(0);
@@ -74,7 +77,7 @@ export function ProductGallery({
 
   return (
     <div className={className}>
-      <ProductMainImage src={currentPhoto} alt={mainAlt}>
+      <ProductMainImage src={currentPhoto} alt={mainAlt} shape={photoShape}>
         {hasChoice && (
           <>
             <button

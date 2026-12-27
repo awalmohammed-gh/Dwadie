@@ -27,6 +27,9 @@ type ProductImageProps = {
   /** Load the photo first, for the top row of products (PI5).
       Next.js 16's `preload`, which replaced `priority`. */
   preload?: boolean;
+  /** "square" (the default), or "tall": 4 to 5 from 640px and square on
+      phones, for clothes (17.32). */
+  shape?: "square" | "tall";
   /** Laid over the photo, e.g. the 4.11 discount badge (PI8).
       Position it yourself, e.g. "absolute top-2 left-2". */
   children?: ReactNode;
@@ -42,7 +45,11 @@ const defaultSizes = "(min-width: 1024px) 240px, (min-width: 768px) 33vw, 50vw";
 
 // The square (PI1): as wide as its container. Pale grey shows while the photo
 // loads, with no pulsing (PI3). overflow-hidden keeps the photo inside.
-const squareStyles = "relative aspect-square w-full overflow-hidden bg-muted";
+const frameStyles = "relative w-full overflow-hidden bg-muted";
+const frameShapes = {
+  square: "aspect-square",
+  tall: "aspect-square sm:aspect-[4/5]",
+};
 
 // The photo fills the square, cropped to its centre, never stretched (PI1).
 const photoStyles = "object-cover";
@@ -62,6 +69,7 @@ export function ProductImage({
   alt,
   sizes = defaultSizes,
   preload = false,
+  shape = "square",
   children,
   className,
 }: ProductImageProps) {
@@ -74,10 +82,12 @@ export function ProductImage({
   // When the photo is hidden from screen readers, the stand-in is too (PI6).
   const isDecorative = alt === "";
 
-  const squareClasses = [squareStyles, className].filter(Boolean).join(" ");
+  const frameClasses = [frameStyles, frameShapes[shape], className]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <div className={squareClasses}>
+    <div className={frameClasses}>
       {showPhoto && (
         <Image
           src={src}

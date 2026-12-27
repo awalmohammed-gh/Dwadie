@@ -2,137 +2,116 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import {
+  boutiqueHeaderRow,
+  boutiqueHeadingStyles,
+  boutiqueTextLinkStyles,
+} from "@/components/store-website/boutique/boutiqueStyles";
 import type { StoreCategoryLink } from "@/lib/types";
 
-// Template 2 (Boutique) Phase 3: Featured collections ("Shop by Collection").
+// The store's collections on a Boutique homepage (17.32): photos of different
+// sizes fitted together from 1024px, and one row to swipe on smaller screens,
+// so they don't push the rest of the page far down.
 //
-// Large editorial photographic collection tiles instead of small generic
-// category cards:
-//   - Displays ONLY collections configured and populated by the vendor.
-//   - Spacious vertical breathing room (`pt-16 pb-12 lg:pt-24 lg:pb-16`).
-//   - Crisp minimal fashion corners (`rounded-sm`), generous 4 to 4.3
-//     portrait-leaning editorial aspect ratio, subtle hover zoom, and a
-//     smooth bottom dark gradient with Fraunces serif title + thin arrow.
+// Each name stands on a small panel in the page's colour, at the corner of
+// its photo. The photo itself is left as it is.
 //
 // Server Component: no client state.
 
 type BoutiqueCollectionsProps = {
-  /** Active populated collections belonging to the current vendor. */
+  /** The collections to show. The first four are used. */
   categories: StoreCategoryLink[];
   shopHref: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-const sectionStyles = "pt-16 pb-12 lg:pt-24 lg:pb-16";
+const sectionStyles = "pb-14 lg:pb-22";
 
-const headerRowStyles =
-  "flex flex-wrap items-end justify-between gap-4";
+// Below 1024px: one row that reaches the screen's edges and swipes.
+// From 1024px: twelve columns, 24px apart.
+const listStyles =
+  "-mx-4 mt-6 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 " +
+  "[scrollbar-width:none] sm:-mx-5 sm:scroll-px-5 sm:px-5 " +
+  "lg:mx-0 lg:mt-10 lg:grid lg:grid-cols-12 lg:gap-6 lg:overflow-visible lg:p-0";
 
-const headingStyles =
-  "font-heading text-3xl leading-tight font-semibold tracking-[-0.01em] " +
-  "text-foreground lg:text-[34px]";
+const itemStyles = "w-[64vw] max-w-72 shrink-0 snap-start lg:w-auto lg:max-w-none";
 
-const subheadingStyles = "mt-1.5 text-sm text-muted-foreground lg:text-[15px]";
-
-const viewAllStyles =
-  "group inline-flex min-h-10 items-center gap-1.5 text-sm font-medium " +
-  "text-store-action transition-colors duration-150 hover:text-store-action-hover";
-
-const baseGridStyles = "mt-8 grid grid-cols-1 gap-5 lg:mt-10 lg:gap-6";
-
-const columnsByCount: Record<number, string> = {
-  1: "sm:grid-cols-1",
-  2: "sm:grid-cols-2",
-  3: "sm:grid-cols-2 lg:grid-cols-3",
-  4: "sm:grid-cols-2 lg:grid-cols-4",
+// Where each photo stands from 1024px, by how many there are.
+const placesByCount: Record<number, string[]> = {
+  1: ["lg:col-span-12"],
+  2: ["lg:col-span-7", "lg:col-span-5"],
+  3: ["lg:col-span-5 lg:row-span-2", "lg:col-span-7", "lg:col-span-7"],
+  4: [
+    "lg:col-span-5 lg:row-span-2",
+    "lg:col-span-7",
+    "lg:col-span-4",
+    "lg:col-span-3",
+  ],
 };
+const mostCollections = 4;
 
-const maxTiles = 6;
+// One row of photos is taller than two rows are each.
+const oneRowHeight = "lg:auto-rows-[27.5rem]";
+const twoRowsHeight = "lg:auto-rows-[19rem]";
 
 const tileStyles =
-  "group relative isolate flex aspect-[4/3.6] items-end overflow-hidden " +
-  "rounded-sm bg-store-band sm:aspect-[4/4.2]";
+  "group relative block aspect-[3/4] overflow-hidden rounded-sm bg-store-band " +
+  "lg:aspect-auto lg:h-full";
+const photoStyles =
+  "object-cover transition-transform duration-500 group-hover:scale-[1.03] " +
+  "motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
-const imageStyles =
-  "-z-20 object-cover transition-transform duration-500 group-hover:scale-105";
+// The name's panel, in the corner of the photo.
+const nameStyles =
+  "absolute bottom-0 left-0 flex max-w-full items-center gap-2.5 bg-store-page py-2.5 pr-4 " +
+  "pl-3.5 font-heading text-lg leading-tight text-foreground transition-colors duration-150 " +
+  "group-hover:text-store-action lg:py-3.5 lg:pr-6 lg:pl-5 lg:text-[1.375rem]";
+const arrowStyles =
+  "size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5";
 
-const gradientOverlayStyles =
-  "absolute inset-0 -z-10 bg-linear-to-t from-[#171214]/88 via-[#171214]/45 " +
-  "via-32% to-transparent to-72%";
-
-const labelRowStyles =
-  "flex w-full items-center gap-2 p-5 font-heading text-xl font-medium " +
-  "text-surface lg:p-6 lg:text-[22px]";
-
-export function BoutiqueCollections({
-  categories,
-  shopHref,
-}: BoutiqueCollectionsProps) {
+export function BoutiqueCollections({ categories, shopHref }: BoutiqueCollectionsProps) {
   if (categories.length === 0) {
     return null;
   }
 
-  const shown = categories.slice(0, maxTiles);
-  const columnClasses =
-    shown.length >= 4
-      ? columnsByCount[4]
-      : (columnsByCount[shown.length] ?? "sm:grid-cols-2 lg:grid-cols-3");
+  const shown = categories.slice(0, mostCollections);
+  const places = placesByCount[shown.length] ?? [];
+
+  let rowHeight = twoRowsHeight;
+  if (shown.length < 3) {
+    rowHeight = oneRowHeight;
+  }
 
   return (
-    <section
-      aria-labelledby="boutique-collections-heading"
-      className={sectionStyles}
-    >
+    <section aria-labelledby="boutique-collections-heading" className={sectionStyles}>
       <StoreContainer>
-        <div className={headerRowStyles}>
-          <div>
-            <h2 id="boutique-collections-heading" className={headingStyles}>
-              Shop by Collection
-            </h2>
-            <p className={subheadingStyles}>
-              Explore our curated collections.
-            </p>
-          </div>
-
-          <Link href={shopHref} className={viewAllStyles}>
-            <span>All collections</span>
-            <ArrowRight
-              aria-hidden="true"
-              strokeWidth={1.75}
-              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-            />
+        <div className={boutiqueHeaderRow}>
+          <h2 id="boutique-collections-heading" className={boutiqueHeadingStyles}>
+            Collections
+          </h2>
+          <Link href={shopHref} className={boutiqueTextLinkStyles}>
+            See all
+            <span className="sr-only"> collections</span>
           </Link>
         </div>
 
-        <ul role="list" className={`${baseGridStyles} ${columnClasses}`}>
-          {shown.map((category) => (
-            <li key={category.slug}>
-              <Link
-                href={category.href}
-                className={
-                  shown.length === 1
-                    ? `${tileStyles} sm:aspect-[21/9]`
-                    : tileStyles
-                }
-              >
+        <ul role="list" className={`${listStyles} ${rowHeight}`}>
+          {shown.map((category, index) => (
+            <li key={category.slug} className={`${itemStyles} ${places[index]}`}>
+              <Link href={category.href} className={tileStyles}>
                 {category.imageSrc !== undefined && (
                   <Image
                     src={category.imageSrc}
                     alt=""
                     fill
-                    sizes="(min-width: 1024px) 310px, (min-width: 640px) 50vw, 100vw"
-                    className={imageStyles}
+                    sizes="(min-width: 1024px) 700px, 64vw"
+                    className={photoStyles}
                   />
                 )}
-                <div aria-hidden="true" className={gradientOverlayStyles} />
-                <span className={labelRowStyles}>
-                  <span>{category.name}</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    strokeWidth={1.75}
-                    className="size-4.5 shrink-0 transition-transform duration-150 group-hover:translate-x-1"
-                  />
+                <span className={nameStyles}>
+                  {category.name}
+                  <ArrowRight aria-hidden="true" strokeWidth={1.75} className={arrowStyles} />
                 </span>
               </Link>
             </li>

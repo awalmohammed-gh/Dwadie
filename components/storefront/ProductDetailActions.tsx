@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
@@ -30,16 +30,19 @@ type ProductDetailActionsProps = {
   line: CartItem;
   /** Why it can't be bought, e.g. "Out of stock". Leave out when it can. */
   unavailableReason?: string;
+  /** The quantity, on the same line as "Add to cart" (17.32). */
+  quantityControl?: ReactNode;
   /** For layout only (outer spacing). */
   className?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The two buttons: stacked and full width on phones, side by side from
-// 640px, 12px apart.
-const buttonsRow = "flex flex-col gap-3 sm:flex-row";
-const buttonWidth = "w-full sm:w-auto";
+// The quantity with "Add to cart" beside it, then WhatsApp on a line of its
+// own, all 12px apart.
+const buyRow = "flex items-center gap-3";
+const addButtonWidth = "min-w-0 flex-1";
+const whatsAppWidth = "mt-3 w-full";
 
 // Why it can't be bought: 14px semibold amber-brown, above the buttons.
 const unavailableStyles = "mb-3 text-sm font-semibold text-warning-strong";
@@ -58,6 +61,7 @@ export function ProductDetailActions({
   store,
   line,
   unavailableReason,
+  quantityControl,
   className,
 }: ProductDetailActionsProps) {
   const cart = useCart(store.slug);
@@ -98,16 +102,17 @@ export function ProductDetailActions({
     <div className={className}>
       {!canBuy && <p className={unavailableStyles}>{unavailableReason}</p>}
 
-      <div className={buttonsRow}>
-        <Button onClick={addToCart} disabled={!canBuy} className={buttonWidth}>
+      <div className={buyRow}>
+        {quantityControl}
+        <Button onClick={addToCart} disabled={!canBuy} className={addButtonWidth}>
           Add to cart
         </Button>
-        {whatsAppHref !== undefined && (
-          <StoreWhatsAppButton href={whatsAppHref} className={buttonWidth}>
-            {whatsAppText}
-          </StoreWhatsAppButton>
-        )}
       </div>
+      {whatsAppHref !== undefined && (
+        <StoreWhatsAppButton href={whatsAppHref} className={whatsAppWidth}>
+          {whatsAppText}
+        </StoreWhatsAppButton>
+      )}
 
       {/* Always on the page, so screen readers read the message when it
           appears. Empty until something is added. */}

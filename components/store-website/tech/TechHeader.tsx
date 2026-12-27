@@ -65,7 +65,7 @@ const fallbackMarkStyles =
 
 // Bold sans-serif store title in Plus Jakarta Sans.
 const brandTextStyles =
-  "truncate font-heading text-lg font-extrabold tracking-tight " +
+  "max-sm:line-clamp-2 max-sm:leading-tight sm:truncate font-heading text-lg font-extrabold tracking-tight " +
   "text-store-primary sm:text-xl lg:text-[22px]";
 
 // Desktop navigation row centered between the brand and the action icons.

@@ -67,13 +67,20 @@ const listStyles =
 const itemStyles =
   "flex items-center gap-2 sm:border-l sm:px-4 sm:first:border-l-0 xl:px-6";
 
+// Boutique stays two across until all four fit on one line (17.32), so no
+// line is left standing at the start of a second row.
+const boutiqueListStyles =
+  "grid grid-cols-2 gap-x-4 gap-y-3 lg:flex lg:justify-center";
+const boutiqueItemStyles =
+  "flex items-center gap-2 lg:border-l lg:px-4 lg:first:border-l-0 xl:px-6";
+
 // The strip's background and the line underneath it.
 const defaultStripColours = "border-border bg-store-band";
 const boutiqueStripColours = "border-store-primary/15 bg-store-page";
 
-// The lines between the reasons (from 640px, where they stand in a row).
+// The lines between the reasons, where they stand in a row.
 const defaultDividerColour = "sm:border-border";
-const boutiqueDividerColour = "sm:border-store-primary/30";
+const boutiqueDividerColour = "lg:border-store-primary/30";
 
 const iconStyles = "shrink-0 text-store-primary";
 const titleStyles = "text-sm leading-5 font-medium text-foreground";
@@ -152,9 +159,13 @@ export function StoreHighlights({
 
   let stripColours = defaultStripColours;
   let dividerColour = defaultDividerColour;
+  let listLayout = listStyles;
+  let itemLayout = itemStyles;
   if (variant === "boutique") {
     stripColours = boutiqueStripColours;
     dividerColour = boutiqueDividerColour;
+    listLayout = boutiqueListStyles;
+    itemLayout = boutiqueItemStyles;
   }
 
   return (
@@ -167,9 +178,9 @@ export function StoreHighlights({
         <h2 id="store-highlights-heading" className="sr-only">
           Why shop with {storeName}
         </h2>
-        <ul role="list" className={listStyles}>
+        <ul role="list" className={listLayout}>
           {shown.map((highlight) => (
-            <li key={highlight.title} className={`${itemStyles} ${dividerColour}`}>
+            <li key={highlight.title} className={`${itemLayout} ${dividerColour}`}>
               <span className={iconStyles}>
                 {defaultHighlightIcons[highlight.icon]}
               </span>

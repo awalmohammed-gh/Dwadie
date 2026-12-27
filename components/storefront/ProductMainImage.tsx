@@ -13,6 +13,8 @@ type ProductMainImageProps = {
   src?: string;
   /** What screen readers hear, e.g. "Ankara Dress, photo 1 of 3". */
   alt: string;
+  /** The photo's shape. Defaults to a square. */
+  shape?: "square" | "tall";
   /** Laid over the photo, e.g. the gallery's previous and next buttons. */
   children?: ReactNode;
   /** For layout only (outer spacing). */
@@ -31,6 +33,7 @@ const photoSizes = "(min-width: 1024px) 560px, 100vw";
 export function ProductMainImage({
   src,
   alt,
+  shape,
   children,
   className,
 }: ProductMainImageProps) {
@@ -45,6 +48,7 @@ export function ProductMainImage({
       src={src}
       alt={alt}
       sizes={photoSizes}
+      shape={shape}
       preload
       className={imageClasses}
     >

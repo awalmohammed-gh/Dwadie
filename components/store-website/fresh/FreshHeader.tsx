@@ -70,7 +70,7 @@ const basketBadgeStyles =
   "bg-store-band text-store-primary ring-1 ring-store-primary/15";
 
 const brandTitleStyles =
-  "truncate font-heading text-lg leading-tight font-extrabold tracking-tight " +
+  "max-sm:line-clamp-2 max-sm:leading-tight sm:truncate font-heading text-lg font-extrabold tracking-tight sm:leading-tight " +
   "text-store-primary sm:text-xl lg:text-[22px]";
 
 const taglineStyles =

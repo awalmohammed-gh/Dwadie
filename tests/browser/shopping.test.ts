@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, sendCheckout, test, whatsAppMessage } from "./site-test";
 
 // A shopper's way through the site, up to the WhatsApp message.
@@ -27,6 +27,22 @@ test("choose a size, add it and send the order on WhatsApp", async ({ page }) =>
       "Name: Kofi\nDelivery area: East Legon & Osu\n\n" +
       "Please confirm the items are available, and how I can pay and receive them.",
   );
+});
+
+test("a product page answers questions and leads to more from the shop", async ({ page }) => {
+  await page.goto("/amasfashion/products/ankara-dress");
+  await expect(page.getByText("Where we deliver")).toBeVisible();
+  const returns = page.locator("details", { hasText: "Returns and exchanges" });
+  await expect(returns).not.toHaveAttribute("open");
+  await returns.locator("summary").click();
+  await expect(returns).toHaveAttribute("open");
+
+  // An item with sizes opens its page; any other goes in the cart.
+  const more = page.getByRole("region", { name: "More from Ama's Fashion" });
+  await more.getByRole("button", { name: /^Add to cart.*Adinkra Earrings/ }).click();
+  await expect(page.getByRole("link", { name: /cart.*1 item/i })).toBeVisible();
+  await more.getByRole("link", { name: "Choose a size, Kente Top" }).click();
+  await expect(page).toHaveURL("/amasfashion/products/kente-top");
 });
 
 test("items from two shops are one list, with one checkout, kept after a reload", async ({ page }) => {
@@ -304,13 +320,27 @@ function slideShown(slides: Locator) {
   return slides.locator('[aria-roledescription="slide"]:not([inert])');
 }
 
+/** Lets time pass, a second at a time, until this slide shows. The slides
+    start their timer a moment after the page appears, so one big step could
+    come too early and be missed. */
+async function waitForSlide(page: Page, slides: Locator, label: string) {
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(1000);
+        return slideShown(slides).getAttribute("aria-label");
+      },
+      { intervals: [100], timeout: 10_000 },
+    )
+    .toBe(label);
+}
+
 test("the homepage slides move on by themselves, also after the arrows are used", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   const slides = page.getByRole("group", { name: "Highlights" });
   await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
-  await page.clock.runFor(7500);
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "2 of 3");
+  await waitForSlide(page, slides, "2 of 3");
 
   // The mouse is still on the arrow afterwards; the slides move on anyway.
   await slides.getByRole("button", { name: "Next slide" }).click();
@@ -329,8 +359,7 @@ test("the homepage slides move on by themselves, also after the arrows are used"
   await page.mouse.move(0, 0);
   await page.goBack();
   await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
-  await page.clock.runFor(7500);
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "2 of 3");
+  await waitForSlide(page, slides, "2 of 3");
 });
 
 test("the keyboard only reaches the homepage slide that is showing", async ({ page }) => {

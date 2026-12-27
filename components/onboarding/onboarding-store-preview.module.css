@@ -54,6 +54,26 @@
   }
 }
 
+/* Boutique's hero has its photo beside the words, not behind them, so it
+   needs no room at its sides and its words may use their whole column. */
+.hero > section:has(> div[data-photo-beside]) {
+  padding-block: 0;
+}
+
+.hero section > div[data-photo-beside] {
+  --preview-copy-width: 100%;
+  align-self: stretch;
+  padding-inline: 0;
+}
+
+/* On a phone the photo is above the words, and a little shorter here so the
+   words are in view too. */
+@container (width < 32rem) {
+  .hero div[data-photo-beside] > div:first-child {
+    aspect-ratio: 5 / 4;
+  }
+}
+
 .hero h1,
 .hero h1 + p {
   max-width: var(--preview-copy-width);

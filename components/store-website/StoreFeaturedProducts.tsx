@@ -16,7 +16,7 @@ import type {
 // The store's featured products section on its homepage (16.18):
 // renders the template-matched section heading and one responsive row of
 // 4 to 5 desktop product cards (2 columns on mobile) using the active
-// template's card design.
+// template's card design. Boutique has its own: BoutiqueLookbook (17.32).
 //
 // Server Component: individual cards run in the browser.
 
@@ -67,28 +67,6 @@ export function StoreFeaturedProducts({
               <span>Shop all</span>
               <ArrowRight
                 aria-hidden="true"
-                className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              />
-            </Link>
-          </div>
-        )}
-
-        {templateId === "boutique" && (
-          <div className={headerRowStyles}>
-            <h2
-              id="store-featured-heading"
-              className="font-heading text-3xl leading-tight font-semibold tracking-[-0.01em] text-foreground lg:text-[34px]"
-            >
-              Featured Picks
-            </h2>
-            <Link
-              href={shopHref}
-              className="group inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-store-action hover:text-store-action-hover"
-            >
-              <span>View All Products</span>
-              <ArrowRight
-                aria-hidden="true"
-                strokeWidth={1.75}
                 className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
               />
             </Link>
