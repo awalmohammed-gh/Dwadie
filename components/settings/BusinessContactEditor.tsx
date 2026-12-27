@@ -3,7 +3,7 @@ import { RegionSelector } from "@/components/onboarding/RegionSelector";
 import { WhatsAppNumberField } from "@/components/onboarding/WhatsAppNumberField";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { Input } from "@/components/ui/Input";
-import type { BusinessSettingsValues } from "@/lib/settings";
+import type { BusinessSettingsTextField, BusinessSettingsValues } from "@/lib/settings";
 
 // How customers reach the business and where it is (12.13): the approved
 // WhatsApp number field with its country code (6.8, 6.9), an optional
@@ -16,7 +16,7 @@ type BusinessContactEditorProps = {
   values: BusinessSettingsValues;
   /** The messages to show now, by field name. */
   errors: Record<string, string | undefined>;
-  onChange: (field: keyof BusinessSettingsValues, value: string) => void;
+  onChange: (field: BusinessSettingsTextField, value: string) => void;
 };
 
 // ── Styles ───────────────────────────────────────────────────

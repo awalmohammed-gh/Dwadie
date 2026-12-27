@@ -14,6 +14,8 @@ type StepIndicatorItemProps = {
   /** The step's short name, e.g. "Business". */
   label: string;
   status: StepStatus;
+  /** To hide the name where there is no room. Screen readers still hear it. */
+  labelClassName?: string;
   /** For layout only. */
   className?: string;
 };
@@ -54,7 +56,13 @@ const statusWords: Record<StepStatus, string> = {
   upcoming: "not started",
 };
 
-export function StepIndicatorItem({ number, label, status, className }: StepIndicatorItemProps) {
+export function StepIndicatorItem({
+  number,
+  label,
+  status,
+  labelClassName = "",
+  className,
+}: StepIndicatorItemProps) {
   const rowClasses = [rowStyles, className].filter(Boolean).join(" ");
 
   return (
@@ -62,7 +70,7 @@ export function StepIndicatorItem({ number, label, status, className }: StepIndi
       <span aria-hidden="true" className={`${circleBaseStyles} ${circleStatusStyles[status]}`}>
         {status === "completed" ? <Check className="size-4" strokeWidth={3} /> : number}
       </span>
-      <span className={`${labelBaseStyles} ${labelStatusStyles[status]}`}>
+      <span className={`${labelBaseStyles} ${labelStatusStyles[status]} ${labelClassName}`}>
         <span className="sr-only">Step {number}: </span>
         {label}
         <span className="sr-only">, {statusWords[status]}</span>

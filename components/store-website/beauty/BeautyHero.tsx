@@ -32,20 +32,20 @@ type BeautyHeroProps = {
 
 const sectionStyles = "@container bg-store-primary text-surface";
 const frameStyles =
-  "relative isolate flex w-full flex-col overflow-hidden @2xl:min-h-[25rem] @2xl:justify-center " +
+  "relative isolate flex w-full flex-col overflow-hidden @xl:min-h-[25rem] @xl:justify-center " +
   "@5xl:min-h-[33rem]";
 
 const photoFrameStyles =
-  "relative aspect-[5/4] @2xl:absolute @2xl:inset-y-0 @2xl:right-0 @2xl:-z-10 @2xl:aspect-auto " +
-  "@2xl:w-[68%]";
-const photoStyles = "object-cover object-right @2xl:object-[86%_30%]";
+  "relative aspect-[5/4] @xl:absolute @xl:inset-y-0 @xl:right-0 @xl:-z-10 @xl:aspect-auto " +
+  "@xl:w-[68%]";
+const photoStyles = "object-cover object-right @xl:object-[86%_30%]";
 const fadeStyles =
   "absolute inset-0 hidden bg-linear-to-r from-store-primary via-store-primary/75 via-22% " +
-  "to-transparent to-50% @2xl:block";
+  "to-transparent to-50% @xl:block";
 
 // The same width and edges as the rest of the page (StoreContainer).
 const wordsStyles =
-  "mx-auto w-full max-w-330 px-4 pt-8 pb-10 sm:px-5 @2xl:py-14 lg:px-8 xl:px-12";
+  "mx-auto w-full max-w-330 px-4 pt-8 pb-10 sm:px-5 @xl:py-14 lg:px-8 xl:px-12";
 const eyebrowStyles = "mb-3 text-[15px] font-medium text-surface/85";
 const headingStyles =
   "max-w-[12ch] font-heading text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.03em] " +
@@ -56,7 +56,7 @@ const actionsStyles = "mt-7 flex flex-wrap items-center gap-3 @5xl:mt-9";
 
 export function BeautyHero({ hero, actionHref, secondaryActionHref }: BeautyHeroProps) {
   return (
-    <section aria-label="Beauty collection banner" className={sectionStyles}>
+    <section aria-label="Welcome" className={sectionStyles}>
       <div data-photo-beside className={frameStyles}>
         {hero.image !== undefined && (
           <div data-hero-photo className={photoFrameStyles}>
@@ -65,7 +65,7 @@ export function BeautyHero({ hero, actionHref, secondaryActionHref }: BeautyHero
               alt={hero.image.alt}
               fill
               preload
-              sizes="(min-width: 672px) 68vw, 100vw"
+              sizes="(min-width: 576px) 68vw, 100vw"
               className={photoStyles}
             />
             <span aria-hidden="true" className={fadeStyles} />

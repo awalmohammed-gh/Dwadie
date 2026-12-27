@@ -39,6 +39,11 @@
   font-size: 0.688rem;
 }
 
+/* A product photo that is a link is not a button. */
+.hero a:has(img) {
+  padding: 0;
+}
+
 .hero a svg {
   width: 0.75rem;
   height: 0.75rem;
@@ -65,6 +70,11 @@
   --preview-copy-width: 100%;
   align-self: stretch;
   padding: 0;
+}
+
+/* The photo with banners is tiles, which keep a little space around them. */
+.hero > section:has(> div[data-hero-tiles]) {
+  padding: 0.75rem;
 }
 
 /* On a phone the photo is above the words, and a little shorter here so the

@@ -37,6 +37,7 @@ export function createEmptyCategoryFormValues(): CategoryFormValues {
     slug: "",
     description: "",
     status: "active",
+    marketplaceCategory: "",
   };
 }
 
@@ -48,7 +49,16 @@ export function categoryToFormValues(
     slug: category.slug,
     description: category.description,
     status: category.status,
+    marketplaceCategory: category.marketplaceCategory ?? "",
   };
+}
+
+/** What the category forms change, ready to keep on a category. */
+export function categoryChangesFrom({
+  marketplaceCategory,
+  ...values
+}: CategoryFormValues): Omit<VendorCategory, "id" | "productCount" | "imageSrc"> {
+  return { ...values, marketplaceCategory: marketplaceCategory || undefined };
 }
 
 /** Validates CategoryFormValues before creating or saving a category (9.2, 9.3, 9.10, 9.11). */

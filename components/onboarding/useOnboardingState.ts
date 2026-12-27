@@ -11,8 +11,11 @@ import {
   type OnboardingValues,
   type UploadedImage,
 } from "@/lib/onboarding";
+import { categoriesForKinds, type KindsChoice } from "@/lib/product-kinds";
+import { businessTypeForCategory } from "@/lib/store-business-types";
+import { templateHeroStyle } from "@/lib/store-heroes";
 import { recommendedTemplateForCategory } from "@/lib/store-templates";
-import type { StoreTemplateId } from "@/lib/types";
+import type { StoreCategoryChoice, StoreHeroStyle, StoreTemplateId } from "@/lib/types";
 
 // The onboarding state (6.19): which step the vendor is on, what they have
 // filled in, and whether the store is created. Kept apart from the screens
@@ -30,9 +33,10 @@ export function useOnboardingState() {
   // True once the vendor types their own store link (SL2). Until then the
   // link follows the business name.
   const [hasTypedStoreLink, setHasTypedStoreLink] = useState(false);
-  // True once the vendor manually picks a template in Branding; until then
-  // selecting a business category automatically assigns the matching template.
+  // True once the vendor picks a template or an opening. Until then each
+  // follows what the store sells.
   const [hasPickedTemplate, setHasPickedTemplate] = useState(false);
+  const [hasPickedHero, setHasPickedHero] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
 
   const lastStepIndex = onboardingSteps.length - 1;
@@ -50,23 +54,57 @@ export function useOnboardingState() {
       updateStoreSlug(value);
       return;
     }
-    if (field === "category") {
-      setValues((previous) => ({
-        ...previous,
-        category: value,
-        templateId: hasPickedTemplate
-          ? previous.templateId
-          : recommendedTemplateForCategory(value),
-      }));
-      return;
-    }
     setValues((previous) => ({ ...previous, [field]: value }));
   }
 
-  /** Explicitly choose one of the five website templates. */
+  /** Choose what the store sells. The first store categories and, until the
+      vendor picks their own, the design follow. */
+  function updateKinds({ category, sells }: KindsChoice) {
+    setValues((previous) => {
+      const templateId = hasPickedTemplate
+        ? previous.templateId
+        : recommendedTemplateForCategory(category);
+      return {
+        ...previous,
+        category,
+        sells,
+        storeCategories: categoriesForKinds(previous.storeCategories, previous.sells, sells),
+        templateId,
+        heroStyle: heroStyleFor(templateId, category, previous.heroStyle),
+      };
+    });
+  }
+
+  function updateStoreCategories(storeCategories: StoreCategoryChoice[]) {
+    setValues((previous) => ({ ...previous, storeCategories }));
+  }
+
+  /** Choose one of the five website templates. */
   function updateTemplate(templateId: StoreTemplateId) {
     setHasPickedTemplate(true);
-    setValues((previous) => ({ ...previous, templateId }));
+    setValues((previous) => ({
+      ...previous,
+      templateId,
+      heroStyle: heroStyleFor(templateId, previous.category, previous.heroStyle),
+    }));
+  }
+
+  /** Choose how the homepage opens. */
+  function updateHeroStyle(heroStyle: StoreHeroStyle) {
+    setHasPickedHero(true);
+    setValues((previous) => ({ ...previous, heroStyle }));
+  }
+
+  // The vendor's own opening, or else the one the template was made with.
+  function heroStyleFor(
+    templateId: StoreTemplateId,
+    category: string,
+    current: StoreHeroStyle,
+  ): StoreHeroStyle {
+    if (hasPickedHero) {
+      return current;
+    }
+    return templateHeroStyle(templateId, businessTypeForCategory(category));
   }
 
   // The business name also fills in the store link, until the vendor types
@@ -134,7 +172,10 @@ export function useOnboardingState() {
     values,
     isComplete,
     updateValue,
+    updateKinds,
+    updateStoreCategories,
     updateTemplate,
+    updateHeroStyle,
     updateImage,
     goToNextStep,
     goToPreviousStep,

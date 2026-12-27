@@ -67,6 +67,18 @@ export function storeHeroBanners(
   }));
 }
 
+/** Products for the "Product showcase" opening (17.36): those with a photo,
+    the vendor's featured ones first. */
+export function showcaseProducts(
+  featuredCards: StoreProductCard[],
+  cards: StoreProductCard[],
+): { name: string; href: string; imageSrc: string }[] {
+  const others = cards.filter((card) => !featuredCards.includes(card));
+  return [...featuredCards, ...others].flatMap(({ name, href, imageSrc }) =>
+    imageSrc === undefined ? [] : [{ name, href, imageSrc }],
+  );
+}
+
 // ── Deals ────────────────────────────────────────────────────
 
 /** Products in stock with a real discount, the largest discount first. */

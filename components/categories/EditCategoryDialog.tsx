@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CategoryDescription } from "@/components/categories/CategoryDescription";
+import { CategoryMarketplaceField } from "@/components/categories/CategoryMarketplaceField";
 import { CategoryNameField } from "@/components/categories/CategoryNameField";
 import { CategorySlugField } from "@/components/categories/CategorySlugField";
 import { CategoryStatusControl } from "@/components/categories/CategoryStatusControl";
@@ -128,6 +129,13 @@ export function EditCategoryDialog({
           value={values.description}
           onChange={(description) =>
             setValues((prev) => ({ ...prev, description }))
+          }
+        />
+
+        <CategoryMarketplaceField
+          value={values.marketplaceCategory}
+          onChange={(marketplaceCategory) =>
+            setValues((prev) => ({ ...prev, marketplaceCategory }))
           }
         />
 

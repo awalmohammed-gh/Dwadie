@@ -12,7 +12,9 @@ export function focusFirstFieldWithError(
     if (message === undefined) {
       continue;
     }
-    const field = form.elements.namedItem(fieldName);
+    // Several boxes with one name, such as a list to tick, come as a list.
+    const found = form.elements.namedItem(fieldName);
+    const field = found instanceof RadioNodeList ? found[0] : found;
     if (field instanceof HTMLElement) {
       field.focus();
     }

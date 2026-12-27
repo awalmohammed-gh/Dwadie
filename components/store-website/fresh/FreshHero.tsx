@@ -101,7 +101,7 @@ export function FreshHero({
     hero.secondaryAction !== undefined && secondaryActionHref !== undefined;
 
   return (
-    <section aria-label="Fresh groceries banner" className={sectionStyles}>
+    <section aria-label="Welcome" className={sectionStyles}>
       {hero.image !== undefined ? (
         <>
           <div className={photoWrapStyles}>

@@ -14,7 +14,7 @@ import { DeleteCategoryDialog } from "@/components/categories/DeleteCategoryDial
 import { EditCategoryDialog } from "@/components/categories/EditCategoryDialog";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { sampleVendorCategories } from "@/lib/vendor-categories";
+import { categoryChangesFrom, sampleVendorCategories } from "@/lib/vendor-categories";
 import type {
   CategoryFormValues,
   VendorCategory,
@@ -59,13 +59,7 @@ export function CategoryManagementPreviews() {
     setCategories((prev) =>
       prev.map((item) =>
         item.id === categoryId
-          ? {
-              ...item,
-              name: values.name,
-              slug: values.slug,
-              description: values.description,
-              status: values.status,
-            }
+          ? { ...item, ...categoryChangesFrom(values) }
           : item,
       ),
     );

@@ -28,6 +28,10 @@ export function BusinessSettingsForm() {
         values={form.values}
         errors={form.shownErrors}
         onChange={form.updateValue}
+        onKindsChange={({ category, sells }) => {
+          form.updateValue("category", category);
+          form.updateValue("sells", sells);
+        }}
         storeLink={storeLink(sampleStoreSlug)}
       />
       <BusinessContactEditor

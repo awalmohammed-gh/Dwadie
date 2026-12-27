@@ -6,7 +6,6 @@
 // value, so they can be tried one at a time.
 
 import { useState } from "react";
-import { BusinessCategoryField } from "@/components/onboarding/BusinessCategoryField";
 import { BusinessDescriptionField } from "@/components/onboarding/BusinessDescriptionField";
 import { BusinessNameField } from "@/components/onboarding/BusinessNameField";
 import { BusinessReview } from "@/components/onboarding/BusinessReview";
@@ -17,6 +16,7 @@ import { CoverUpload } from "@/components/onboarding/CoverUpload";
 import { LogoUpload } from "@/components/onboarding/LogoUpload";
 import { OnboardingNavigation } from "@/components/onboarding/OnboardingNavigation";
 import { RegionSelector } from "@/components/onboarding/RegionSelector";
+import { ProductKindPicker } from "@/components/onboarding/ProductKindPicker";
 import { ReviewItem } from "@/components/onboarding/ReviewItem";
 import { WhatsAppNumberField } from "@/components/onboarding/WhatsAppNumberField";
 import {
@@ -27,12 +27,15 @@ import {
   type UploadedImage,
 } from "@/lib/onboarding";
 
+import type { KindsChoice } from "@/lib/product-kinds";
+
 // SAMPLE DATA: an invented business, for the review previews only.
 const sampleValues: OnboardingValues = {
   ...initialOnboardingValues,
   businessName: "Ama's Kitchen",
   storeSlug: "amas-kitchen",
   category: "Food & Drinks",
+  sells: ["Food & Drinks"],
   description: "Home-cooked jollof, waakye and kelewele, delivered in Kumasi.",
   whatsappNumber: "024 123 4567",
   region: "Ashanti",
@@ -47,7 +50,7 @@ const noteStyles = "text-sm text-muted-foreground";
 
 export function TextFieldsPreview() {
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
+  const [kinds, setKinds] = useState<KindsChoice>({ category: "", sells: [] });
   const [region, setRegion] = useState("");
   const [city, setCity] = useState("");
 
@@ -55,7 +58,7 @@ export function TextFieldsPreview() {
     <div className={columnStyles}>
       <BusinessNameField value={name} onChange={setName} />
       <BusinessNameField value="" onChange={() => {}} error="Enter your business name." />
-      <BusinessCategoryField value={category} onChange={setCategory} />
+      <ProductKindPicker value={kinds} onChange={setKinds} />
       <RegionSelector value={region} onChange={setRegion} />
       <CityField value={city} onChange={setCity} />
       <CityField value="" onChange={() => {}} error="Enter your city or town." />

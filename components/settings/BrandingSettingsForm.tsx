@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { HeroStylePicker } from "@/components/onboarding/HeroStylePicker";
 import { WebsiteTemplateSelector } from "@/components/onboarding/WebsiteTemplateSelector";
 import { AccentColorSelector } from "@/components/settings/AccentColorSelector";
 import { CoverEditor } from "@/components/settings/CoverEditor";
@@ -24,9 +25,12 @@ import {
   mainColourWorks,
   storeColoursForTemplate,
 } from "@/lib/store-colours";
+import { sampleCovers, samplePhotosFor } from "@/lib/setup-samples";
+import { recommendedHeroStyles, templateHeroStyle } from "@/lib/store-heroes";
 import { recommendedTemplateForCategory } from "@/lib/store-templates";
 import type {
   StoreBrandColours,
+  StoreHeroStyle,
   StorePictures,
   StoreTemplateId,
   StoreWebsite,
@@ -105,6 +109,18 @@ function chosenColours(values: BrandingSettingsValues): StoreBrandColours | unde
   return colours;
 }
 
+/** The opening to save. The template's own is left out, so the website follows
+    its template until the vendor chooses another. */
+function chosenHeroStyle(
+  { templateId, heroStyle }: BrandingSettingsValues,
+  website: StoreWebsite,
+): StoreHeroStyle | undefined {
+  if (heroStyle === templateHeroStyle(templateId, website.businessType)) {
+    return undefined;
+  }
+  return heroStyle;
+}
+
 type BrandingFieldsProps = {
   website: StoreWebsite;
   /** The logo and cover as last saved. */
@@ -123,6 +139,7 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
   const shownColours = storeColoursForTemplate(website.templateId, website.brandColours);
   const initialValues: BrandingSettingsValues = {
     templateId: website.templateId,
+    heroStyle: website.heroStyle ?? templateHeroStyle(website.templateId, website.businessType),
     logo: uploadedImageAt(pictures.logo),
     cover: uploadedImageAt(pictures.cover),
     mainColor: shownColours.action,
@@ -155,6 +172,7 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
       if (
         saveWebsiteChanges(website, {
           templateId: values.templateId,
+          heroStyle: chosenHeroStyle(values, website),
           brandColours: chosenColours(values),
           pictures: newPictures,
           ...followingChanges,
@@ -178,6 +196,10 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
     const oldColours = storeColoursForTemplate(templateId);
     const newColours = storeColoursForTemplate(nextTemplate);
 
+    // An opening the vendor chose stays; the old template's own does not.
+    if (form.values.heroStyle === templateHeroStyle(templateId, website.businessType)) {
+      form.updateValue("heroStyle", templateHeroStyle(nextTemplate, website.businessType));
+    }
     form.updateValue("templateId", nextTemplate);
     if (mainColor === oldColours.action || !mainColourWorks(mainColor, nextTemplate)) {
       setTypedMainColor("");
@@ -207,7 +229,7 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
     form.updateValue(field, null);
   }
 
-  const { templateId, logo, cover, mainColor, detailColor } = form.values;
+  const { templateId, heroStyle, logo, cover, mainColor, detailColor } = form.values;
   const storeDetails = `${initialBusinessSettings.category} · ${initialBusinessSettings.city}`;
   const recommendedTemplateId = recommendedTemplateForCategory(
     initialBusinessSettings.category,
@@ -226,6 +248,24 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
               recommendedId={recommendedTemplateId}
               name="settings-website-template"
               onChange={chooseTemplate}
+            />
+          </SettingsSection>
+          <SettingsSection
+            title="Top of your homepage"
+            description="How your homepage opens. The words and photo stay the same."
+          >
+            <HeroStylePicker
+              value={heroStyle}
+              recommended={recommendedHeroStyles(
+                templateId,
+                website.businessType,
+                initialBusinessSettings.sells.length,
+              )}
+              templateId={templateId}
+              coverSrc={website.hero.image?.src ?? sampleCovers[templateId]}
+              productPhotos={samplePhotosFor(initialBusinessSettings, templateId, 3)}
+              name="settings-hero-style"
+              onChange={(style) => form.updateValue("heroStyle", style)}
             />
           </SettingsSection>
           <LogoEditor

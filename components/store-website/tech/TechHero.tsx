@@ -39,6 +39,8 @@ type TechHeroProps = {
   /** The vendor chose a main colour. The tile then has that colour, so its
       button is white. */
   hasOwnColour?: boolean;
+  /** For layout only: the space above and below. */
+  className?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -84,14 +86,19 @@ export function TechHero({
   secondaryActionHref,
   sideBanners = [],
   hasOwnColour = false,
+  className = "",
 }: TechHeroProps) {
   const [firstBanner, secondBanner] = sideBanners;
   const showBanners = firstBanner !== undefined && secondBanner !== undefined;
   const mainButtonStyles = hasOwnColour ? techWhiteButtonStyles : blueButtonStyles;
 
   return (
-    <section aria-label="Featured technology banner" className={sectionStyles}>
-      <div data-photo-beside className={showBanners ? `${gridStyles} ${gridWithBanners}` : gridStyles}>
+    <section aria-label="Welcome" className={`${sectionStyles} ${className}`}>
+      <div
+        data-photo-beside
+        data-hero-tiles
+        className={showBanners ? `${gridStyles} ${gridWithBanners}` : gridStyles}
+      >
         <div className={`${tileStyles} ${techTileColours.main.tile}`}>
           {hero.image !== undefined && (
             <div data-hero-photo className={photoFrameStyles}>

@@ -6,6 +6,8 @@ import {
   type OnboardingStepId,
   type OnboardingValues,
 } from "@/lib/onboarding";
+import { chosenKinds } from "@/lib/product-kinds";
+import { storeHeroDesigns } from "@/lib/store-heroes";
 import {
   recommendedTemplateForCategory,
   templateDefinitionFor,
@@ -73,6 +75,12 @@ export function BusinessReview({ values, onEdit, className }: BusinessReviewProp
   const templateLabel = isRecommendedTemplate
     ? `${chosenTemplate.label} (Recommended for ${values.category})`
     : chosenTemplate.label;
+  const heroLabel = storeHeroDesigns.find(({ id }) => id === values.heroStyle)?.label;
+
+  const kindNames = chosenKinds(values)
+    .map(({ name }) => name)
+    .join(", ");
+  const categoryNames = values.storeCategories.map(({ name }) => name).join(", ");
 
   return (
     <div className={cardClasses}>
@@ -83,19 +91,19 @@ export function BusinessReview({ values, onEdit, className }: BusinessReviewProp
           onEdit={editStep("business")}
         />
         <ReviewItem label="Store link" value={storeLinkText} onEdit={editStep("business")} />
-        <ReviewItem label="Category" value={values.category} onEdit={editStep("business")} />
         <ReviewItem
           label="Description"
           value={values.description.trim()}
           onEdit={editStep("business")}
         />
-        <ReviewItem label="WhatsApp number" value={whatsappNumber} onEdit={editStep("contact")} />
-        <ReviewItem label="Location" value={location} onEdit={editStep("contact")} />
+        <ReviewItem label="What you sell" value={kindNames} onEdit={editStep("products")} />
         <ReviewItem
-          label="Website template"
-          value={templateLabel}
-          onEdit={editStep("branding")}
+          label="Store categories"
+          value={categoryNames}
+          onEdit={editStep("products")}
         />
+        <ReviewItem label="Template" value={templateLabel} onEdit={editStep("design")} />
+        <ReviewItem label="Top of homepage" value={heroLabel} onEdit={editStep("design")} />
         <ReviewItem
           label="Logo"
           value={
@@ -113,7 +121,7 @@ export function BusinessReview({ values, onEdit, className }: BusinessReviewProp
               </div>
             )
           }
-          onEdit={editStep("branding")}
+          onEdit={editStep("design")}
         />
         <ReviewItem
           label="Cover image"
@@ -131,8 +139,10 @@ export function BusinessReview({ values, onEdit, className }: BusinessReviewProp
               </div>
             )
           }
-          onEdit={editStep("branding")}
+          onEdit={editStep("design")}
         />
+        <ReviewItem label="WhatsApp number" value={whatsappNumber} onEdit={editStep("contact")} />
+        <ReviewItem label="Location" value={location} onEdit={editStep("contact")} />
       </dl>
     </div>
   );

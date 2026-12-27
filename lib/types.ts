@@ -386,6 +386,9 @@ export type CategoryFormValues = {
   slug: string;
   description: string;
   status: VendorCategoryStatus;
+  /** Where its products are listed on the marketplace. "" for the store's
+      own category. */
+  marketplaceCategory: string;
 };
 
 export type CategoryFormErrors = {
@@ -619,6 +622,17 @@ export type StoreBusinessType =
   | "arts-crafts"
   | "general";
 
+/** How a store's homepage opens (17.36). See lib/store-heroes.ts. */
+export type StoreHeroStyle = "photo" | "split" | "banners" | "products";
+
+/** A store category chosen in store setup (17.36). */
+export type StoreCategoryChoice = {
+  name: string;
+  /** The kind of product it holds (lib/product-kinds.ts). Its products are
+      listed under that kind on the marketplace. */
+  kind: string;
+};
+
 /** The few layout choices that make websites of different kinds of
     business look different (16.3, VS19). Plain words only: the components
     that draw the hero and the product photos turn them into classes. */
@@ -718,6 +732,8 @@ export type StoreWebsite = {
   templateId: StoreTemplateId;
   /** The kind of business, which picks photo framing defaults (16.3). */
   businessType: StoreBusinessType;
+  /** How the homepage opens (17.36). Leave out for the template's own. */
+  heroStyle?: StoreHeroStyle;
   /** The logo and cover as saved in the Branding tab (17.18). Left out until
       the vendor changes one: the store's own logoSrc and coverSrc are used. */
   pictures?: StorePictures;

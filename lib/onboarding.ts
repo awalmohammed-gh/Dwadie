@@ -1,6 +1,7 @@
-import { sampleCategories } from "@/lib/categories";
+import { checkSells } from "@/lib/product-kinds";
+import { templateHeroStyle } from "@/lib/store-heroes";
 import { recommendedTemplateForCategory } from "@/lib/store-templates";
-import type { StoreTemplateId } from "@/lib/types";
+import type { StoreCategoryChoice, StoreHeroStyle, StoreTemplateId } from "@/lib/types";
 
 // Everything the vendor onboarding (Phase 6) knows apart from how it looks:
 // the steps, the choices in the lists, the starting values and the checks.
@@ -9,7 +10,7 @@ import type { StoreTemplateId } from "@/lib/types";
 
 // ── Steps (OS1) ──────────────────────────────────────────────
 
-export type OnboardingStepId = "business" | "contact" | "branding" | "review";
+export type OnboardingStepId = "business" | "products" | "design" | "contact" | "review";
 
 export type OnboardingStep = {
   id: OnboardingStepId;
@@ -21,7 +22,7 @@ export type OnboardingStep = {
   description: string;
 };
 
-/** The four steps, in order. The completion panel (6.17) comes after them. */
+/** The five steps, in order. The completion panel (6.17) comes after them. */
 export const onboardingSteps: OnboardingStep[] = [
   {
     id: "business",
@@ -30,17 +31,22 @@ export const onboardingSteps: OnboardingStep[] = [
     description: "This is how customers will find and recognise your store.",
   },
   {
+    id: "products",
+    label: "Products",
+    title: "What do you sell?",
+    description: "Choose everything you sell. You can sell all of it in one store.",
+  },
+  {
+    id: "design",
+    label: "Design",
+    title: "Choose how your website looks",
+    description: "We've picked a design to match what you sell. Keep it, or try another.",
+  },
+  {
     id: "contact",
     label: "Contact",
     title: "How can customers reach you?",
     description: "Orders come to you on WhatsApp, so add the number your business uses.",
-  },
-  {
-    id: "branding",
-    label: "Branding",
-    title: "Choose your template and branding",
-    description:
-      "We recommended a website design for your category. Add your logo and cover now or later.",
   },
   {
     id: "review",
@@ -72,10 +78,17 @@ export type UploadedImage = {
 export type OnboardingValues = {
   businessName: string;
   storeSlug: string;
+  /** The main thing the store sells (lib/product-kinds.ts). It names the
+      store on the marketplace and picks the template. */
   category: string;
-  /** Website template automatically recommended from `category` or chosen
-      in Branding. */
+  /** Everything it sells, the main one included. */
+  sells: string[];
+  /** The store categories to start with. */
+  storeCategories: StoreCategoryChoice[];
+  /** Picked from `category`, or chosen by the vendor. */
   templateId: StoreTemplateId;
+  /** How the homepage opens. Picked from the template, or chosen. */
+  heroStyle: StoreHeroStyle;
   description: string;
   dialCode: string;
   whatsappNumber: string;
@@ -88,23 +101,16 @@ export type OnboardingValues = {
 /** The values that are typed or chosen as text. */
 export type OnboardingTextField = Exclude<
   keyof OnboardingValues,
-  "logo" | "cover" | "templateId"
+  "logo" | "cover" | "templateId" | "heroStyle" | "category" | "sells" | "storeCategories"
 >;
 
 /** The values that are pictures. */
 export type OnboardingImageField = "logo" | "cover";
 
 /** One message per box, under the box's name. undefined: nothing wrong. */
-export type OnboardingErrors = Partial<Record<OnboardingTextField, string>>;
+export type OnboardingErrors = Partial<Record<OnboardingTextField | "sells", string>>;
 
 // ── Lists ────────────────────────────────────────────────────
-
-/** Business categories (6.5, CG1): the marketplace's categories, so a store
-    shows up under the same names customers browse, plus "Other". */
-export const businessCategories = [
-  ...sampleCategories.map((category) => category.name),
-  "Other",
-];
 
 /** Ghana's 16 regions (6.10, RG1), in alphabetical order. */
 export const ghanaRegions = [
@@ -156,7 +162,10 @@ export const initialOnboardingValues: OnboardingValues = {
   businessName: "",
   storeSlug: "",
   category: "",
+  sells: [],
+  storeCategories: [],
   templateId: recommendedTemplateForCategory(""),
+  heroStyle: templateHeroStyle(recommendedTemplateForCategory(""), "general"),
   description: "",
   dialCode: ghanaDialCode,
   whatsappNumber: "",
@@ -345,13 +354,6 @@ export function checkStoreSlug(slug: string): string | undefined {
   return undefined;
 }
 
-export function checkCategory(category: string): string | undefined {
-  if (category === "") {
-    return "Choose a category.";
-  }
-  return undefined;
-}
-
 export function checkWhatsAppNumber(dialCode: string, number: string): string | undefined {
   const digits = removeSpacing(number);
   if (digits === "") {
@@ -394,8 +396,10 @@ export function checkStep(stepId: OnboardingStepId, values: OnboardingValues): O
     return {
       businessName: checkBusinessName(values.businessName),
       storeSlug: checkStoreSlug(values.storeSlug),
-      category: checkCategory(values.category),
     };
+  }
+  if (stepId === "products") {
+    return { sells: checkSells(values.sells) };
   }
   if (stepId === "contact") {
     return {
@@ -404,6 +408,6 @@ export function checkStep(stepId: OnboardingStepId, values: OnboardingValues): O
       city: checkCity(values.city),
     };
   }
-  // Branding and review have nothing that must be filled in.
+  // Design and review have nothing that must be filled in.
   return {};
 }

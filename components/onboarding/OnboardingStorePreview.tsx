@@ -12,16 +12,14 @@ import { Fraunces } from "next/font/google";
 import {
   ArrowUp, LockKeyhole, MapPin, MessageCircle, Monitor, Search, ShoppingBag, Store,
 } from "lucide-react";
-import { StoreHero } from "@/components/store-website/StoreHero";
+import { StoreOpening } from "@/components/store-website/StoreOpening";
 import { StoreTheme } from "@/components/store-website/StoreTheme";
-import { BeautyHero } from "@/components/store-website/beauty/BeautyHero";
-import { BoutiqueHero } from "@/components/store-website/boutique/BoutiqueHero";
-import { FreshHero } from "@/components/store-website/fresh/FreshHero";
-import { TechHero } from "@/components/store-website/tech/TechHero";
 import { storeLink, type OnboardingValues } from "@/lib/onboarding";
-import { businessTypeForCategory, layoutStyleFor } from "@/lib/store-business-types";
+import { kindsInWords, type KindsChoice } from "@/lib/product-kinds";
+import { sampleBannersFor, sampleCovers, samplePhotosFor } from "@/lib/setup-samples";
+import { businessTypeForCategory } from "@/lib/store-business-types";
 import { recommendedTemplateForCategory, templateDefinitionFor } from "@/lib/store-templates";
-import type { StoreHeroContent, StoreTemplateId } from "@/lib/types";
+import type { StoreHeroContent } from "@/lib/types";
 import styles from "./onboarding-store-preview.module.css";
 
 const fraunces = Fraunces({
@@ -29,61 +27,6 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
 });
-
-const sampleContent = {
-  tech: {
-    cover: "/images/templates/tech/hero-banner.jpg",
-    action: "Shop electronics",
-    products: [
-      "/images/templates/tech/prod-laptop.jpg",
-      "/images/templates/tech/prod-smartwatch.jpg",
-      "/images/templates/tech/prod-smartphone.jpg",
-    ],
-  },
-  boutique: {
-    cover: "/images/templates/boutique/hero-banner.jpg",
-    action: "Shop the collection",
-    products: [
-      "/images/landing/product-ankara-dress.jpg",
-      "/images/landing/product-kente-top.jpg",
-      "/images/marketplace/prod-kente-handbag.jpg",
-    ],
-  },
-  fresh: {
-    cover: "/images/templates/fresh/hero-banner.jpg",
-    action: "Shop groceries",
-    products: [
-      "/images/templates/fresh/cat-fruits.jpg",
-      "/images/templates/fresh/cat-vegetables.jpg",
-      "/images/marketplace/prod-plantain-chips.jpg",
-    ],
-  },
-  beauty: {
-    cover: "/images/templates/beauty/hero-banner.jpg",
-    action: "Shop beauty",
-    products: [
-      "/images/marketplace/prod-shea-butter.jpg",
-      "/images/marketplace/prod-face-cream.jpg",
-      "/images/marketplace/prod-shea-oil.jpg",
-    ],
-  },
-  artisan: {
-    cover: "/images/marketplace/interest-crafts.jpg",
-    action: "Explore the shop",
-    products: [
-      "/images/marketplace/prod-woven-basket.jpg",
-      "/images/marketplace/prod-earthenware-pot.jpg",
-      "/images/marketplace/prod-woven-stool.jpg",
-    ],
-  },
-} satisfies Record<StoreTemplateId, { cover: string; action: string; products: string[] }>;
-
-const templateHeroes = {
-  tech: TechHero,
-  boutique: BoutiqueHero,
-  fresh: FreshHero,
-  beauty: BeautyHero,
-};
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -107,6 +50,12 @@ const addressBarStyles =
   "flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 " +
   "border border-border bg-surface text-[11px] text-muted-foreground";
 
+// The first categories, as the store's menu. Those that don't fit are cut off.
+const mostMenuCategories = 6;
+const menuStyles =
+  "flex gap-4 overflow-hidden border-b border-store-primary/10 px-3 py-2 sm:gap-5 sm:px-5 " +
+  "text-[11px] font-medium text-store-primary";
+
 type OnboardingStorePreviewProps = {
   values: OnboardingValues;
 };
@@ -114,24 +63,27 @@ type OnboardingStorePreviewProps = {
 export function OnboardingStorePreview({ values }: OnboardingStorePreviewProps) {
   const { templateId } = values;
   const definition = templateDefinitionFor(templateId);
-  const sample = sampleContent[templateId];
+  const kinds: KindsChoice = { category: values.category, sells: values.sells };
   const storeName = values.businessName.trim() || "Your store name";
   const location = [values.city.trim(), values.region].filter(Boolean).join(", ");
   const isRecommended =
     values.category !== "" && templateId === recommendedTemplateForCategory(values.category);
   const hasWhatsAppNumber = values.whatsappNumber.trim() !== "";
   const hero: StoreHeroContent = {
-    eyebrow: values.category || definition.label,
+    eyebrow: kindsInWords(kinds) || definition.label,
     heading: storeName,
     text: values.description.trim() || "Your business description will appear here.",
-    image: { src: values.cover?.previewUrl ?? sample.cover, alt: "" },
-    action: { label: sample.action, to: { page: "shop" } },
+    image: { src: values.cover?.previewUrl ?? sampleCovers[templateId], alt: "" },
+    action: { label: "Shop now", to: { page: "shop" } },
   };
-  const heroProps = { hero, actionHref: "#storefront-preview" };
-  // Artisan has no hero of its own and uses the shared StoreHero.
-  const Hero = templateId === "artisan" ? StoreHero : templateHeroes[templateId];
-  // Before a category is chosen, the hero uses the arts and crafts layout.
+  // Before anything is chosen, the hero uses the arts and crafts layout.
   const businessType = values.category ? businessTypeForCategory(values.category) : "arts-crafts";
+  const showcase = samplePhotosFor(kinds, templateId, 4).map((imageSrc) => ({
+    name: "Your product",
+    href: "#storefront-preview",
+    imageSrc,
+  }));
+  const menuCategories = values.storeCategories.slice(0, mostMenuCategories);
 
   return (
     <aside
@@ -155,10 +107,16 @@ export function OnboardingStorePreview({ values }: OnboardingStorePreviewProps) 
           </div>
         </div>
         <span className={liveBadgeStyles}>
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
-          Live
+          Example
         </span>
       </div>
+
+      {/* The owner's rule (17.36): sample photos show the design here, and
+          never reach the vendor's website, which starts empty. */}
+      <p className="mb-4 text-sm leading-6 text-foreground/80">
+        {values.cover ? "The products below are samples." : "The photos below are samples."} Your
+        website starts empty and fills up as you add your own products and photos.
+      </p>
 
       <div className="overflow-hidden rounded-2xl border border-primary/12 bg-surface shadow-[0_16px_35px_-22px_#113f3670]">
         <div className="flex items-center gap-3 border-b border-border bg-[#f8faf8] px-3 py-2.5 sm:px-4">
@@ -196,14 +154,31 @@ export function OnboardingStorePreview({ values }: OnboardingStorePreviewProps) 
             </div>
           </div>
 
+          {menuCategories.length > 0 && (
+            <ul role="list" aria-label="Store categories" className={menuStyles}>
+              {menuCategories.map(({ name }) => (
+                <li key={name} className="shrink-0">{name}</li>
+              ))}
+            </ul>
+          )}
+
           {/* The hero's controls are part of the preview. */}
           <div inert className={styles.hero}>
-            <Hero {...heroProps} layout={layoutStyleFor(businessType).heroLayout} />
+            <StoreOpening
+              templateId={templateId}
+              businessType={businessType}
+              heroStyle={values.heroStyle}
+              hero={hero}
+              actionHref="#storefront-preview"
+              sideBanners={sampleBannersFor(kinds, values.storeCategories, templateId)}
+              products={showcase}
+              hasOwnColour={false}
+            />
           </div>
           <section className="px-3 pt-4 pb-5 sm:px-5">
             <h3 className="mb-2.5 font-heading text-sm font-bold text-store-primary">Sample products</h3>
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              {sample.products.map((src) => (
+              {samplePhotosFor(kinds, templateId, 3).map((src) => (
                 <div key={src} className="relative aspect-[1.45] overflow-hidden rounded-lg bg-store-band">
                   <Image src={src} fill alt="" sizes="(min-width: 1024px) 180px, 28vw" className="object-cover" />
                 </div>
@@ -229,11 +204,6 @@ export function OnboardingStorePreview({ values }: OnboardingStorePreviewProps) 
         </StoreTheme>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        {values.cover
-          ? "Sample products illustrate the design."
-          : "Sample images illustrate the design. Add a cover in Branding to make it yours."}
-      </p>
       <a href="#store-setup" className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary hover:underline lg:hidden">
         <ArrowUp aria-hidden="true" className="size-4" />
         Back to setup

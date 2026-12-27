@@ -2,7 +2,7 @@
 
 import { StoreFeaturedCategories } from "@/components/store-website/StoreFeaturedCategories";
 import { StoreFeaturedProducts } from "@/components/store-website/StoreFeaturedProducts";
-import { StoreHero } from "@/components/store-website/StoreHero";
+import { StoreOpening } from "@/components/store-website/StoreOpening";
 import { StoreHighlights } from "@/components/store-website/StoreHighlights";
 import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
@@ -10,20 +10,17 @@ import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp"
 import { BeautyHome } from "@/components/store-website/beauty/BeautyHome";
 import { BoutiqueCampaignBanner } from "@/components/store-website/boutique/BoutiqueCampaignBanner";
 import { BoutiqueCollections } from "@/components/store-website/boutique/BoutiqueCollections";
-import { BoutiqueHero } from "@/components/store-website/boutique/BoutiqueHero";
 import { BoutiqueLookbook } from "@/components/store-website/boutique/BoutiqueLookbook";
 import { BoutiqueStorySection } from "@/components/store-website/boutique/BoutiqueStorySection";
 import { FreshBannerAndIntro } from "@/components/store-website/fresh/FreshBannerAndIntro";
 import { FreshBenefits } from "@/components/store-website/fresh/FreshBenefits";
 import { FreshCategoryGrid } from "@/components/store-website/fresh/FreshCategoryGrid";
-import { FreshHero } from "@/components/store-website/fresh/FreshHero";
 import {
   FreshPromoCollections,
   type ResolvedFreshShelf,
 } from "@/components/store-website/fresh/FreshPromoCollections";
 import { TechCategoryTiles } from "@/components/store-website/tech/TechCategoryTiles";
 import { TechDeals } from "@/components/store-website/tech/TechDeals";
-import { TechHero } from "@/components/store-website/tech/TechHero";
 import { TechHighlights } from "@/components/store-website/tech/TechHighlights";
 import {
   TechProductRows,
@@ -38,6 +35,7 @@ import { pickBySlug } from "@/lib/store-catalog";
 import {
   moreStoreProducts,
   promotionBanner,
+  showcaseProducts,
   storeDeals,
   storeHeroBanners,
 } from "@/lib/store-home";
@@ -121,6 +119,21 @@ export function StoreHomeView({
   const showStory = visibility?.story !== false;
   const showWhatsAppHelp = visibility?.whatsappHelp !== false;
 
+  // Every template opens with the design the vendor chose (17.36).
+  const opening = (
+    <StoreOpening
+      templateId={website.templateId}
+      businessType={website.businessType}
+      heroStyle={website.heroStyle}
+      hero={website.hero}
+      actionHref={heroActionHref}
+      secondaryActionHref={secondaryActionHref}
+      sideBanners={storeHeroBanners(store, website, categoriesToShow)}
+      products={showcaseProducts(featuredCards, cards)}
+      hasOwnColour={website.brandColours?.primary !== undefined}
+    />
+  );
+
   // ── Template 1: Tech ─────────────────────────────────────────
   if (website.templateId === "tech") {
     // The vendor's newest products come first. When none are named, the
@@ -147,61 +160,56 @@ export function StoreHomeView({
     }
 
     return (
-      <div className={techSectionsStyles}>
-        <TechHero
-          hero={website.hero}
-          actionHref={heroActionHref}
-          secondaryActionHref={secondaryActionHref}
-          sideBanners={storeHeroBanners(store, website, categoriesToShow)}
-          hasOwnColour={website.brandColours?.primary !== undefined}
-        />
+      <>
+        {opening}
+        <div className={techSectionsStyles}>
+          {showHighlights && (
+            <TechHighlights storeName={store.name} highlights={website.highlights} />
+          )}
 
-        {showHighlights && (
-          <TechHighlights storeName={store.name} highlights={website.highlights} />
-        )}
+          {showCategories && <TechCategoryTiles categories={categoriesToShow} />}
 
-        {showCategories && <TechCategoryTiles categories={categoriesToShow} />}
+          {/* The deals belong to the vendor's "featured products" switch. */}
+          {showFeaturedProducts && (
+            <TechDeals
+              deals={storeDeals(cards)}
+              storeSlug={store.slug}
+              dealsHref={storeDealsHref(store)}
+            />
+          )}
 
-        {/* The deals belong to the vendor's "featured products" switch. */}
-        {showFeaturedProducts && (
-          <TechDeals
-            deals={storeDeals(cards)}
-            storeSlug={store.slug}
-            dealsHref={storeDealsHref(store)}
+          {showPromotion && website.promotion !== undefined && (
+            <TechPromoBanners
+              first={promotionBanner(store, website.promotion)}
+              second={
+                website.secondPromotion !== undefined
+                  ? promotionBanner(store, website.secondPromotion)
+                  : undefined
+              }
+            />
+          )}
+
+          {showFeaturedProducts && (
+            <TechProductRows
+              groups={productGroups}
+              storeSlug={store.slug}
+              layoutStyle={layoutStyle}
+              shopHref={shopHref}
+            />
+          )}
+
+          <TechStoreIntro
+            storeName={store.name}
+            location={store.location}
+            story={website.story}
+            aboutHref={aboutHref}
+            whatsAppHref={whatsAppHref}
+            responseTime={website.contact.responseTime}
+            showStory={showStory}
+            showWhatsAppHelp={showWhatsAppHelp}
           />
-        )}
-
-        {showPromotion && website.promotion !== undefined && (
-          <TechPromoBanners
-            first={promotionBanner(store, website.promotion)}
-            second={
-              website.secondPromotion !== undefined
-                ? promotionBanner(store, website.secondPromotion)
-                : undefined
-            }
-          />
-        )}
-
-        {showFeaturedProducts && (
-          <TechProductRows
-            groups={productGroups}
-            storeSlug={store.slug}
-            layoutStyle={layoutStyle}
-            shopHref={shopHref}
-          />
-        )}
-
-        <TechStoreIntro
-          storeName={store.name}
-          location={store.location}
-          story={website.story}
-          aboutHref={aboutHref}
-          whatsAppHref={whatsAppHref}
-          responseTime={website.contact.responseTime}
-          showStory={showStory}
-          showWhatsAppHelp={showWhatsAppHelp}
-        />
-      </div>
+        </div>
+      </>
     );
   }
 
@@ -209,11 +217,7 @@ export function StoreHomeView({
   if (website.templateId === "boutique") {
     return (
       <>
-        <BoutiqueHero
-          hero={website.hero}
-          actionHref={heroActionHref}
-          secondaryActionHref={secondaryActionHref}
-        />
+        {opening}
 
         {showHighlights && (
           <StoreHighlights
@@ -272,11 +276,7 @@ export function StoreHomeView({
 
     return (
       <>
-        <FreshHero
-          hero={website.hero}
-          actionHref={heroActionHref}
-          secondaryActionHref={secondaryActionHref}
-        />
+        {opening}
 
         {showHighlights && (
           <FreshBenefits
@@ -336,6 +336,7 @@ export function StoreHomeView({
         featuredCards={featuredCards}
         cards={cards}
         whatsAppHref={whatsAppHref}
+        opening={opening}
       />
     );
   }
@@ -343,12 +344,7 @@ export function StoreHomeView({
   // ── Template 5: Artisan (existing craft design) ──────────────
   return (
     <>
-      <StoreHero
-        hero={website.hero}
-        actionHref={heroActionHref}
-        secondaryActionHref={secondaryActionHref}
-        layout={layoutStyle.heroLayout}
-      />
+      {opening}
 
       {showHighlights && (
         <StoreHighlights

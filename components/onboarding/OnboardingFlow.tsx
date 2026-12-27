@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, Monitor } from "lucide-react";
 import { AuthHeading } from "@/components/auth/AuthHeading";
 import { FormErrorMessage } from "@/components/auth/FormErrorMessage";
-import { BrandingStep } from "@/components/onboarding/BrandingStep";
 import { BusinessDetailsStep } from "@/components/onboarding/BusinessDetailsStep";
 import { BusinessReview } from "@/components/onboarding/BusinessReview";
 import { CompletionPanel } from "@/components/onboarding/CompletionPanel";
 import { ContactStep } from "@/components/onboarding/ContactStep";
+import { DesignStep } from "@/components/onboarding/DesignStep";
 import { OnboardingNavigation } from "@/components/onboarding/OnboardingNavigation";
 import { OnboardingStorePreview } from "@/components/onboarding/OnboardingStorePreview";
+import { ProductsStep } from "@/components/onboarding/ProductsStep";
 import { StepProgress } from "@/components/onboarding/StepProgress";
 import { useOnboardingState } from "@/components/onboarding/useOnboardingState";
 import { hasNoErrors } from "@/lib/auth-validation";
@@ -168,15 +169,24 @@ export function OnboardingFlow() {
                   onChange={onboarding.updateValue}
                 />
               )}
-              {currentStep.id === "contact" && (
-                <ContactStep values={values} errors={shownErrors} onChange={onboarding.updateValue} />
+              {currentStep.id === "products" && (
+                <ProductsStep
+                  values={values}
+                  errors={shownErrors}
+                  onKindsChange={onboarding.updateKinds}
+                  onCategoriesChange={onboarding.updateStoreCategories}
+                />
               )}
-              {currentStep.id === "branding" && (
-                <BrandingStep
+              {currentStep.id === "design" && (
+                <DesignStep
                   values={values}
                   onTemplateChange={onboarding.updateTemplate}
+                  onHeroStyleChange={onboarding.updateHeroStyle}
                   onImageChange={onboarding.updateImage}
                 />
+              )}
+              {currentStep.id === "contact" && (
+                <ContactStep values={values} errors={shownErrors} onChange={onboarding.updateValue} />
               )}
               {currentStep.id === "review" && <BusinessReview values={values} onEdit={handleEdit} />}
 

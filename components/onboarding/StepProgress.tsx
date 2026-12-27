@@ -31,6 +31,8 @@ function statusOf(index: number, currentIndex: number): StepStatus {
 
 // The row of steps (PS1): only from 640px.
 const desktopListStyles = "hidden items-center gap-3 @min-[27rem]:flex";
+// Until there is room for every name, only the current step's shows.
+const otherLabelStyles = "@max-[42rem]:sr-only";
 
 // The line between two steps: fills the space left, 2px, rounded. Green once
 // the step before it is done, light grey until then.
@@ -73,7 +75,12 @@ export function StepProgress({ labels, currentIndex, className }: StepProgressPr
               // space evenly and the last label sits at the right edge.
               className={isLast ? "flex items-center" : "flex flex-1 items-center gap-3"}
             >
-              <StepIndicatorItem number={index + 1} label={label} status={status} />
+              <StepIndicatorItem
+                number={index + 1}
+                label={label}
+                status={status}
+                labelClassName={status === "current" ? undefined : otherLabelStyles}
+              />
               {!isLast && (
                 <span aria-hidden="true" className={`${connectorBaseStyles} ${connectorColour}`} />
               )}

@@ -110,6 +110,7 @@ const isWebsite = withParts({
     "arts-crafts",
     "general",
   ]),
+  heroStyle: optional(isOneOf(["photo", "split", "banners", "products"])),
   brandColours: optional(withParts({ primary: optional(isText), accent: optional(isText) })),
   pictures: optional(
     withParts({ logo: optional(isPictureAddress), cover: optional(isPictureAddress) }),

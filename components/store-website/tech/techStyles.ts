@@ -1,8 +1,9 @@
 // Class lists the Tech template's parts share (17.33, 17.34), so their
 // headings, links, buttons and spacing stay the same.
 
-/** Between the homepage's sections: 28px on phones, 40px from 1024px. */
-export const techSectionsStyles = "flex flex-col gap-7 pt-4 pb-14 lg:gap-10 lg:pt-6 lg:pb-20";
+/** Between the homepage's sections, the opening included: 28px on phones,
+    40px from 1024px. */
+export const techSectionsStyles = "flex flex-col gap-7 pt-7 pb-14 lg:gap-10 lg:pt-10 lg:pb-20";
 
 /** The heading on the left, a link on the right, on one line. */
 export const techHeaderRow = "flex items-baseline justify-between gap-4";

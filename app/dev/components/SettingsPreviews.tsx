@@ -38,6 +38,7 @@ import {
   initialSocialSettings,
   settingsTabs,
   type AccountSettingsValues,
+  type BusinessSettingsTextField,
   type BusinessSettingsValues,
   type SocialSettingsValues,
 } from "@/lib/settings";
@@ -193,7 +194,7 @@ export function SettingsPreviews() {
     return { fileName: file.name, previewUrl: URL.createObjectURL(file) };
   }
 
-  function updateBusiness(field: keyof BusinessSettingsValues, value: string) {
+  function updateBusiness(field: BusinessSettingsTextField, value: string) {
     setBusiness((previous) => ({ ...previous, [field]: value }));
   }
 
@@ -273,6 +274,7 @@ export function SettingsPreviews() {
             values={business}
             errors={businessErrors}
             onChange={updateBusiness}
+            onKindsChange={(kinds) => setBusiness((previous) => ({ ...previous, ...kinds }))}
             storeLink={storeLink(sampleStoreSlug)}
           />
         </div>

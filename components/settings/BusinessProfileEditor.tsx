@@ -1,11 +1,12 @@
-import { BusinessCategoryField } from "@/components/onboarding/BusinessCategoryField";
 import { BusinessDescriptionField } from "@/components/onboarding/BusinessDescriptionField";
 import { BusinessNameField } from "@/components/onboarding/BusinessNameField";
+import { ProductKindPicker } from "@/components/onboarding/ProductKindPicker";
 import { SettingsSection } from "@/components/settings/SettingsSection";
-import type { BusinessSettingsValues } from "@/lib/settings";
+import type { KindsChoice } from "@/lib/product-kinds";
+import type { BusinessSettingsTextField, BusinessSettingsValues } from "@/lib/settings";
 
-// The business's public details (12.5): its name, store link, category and
-// description, using the approved onboarding fields (6.4 to 6.6, ST6).
+// The business's public details (12.5): its name, store link, what it sells
+// and description, using the approved onboarding fields (6.4 to 6.6, ST6).
 //
 // The store link is shown but can't be changed here (ST7): changing it
 // would break every link already shared.
@@ -16,7 +17,8 @@ type BusinessProfileEditorProps = {
   values: BusinessSettingsValues;
   /** The messages to show now, by field name. */
   errors: Record<string, string | undefined>;
-  onChange: (field: keyof BusinessSettingsValues, value: string) => void;
+  onChange: (field: BusinessSettingsTextField, value: string) => void;
+  onKindsChange: (kinds: KindsChoice) => void;
   /** The store link as shown, e.g. "dwadie.co/amasfashion". */
   storeLink: string;
 };
@@ -38,6 +40,7 @@ export function BusinessProfileEditor({
   values,
   errors,
   onChange,
+  onKindsChange,
   storeLink,
 }: BusinessProfileEditorProps) {
   return (
@@ -61,10 +64,11 @@ export function BusinessProfileEditor({
           </p>
         </div>
 
-        <BusinessCategoryField
-          value={values.category}
-          onChange={(value) => onChange("category", value)}
-          error={errors.category}
+        <ProductKindPicker
+          legend="What you sell"
+          value={{ category: values.category, sells: values.sells }}
+          onChange={onKindsChange}
+          error={errors.sells}
         />
         <BusinessDescriptionField
           value={values.description}

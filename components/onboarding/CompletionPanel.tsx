@@ -66,7 +66,8 @@ export function CompletionPanel({
         description={
           <>
             You’ve finished setting up the preview for {businessName}. Your chosen address is{" "}
-            <span className={linkTextStyles}>{storeLinkText}</span>.
+            <span className={linkTextStyles}>{storeLinkText}</span>. Your website starts empty.
+            Add your products and photos from your dashboard, and they appear on it.
           </>
         }
       />

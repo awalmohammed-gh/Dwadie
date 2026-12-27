@@ -46,9 +46,11 @@ export async function saveChanges(page: Page) {
   await expect(page.getByText("Changes saved.")).toBeVisible();
 }
 
-/** The message in a WhatsApp link. The link is read, never opened. */
+/** The message in a WhatsApp link. The link is read, never opened. A product
+    can be in two rows of the homepage, because "Today's deals" changes every
+    day, so the first link is read. */
 export async function whatsAppMessage(page: Page, linkName: RegExp): Promise<string> {
-  const href = await page.getByRole("link", { name: linkName }).getAttribute("href");
+  const href = await page.getByRole("link", { name: linkName }).first().getAttribute("href");
   const link = new URL(href ?? "");
   expect(link.hostname).toBe("wa.me");
   return link.searchParams.get("text") ?? "";

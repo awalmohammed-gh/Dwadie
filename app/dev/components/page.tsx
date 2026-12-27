@@ -479,7 +479,7 @@ const sidebarPreview =
 const dashboardAreaPreview = "mt-6 rounded-xl bg-background p-4 sm:p-6";
 
 // The onboarding's step names (Phase 6), for the step progress previews.
-const onboardingStepLabels = ["Business", "Contact", "Branding", "Review"];
+const onboardingStepLabels = ["Business", "Products", "Design", "Contact", "Review"];
 
 // The onboarding panel as on the real page (6.18): white, at most 680px,
 // a light edge, 16px corners, 40px padding from 640px.

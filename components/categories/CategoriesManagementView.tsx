@@ -6,7 +6,7 @@ import { CategoryPageHeader } from "@/components/categories/CategoryPageHeader";
 import { CategoryTable } from "@/components/categories/CategoryTable";
 import { DeleteCategoryDialog } from "@/components/categories/DeleteCategoryDialog";
 import { EditCategoryDialog } from "@/components/categories/EditCategoryDialog";
-import { sampleVendorCategories } from "@/lib/vendor-categories";
+import { categoryChangesFrom, sampleVendorCategories } from "@/lib/vendor-categories";
 import type { CategoryFormValues, VendorCategory } from "@/lib/types";
 
 type CategoriesManagementViewProps = {
@@ -30,10 +30,7 @@ export function CategoriesManagementView({
   function handleCreateCategory(values: CategoryFormValues) {
     const newCategory: VendorCategory = {
       id: `cat-${Date.now()}`,
-      name: values.name,
-      slug: values.slug,
-      description: values.description,
-      status: values.status,
+      ...categoryChangesFrom(values),
       productCount: 0,
     };
     setCategories((prev) => [newCategory, ...prev]);
@@ -42,15 +39,7 @@ export function CategoriesManagementView({
   function handleSaveCategory(categoryId: string, values: CategoryFormValues) {
     setCategories((prev) =>
       prev.map((cat) =>
-        cat.id === categoryId
-          ? {
-              ...cat,
-              name: values.name,
-              slug: values.slug,
-              description: values.description,
-              status: values.status,
-            }
-          : cat,
+        cat.id === categoryId ? { ...cat, ...categoryChangesFrom(values) } : cat,
       ),
     );
   }

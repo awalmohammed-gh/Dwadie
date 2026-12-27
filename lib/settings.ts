@@ -2,7 +2,6 @@ import { checkEmail, checkFullName, checkPhone } from "@/lib/auth-validation";
 import { sampleBusiness } from "@/lib/dashboard";
 import {
   checkBusinessName,
-  checkCategory,
   checkCity,
   checkRegion,
   checkWhatsAppNumber,
@@ -10,7 +9,8 @@ import {
   type UploadedImage,
 } from "@/lib/onboarding";
 import { amasFashion } from "@/lib/storefront";
-import type { SocialPlatform, StoreTemplateId } from "@/lib/types";
+import { checkSells } from "@/lib/product-kinds";
+import type { SocialPlatform, StoreHeroStyle, StoreTemplateId } from "@/lib/types";
 
 // Everything the dashboard settings (Phase 12) know apart from how they
 // look: the tabs, the starting values, the accent colours and the checks.
@@ -47,7 +47,10 @@ export const brandingSettingsHref = "/dashboard/settings/branding";
     but can't be changed (ST7). */
 export type BusinessSettingsValues = {
   businessName: string;
+  /** The main thing the store sells (lib/product-kinds.ts). */
   category: string;
+  /** Everything it sells, the main one included. */
+  sells: string[];
   description: string;
   dialCode: string;
   whatsappNumber: string;
@@ -57,9 +60,13 @@ export type BusinessSettingsValues = {
   city: string;
 };
 
+/** The Business tab's values that are typed or chosen as text. */
+export type BusinessSettingsTextField = Exclude<keyof BusinessSettingsValues, "sells">;
+
 /** The Branding tab (12.6, 12.7, 12.9) plus website template selection. */
 export type BrandingSettingsValues = {
   templateId: StoreTemplateId;
+  heroStyle: StoreHeroStyle;
   logo: UploadedImage | null;
   cover: UploadedImage | null;
   /** The website's two colours, as HEX, e.g. "#113F36" (17.16). */
@@ -83,6 +90,7 @@ export type AccountSettingsValues = {
 export const initialBusinessSettings: BusinessSettingsValues = {
   businessName: amasFashion.name,
   category: amasFashion.category,
+  sells: [amasFashion.category],
   description: amasFashion.description,
   dialCode: ghanaDialCode,
   whatsappNumber: "24 123 4567",
@@ -130,7 +138,7 @@ export function checkBusinessSettings(
 
   return {
     businessName: checkBusinessName(values.businessName),
-    category: checkCategory(values.category),
+    sells: checkSells(values.sells),
     whatsappNumber: checkWhatsAppNumber(values.dialCode, values.whatsappNumber),
     callNumber: callNumberMessage,
     region: checkRegion(values.region),

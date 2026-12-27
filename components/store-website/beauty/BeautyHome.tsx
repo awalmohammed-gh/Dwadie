@@ -1,7 +1,7 @@
+import type { ReactNode } from "react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { BeautyCategoryTiles } from "@/components/store-website/beauty/BeautyCategoryTiles";
 import { BeautyConcerns } from "@/components/store-website/beauty/BeautyConcerns";
-import { BeautyHero } from "@/components/store-website/beauty/BeautyHero";
 import { BeautyHighlights } from "@/components/store-website/beauty/BeautyHighlights";
 import { BeautyOffers } from "@/components/store-website/beauty/BeautyOffers";
 import { BeautyProductRow } from "@/components/store-website/beauty/BeautyProductRow";
@@ -39,6 +39,8 @@ import type {
 // Used by StoreHomeView, a Client Component, which gives it the website.
 
 type BeautyHomeProps = {
+  /** The homepage's opening (StoreOpening). */
+  opening: ReactNode;
   store: StorefrontStore;
   website: StoreWebsite;
   /** The categories and products chosen for the homepage. */
@@ -60,8 +62,9 @@ export function BeautyHome({
   featuredCards,
   cards,
   whatsAppHref,
+  opening,
 }: BeautyHomeProps) {
-  const { hero, promotion, sectionVisibility: visibility } = website;
+  const { promotion, sectionVisibility: visibility } = website;
   const words = beautyWords(website.businessType);
   const showProducts = visibility?.featuredProducts !== false;
 
@@ -103,13 +106,7 @@ export function BeautyHome({
 
   return (
     <>
-      <BeautyHero
-        hero={hero}
-        actionHref={destinationHref(store, hero.action.to)}
-        secondaryActionHref={
-          hero.secondaryAction && destinationHref(store, hero.secondaryAction.to)
-        }
-      />
+      {opening}
       {visibility?.highlights !== false && (
         <BeautyHighlights storeName={store.name} highlights={website.highlights} />
       )}

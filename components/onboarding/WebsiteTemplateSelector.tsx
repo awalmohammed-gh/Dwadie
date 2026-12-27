@@ -38,7 +38,8 @@ const unselectedCardStyles =
   "border-border bg-surface hover:border-input hover:bg-background";
 
 const topRowStyles = "flex items-start justify-between gap-2";
-const titleClusterStyles = "flex flex-wrap items-center gap-2";
+// On a narrow card the pill goes under the tick instead of pushing it out.
+const titleClusterStyles = "flex min-w-0 flex-1 flex-wrap items-center gap-2";
 
 const titleStyles = "font-heading text-[15px] font-bold text-foreground";
 
