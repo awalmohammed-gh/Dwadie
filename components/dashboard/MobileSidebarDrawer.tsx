@@ -85,11 +85,10 @@ const overlayFade =
 // The sidebar content scrolls inside the drawer when it's taller than the screen.
 const scrollArea = "relative h-full overflow-y-auto";
 
-// The close button in the top-right corner, level with the logo.
-//   light  → both start 24px from the top
-//   forest → centred in the admin brand's 68px bar (12px from the top)
+// The close button in the top-right corner, centred in the 68px bar with the
+// store's name, or the admin area's logo (12px from the top).
 const closeButtonPosition: Record<DrawerTone, string> = {
-  light: "absolute top-6 right-3",
+  light: "absolute top-3 right-3",
   forest: "absolute top-3 right-3",
 };
 
@@ -188,7 +187,7 @@ export function MobileSidebarDrawer({
           {children}
 
           {/* Last in the code but shown top-right: showModal() focuses the
-              first control, so focus starts on the logo, at the top, and Tab
+              first control, so focus starts on the name, at the top, and Tab
               still reaches Close. Same order as the approved Modal. */}
           <IconButton
             label="Close menu"

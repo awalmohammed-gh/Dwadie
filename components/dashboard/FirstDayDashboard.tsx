@@ -44,6 +44,7 @@ function toBusiness({ store }: NewStore): DashboardBusiness {
     ownerName: store.name,
     unreadNotifications: 0,
     hasActivity: false,
+    homeHref: "/dashboard/welcome",
   };
 }
 

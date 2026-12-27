@@ -8,11 +8,10 @@ import {
   Store,
   Tag,
 } from "lucide-react";
-import { BusinessWorkspace } from "@/components/dashboard/BusinessWorkspace";
-import { SidebarBrand } from "@/components/dashboard/SidebarBrand";
 import { SidebarFooter } from "@/components/dashboard/SidebarFooter";
 import { SidebarNavigationGroup } from "@/components/dashboard/SidebarNavigationGroup";
 import { SidebarNavigationItem } from "@/components/dashboard/SidebarNavigationItem";
+import { StoreIdentity } from "@/components/dashboard/StoreIdentity";
 import {
   dashboardPageGroups,
   sampleBusiness,
@@ -20,7 +19,7 @@ import {
   type DashboardPageKey,
 } from "@/lib/dashboard";
 
-// Everything inside the dashboard sidebar, top to bottom: logo, business,
+// Everything inside the dashboard sidebar, top to bottom: the vendor's store,
 // pages and footer (SN6). Server Component: no state.
 //
 // Drawn twice on the page, once by DesktopSidebar (7.6) and once by
@@ -50,6 +49,12 @@ const pageIcons: Record<DashboardPageKey, ReactElement> = {
 // A full-height column, so the footer can sit at the bottom.
 const columnStyles = "flex min-h-full flex-col";
 
+// 68px tall, the same height as the header beside it, so their bottom lines
+// meet in one straight line. In the drawer, room on the right for its close
+// button.
+const storeBar =
+  "flex h-17 shrink-0 items-center border-b border-border/70 pr-15 pl-5 lg:pr-4";
+
 // 14px from the sidebar's sides, 20px above the pages, 24px below them, and
 // 20px between groups if there is ever more than one.
 const navigationStyles = "flex flex-col gap-5 px-3.5 pt-5 pb-6";
@@ -57,14 +62,9 @@ const navigationStyles = "flex flex-col gap-5 px-3.5 pt-5 pb-6";
 export function SidebarContent({ currentPage, business = sampleBusiness }: SidebarContentProps) {
   return (
     <div className={columnStyles}>
-      <SidebarBrand />
-
-      <BusinessWorkspace
-        storeSlug={business.storeSlug}
-        name={business.name}
-        category={business.category}
-        logoSrc={business.logoSrc}
-      />
+      <div className={storeBar}>
+        <StoreIdentity business={business} showCategory />
+      </div>
 
       <nav aria-label="Dashboard" className={navigationStyles}>
         {dashboardPageGroups.map((group, groupIndex) => (

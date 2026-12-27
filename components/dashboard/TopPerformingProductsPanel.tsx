@@ -5,8 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { formatCount, sampleTopProducts } from "@/lib/dashboard";
 
 // "Top performing products" on the overview: a small table of the most
-// viewed products, with their views, WhatsApp clicks and availability, and a
-// "View all" link to the products page.
+// viewed products, with the day each sells most (18.8), their views, WhatsApp
+// clicks and availability, and a "View all" link to the products page.
 // Server Component: no state.
 
 // ── Styles ───────────────────────────────────────────────────
@@ -46,7 +46,8 @@ const lastCellStyles = "py-2.5";
 // Product cell: a 44 by 34px photo, then the name.
 const productCellContent = "flex items-center gap-3";
 const thumbnailStyles = "relative h-8.5 w-11 shrink-0 overflow-hidden rounded-md bg-muted";
-const productNameStyles = "font-medium text-foreground";
+const productNameStyles = "block font-medium text-foreground";
+const bestDayStyles = "block text-xs text-muted-foreground";
 
 // Availability: a small round pill. Its shape is the same for both values;
 // only the colours change.
@@ -116,7 +117,10 @@ export function TopPerformingProductsPanel() {
                           className="object-cover"
                         />
                       </div>
-                      <span className={productNameStyles}>{product.name}</span>
+                      <span>
+                        <span className={productNameStyles}>{product.name}</span>
+                        <span className={bestDayStyles}>Best on {product.bestDay}s</span>
+                      </span>
                     </div>
                   </td>
                   <td className={numberCellStyles}>{formatCount(product.views)}</td>

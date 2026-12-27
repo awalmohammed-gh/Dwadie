@@ -90,6 +90,8 @@ export type DashboardBusiness = {
   unreadNotifications: number;
   /** False for a new store, where nothing has happened yet (17.37). */
   hasActivity: boolean;
+  /** The dashboard's first page. Defaults to "/dashboard". */
+  homeHref?: string;
 };
 
 /** The signed-in vendor's business, shown in the sidebar, header, and status bar. */
@@ -177,7 +179,7 @@ export const dateRangeOptions: { key: DateRangeKey; label: string }[] = [
 /** The two lines on the chart. */
 export type PerformanceSeriesKey = "productViews" | "storeViews";
 
-// The lines' colours (CH3): the brand green for product views and an olive
+// The bars' colours (CH3): the brand green for product views and an olive
 // green for store visits. Product views comes first, so it is drawn first
 // and listed first in the legend.
 export const performanceSeries: {
@@ -189,20 +191,27 @@ export const performanceSeries: {
   { key: "storeViews", label: "Store visits", colour: "#7b8f36" },
 ];
 
-/** One point on the chart: a day, or a week for the 90-day view. */
+/** One pair of bars on the chart: a day, 5 days or a week (18.7). */
 export type PerformancePoint = {
   /** Short label under the chart, e.g. "Nov 14". */
   label: string;
-  /** Longer label for the tooltip and the table, e.g. "Sat, Nov 14". */
+  /** Longer label for the tooltip and the table, e.g. "Sat, Nov 14" or
+      "Nov 13 to Nov 17". */
   fullLabel: string;
   storeViews: number;
   productViews: number;
 };
 
+/** One day of the last 30, with its WhatsApp clicks and day of the week. */
+export type DailyPoint = PerformancePoint & {
+  whatsappClicks: number;
+  /** e.g. "Saturday". */
+  weekday: string;
+};
+
 // The last day the sample data covers. Fixed, so the page can be built
 // ahead of time and every visitor sees the same dates (DA3).
-// 30 daily points, Nov 13 to Dec 12. Counting every 4th back from the last
-// day, the chart's dates read Nov 14, Nov 18 ... Dec 8, Dec 12.
+// 30 days, Nov 13 to Dec 12.
 const sampleLastDay = Date.UTC(2026, 11, 12);
 const oneDay = 24 * 60 * 60 * 1000;
 
@@ -219,6 +228,8 @@ const longDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const weekdayName = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
+
 // Visits per day for the last 30 days, oldest first.
 // They add up to the figure cards: 2,340 store visits and 5,810 product
 // views. If a card's number changes, change these so they still add up.
@@ -231,6 +242,13 @@ const dailyProductViews = [
   184, 185, 183, 173, 285, 221, 189, 191, 216, 234, 209, 249, 273, 202, 219,
 ];
 
+// Taps on "Send order on WhatsApp" per day for the same 30 days. They add up
+// to 186, the "WhatsApp clicks" card. The first day is a Friday.
+const dailyWhatsAppClicks = [
+  7, 9, 5, 4, 4, 5, 5, 8, 9, 6, 4, 5, 5, 6, 7,
+  10, 5, 4, 5, 5, 6, 8, 10, 6, 4, 5, 6, 5, 8, 10,
+];
+
 // Visits per week for the last 13 weeks (about 90 days), oldest first.
 const weeklyStoreViews = [
   376, 416, 443, 409, 518, 472, 548, 532, 549, 546, 561, 609, 671,
@@ -240,7 +258,7 @@ const weeklyProductViews = [
 ];
 
 // Turns the daily lists into chart points, ending on the last sample day.
-function buildDailyPoints(): PerformancePoint[] {
+function buildDailyPoints(): DailyPoint[] {
   const firstDay = sampleLastDay - (dailyStoreViews.length - 1) * oneDay;
 
   return dailyStoreViews.map((storeViews, index) => {
@@ -250,8 +268,36 @@ function buildDailyPoints(): PerformancePoint[] {
       fullLabel: longDate.format(day),
       storeViews,
       productViews: dailyProductViews[index] ?? 0,
+      whatsappClicks: dailyWhatsAppClicks[index] ?? 0,
+      weekday: weekdayName.format(day),
     };
   });
+}
+
+// The 30 days, 5 at a time: 6 pairs of bars. A pair for every day would be
+// 60 bars, too thin to read on a phone (18.7).
+const daysTogether = 5;
+
+function buildFiveDayPoints(): PerformancePoint[] {
+  const firstDay = sampleLastDay - (dailyStoreViews.length - 1) * oneDay;
+  const points: PerformancePoint[] = [];
+
+  for (let start = 0; start < dailyStoreViews.length; start += daysTogether) {
+    const end = start + daysTogether;
+    const startLabel = shortDate.format(new Date(firstDay + start * oneDay));
+    const endLabel = shortDate.format(new Date(firstDay + (end - 1) * oneDay));
+    points.push({
+      label: startLabel,
+      fullLabel: `${startLabel} to ${endLabel}`,
+      storeViews: total(dailyStoreViews.slice(start, end)),
+      productViews: total(dailyProductViews.slice(start, end)),
+    });
+  }
+  return points;
+}
+
+function total(values: number[]): number {
+  return values.reduce((sum, value) => sum + value, 0);
 }
 
 // Turns the weekly lists into chart points. Each week is named by its first day.
@@ -272,14 +318,63 @@ function buildWeeklyPoints(): PerformancePoint[] {
   });
 }
 
-const last30Days = buildDailyPoints();
+/** The last 30 days one by one, oldest first. */
+export const last30Days = buildDailyPoints();
 
-/** The chart's points for each date range. */
+/** The chart's bars for each date range. */
 export const samplePerformance: Record<DateRangeKey, PerformancePoint[]> = {
   "7d": last30Days.slice(-7),
-  "30d": last30Days,
+  "30d": buildFiveDayPoints(),
   "90d": buildWeeklyPoints(),
 };
+
+/** What one pair of bars covers, said under the chart's heading. */
+export const performanceBarPeriods: Record<DateRangeKey, string> = {
+  "7d": "each day",
+  "30d": `every ${daysTogether} days`,
+  "90d": "each week",
+};
+
+// ── The best day and product (18.8) ──────────────────────────
+
+/** A day of the week and its usual number of WhatsApp clicks. */
+export type WeekdayClicks = {
+  /** e.g. "Saturday". */
+  name: string;
+  average: number;
+};
+
+const weekdays = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+/** Each day of the week, from Monday. An average, because 30 days have 5 of
+    some days and 4 of others. */
+export function clicksByWeekday(days: DailyPoint[] = last30Days): WeekdayClicks[] {
+  return weekdays.map((name) => {
+    const sameDays = days.filter(({ weekday }) => weekday === name);
+    const clicks = total(sameDays.map(({ whatsappClicks }) => whatsappClicks));
+    return { name, average: sameDays.length > 0 ? clicks / sameDays.length : 0 };
+  });
+}
+
+/** The day with the most clicks; the first of them when two are equal. */
+export function busiestDay(days: WeekdayClicks[]): WeekdayClicks {
+  return days.reduce((best, day) => (day.average > best.average ? day : best));
+}
+
+/** The product with the most WhatsApp clicks. */
+export function bestSellingProduct(products: TopProductRow[] = sampleTopProducts): TopProductRow {
+  return products.reduce((best, product) =>
+    product.whatsappClicks > best.whatsappClicks ? product : best,
+  );
+}
 
 // ── Top performing products ──────────────────────────────────
 
@@ -293,6 +388,8 @@ export type TopProductRow = {
   views: number;
   /** WhatsApp clicks in the last 30 days. */
   whatsappClicks: number;
+  /** The day of the week with the most of those clicks, e.g. "Saturday". */
+  bestDay: string;
   /** Shown as a badge: green for in stock, grey for out of stock. */
   availability: "In stock" | "Out of stock";
 };
@@ -306,6 +403,7 @@ export const sampleTopProducts: TopProductRow[] = [
     imageSrc: sampleProducts.ankaraDress.imageSrc,
     views: 1240,
     whatsappClicks: 42,
+    bestDay: "Saturday",
     availability: "In stock",
   },
   {
@@ -314,6 +412,7 @@ export const sampleTopProducts: TopProductRow[] = [
     imageSrc: sampleProducts.kenteTop.imageSrc,
     views: 980,
     whatsappClicks: 36,
+    bestDay: "Friday",
     availability: "In stock",
   },
   {
@@ -322,6 +421,7 @@ export const sampleTopProducts: TopProductRow[] = [
     imageSrc: sampleProducts.adinkraEarrings.imageSrc,
     views: 670,
     whatsappClicks: 28,
+    bestDay: "Saturday",
     availability: "In stock",
   },
   {
@@ -330,6 +430,7 @@ export const sampleTopProducts: TopProductRow[] = [
     imageSrc: sampleProducts.kenteTunic.imageSrc,
     views: 520,
     whatsappClicks: 19,
+    bestDay: "Sunday",
     availability: "In stock",
   },
 ];

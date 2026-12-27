@@ -163,3 +163,32 @@ test("the cart window fits a phone, with its buttons in reach", async ({ page })
   const isTooWide = await cartWindow.evaluate((element) => element.scrollWidth > element.clientWidth);
   expect(isTooWide).toBe(false);
 });
+
+test("the product list is a list on phones, with its actions in reach", async ({ page }) => {
+  await page.goto("/dashboard/products");
+  const list = page.getByRole("list", { name: "Your products" });
+  await expect(list.getByRole("listitem")).toHaveCount(7);
+  await expect(page.getByRole("table")).toBeHidden();
+
+  await list.getByRole("checkbox", { name: "Select Ankara Dress" }).check();
+  const chosen = page.getByRole("group", { name: "Chosen products" });
+  await expect(chosen.getByRole("button", { name: "Delete" })).toBeInViewport({ ratio: 1 });
+  await chosen.getByRole("button", { name: "Unpublish" }).click();
+  await expect(page.getByText("“Ankara Dress” is unpublished.")).toBeInViewport({ ratio: 1 });
+  await expect(list.getByRole("listitem").first()).toContainText("Draft");
+});
+
+test("the dashboard shows the vendor's store, and Dwadie's name in small", async ({ page }) => {
+  for (const address of ["/dashboard", "/dashboard/website", "/dashboard/settings"]) {
+    await page.goto(address);
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: "Ama's Fashion dashboard" })).toBeInViewport();
+    await expect(header.getByRole("link", { name: "Dwadie home" })).toHaveCount(0);
+  }
+  // Settings has it at the end of the page, and the menu at the bottom.
+  await expect(page.getByRole("main").getByRole("link", { name: "Powered by Dwadie" })).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: /menu/i }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Powered by Dwadie" }),
+  ).toHaveAttribute("href", "/");
+});

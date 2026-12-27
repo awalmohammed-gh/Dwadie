@@ -1,8 +1,10 @@
 import { CircleHelp, UserRound } from "lucide-react";
+import { PoweredByDwadie } from "@/components/dashboard/PoweredByDwadie";
 import { SidebarNavigationItem } from "@/components/dashboard/SidebarNavigationItem";
 import { dashboardAccountLinks } from "@/lib/dashboard";
 
-// The bottom of the dashboard sidebar (7.5): Help and Account.
+// The bottom of the dashboard sidebar (7.5): Help and Account, then
+// "Powered by Dwadie" under a line (18.6).
 // Server Component: no state. Both are links, drawn like the sidebar's
 // other links so the whole sidebar reads as one list (SN5).
 //
@@ -12,10 +14,13 @@ import { dashboardAccountLinks } from "@/lib/dashboard";
 
 // mt-auto pushes the footer to the bottom of the sidebar. 14px from the
 // sides, lined up with the page links above; no dividing line any more.
-const footerStyles = "mt-auto px-3.5 pt-4 pb-5";
+const footerStyles = "mt-auto px-3.5 pt-4 pb-2";
 
 // 4px between the links.
 const listStyles = "flex flex-col gap-1";
+
+// Its words line up with the links' icons above.
+const poweredByStyles = "mt-3 border-t border-border/70 px-3 pt-1";
 
 export function SidebarFooter() {
   return (
@@ -36,6 +41,7 @@ export function SidebarFooter() {
           />
         </li>
       </ul>
+      <PoweredByDwadie className={poweredByStyles} />
     </div>
   );
 }

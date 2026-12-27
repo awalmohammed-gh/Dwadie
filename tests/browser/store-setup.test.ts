@@ -104,6 +104,10 @@ test("a new store shows its own logo and photo, and remembers its link was share
 
   await page.getByRole("link", { name: "Go to your dashboard" }).click();
   await expect(page.getByText("2 of 6 done")).toBeVisible();
+  // The dashboard carries the vendor's own name and logo (18.6).
+  const ownStore = page.getByRole("link", { name: "Efua's Corner Beauty dashboard" });
+  await expect(ownStore).toHaveAttribute("href", "/dashboard/welcome");
+  await expect(ownStore.locator("img")).toHaveAttribute("src", savedPicture);
   const share = page.getByRole("listitem").filter({ hasText: "Share your store link" });
   await share.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByText("3 of 6 done")).toBeVisible();

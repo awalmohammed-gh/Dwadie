@@ -1,11 +1,12 @@
 "use client";
 
-// The drawing inside the performance chart (part of 7.19): a 220px tall line
-// chart with one line per series, faint grid lines, labelled axes, and a
-// crosshair with a tooltip on hover.
+// The drawing inside the performance chart (part of 7.19): a 220px tall bar
+// chart (18.7) with a pair of bars for each day, 5 days or week, faint grid
+// lines and labelled axes. Pointing at a pair, or tapping it, shows its
+// figures.
 //
 // Client Component: it measures its own width, so the text is never
-// stretched, and remembers which point the pointer is over.
+// stretched, and remembers which pair the pointer is on.
 //
 // The tooltip is a convenience only. Every figure is also in the table view
 // (PerformanceTable), so nothing is hidden behind hovering (CH4).
@@ -21,7 +22,6 @@ import {
   formatCount,
   performanceSeries,
   type PerformancePoint,
-  type PerformanceSeriesKey,
 } from "@/lib/dashboard";
 
 type PerformancePlotProps = {
@@ -38,11 +38,22 @@ const plotHeight = 220;
 // Room around the drawing area for the labels:
 //   left   → the numbers on the side, e.g. "300"
 //   bottom → the dates underneath
-//   right  → half of the last date, which is centred on its point
-const margin = { top: 14, right: 24, bottom: 28, left: 38 };
+const margin = { top: 14, right: 4, bottom: 28, left: 46 };
+
+// Half the width of a date, so the last one can be kept inside the chart.
+const halfDateWidth = 20;
 
 // Dates are at least this far apart, so they never overlap.
-const minimumDateSpacing = 66;
+const minimumDateSpacing = 46;
+
+// A bar is at most 24px wide, with 2px of white between the two of a pair.
+// A pair fills at most 70% of its place, so the pairs stand apart.
+const widestBar = 24;
+const gapInPair = 2;
+const pairShare = 0.7;
+
+// The bars' top corners. The bottom stands square on the zero line.
+const barCorner = 4;
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -55,13 +66,13 @@ const axisLabelStyles = "fill-muted-foreground text-[11.5px]";
 // The tooltip: a small white card with a soft shadow, above the chart.
 // pointer-events-none lets the pointer keep moving over the chart under it.
 const tooltipStyles =
-  "pointer-events-none absolute top-2 z-10 min-w-36 rounded-lg border border-border " +
+  "pointer-events-none absolute top-2 z-10 min-w-36 rounded-lg whitespace-nowrap border border-border " +
   "bg-surface px-3 py-2 text-xs text-foreground shadow-[0_8px_24px_rgb(23_34_30/0.12)]";
 
 const tooltipTitleStyles = "mb-1 font-semibold";
 const tooltipRowStyles = "flex items-center gap-2";
 const tooltipValueStyles = "ml-auto pl-3 font-semibold tabular-nums";
-const tooltipMarkerStyles = "h-0.75 w-3 shrink-0 rounded-full";
+const tooltipMarkerStyles = "size-2.5 shrink-0 rounded-[3px]";
 
 // ── Scale helpers ────────────────────────────────────────────
 
@@ -95,6 +106,22 @@ function sideTicks(highestValue: number): number[] {
   return ticks;
 }
 
+// ── Bar shape ────────────────────────────────────────────────
+
+// The SVG path of one bar, from the zero line up, round at the top.
+function barPath(left: number, top: number, width: number, bottom: number): string {
+  const corner = Math.min(barCorner, width / 2, bottom - top);
+  const right = left + width;
+  return [
+    `M${left},${bottom}`,
+    `V${top + corner}`,
+    `Q${left},${top} ${left + corner},${top}`,
+    `H${right - corner}`,
+    `Q${right},${top} ${right},${top + corner}`,
+    `V${bottom}Z`,
+  ].join(" ");
+}
+
 // ── Component ────────────────────────────────────────────────
 
 export function PerformancePlot({ points, description }: PerformancePlotProps) {
@@ -103,8 +130,11 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
   // The chart's width in pixels. 0 until it has been measured in the browser.
   const [width, setWidth] = useState(0);
 
-  // The point under the pointer, or null when the pointer is elsewhere.
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  // The pair under the pointer, or undefined when the pointer is elsewhere.
+  // Another period has other points, so an old pair is then no longer found.
+  const [chosenPoint, setChosenPoint] = useState<PerformancePoint>();
+  const hoveredIndex = points.findIndex((point) => point === chosenPoint);
+  const hoveredPoint = points[hoveredIndex];
 
   // Measure the width now and whenever it changes (window resize, sidebar).
   useEffect(() => {
@@ -129,65 +159,55 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
   const drawingHeight = plotHeight - margin.top - margin.bottom;
   const drawingBottom = margin.top + drawingHeight;
 
-  // The highest value across both lines sets the side scale.
+  // The highest bar sets the side scale.
   const allValues = points.flatMap((point) => [point.storeViews, point.productViews]);
   const ticks = sideTicks(Math.max(...allValues));
   const scaleTop = ticks[ticks.length - 1] ?? 1;
 
-  // Where a point sits across, and where a value sits up.
-  const lastIndex = Math.max(points.length - 1, 1);
+  // Every pair has an equal place across, and its bars stand in the middle.
+  const placeWidth = drawingWidth / points.length;
+  const barWidth = Math.min(widestBar, (placeWidth * pairShare - gapInPair) / 2);
+  const pairWidth = barWidth * 2 + gapInPair;
+
+  // The middle of a pair's place, and where a value sits up.
   function xFor(index: number): number {
-    return margin.left + (index / lastIndex) * drawingWidth;
+    return margin.left + (index + 0.5) * placeWidth;
   }
   function yFor(value: number): number {
     return drawingBottom - (value / scaleTop) * drawingHeight;
   }
 
   // Show every date, or every second, third and so on, so they don't overlap.
-  // They are counted back from the last point, so the newest day always has
-  // its date (see the date labels below).
+  // They are counted back from the last pair, so the newest always has its
+  // date (see the date labels below).
   const datesThatFit = Math.max(2, Math.floor(drawingWidth / minimumDateSpacing));
-  let dateEvery = Math.ceil(points.length / datesThatFit);
+  const dateEvery = Math.ceil(points.length / datesThatFit);
 
-  // The 30-day view: when 8 or more dates fit, show every 4th, so the dates
-  // read Nov 14, Nov 18 ... Dec 8, Dec 12.
-  if (points.length === 30 && datesThatFit >= 8) {
-    dateEvery = 4;
-  }
-
-  // The SVG path for one line: move to the first point, then a line to each next one.
-  function linePath(seriesKey: PerformanceSeriesKey): string {
-    return points
-      .map((point, index) => {
-        let command = "L";
-        if (index === 0) {
-          command = "M";
-        }
-        return `${command}${xFor(index)},${yFor(point[seriesKey])}`;
-      })
-      .join(" ");
-  }
-
-  // Find the nearest point to the pointer, across the chart.
-  function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
+  // Find the pair whose place the pointer is in, or the finger tapped.
+  function handlePointer(event: PointerEvent<SVGSVGElement>) {
     const box = event.currentTarget.getBoundingClientRect();
     const pointerX = event.clientX - box.left;
-    const share = (pointerX - margin.left) / drawingWidth;
-    const nearest = Math.round(share * lastIndex);
-    setHoveredIndex(Math.min(Math.max(nearest, 0), points.length - 1));
+    const index = Math.floor((pointerX - margin.left) / placeWidth);
+    setChosenPoint(points[Math.min(Math.max(index, 0), points.length - 1)]);
   }
 
-  const hoveredPoint = hoveredIndex === null ? undefined : points[hoveredIndex];
+  // A lifted finger also "leaves" the chart: its figures stay to be read.
+  function handlePointerLeave(event: PointerEvent<SVGSVGElement>) {
+    if (event.pointerType === "mouse") {
+      setChosenPoint(undefined);
+    }
+  }
 
-  // The tooltip sits beside the crosshair: to its right on the left half of
-  // the chart, and to its left on the right half, so it never leaves the card.
+  // The tooltip sits beside the pair: to its right on the left half of the
+  // chart, and to its left on the right half, so it never leaves the card.
   let tooltipPosition: CSSProperties = {};
-  if (hoveredIndex !== null) {
-    const crosshairX = xFor(hoveredIndex);
-    if (crosshairX < width / 2) {
-      tooltipPosition = { left: crosshairX + 12 };
+  if (hoveredPoint !== undefined) {
+    const pairMiddle = xFor(hoveredIndex);
+    const distance = pairWidth / 2 + 10;
+    if (pairMiddle < width / 2) {
+      tooltipPosition = { left: pairMiddle + distance };
     } else {
-      tooltipPosition = { right: width - crosshairX + 12 };
+      tooltipPosition = { right: width - pairMiddle + distance };
     }
   }
 
@@ -198,9 +218,21 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
         height={plotHeight}
         role="img"
         aria-label={description}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={() => setHoveredIndex(null)}
+        onPointerDown={handlePointer}
+        onPointerMove={handlePointer}
+        onPointerLeave={handlePointerLeave}
       >
+        {/* The chosen pair's place, in pale green behind everything. */}
+        {hoveredPoint !== undefined && (
+          <rect
+            x={xFor(hoveredIndex) - placeWidth / 2}
+            y={margin.top}
+            width={placeWidth}
+            height={drawingHeight}
+            fill="var(--color-primary-soft)"
+          />
+        )}
+
         {/* Grid lines and side numbers: 1px solid, in the page's faint
             border colour, so they sit behind the data (CH6). */}
         {ticks.map((tick) => (
@@ -226,8 +258,8 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
           </g>
         ))}
 
-        {/* Dates underneath, centred on their points. Counted back from the
-            last point: the last one always shows, then every dateEvery-th
+        {/* Dates underneath, centred on their pairs. Counted back from the
+            last pair: the last one always shows, then every dateEvery-th
             before it. */}
         {points.map((point, index) => {
           const stepsBeforeLast = points.length - 1 - index;
@@ -237,7 +269,7 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
           return (
             <text
               key={point.label}
-              x={xFor(index)}
+              x={Math.min(xFor(index), width - halfDateWidth)}
               y={plotHeight - 6}
               textAnchor="middle"
               className={axisLabelStyles}
@@ -247,47 +279,23 @@ export function PerformancePlot({ points, description }: PerformancePlotProps) {
           );
         })}
 
-        {/* The crosshair: a thin grey line through the hovered point. */}
-        {hoveredIndex !== null && (
-          <line
-            x1={xFor(hoveredIndex)}
-            x2={xFor(hoveredIndex)}
-            y1={margin.top}
-            y2={drawingBottom}
-            stroke="var(--color-muted-foreground)"
-            strokeWidth={1}
-            shapeRendering="crispEdges"
-          />
-        )}
-
-        {/* The lines: 2px with round ends and corners (CH6). */}
-        {performanceSeries.map((series) => (
-          <path
-            key={series.key}
-            d={linePath(series.key)}
-            fill="none"
-            stroke={series.colour}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-
-        {/* 8px dots on the hovered point, with a 2px white ring so they
-            stand out where the lines are close (CH6). */}
-        {hoveredPoint !== undefined &&
-          hoveredIndex !== null &&
-          performanceSeries.map((series) => (
-            <circle
-              key={series.key}
-              cx={xFor(hoveredIndex)}
-              cy={yFor(hoveredPoint[series.key])}
-              r={4}
+        {/* The bars: product views on the left of each pair, store visits on
+            the right. */}
+        {points.map((point, index) => {
+          const pairLeft = xFor(index) - pairWidth / 2;
+          return performanceSeries.map((series, position) => (
+            <path
+              key={`${point.label} ${series.key}`}
+              d={barPath(
+                pairLeft + position * (barWidth + gapInPair),
+                yFor(point[series.key]),
+                barWidth,
+                drawingBottom,
+              )}
               fill={series.colour}
-              stroke="var(--color-surface)"
-              strokeWidth={2}
             />
-          ))}
+          ));
+        })}
       </svg>
 
       {/* Seen only: screen readers get the same figures from the table view. */}

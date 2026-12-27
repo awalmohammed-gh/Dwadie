@@ -8,13 +8,15 @@
 //
 //   phones and tablets → everything in one column
 //   1024px+            → a wide column (8 of 12) and a narrow one (4 of 12):
-//                          chart             | quick actions
-//                          top products      | subscription
-//                          recent activity   | storefront checklist
+//                          chart                | quick actions
+//                          best day and product | subscription
+//                          top products         | storefront checklist
+//                          recent activity      |
 
 import { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { BestDayAndProductCard } from "@/components/dashboard/BestDayAndProductCard";
 import { DashboardPageTitle } from "@/components/dashboard/DashboardPageTitle";
 import { DateRangeSelector } from "@/components/dashboard/DateRangeSelector";
 import { PerformanceChart } from "@/components/dashboard/PerformanceChart";
@@ -96,6 +98,7 @@ export function DashboardOverview({ builtPictures }: DashboardOverviewProps) {
       <div className={columnsGrid}>
         <div className={wideColumn}>
           <PerformanceChart value={range} onChange={setRange} />
+          <BestDayAndProductCard />
           <TopPerformingProductsPanel />
           <RecentActivityPanel />
         </div>

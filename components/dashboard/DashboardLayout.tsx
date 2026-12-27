@@ -67,10 +67,7 @@ export function DashboardLayout({
       <div className={mainColumn}>
         <DashboardHeader
           mobileNavigation={mobileNavigation}
-          storeUrl={business.storeUrl}
-          ownerName={business.ownerName}
-          unreadNotifications={business.unreadNotifications}
-          hasActivity={business.hasActivity}
+          business={business}
           pageLabel={dashboardPageLabels[currentPage]}
         />
 

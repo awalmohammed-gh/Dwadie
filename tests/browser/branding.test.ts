@@ -22,6 +22,9 @@ test("a new logo and cover show across the site", async ({ context, page }) => {
 
   await page.goto("/dashboard");
   await expect(page.getByRole("link", { name: "Change store logo" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Ama's Fashion Fashion dashboard" }).locator("img"),
+  ).toHaveAttribute("src", savedPicture);
 
   const shopper = await context.newPage();
   await shopper.goto("/amasfashion");

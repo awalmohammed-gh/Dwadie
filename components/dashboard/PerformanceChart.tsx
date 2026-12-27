@@ -1,7 +1,7 @@
 "use client";
 
-// "Storefront performance" on the overview (7.19): product views and store
-// visits over time, in a white card with a period picker, a key, and a
+// "Storefront performance" on the overview (7.19, bars since 18.7): product
+// views and store visits over time, in a white card with a period picker, a key, and a
 // switch between the chart and a table of the same figures.
 //
 // Client Component: it remembers whether the table is showing. It can
@@ -16,13 +16,14 @@
 //   - PerformanceTable, the same figures as a table (CH4)
 
 import { useId, useState } from "react";
-import { ChartLine, Table2 } from "lucide-react";
+import { ChartColumn, Table2 } from "lucide-react";
 import { ChartLegend } from "@/components/dashboard/ChartLegend";
 import { DateRangeSelector } from "@/components/dashboard/DateRangeSelector";
 import { PerformancePlot } from "@/components/dashboard/PerformancePlot";
 import { PerformanceTable } from "@/components/dashboard/PerformanceTable";
 import {
   dateRangeOptions,
+  performanceBarPeriods,
   performanceSeries,
   samplePerformance,
   type DateRangeKey,
@@ -102,7 +103,7 @@ export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
   if (showTable) {
     figures = <PerformanceTable points={points} caption={description} />;
     switchLabel = "View as chart";
-    switchIcon = <ChartLine aria-hidden="true" />;
+    switchIcon = <ChartColumn aria-hidden="true" />;
   }
 
   return (
@@ -112,7 +113,9 @@ export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
           <h2 id={headingId} className={titleStyles}>
             Storefront performance
           </h2>
-          <p className={descriptionStyles}>Product and store views over time.</p>
+          <p className={descriptionStyles}>
+            Product views and store visits, {performanceBarPeriods[range]}.
+          </p>
         </div>
 
         <DateRangeSelector value={range} onChange={handleRangeChange} />

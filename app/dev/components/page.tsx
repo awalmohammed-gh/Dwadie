@@ -22,7 +22,6 @@ import { AuthFormContainer } from "@/components/auth/AuthFormContainer";
 import { AuthHeading } from "@/components/auth/AuthHeading";
 import { AuthModeSwitch } from "@/components/auth/AuthModeSwitch";
 import { ActivityItem } from "@/components/dashboard/ActivityItem";
-import { BusinessWorkspace } from "@/components/dashboard/BusinessWorkspace";
 import { ChartLegend } from "@/components/dashboard/ChartLegend";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardPageTitle } from "@/components/dashboard/DashboardPageTitle";
@@ -34,11 +33,11 @@ import { ProfileDropdown } from "@/components/dashboard/ProfileDropdown";
 import { QuickActionItem } from "@/components/dashboard/QuickActionItem";
 import { QuickActionsPanel } from "@/components/dashboard/QuickActionsPanel";
 import { RecentActivityPanel } from "@/components/dashboard/RecentActivityPanel";
-import { SidebarBrand } from "@/components/dashboard/SidebarBrand";
 import { SidebarContent } from "@/components/dashboard/SidebarContent";
 import { SidebarFooter } from "@/components/dashboard/SidebarFooter";
 import { SidebarNavigationGroup } from "@/components/dashboard/SidebarNavigationGroup";
 import { SidebarNavigationItem } from "@/components/dashboard/SidebarNavigationItem";
+import { StoreIdentity } from "@/components/dashboard/StoreIdentity";
 import { StatisticsCard } from "@/components/dashboard/StatisticsCard";
 import { StatisticsGrid } from "@/components/dashboard/StatisticsGrid";
 import { SubscriptionStatusCard } from "@/components/dashboard/SubscriptionStatusCard";
@@ -2564,31 +2563,21 @@ export default function ComponentPreviewPage() {
       </p>
 
       <PreviewSection
-        id="sidebar-brand"
-        title="Sidebar brand"
-        description="The green wordmark at about 120px wide, with 24px of space around it. It links to the homepage."
+        id="store-identity"
+        title="Store identity"
+        description="The vendor's 40px logo (initials until one is added), the store's name and what it sells. A long name takes two lines, then ends with dots. It leads to the dashboard's first page."
       >
         <div className={sidebarPreview}>
-          <SidebarBrand />
-        </div>
-      </PreviewSection>
-
-      <PreviewSection
-        id="business-workspace"
-        title="Business workspace"
-        description="The business's 40px picture (initials until a logo is added), its 14px name and 12px category, in a pale box. A long name ends with dots."
-      >
-        <div className={sidebarPreview}>
-          <div className="space-y-3 py-4">
-            <BusinessWorkspace
-              storeSlug="preview-store"
-              name={sampleBusiness.name}
-              category={sampleBusiness.category}
-            />
-            <BusinessWorkspace
-              storeSlug="preview-store"
-              name="Auntie Efua's Kitchen and Catering Services"
-              category="Food & Drinks"
+          <div className="space-y-3 p-4">
+            <StoreIdentity business={sampleBusiness} showCategory />
+            <StoreIdentity
+              business={{
+                ...sampleBusiness,
+                name: "Auntie Efua's Kitchen and Catering Services",
+                category: "Food & Drinks",
+                storeSlug: "preview-store",
+              }}
+              showCategory
             />
           </div>
         </div>
@@ -2720,7 +2709,7 @@ export default function ComponentPreviewPage() {
       <PreviewSection
         id="dashboard-header"
         title="Dashboard header"
-        description="White, 68px, with View storefront, the bell and the profile picture on the right. Below 1024px the menu button and the logo show on the left."
+        description="White, 68px, with View storefront, the bell and the profile picture on the right. Below 1024px the menu button and the store's logo and name show on the left."
       >
         <div className="mt-6 overflow-hidden rounded-xl border border-border">
           <DashboardHeader
@@ -2729,9 +2718,7 @@ export default function ComponentPreviewPage() {
                 <SidebarContent currentPage="overview" />
               </MobileSidebarDrawer>
             }
-            storeUrl={sampleBusiness.storeUrl}
-            ownerName={sampleBusiness.ownerName}
-            unreadNotifications={sampleBusiness.unreadNotifications}
+            business={sampleBusiness}
           />
         </div>
       </PreviewSection>
@@ -2802,7 +2789,7 @@ export default function ComponentPreviewPage() {
       <PreviewSection
         id="performance-chart"
         title="Performance chart"
-        description="About 280px tall: a green and a blue 2px line, faint grid lines, dates and numbers. Hover for the exact figures, change the period, or switch to the table."
+        description="A pair of bars for each day, 5 days or week, with faint grid lines, dates and numbers. Point at a pair for its figures, change the period, or switch to the table."
       >
         <div className={dashboardAreaPreview}>
           <PerformanceChart />

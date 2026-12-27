@@ -1,5 +1,6 @@
 import {
   dateRangeOptions,
+  last30Days,
   samplePerformance,
   sampleTopProducts,
   type DateRangeKey,
@@ -54,40 +55,19 @@ export type AnalyticsPoint = {
   whatsappClicks: number;
 };
 
-// Taps on "Send order on WhatsApp" per day for the last 30 days, oldest
-// first. They add up to 186, the overview's "WhatsApp clicks" card.
-const dailyWhatsAppClicks = [
-  4, 5, 6, 3, 5, 7, 7, 5, 6, 6, 5, 6, 8, 7, 5,
-  5, 6, 7, 5, 8, 8, 7, 6, 5, 7, 8, 8, 9, 6, 6,
-];
+// Taps on "Send order on WhatsApp" per week for the last 13 weeks, oldest
+// first. The last 4 are the same weeks as in last30Days.
+const weeklyWhatsAppClicks = [24, 27, 29, 26, 33, 31, 36, 35, 37, 40, 43, 43, 44];
 
-// The same per week for the last 13 weeks, oldest first.
-const weeklyWhatsAppClicks = [24, 27, 29, 26, 33, 31, 36, 35, 37, 36, 39, 42, 47];
-
-/** The overview's points for a range, with the WhatsApp attempts added. */
-function buildPoints(range: DateRangeKey): AnalyticsPoint[] {
-  let clicks = dailyWhatsAppClicks;
-  if (range === "7d") {
-    clicks = dailyWhatsAppClicks.slice(-7);
-  }
-  if (range === "90d") {
-    clicks = weeklyWhatsAppClicks;
-  }
-
-  return samplePerformance[range].map((point, index) => ({
-    label: point.label,
-    fullLabel: point.fullLabel,
-    storeViews: point.storeViews,
-    productViews: point.productViews,
-    whatsappClicks: clicks[index] ?? 0,
-  }));
-}
-
-/** The chart's points for each date range. */
+/** The chart's points for each date range: the overview's days, one by one,
+    and its weeks with the WhatsApp attempts added. */
 export const analyticsPoints: Record<DateRangeKey, AnalyticsPoint[]> = {
-  "7d": buildPoints("7d"),
-  "30d": buildPoints("30d"),
-  "90d": buildPoints("90d"),
+  "7d": last30Days.slice(-7),
+  "30d": last30Days,
+  "90d": samplePerformance["90d"].map((point, index) => ({
+    ...point,
+    whatsappClicks: weeklyWhatsAppClicks[index] ?? 0,
+  })),
 };
 
 /** A figure's total over a range, e.g. 2,340 storefront views in 30 days. */

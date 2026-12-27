@@ -1,7 +1,7 @@
 import { formatCount, performanceSeries, type PerformancePoint } from "@/lib/dashboard";
 
 // The chart's figures as a table (part of 7.19), for anyone who prefers
-// numbers, can't see the lines, or is using a screen reader (CH4).
+// numbers, can't see the bars, or is using a screen reader (CH4).
 // Server Component: no state. Shown in place of the chart by PerformanceChart.
 
 type PerformanceTableProps = {
