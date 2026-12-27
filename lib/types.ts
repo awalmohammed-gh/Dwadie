@@ -271,6 +271,20 @@ export type HomeProduct = {
   whatsAppHref?: string;
 };
 
+/** One of the homepage's category boxes: a category and four products (17.30). */
+export type HomeCategoryBox = {
+  category: Exclude<HomeCategoryId, "All">;
+  products: HomeProduct[];
+};
+
+/** The homepage's "Made in Ghana" feature: one store and what it makes. */
+export type HomeStoreFeature = {
+  store: HomeBusinessCard;
+  /** The store's own words about itself. */
+  description: string;
+  products: HomeProduct[];
+};
+
 export type MarketplaceCardProduct = Omit<HomeProduct, "category" | "location" | "imageSrc"> & {
   imageSrc?: string;
 };

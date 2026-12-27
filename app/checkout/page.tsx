@@ -30,7 +30,7 @@ function everyShopsOptions(): OptionsByProduct {
 
 export default function CheckoutPage() {
   return (
-    <CheckoutFrame back={{ label: "Back to shopping bag", href: cartPageHref }}>
+    <CheckoutFrame back={{ label: "Back to cart", href: cartPageHref }}>
       <CheckoutHeading />
       <CheckoutForm shops={cartShops()} productOptions={everyShopsOptions()} />
     </CheckoutFrame>

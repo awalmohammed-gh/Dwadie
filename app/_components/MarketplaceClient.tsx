@@ -1,32 +1,42 @@
 "use client";
 
 // The marketplace homepage (/), top to bottom as in the owner's design
-// (17.23). The page file (app/page.tsx) builds every row on the server from
-// the stores' own data (lib/marketplace-listings.ts) and hands them in; this
-// component runs in the browser because it keeps the shopper's choices: the
-// delivery location, the bag and whether every store is showing.
+// (17.23), with more to look at since 17.30. The page file (app/page.tsx)
+// builds every row on the server from the stores' own data
+// (lib/marketplace-listings.ts) and hands them in; this component runs in the
+// browser because it keeps the shopper's choices: the delivery location, the
+// bag and whether every store is showing.
 //
 // Choosing a location swaps the rows for the stores and products there.
 // Categories open the marketplace page.
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Package, RotateCcw, Tag, TrendingUp, Zap } from "lucide-react";
+import { MapPin, Package, RotateCcw, Tag, TrendingUp, Zap } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { allOfGhana } from "@/lib/locations";
 import { marketplaceCategoryHref, marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
-import type { CartShop, HomeBusinessCard, HomeProduct } from "@/lib/types";
+import type {
+  CartShop,
+  HomeBusinessCard,
+  HomeCategoryBox,
+  HomeProduct,
+  HomeStoreFeature,
+} from "@/lib/types";
 import { HomeProductCard } from "./HomeProductCard";
 import { MarketplaceCartWindow } from "./MarketplaceCartWindow";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
 import { MarketplaceCategoryBar } from "./MarketplaceCategoryBar";
+import { MarketplaceCategoryBoxes } from "./MarketplaceCategoryBoxes";
 import { MarketplaceFooter } from "./MarketplaceFooter";
 import { MarketplaceHeader } from "./MarketplaceHeader";
 import { MarketplaceHeroBanner } from "./MarketplaceHeroBanner";
-import { MarketplaceInterestGrid } from "./MarketplaceInterestGrid";
+import { MarketplaceLowPrices } from "./MarketplaceLowPrices";
+import { MarketplaceMadeInGhana } from "./MarketplaceMadeInGhana";
 import { MarketplacePromoBanners } from "./MarketplacePromoBanners";
 import { MarketplaceSectionHeader } from "./MarketplaceSectionHeader";
 import { MarketplaceSellerBanner } from "./MarketplaceSellerBanner";
+import { MarketplaceTowns } from "./MarketplaceTowns";
 import { MarketplaceTrustStrip } from "./MarketplaceTrustStrip";
 import { useMarketplaceBag } from "./useMarketplaceBag";
 
@@ -35,6 +45,11 @@ type MarketplaceClientProps = {
   featuredBusinesses: HomeBusinessCard[];
   /** The stores "View all stores" adds. */
   moreBusinesses: HomeBusinessCard[];
+  categoryBoxes: HomeCategoryBox[];
+  /** Left out when its store has no website. */
+  madeInGhana?: HomeStoreFeature;
+  /** "Under GH₵100". */
+  lowPriceProducts: HomeProduct[];
   trendingProducts: HomeProduct[];
   newArrivals: HomeProduct[];
   /** Every product on the marketplace, for the deals and a location. */
@@ -47,9 +62,9 @@ const dealsLimit = 6;
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Space between the sections: 40px on phones, 48px from 768px, 56px from
-// 1024px. The hero and the strip under it belong together, so they sit closer.
-const pageStyles = "space-y-10 pt-4 pb-14 md:space-y-12 lg:space-y-14 lg:pt-5 lg:pb-20";
+// Space between the sections: 36px on phones, 44px from 1024px. The hero and
+// the strip under it belong together, so they sit closer.
+const pageStyles = "space-y-9 pt-4 pb-12 lg:space-y-11 lg:pt-5 lg:pb-16";
 const heroGroupStyles = "space-y-3 xl:space-y-4";
 
 // Space inside a row of cards, the same for products and stores: 16px to 20px
@@ -66,10 +81,10 @@ const newArrivalsGridStyles =
   `${productGridStyles} xl:grid-cols-7 xl:gap-2.5! max-xl:*:nth-7:hidden`;
 
 // Stores: the first four on phones and tablets, all five from 1024px. "View
-// all stores" shows every store, four to a row.
+// all stores" shows every store, five to a row.
 const featuredStoresGridStyles =
   `${cardGapStyles} grid-cols-2 lg:grid-cols-5 max-lg:*:nth-5:hidden`;
-const allStoresGridStyles = `${cardGapStyles} grid-cols-2 lg:grid-cols-4`;
+const allStoresGridStyles = `${cardGapStyles} grid-cols-2 lg:grid-cols-5`;
 
 // Sections a link can jump to stop below the sticky header, which is taller
 // below 768px, where the search has its own line.
@@ -142,6 +157,9 @@ function StoreGrid({ stores, className }: { stores: HomeBusinessCard[]; classNam
 export function MarketplaceClient({
   featuredBusinesses,
   moreBusinesses,
+  categoryBoxes,
+  madeInGhana,
+  lowPriceProducts,
   trendingProducts,
   newArrivals,
   products,
@@ -179,7 +197,7 @@ export function MarketplaceClient({
       </div>
 
       <section id="shop-by-category" aria-label="Shop by category" className={jumpTargetStyles}>
-        <MarketplaceInterestGrid />
+        <MarketplaceCategoryBoxes boxes={categoryBoxes} />
       </section>
 
       <section aria-labelledby="deals-heading">
@@ -211,6 +229,8 @@ export function MarketplaceClient({
         <ProductGrid products={trendingProducts} className={productGridStyles} />
       </section>
 
+      {madeInGhana !== undefined && <MarketplaceMadeInGhana feature={madeInGhana} />}
+
       <section id="featured-businesses" aria-labelledby="stores-heading" className={jumpTargetStyles}>
         <MarketplaceSectionHeader
           id="stores-heading"
@@ -224,6 +244,8 @@ export function MarketplaceClient({
         <StoreGrid stores={shownStores} className={storesGridStyles} />
       </section>
 
+      {lowPriceProducts.length > 0 && <MarketplaceLowPrices products={lowPriceProducts} />}
+
       <section id="new-arrivals" aria-labelledby="new-arrivals-heading" className={jumpTargetStyles}>
         <MarketplaceSectionHeader
           id="new-arrivals-heading"
@@ -235,6 +257,16 @@ export function MarketplaceClient({
           actionHref={marketplacePageHref}
         />
         <ProductGrid products={newArrivals} className={newArrivalsGridStyles} />
+      </section>
+
+      <section aria-labelledby="towns-heading">
+        <MarketplaceSectionHeader
+          id="towns-heading"
+          icon={<MapPin aria-hidden="true" className={sectionIconStyles} />}
+          title="Shop by town"
+          description="See the stores near you, or far from you."
+        />
+        <MarketplaceTowns stores={allStores} onChoose={chooseLocation} />
       </section>
 
       <MarketplaceSellerBanner />

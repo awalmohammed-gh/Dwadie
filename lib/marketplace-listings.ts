@@ -26,8 +26,10 @@ import type {
   BusinessSuggestion,
   HomeBusiness,
   HomeBusinessCard,
+  HomeCategoryBox,
   HomeCategoryId,
   HomeProduct,
+  HomeStoreFeature,
   MarketplaceListing,
   ProductSuggestion,
   StorefrontStore,
@@ -204,6 +206,106 @@ export function trendingHomeProducts(): HomeProduct[] {
 /** "New arrivals" on the homepage. */
 export function newArrivalHomeProducts(): HomeProduct[] {
   return homeProductsFor(newArrivalReferences);
+}
+
+/** The four products in each category box, chosen to show pieces the other
+    rows don't (17.30). */
+const categoryBoxReferences: {
+  category: HomeCategoryBox["category"];
+  products: ProductReference[];
+}[] = [
+  {
+    category: "Fashion",
+    products: [
+      { storeSlug: "hoodhub", productSlug: "smock-shirt" },
+      { storeSlug: "hoodhub", productSlug: "leather-sandals" },
+      { storeSlug: "bolgaweavers", productSlug: "kente-handbag" },
+      { storeSlug: "amasfashion", productSlug: "kente-tunic" },
+    ],
+  },
+  {
+    category: "Beauty",
+    products: [
+      { storeSlug: "abenasnaturals", productSlug: "gentle-botanical-cleanser" },
+      { storeSlug: "abenasnaturals", productSlug: "curl-nourish-butter" },
+      { storeSlug: "abenasnaturals", productSlug: "brightening-face-cream" },
+      { storeSlug: "abenasnaturals", productSlug: "shea-butter" },
+    ],
+  },
+  {
+    category: "Electronics",
+    products: [
+      { storeSlug: "kojosgadgets", productSlug: "smart-phone-pro" },
+      { storeSlug: "kojosgadgets", productSlug: "everyday-work-laptop" },
+      { storeSlug: "kojosgadgets", productSlug: "usbc-fast-charger" },
+      { storeSlug: "kojosgadgets", productSlug: "bluetooth-speaker" },
+    ],
+  },
+  {
+    category: "Home & Living",
+    products: [
+      { storeSlug: "bolgaweavers", productSlug: "woven-stool" },
+      { storeSlug: "bolgaweavers", productSlug: "earthenware-pot" },
+      { storeSlug: "bolgaweavers", productSlug: "kente-cushion" },
+      { storeSlug: "bolgaweavers", productSlug: "wooden-utensil-set" },
+    ],
+  },
+];
+
+/** The category boxes on the homepage. A box with nothing to show is left
+    out. */
+export function homeCategoryBoxes(): HomeCategoryBox[] {
+  return categoryBoxReferences
+    .map(({ category, products }) => ({ category, products: homeProductsFor(products) }))
+    .filter(({ products }) => products.length > 0);
+}
+
+const madeInGhanaProducts: ProductReference[] = [
+  { storeSlug: "bolgaweavers", productSlug: "woven-basket" },
+  { storeSlug: "bolgaweavers", productSlug: "woven-fan" },
+  { storeSlug: "bolgaweavers", productSlug: "earthenware-pot" },
+  { storeSlug: "bolgaweavers", productSlug: "wooden-utensil-set" },
+];
+
+/** "Made in Ghana" on the homepage: Bolga Weavers and four of its pieces.
+    Undefined when the store has no website. */
+export function madeInGhanaFeature(): HomeStoreFeature | undefined {
+  const details = findStorefront("bolgaweavers");
+  const store = featuredBusinessCards().find(({ storeSlug }) => storeSlug === details?.slug);
+  if (details === undefined || store === undefined) {
+    return undefined;
+  }
+  return {
+    store,
+    description: details.description,
+    products: homeProductsFor(madeInGhanaProducts),
+  };
+}
+
+/** The most a product in the "Under GH₵100" row costs, in cedis, and how many
+    the row shows. */
+const lowPriceLimit = 100;
+const lowPriceCount = 8;
+
+/** The homepage leaves food out of this row (the owner's choice). */
+const foodCategories: HomeCategoryId[] = ["Food & Drinks", "Groceries"];
+
+/** "Under GH₵100" on the homepage, lowest price first. */
+export function lowPriceHomeProducts(): HomeProduct[] {
+  const found: { price: number; card: HomeProduct }[] = [];
+  for (const store of sampleStorefronts) {
+    for (const product of storefrontProducts(store)) {
+      const price = productPrice(product, undefined).current;
+      const card = toHomeProduct(store, product);
+      if (card?.inStock && price < lowPriceLimit && !foodCategories.includes(card.category)) {
+        found.push({ price, card });
+      }
+    }
+  }
+  return found
+    .sort((a, b) => a.price - b.price)
+    .slice(0, lowPriceCount)
+    .map(({ card }) => card);
 }
 
 /** Every product with a homepage card, for the deals, the location filter

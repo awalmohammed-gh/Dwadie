@@ -1,47 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { marketplaceCategoryHref, marketplacePageHref } from "@/lib/marketplace";
+import { marketplaceCategoryHref } from "@/lib/marketplace";
+import { MarketplaceHeroSlides } from "./MarketplaceHeroSlides";
 
-// The top of the marketplace homepage: one large panel, "Discover your next
-// favourite.", and two smaller tiles that lead to a category.
+// The top of the marketplace homepage: one large panel of slides
+// (MarketplaceHeroSlides) and two smaller tiles that lead to a category.
 //
-// Phones: the panel's words sit above its photo, then the tiles side by side.
-// From 768px: the photo fills the panel, with the words over its empty side.
-// From 1024px: the tiles stack to the right of the panel.
+// Phones: the slides, then the tiles side by side. From 1024px the tiles
+// stack to the right of the slides.
 
 // ── Styles ───────────────────────────────────────────────────
 
 const layoutStyles = "grid gap-3 xl:gap-4 lg:grid-cols-[minmax(0,3.15fr)_minmax(0,1fr)]";
-
-// The panel. #022518 is the photo's own background, so the photo's edges
-// can't be seen against it.
-const panelStyles =
-  "relative isolate overflow-hidden rounded-2xl bg-[#022518] text-surface " +
-  "md:flex md:items-center";
-
-// The photo: under the words on phones, behind them from 768px. From 1024px
-// to 1279px it starts further right, because the panel is narrower there.
-const panelPhotoStyles =
-  "relative aspect-[1.75] sm:aspect-[2.2] " +
-  "md:absolute md:inset-0 md:-z-10 md:aspect-auto lg:max-xl:left-[20%]";
-
-// From 768px the words keep to the photo's empty left side.
-const panelWordsStyles = "px-5 pt-6 sm:px-7 md:max-w-[42%] md:pr-0 md:py-6 xl:max-w-[46%] xl:py-8 xl:pl-12";
-
-const headingStyles =
-  "mt-1 font-heading text-[2.25rem] leading-[1.04] font-extrabold tracking-[-0.03em] [word-spacing:0.06em] " +
-  "md:text-[2rem] xl:text-[3rem]";
-
-const panelTextStyles =
-  "mt-2.5 max-w-[34ch] text-base leading-snug text-surface/90 " +
-  "md:max-w-[22ch] xl:max-w-[29ch] xl:text-lg xl:leading-snug";
-
-// "Shop now": a lime pill, 48px tall. Its keyboard outline is lime, with a
-// gap, so it shows on the green.
-const shopNowStyles =
-  "mt-5 inline-flex min-h-12 items-center gap-4 rounded-full bg-accent px-6 " +
-  "text-base font-extrabold text-forest hover:bg-accent-hover focus-visible:outline-accent";
 
 // A tile: the whole tile is the link. Its photo fills the right side, and
 // the tile's colour fades out over it, so the words stay readable.
@@ -57,32 +28,10 @@ const tileArrowStyles = "size-3.5 transition-transform group-hover:translate-x-0
 
 export function MarketplaceHeroBanner() {
   return (
-    <section aria-labelledby="marketplace-hero-heading" className={layoutStyles}>
-      <div id="marketplace-hero" className={panelStyles}>
-        <div className={panelWordsStyles}>
-          {/* The logo is a picture here: the header's logo is the link home. */}
-          <p aria-hidden="true" className="font-heading text-2xl font-extrabold tracking-[-0.02em]">dwadie.</p>
-          <h1 id="marketplace-hero-heading" className={headingStyles}>
-            Discover your next <span className="text-accent">favourite.</span>
-          </h1>
-          <p className={panelTextStyles}>
-            Shop fashion, electronics, beauty and more from independent sellers.
-          </p>
-          <Link href={marketplacePageHref} className={shopNowStyles}>
-            Shop now <ArrowRight aria-hidden="true" className="size-5" />
-          </Link>
-        </div>
-        <div className={panelPhotoStyles}>
-          <Image
-            src="/images/marketplace/discovery.webp"
-            alt="Headphones, a laptop, a brown leather handbag, folded jeans and a smartwatch on a round stone table"
-            fill
-            preload
-            sizes="(min-width: 1280px) 920px, (min-width: 1024px) 85vw, (min-width: 768px) 115vw, 170vw"
-            className="object-cover object-right"
-          />
-        </div>
-      </div>
+    <section aria-labelledby="marketplace-heading" className={layoutStyles}>
+      {/* The slides change, so the page's own heading is read out instead. */}
+      <h1 id="marketplace-heading" className="sr-only">Shop from Ghanaian businesses on Dwadie</h1>
+      <MarketplaceHeroSlides />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:gap-4">
         <Link href={marketplaceCategoryHref("Fashion")} className={`${tileStyles} bg-[#ead3be] text-forest`}>

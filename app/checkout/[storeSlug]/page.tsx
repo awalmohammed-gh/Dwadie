@@ -41,7 +41,7 @@ export default function BuyNowPage({ params, searchParams }: BuyNowPageProps) {
   return (
     <Suspense
       fallback={
-        <CheckoutFrame back={{ label: "Back to shopping bag", href: cartPageHref }}>
+        <CheckoutFrame back={{ label: "Back to cart", href: cartPageHref }}>
           <CheckoutHeading />
           <div className="flex justify-center py-24">
             <Spinner label="Loading your order" />

@@ -31,6 +31,9 @@ type CheckoutSummaryProps = {
   canBeSent: boolean;
   /** The order's WhatsApp link, once the shopper has pressed send. */
   sentHref: string | undefined;
+  /** Empties the cart, offered after sending so the same order isn't sent
+      twice. Left out for "Buy now". */
+  onClearCart?: () => void;
   className?: string;
 };
 
@@ -52,6 +55,9 @@ const contactStyles =
 
 const noNumberStyles = "rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-strong";
 const sentStyles = "mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm leading-relaxed text-forest";
+const clearCartStyles =
+  "mt-2 inline-flex min-h-11 items-center justify-center rounded-lg px-4 " +
+  "border border-forest bg-surface font-bold transition-colors hover:bg-primary-soft";
 
 export function CheckoutSummary({
   orders,
@@ -59,6 +65,7 @@ export function CheckoutSummary({
   deliveryMethod,
   canBeSent,
   sentHref,
+  onClearCart,
   className = "",
 }: CheckoutSummaryProps) {
   const lines = orderLines(orders);
@@ -131,14 +138,24 @@ export function CheckoutSummary({
               readers read the words when they appear. */}
           <div role="status">
             {sentHref !== undefined && (
-              <p className={sentStyles}>
-                <strong>Your order is written out in WhatsApp.</strong> Press send there, and{" "}
-                {onlyShop === undefined ? "you" : onlyShop.name} will{" "}
-                {onlyShop === undefined ? "get a reply" : "reply"} to confirm it. Nothing opened?{" "}
-                <a href={sentHref} target="_blank" rel="noreferrer" className="font-bold underline underline-offset-4">
-                  Open WhatsApp
-                </a>
-              </p>
+              <div className={sentStyles}>
+                <p>
+                  <strong>Your order is written out in WhatsApp.</strong> Press send there, and{" "}
+                  {onlyShop === undefined ? "you" : onlyShop.name} will{" "}
+                  {onlyShop === undefined ? "get a reply" : "reply"} to confirm it. Nothing opened?{" "}
+                  <a href={sentHref} target="_blank" rel="noreferrer" className="font-bold underline underline-offset-4">
+                    Open WhatsApp
+                  </a>
+                </p>
+                {onClearCart !== undefined && (
+                  <>
+                    <p className="mt-3 border-t border-forest/15 pt-3">
+                      Sent it? Clear your cart, so you don&apos;t order the same things twice.
+                    </p>
+                    <button type="button" onClick={onClearCart} className={clearCartStyles}>Clear cart</button>
+                  </>
+                )}
+              </div>
             )}
           </div>
 

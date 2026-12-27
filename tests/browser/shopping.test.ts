@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { expect, sendCheckout, test, whatsAppMessage } from "./site-test";
 
 // A shopper's way through the site, up to the WhatsApp message.
@@ -128,6 +129,7 @@ test("Buy now: the checkout asks for what is missing, then writes the order", as
   expect(message).toContain("Name: Kwame Mensah\nWhatsApp: +233 54 123 4567");
   expect(message).toContain("Doorstep delivery to:\nSpintex, Accra, Greater Accra");
   await expect(summary.getByRole("link", { name: "Open WhatsApp" })).toBeVisible();
+  await expect(summary.getByRole("button", { name: "Clear cart" })).toHaveCount(0);
 
   // Buying one thing leaves the bag alone.
   await page.goto("/cart");
@@ -195,12 +197,39 @@ test("the cart window leads to the checkout, and closes on the way", async ({ pa
   await expect(page.getByRole("region", { name: "Order summary" }).getByText("Adinkra Earrings")).toBeVisible();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
 
-  await page.getByRole("link", { name: "Back to shopping bag" }).click();
+  await page.getByRole("link", { name: "Back to cart" }).click();
   await expect(page).toHaveURL("/cart");
   await page.getByRole("button", { name: "Clear cart" }).click();
   // An old address of one shop's checkout leads to the one for everything.
   await page.goto("/checkout/hoodhub");
   await expect(page).toHaveURL("/checkout");
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
+});
+
+test("after sending: a changed order is not shown as sent, and the cart can be cleared", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.goto("/checkout");
+  await page.getByRole("radio", { name: /^Self pickup/ }).check();
+  await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
+  await page.getByRole("textbox", { name: "WhatsApp number" }).fill("024 123 4567");
+  await sendCheckout(page);
+  const sentNote = page.getByText("Your order is written out in WhatsApp.");
+  await expect(sentNote).toBeVisible();
+
+  // One more of the same item: this order has not been sent.
+  await page.getByRole("link", { name: "Back to cart" }).click();
+  await page.getByRole("region", { name: "Cart items" }).getByRole("button", { name: "Increase quantity" }).click();
+  await page.getByRole("link", { name: "Check out" }).click();
+  await expect(page.getByRole("region", { name: "Order summary" }).getByText("Qty: 2")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Full name" })).toHaveValue("Kofi");
+  await expect(sentNote).toHaveCount(0);
+
+  expect(await sendCheckout(page)).toContain("2 x Adinkra Earrings");
+  await expect(sentNote).toBeVisible();
+  await page.getByRole("button", { name: "Clear cart" }).click();
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
+  await page.goto("/cart");
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
@@ -267,7 +296,67 @@ test("choosing a place on the homepage, and going back to all of Ghana", async (
   await expect(page.getByRole("heading", { name: "Shops in Kumasi", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ama's Fashion" })).toHaveCount(0);
   await page.getByRole("button", { name: "Show all of Ghana" }).click();
-  await expect(page.getByRole("heading", { name: "Discover your next favourite.", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Shop from Ghanaian businesses on Dwadie", level: 1 })).toBeVisible();
+});
+
+/** The homepage slide that is showing. The others are inert. */
+function slideShown(slides: Locator) {
+  return slides.locator('[aria-roledescription="slide"]:not([inert])');
+}
+
+test("the homepage slides move on, and stop when the shopper pauses or picks one", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const slides = page.getByRole("group", { name: "Highlights" });
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
+  await page.clock.runFor(7500);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "2 of 3");
+
+  await slides.getByRole("button", { name: "Pause the slides" }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(30_000);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "2 of 3");
+
+  // Play works again without clicking anywhere else first.
+  await slides.getByRole("button", { name: "Play the slides" }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(7500);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "3 of 3");
+
+  await slides.getByRole("button", { name: "Next slide" }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(30_000);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
+});
+
+test("the keyboard only reaches the homepage slide that is showing", async ({ page }) => {
+  await page.goto("/");
+  const slides = page.getByRole("group", { name: "Highlights" });
+  await slides.getByRole("link", { name: "Shop now" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(slides.getByRole("button", { name: "Previous slide" })).toBeFocused();
+});
+
+test("the homepage slides stay still when the device asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("/");
+  const slides = page.getByRole("group", { name: "Highlights" });
+  await expect(slides.getByRole("button", { name: "Play the slides" })).toBeVisible();
+  await page.clock.runFor(30_000);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
+});
+
+test("shopping by town, by category and by price from the homepage", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Accra 5 stores" }).click();
+  await expect(page.getByRole("heading", { name: "Shops in Accra", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Hood Hub", exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Show all of Ghana" }).click();
+
+  await expect(page.getByRole("link", { name: "Shop all Beauty" })).toHaveAttribute("href", /category=Beauty/);
+  await page.getByRole("region", { name: "Under GH₵100" }).getByRole("link", { name: /^Woven Fan/ }).click();
+  await expect(page).toHaveURL("/marketplace/bolgaweavers/woven-fan");
 });
 
 test("the green bar moves between a search and a category", async ({ page }) => {

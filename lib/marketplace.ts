@@ -92,6 +92,15 @@ export const featuredBusinesses: HomeBusiness[] = [
 /** The stores "View all stores" adds to them. */
 export const moreBusinesses: HomeBusiness[] = [
   {
+    id: "hood-hub",
+    storeSlug: "hoodhub",
+    name: "Hood Hub",
+    tagline: "Streetwear & sneakers",
+    location: "Accra",
+    category: "Fashion",
+    coverImage: "/images/marketplace/hero-sneaker-seller.jpg",
+  },
+  {
     id: "gold-coast-chocolate",
     storeSlug: "goldcoastchocolate",
     name: "Gold Coast Chocolate",
@@ -118,6 +127,15 @@ export const moreBusinesses: HomeBusiness[] = [
     category: "Groceries",
     coverImage: "/images/marketplace/biz-kofis-snacks.jpg",
   },
+];
+
+/** "Shop by town" on the homepage, the widest tile first. The names match the
+    stores' towns; a town with no stores is left out. */
+export const homeTowns = [
+  { name: "Accra", photo: "/images/marketplace/hero-makola-market.jpg" },
+  { name: "Kumasi", photo: "/images/marketplace/biz-naa-ks-beads.jpg" },
+  { name: "Bolgatanga", photo: "/images/marketplace/interest-crafts.jpg" },
+  { name: "Eastern Region", photo: "/images/marketplace/biz-gold-coast-chocolate.jpg" },
 ];
 
 // ── Ordering on WhatsApp ─────────────────────────────────────

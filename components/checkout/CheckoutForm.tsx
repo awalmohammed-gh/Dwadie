@@ -10,7 +10,7 @@
 //
 // Client Component: it reads the saved bag and keeps what is typed.
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { MapPin, ShoppingBag } from "lucide-react";
 import { useAllCarts, useCartRestored } from "@/components/cart/useCart";
 import { CheckoutPhoneField } from "@/components/checkout/CheckoutPhoneField";
@@ -71,7 +71,11 @@ export function CheckoutForm({ shops, productOptions, buyNow }: CheckoutFormProp
 
   // Mistakes show after the first try to send, then follow the typing.
   const [triedToSend, setTriedToSend] = useState(false);
-  const [sent, setSent] = useState(false);
+
+  // The order last written out in WhatsApp. Once the cart or the details
+  // change, the order on the page is a new one that has not been sent (17.29).
+  const [sentOrderHref, setSentOrderHref] = useState<string>();
+  const [clearedHere, setClearedHere] = useState(false);
 
   let orders: ShopOrder[] = cart.orders;
   if (buyNow !== undefined) {
@@ -83,6 +87,7 @@ export function CheckoutForm({ shops, productOptions, buyNow }: CheckoutFormProp
   const errors: CheckoutErrors = triedToSend ? currentErrors : {};
 
   const orderHref = checkoutOrderUrl(orders, values);
+  const orderIsSent = isComplete && orderHref === sentOrderHref;
 
   function change(field: keyof CheckoutValues, value: string) {
     setValues({ ...values, [field]: value });
@@ -96,7 +101,12 @@ export function CheckoutForm({ shops, productOptions, buyNow }: CheckoutFormProp
       return;
     }
     window.open(orderHref, "_blank", "noopener,noreferrer");
-    setSent(true);
+    setSentOrderHref(orderHref);
+  }
+
+  function clearCart() {
+    cart.clearAll();
+    setClearedHere(true);
   }
 
   if (buyNow === undefined && !bagIsRead) {
@@ -108,14 +118,7 @@ export function CheckoutForm({ shops, productOptions, buyNow }: CheckoutFormProp
   }
 
   if (orders.length === 0) {
-    return (
-      <EmptyState
-        icon={<ShoppingBag />}
-        title="Your cart is empty"
-        description="Add a product to your cart first, then come back to check out."
-        action={<ButtonLink href={marketplacePageHref}>Browse the marketplace</ButtonLink>}
-      />
-    );
+    return <NothingToOrder takesFocus={clearedHere} />;
   }
 
   return (
@@ -214,10 +217,34 @@ export function CheckoutForm({ shops, productOptions, buyNow }: CheckoutFormProp
         productOptions={productOptions}
         deliveryMethod={values.deliveryMethod}
         canBeSent={orderHref !== undefined}
-        sentHref={sent && isComplete ? orderHref : undefined}
+        sentHref={orderIsSent ? orderHref : undefined}
+        // "Buy now" never touched the cart, so there is nothing to clear.
+        onClearCart={buyNow === undefined ? clearCart : undefined}
         className={summaryPosition}
       />
     </form>
+  );
+}
+
+/** The cart is empty. After "Clear cart" the keyboard moves here, because the
+    button it was on is gone. */
+function NothingToOrder({ takesFocus }: { takesFocus: boolean }) {
+  const messageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (takesFocus) {
+      messageRef.current?.focus();
+    }
+  }, [takesFocus]);
+
+  return (
+    <div ref={messageRef} tabIndex={-1} className="focus:outline-none">
+      <EmptyState
+        icon={<ShoppingBag />}
+        title="Your cart is empty"
+        description="Add a product to your cart first, then come back to check out."
+        action={<ButtonLink href={marketplacePageHref}>Browse the marketplace</ButtonLink>}
+      />
+    </div>
   );
 }
 

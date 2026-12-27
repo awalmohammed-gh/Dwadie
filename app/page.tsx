@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import {
   featuredBusinessCards,
+  homeCategoryBoxes,
+  lowPriceHomeProducts,
+  madeInGhanaFeature,
   moreBusinessCards,
   marketplaceHomeProducts,
   newArrivalHomeProducts,
@@ -23,6 +26,9 @@ export default function HomePage() {
     <MarketplaceClient
       featuredBusinesses={featuredBusinessCards()}
       moreBusinesses={moreBusinessCards()}
+      categoryBoxes={homeCategoryBoxes()}
+      madeInGhana={madeInGhanaFeature()}
+      lowPriceProducts={lowPriceHomeProducts()}
       trendingProducts={trendingHomeProducts()}
       newArrivals={newArrivalHomeProducts()}
       products={marketplaceHomeProducts()}
