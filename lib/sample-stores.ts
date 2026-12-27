@@ -190,12 +190,6 @@ const kojosGadgets = sampleStoreData(
       imageSrc: "/images/templates/tech/cat-phones.jpg",
     },
     {
-      name: "Accessories",
-      slug: "accessories",
-      description: "Cables, chargers, cases and more",
-      imageSrc: "/images/templates/tech/cat-accessories.jpg",
-    },
-    {
       name: "Computers",
       slug: "computers",
       description: "Laptops for work, study and creativity",
@@ -204,8 +198,26 @@ const kojosGadgets = sampleStoreData(
     {
       name: "Audio",
       slug: "audio",
-      description: "Headphones, earbuds and speakers",
+      description: "Headphones and earbuds",
       imageSrc: "/images/templates/tech/cat-audio.jpg",
+    },
+    {
+      name: "Smartwatches",
+      slug: "smartwatches",
+      description: "Keep track of your day and your health",
+      imageSrc: "/images/templates/tech/cat-smartwatches.jpg",
+    },
+    {
+      name: "Speakers",
+      slug: "speakers",
+      description: "Music for the room or on the go",
+      imageSrc: "/images/templates/tech/cat-speakers.jpg",
+    },
+    {
+      name: "Accessories",
+      slug: "accessories",
+      description: "Chargers, cables and more",
+      imageSrc: "/images/templates/tech/cat-accessories.jpg",
     },
   ],
   [
@@ -213,26 +225,27 @@ const kojosGadgets = sampleStoreData(
       slug: "wireless-earbuds",
       name: "Wireless Earbuds",
       category: "Audio",
-      price: 500,
+      price: 540,
       discountPrice: 350,
-      imageSrc: `${photos}/prod-wireless-earbuds.jpg`,
+      imageSrc: "/images/templates/tech/prod-earbuds.jpg",
       description:
         "Bluetooth 5.3 wireless connection. Up to 20 hours play with charging case. Touch music and call controls.",
     },
     {
       slug: "bluetooth-speaker",
       name: "Bluetooth Speaker",
-      category: "Audio",
-      price: 320,
-      imageSrc: `${photos}/prod-bluetooth-speaker.jpg`,
+      category: "Speakers",
+      price: 460,
+      discountPrice: 320,
+      imageSrc: "/images/templates/tech/prod-speaker.jpg",
       description:
         "Bluetooth 5.0 wireless audio. Clear 10W stereo sound. Up to 12 hours playback.",
     },
     {
       slug: "smartwatch",
       name: "Smartwatch",
-      category: "Accessories",
-      price: 480,
+      category: "Smartwatches",
+      price: 520,
       discountPrice: 420,
       imageSrc: "/images/templates/tech/prod-smartwatch.jpg",
       description:
@@ -242,28 +255,67 @@ const kojosGadgets = sampleStoreData(
       slug: "usbc-fast-charger",
       name: "20W USB-C Fast Charger",
       category: "Accessories",
-      price: 95,
+      price: 112,
+      discountPrice: 95,
       imageSrc: "/images/templates/tech/prod-charger.jpg",
       description:
         "20W fast charging output. USB-C Power Delivery. Compact UK three-pin plug.",
     },
     {
       slug: "smart-phone-pro",
-      name: "Dual-SIM Smartphone (128GB)",
+      name: "Smartphone (128GB)",
       category: "Phones",
-      price: 1850,
+      price: 2150,
+      discountPrice: 1850,
       imageSrc: "/images/templates/tech/prod-smartphone.jpg",
       description:
         "6.6-inch bright HD display. 128GB storage with Dual SIM. All-day 5000mAh battery.",
     },
     {
+      slug: "over-ear-headphones",
+      name: "Over-Ear Headphones",
+      category: "Audio",
+      price: 780,
+      discountPrice: 640,
+      imageSrc: "/images/templates/tech/prod-headphones.jpg",
+      description:
+        "Soft over-ear cushions. Bluetooth 5.3 wireless connection. Up to 40 hours playback.",
+    },
+    {
       slug: "everyday-work-laptop",
-      name: "14-Inch Everyday Laptop",
+      name: "Laptop (14-inch)",
       category: "Computers",
       price: 4200,
       imageSrc: "/images/templates/tech/prod-laptop.jpg",
       description:
         "14-inch Full HD anti-glare screen. 8GB RAM and 256GB SSD storage. Lightweight aluminium body.",
+    },
+    {
+      slug: "smart-phone-256gb",
+      name: "Smartphone (256GB)",
+      category: "Phones",
+      price: 2350,
+      imageSrc: "/images/templates/tech/prod-phone-pro.jpg",
+      description:
+        "Triple rear camera. 256GB storage with Dual SIM. Fast USB-C charging.",
+    },
+    {
+      slug: "large-screen-laptop",
+      name: "Laptop (15.6-inch)",
+      category: "Computers",
+      price: 5600,
+      imageSrc: "/images/templates/tech/prod-laptop-large.jpg",
+      description:
+        "15.6-inch Full HD display. 16GB RAM and 512GB SSD storage. Full-size backlit keyboard.",
+    },
+    {
+      slug: "charger-and-cable-set",
+      name: "Charger and Cable Set",
+      category: "Accessories",
+      price: 180,
+      imageSrc: "/images/templates/tech/prod-charger-cable.jpg",
+      description:
+        "20W USB-C charger. Braided 2-metre USB-C cable. Works with most phones and tablets.",
     },
   ],
 );

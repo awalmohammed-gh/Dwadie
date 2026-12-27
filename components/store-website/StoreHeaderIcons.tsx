@@ -55,7 +55,7 @@ const countStyles =
 const largestShownCount = 99;
 
 /** "Wishlist, empty", "Wishlist, 1 product", "Wishlist, 4 products". */
-function countLabel(name: string, count: number, singular: string, plural: string): string {
+export function countLabel(name: string, count: number, singular: string, plural: string): string {
   if (count < 1) {
     return `${name}, empty`;
   }
@@ -66,7 +66,7 @@ function countLabel(name: string, count: number, singular: string, plural: strin
 }
 
 /** The number in the circle: the count, or "99+". */
-function countText(count: number): string {
+export function countText(count: number): string {
   if (count > largestShownCount) {
     return `${largestShownCount}+`;
   }

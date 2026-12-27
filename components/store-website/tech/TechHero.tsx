@@ -1,25 +1,32 @@
-import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { techArrowStyles } from "@/components/store-website/tech/techStyles";
+import { TechBannerTile } from "@/components/store-website/tech/TechBannerTile";
+import {
+  techArrowStyles,
+  techButtonBase,
+  techFadeStyles,
+  techTileColours,
+  techWhiteButtonStyles,
+} from "@/components/store-website/tech/techStyles";
+import type { StoreBanner } from "@/lib/store-home";
 import type { StoreHeroContent } from "@/lib/types";
 
-// The opening of a Tech homepage (17.33), set out like a shop counter on the
-// template's grey: the vendor's words and photo in one large tile, and the
-// shop's best offer beside it (TechOffer), when there is one.
+// The opening of a Tech homepage (17.34): the vendor's main photo and words
+// in one large dark tile, with two smaller banners beside it.
 //
-//   phones   the photo, the words under it, then the offer
-//   tablets  the words and the photo side by side, the offer under them
-//   wider    all three in one row
+//   phones   the photo, the words under it, then the two banners
+//   tablets  the words over the dark left side of the photo, the two banners
+//            side by side underneath
+//   wider    the two banners stacked on the right
 //
-// The words stand on white, never on the photo. Their button therefore stays
-// easy to see with any photo, and in any colour a vendor chooses.
+// The photo melts into the tile's colour under the words, so they stay easy
+// to read on any photo.
 //
 // The sizes follow the width of the section itself (@container), because
 // store setup shows this hero in a small preview (OnboardingStorePreview).
 //
-// hero.overlayOpacity is not used here: there is no colour over the photo.
+// hero.overlayOpacity is not used here: the fade does its work.
 //
 // Server Component: no client state.
 
@@ -27,69 +34,65 @@ type TechHeroProps = {
   hero: StoreHeroContent;
   actionHref: string;
   secondaryActionHref?: string;
-  /** The tile beside the hero: TechOffer. */
-  offer?: ReactNode;
+  /** The two banners beside it (storeHeroBanners). Fewer than two: none. */
+  sideBanners?: StoreBanner[];
+  /** The vendor chose a main colour. The tile then has that colour, so its
+      button is white. */
+  hasOwnColour?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-const sectionStyles = "@container bg-store-band";
+const sectionStyles = "@container";
 
 // The same width and edges as the rest of the page (StoreContainer).
-const counterStyles =
-  "mx-auto grid w-full max-w-330 gap-3 px-4 pt-4 " +
-  "sm:px-5 @lg:gap-4 @lg:pt-5 lg:px-8 xl:px-12 @5xl:pt-6";
-const counterWithOffer = "@5xl:grid-cols-[minmax(0,1fr)_17rem] @7xl:grid-cols-[minmax(0,1fr)_18.5rem]";
+const gridStyles =
+  "mx-auto grid w-full max-w-330 gap-3 px-4 sm:px-5 lg:gap-4 lg:px-8 xl:px-12";
+const gridWithBanners = "@5xl:grid-cols-[minmax(0,2.05fr)_minmax(0,1fr)]";
+const sideStyles = "grid gap-3 @lg:grid-cols-2 lg:gap-4 @5xl:grid-cols-1";
 
-// The large tile.
 const tileStyles =
-  "grid overflow-hidden rounded-xl bg-surface @lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]";
-const heightWithPhoto = "@lg:min-h-[21rem] @5xl:min-h-[30rem]";
-const heightWithoutPhoto = "@5xl:min-h-[22rem]";
+  "relative isolate flex flex-col overflow-hidden rounded-xl @lg:min-h-[20rem] " +
+  "@lg:justify-center @5xl:min-h-[27rem]";
 
-// The photo is cropped towards its right side, where the products stand in
-// most wide photos.
+// Cropped towards the right side, where the products stand in most wide
+// photos.
 const photoFrameStyles =
-  "relative aspect-[3/2] overflow-hidden bg-store-primary/10 " +
-  "@lg:order-last @lg:aspect-auto";
-const photoStyles = "object-cover object-[92%_center]";
+  "relative aspect-[16/10] @lg:absolute @lg:inset-y-0 @lg:right-0 @lg:-z-10 @lg:aspect-auto " +
+  "@lg:w-[78%]";
+const photoStyles = "object-cover object-[80%_center]";
 
-const wordsStyles =
-  "flex flex-col justify-center px-5 pt-6 pb-7 @lg:px-7 @lg:py-8 @5xl:px-9 @7xl:px-12";
-const wordsAloneStyles = "@lg:col-span-2";
+const wordsStyles = "px-5 pt-5 pb-7 @lg:w-[54%] @lg:px-8 @lg:py-8 @5xl:px-12";
 
-const eyebrowStyles = "mb-2.5 text-sm font-semibold text-store-action";
+const eyebrowStyles = "mb-2.5 text-sm font-semibold text-surface/85";
 const headingStyles =
-  "max-w-[14ch] font-heading text-[2.125rem] leading-[1.05] font-bold tracking-[-0.035em] " +
-  "wrap-break-word text-foreground @5xl:text-[2.75rem] @7xl:text-[3.375rem]";
-const textStyles = "mt-3.5 max-w-[26rem] text-base leading-7 text-foreground/75 @5xl:mt-5";
+  "max-w-[11ch] font-heading text-[2.25rem] leading-[1.03] font-bold tracking-[-0.035em] " +
+  "wrap-break-word @5xl:text-[3.25rem] @7xl:text-[3.75rem]";
+const textStyles = "mt-3 max-w-[24rem] text-base leading-7 text-surface/90 @5xl:mt-4 @5xl:text-lg";
 
 const actionsStyles = "mt-6 flex flex-wrap items-center gap-3 @5xl:mt-8";
-const buttonBase =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control border px-5 py-3 " +
-  "text-[15px] font-semibold transition-colors duration-150";
-const mainButtonStyles =
-  `${buttonBase} group border-transparent bg-store-action text-surface ` +
-  "hover:bg-store-action-hover";
-const secondButtonStyles = `${buttonBase} border-input text-foreground hover:border-foreground`;
+const blueButtonStyles =
+  `${techButtonBase} bg-store-action text-surface hover:bg-store-action-hover ` +
+  "focus-visible:outline-surface";
+const secondButtonStyles =
+  `${techButtonBase} border border-surface/50 text-surface hover:border-surface ` +
+  "focus-visible:outline-surface";
 
-export function TechHero({ hero, actionHref, secondaryActionHref, offer }: TechHeroProps) {
-  let counterClasses = counterStyles;
-  if (offer !== undefined) {
-    counterClasses = `${counterStyles} ${counterWithOffer}`;
-  }
-
-  let height = heightWithPhoto;
-  let wordsClasses = wordsStyles;
-  if (hero.image === undefined) {
-    height = heightWithoutPhoto;
-    wordsClasses = `${wordsStyles} ${wordsAloneStyles}`;
-  }
+export function TechHero({
+  hero,
+  actionHref,
+  secondaryActionHref,
+  sideBanners = [],
+  hasOwnColour = false,
+}: TechHeroProps) {
+  const [firstBanner, secondBanner] = sideBanners;
+  const showBanners = firstBanner !== undefined && secondBanner !== undefined;
+  const mainButtonStyles = hasOwnColour ? techWhiteButtonStyles : blueButtonStyles;
 
   return (
     <section aria-label="Featured technology banner" className={sectionStyles}>
-      <div data-photo-beside className={counterClasses}>
-        <div className={`${tileStyles} ${height}`}>
+      <div data-photo-beside className={showBanners ? `${gridStyles} ${gridWithBanners}` : gridStyles}>
+        <div className={`${tileStyles} ${techTileColours.main.tile}`}>
           {hero.image !== undefined && (
             <div data-hero-photo className={photoFrameStyles}>
               <Image
@@ -97,13 +100,17 @@ export function TechHero({ hero, actionHref, secondaryActionHref, offer }: TechH
                 alt={hero.image.alt}
                 fill
                 preload
-                sizes="(min-width: 1024px) 560px, (min-width: 640px) 55vw, 100vw"
+                sizes="(min-width: 1024px) 720px, 100vw"
                 className={photoStyles}
+              />
+              <span
+                aria-hidden="true"
+                className={`${techFadeStyles} ${techTileColours.main.fade} hidden @lg:block`}
               />
             </div>
           )}
 
-          <div className={wordsClasses}>
+          <div className={wordsStyles}>
             {hero.eyebrow !== undefined && <p className={eyebrowStyles}>{hero.eyebrow}</p>}
             <h1 className={headingStyles}>{hero.heading}</h1>
             <p className={textStyles}>{hero.text}</p>
@@ -123,7 +130,12 @@ export function TechHero({ hero, actionHref, secondaryActionHref, offer }: TechH
           </div>
         </div>
 
-        {offer}
+        {showBanners && (
+          <div className={sideStyles}>
+            <TechBannerTile banner={firstBanner} colour="grey" />
+            <TechBannerTile banner={secondBanner} colour="tint" />
+          </div>
+        )}
       </div>
     </section>
   );

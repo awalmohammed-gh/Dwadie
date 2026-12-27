@@ -25,29 +25,30 @@ import {
   FreshPromoCollections,
   type ResolvedFreshShelf,
 } from "@/components/store-website/fresh/FreshPromoCollections";
-import { TechBrandIntro } from "@/components/store-website/tech/TechBrandIntro";
+import { TechCategoryTiles } from "@/components/store-website/tech/TechCategoryTiles";
 import { TechDeals } from "@/components/store-website/tech/TechDeals";
-import { TechDepartmentBar } from "@/components/store-website/tech/TechDepartmentBar";
-import { TechDepartments } from "@/components/store-website/tech/TechDepartments";
-import { TechFeaturedProducts } from "@/components/store-website/tech/TechFeaturedProducts";
 import { TechHero } from "@/components/store-website/tech/TechHero";
-import { TechLowPrices } from "@/components/store-website/tech/TechLowPrices";
-import { TechOffer } from "@/components/store-website/tech/TechOffer";
-import { TechPromoBanner } from "@/components/store-website/tech/TechPromoBanner";
+import { TechHighlights } from "@/components/store-website/tech/TechHighlights";
+import {
+  TechProductRows,
+  type TechProductGroup,
+} from "@/components/store-website/tech/TechProductRows";
+import { TechPromoBanners } from "@/components/store-website/tech/TechPromoBanners";
+import { TechStoreIntro } from "@/components/store-website/tech/TechStoreIntro";
 import { techSectionsStyles } from "@/components/store-website/tech/techStyles";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import { layoutStyleFor } from "@/lib/store-business-types";
 import { pickBySlug } from "@/lib/store-catalog";
 import {
   moreStoreProducts,
+  promotionBanner,
   storeDeals,
-  storeDepartments,
-  storeLowPrices,
+  storeHeroBanners,
 } from "@/lib/store-home";
 import {
   destinationHref,
   storeAboutHref,
-  storeSearchHref,
+  storeDealsHref,
   storeShopHref,
 } from "@/lib/store-website";
 import { storeGreetingMessage } from "@/lib/storefront";
@@ -126,99 +127,85 @@ export function StoreHomeView({
 
   // ── Template 1: Tech ─────────────────────────────────────────
   if (website.templateId === "tech") {
-    // The deals, low prices and other products belong to the vendor's
-    // "featured products" switch.
-    const deals = showFeaturedProducts ? storeDeals(cards) : [];
-    const lowPrices = showFeaturedProducts ? storeLowPrices(cards) : undefined;
-    const [offer] = deals;
-
-    // The offer isn't shown twice, unless leaving it out would make the row
-    // of products too short.
-    const cardsBesideOffer = featuredCards.filter((card) => card.slug !== offer?.slug);
-    const cardsInRow = cardsBesideOffer.length >= 3 ? cardsBesideOffer : featuredCards;
-    const moreCards = moreStoreProducts(cards, cardsInRow);
+    // The vendor's newest products come first. When none are named, the
+    // products "Featured products" leaves out follow it instead.
+    const newArrivals = pickBySlug(cards, website.newArrivalSlugs ?? []);
+    const featuredGroup: TechProductGroup = {
+      heading: "Featured products",
+      headingId: "store-featured-heading",
+      cards: featuredCards,
+    };
+    let productGroups: TechProductGroup[] = [
+      { heading: "New arrivals", headingId: "store-new-heading", cards: newArrivals },
+      featuredGroup,
+    ];
+    if (newArrivals.length === 0) {
+      productGroups = [
+        featuredGroup,
+        {
+          heading: "More to explore",
+          headingId: "store-more-heading",
+          cards: moreStoreProducts(cards, featuredCards),
+        },
+      ];
+    }
 
     return (
-      <>
-        <TechDepartmentBar
-          storeName={store.name}
-          categories={categories}
-          shopHref={shopHref}
-          searchHref={storeSearchHref(store)}
-        />
-
+      <div className={techSectionsStyles}>
         <TechHero
           hero={website.hero}
           actionHref={heroActionHref}
           secondaryActionHref={secondaryActionHref}
-          offer={
-            offer !== undefined ? (
-              <TechOffer card={offer} storeSlug={store.slug} />
-            ) : undefined
-          }
+          sideBanners={storeHeroBanners(store, website, categoriesToShow)}
+          hasOwnColour={website.brandColours?.primary !== undefined}
         />
 
         {showHighlights && (
-          <StoreHighlights
-            storeName={store.name}
-            highlights={website.highlights}
-            variant="tech"
+          <TechHighlights storeName={store.name} highlights={website.highlights} />
+        )}
+
+        {showCategories && <TechCategoryTiles categories={categoriesToShow} />}
+
+        {/* The deals belong to the vendor's "featured products" switch. */}
+        {showFeaturedProducts && (
+          <TechDeals
+            deals={storeDeals(cards)}
+            storeSlug={store.slug}
+            dealsHref={storeDealsHref(store)}
           />
         )}
 
-        <div className={techSectionsStyles}>
-          {showCategories && (
-            <TechDepartments departments={storeDepartments(categoriesToShow, cards, 3)} />
-          )}
-
-          <TechDeals deals={deals} />
-
-          {showFeaturedProducts && (
-            <TechFeaturedProducts
-              heading="Featured products"
-              headingId="store-featured-heading"
-              oneRow
-              cards={cardsInRow}
-              storeSlug={store.slug}
-              layoutStyle={layoutStyle}
-              shopHref={shopHref}
-            />
-          )}
-
-          {showPromotion &&
-            website.promotion !== undefined &&
-            promotionHref !== undefined && (
-              <TechPromoBanner
-                promotion={website.promotion}
-                actionHref={promotionHref}
-              />
-            )}
-
-          {lowPrices !== undefined && (
-            <TechLowPrices limit={lowPrices.limit} cards={lowPrices.cards} />
-          )}
-
-          {showFeaturedProducts && (
-            <TechFeaturedProducts
-              heading="More to explore"
-              headingId="store-more-heading"
-              cards={moreCards}
-              storeSlug={store.slug}
-              layoutStyle={layoutStyle}
-              shopHref={shopHref}
-            />
-          )}
-
-          <TechBrandIntro
-            story={website.story}
-            aboutHref={aboutHref}
-            whatsAppHref={whatsAppHref}
-            responseTime={website.contact.responseTime}
-            showStory={showStory}
-            showWhatsAppHelp={showWhatsAppHelp}
+        {showPromotion && website.promotion !== undefined && (
+          <TechPromoBanners
+            first={promotionBanner(store, website.promotion)}
+            second={
+              website.secondPromotion !== undefined
+                ? promotionBanner(store, website.secondPromotion)
+                : undefined
+            }
           />
-        </div>
-      </>
+        )}
+
+        {showFeaturedProducts && (
+          <TechProductRows
+            groups={productGroups}
+            storeSlug={store.slug}
+            layoutStyle={layoutStyle}
+            shopHref={shopHref}
+          />
+        )}
+
+        <TechStoreIntro
+          storeName={store.name}
+          location={store.location}
+          story={website.story}
+          aboutHref={aboutHref}
+          whatsAppHref={whatsAppHref}
+          responseTime={website.contact.responseTime}
+          showStory={showStory}
+          showWhatsAppHelp={showWhatsAppHelp}
+        />
+      </div>
     );
   }
 

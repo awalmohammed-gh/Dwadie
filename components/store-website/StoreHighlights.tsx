@@ -12,16 +12,15 @@ import { StoreContainer } from "@/components/store-website/StoreContainer";
 import type { StoreHighlight, StoreHighlightIcon } from "@/lib/types";
 
 // Short reasons to buy from the store (16.16, 16.47, 17.22), shown beneath
-// the hero banner. Supports three visual presentations:
+// the hero banner. Supports two visual presentations:
 //   - "default" (Artisan template): a full-width band with a bottom border,
 //     outline icons in the store's primary colour and concise one-line
 //     titles.
 //   - "boutique" (Boutique template): the same strip on the ivory page
 //     colour instead of a band, with charcoal lines between the reasons and
 //     a lighter one underneath.
-//   - "tech" (Tech template, 17.33): on the same grey as the hero above it,
-//     with bold titles and an optional second line. Two across, then one row
-//     from 1024px.
+//
+// The Tech template has its own strip (TechHighlights).
 //
 // Only highlights actually configured for the store are shown (up to four).
 //
@@ -31,12 +30,12 @@ type StoreHighlightsProps = {
   storeName: string;
   highlights: StoreHighlight[];
   /** Visual variant matching the active store template. */
-  variant?: "default" | "boutique" | "tech";
+  variant?: "default" | "boutique";
 };
 
 // Maps plain highlight icon names to Lucide SVG elements so content files
 // remain independent of the icon package.
-const defaultHighlightIcons: Record<StoreHighlightIcon, ReactElement> = {
+export const storeHighlightIcons: Record<StoreHighlightIcon, ReactElement> = {
   delivery: <Truck aria-hidden="true" className="size-5" />,
   pickup: <Store aria-hidden="true" className="size-5" />,
   handmade: <Scissors aria-hidden="true" className="size-5" />,
@@ -77,19 +76,6 @@ const titleStyles = "text-sm leading-5 font-medium text-foreground";
 
 // ── Styles: Tech ─────────────────────────────────────────────
 
-const techSectionStyles = "bg-store-band py-5 lg:py-6";
-
-const techListStyles =
-  "grid grid-cols-2 gap-x-4 gap-y-4 lg:flex lg:justify-between lg:gap-8";
-
-const techItemStyles = "flex items-start gap-2.5 lg:gap-3";
-const techIconStyles = "shrink-0 text-store-action";
-
-const techTitleStyles = "text-sm leading-5 font-semibold text-foreground lg:text-[15px]";
-
-const techDescriptionStyles =
-  "mt-0.5 text-[13px] leading-4.5 text-muted-foreground";
-
 // Maximum items displayed in one strip.
 const largestRow = 4;
 
@@ -103,36 +89,6 @@ export function StoreHighlights({
   }
 
   const shown = highlights.slice(0, largestRow);
-
-  if (variant === "tech") {
-    return (
-      <section
-        aria-labelledby="store-highlights-heading"
-        className={techSectionStyles}
-      >
-        <StoreContainer>
-          <h2 id="store-highlights-heading" className="sr-only">
-            Why shop with {storeName}
-          </h2>
-          <ul role="list" className={techListStyles}>
-            {shown.map((highlight) => (
-              <li key={highlight.title} className={techItemStyles}>
-                <span className={techIconStyles}>
-                  {defaultHighlightIcons[highlight.icon]}
-                </span>
-                <div className="min-w-0">
-                  <p className={techTitleStyles}>{highlight.title}</p>
-                  {highlight.description !== undefined && (
-                    <p className={techDescriptionStyles}>{highlight.description}</p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </StoreContainer>
-      </section>
-    );
-  }
 
   let stripColours = defaultStripColours;
   let dividerColour = defaultDividerColour;
@@ -159,7 +115,7 @@ export function StoreHighlights({
           {shown.map((highlight) => (
             <li key={highlight.title} className={`${itemLayout} ${dividerColour}`}>
               <span className={iconStyles}>
-                {defaultHighlightIcons[highlight.icon]}
+                {storeHighlightIcons[highlight.icon]}
               </span>
               <span className={titleStyles}>{highlight.title}</span>
             </li>

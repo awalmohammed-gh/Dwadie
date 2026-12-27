@@ -46,7 +46,7 @@ function cornersOf(size: string) {
 
 const templateCorners: Partial<Record<StoreTemplateId, ReturnType<typeof cornersOf>>> = {
   boutique: cornersOf("2px"),
-  tech: cornersOf("6px"),
+  tech: cornersOf("8px"),
 };
 
 export function StoreTheme({

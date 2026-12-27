@@ -441,25 +441,39 @@ test("filtering the marketplace", async ({ page }) => {
   await expect(list.getByRole("link", { name: "Sobolo Drink (1L)" })).toBeVisible();
 });
 
-test("a Tech store's homepage: search it, and add its best offer to the cart", async ({
+test("a Tech store's homepage: search it, and add a deal to the cart", async ({
   page,
 }) => {
   await page.goto("/kojosgadgets");
-  const offer = page.getByRole("region", { name: "Best offer" });
-  await expect(offer.getByRole("heading", { name: "Wireless Earbuds" })).toBeVisible();
-  await offer.getByRole("button", { name: "Add to cart, Wireless Earbuds" }).click();
+  const deals = page.getByRole("region", { name: "Top deals" });
+  await expect(deals.getByRole("listitem")).toHaveCount(6);
+  await deals.getByRole("button", { name: "Add to cart, Wireless Earbuds" }).click();
   await expect(page.getByRole("link", { name: /^Cart, 1 / })).toBeVisible();
 
-  // The category boxes and the deals are the shop's own.
   const categories = page.getByRole("region", { name: "Shop by category" });
-  await expect(categories.getByRole("link", { name: "Shop all Audio" })).toHaveAttribute(
+  await expect(categories.getByRole("link", { name: "Audio" })).toHaveAttribute(
     "href",
     "/kojosgadgets/collections/audio",
   );
-  await expect(page.getByRole("region", { name: "Deals" }).getByRole("listitem")).toHaveCount(2);
+
+  // New arrivals come first, with the featured products under them.
+  const newArrivals = page.getByRole("region", { name: "New arrivals" });
+  const featured = page.getByRole("region", { name: "Featured products" });
+  await expect(newArrivals.getByRole("listitem")).toHaveCount(5);
+  await expect(featured.getByRole("listitem")).toHaveCount(5);
+  const newArrivalsBox = await newArrivals.boundingBox();
+  const featuredBox = await featured.boundingBox();
+  expect(featuredBox?.y).toBeGreaterThan(
+    (newArrivalsBox?.y ?? 0) + (newArrivalsBox?.height ?? 0),
+  );
+
+  await deals.getByRole("link", { name: "View all deals" }).click();
+  await expect(page).toHaveURL("/kojosgadgets/deals");
+  await expect(page.getByRole("heading", { name: "Wireless Earbuds" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laptop (14-inch)" })).toHaveCount(0);
 
   await page.getByRole("searchbox", { name: "Search Kojo's Gadgets" }).fill("laptop");
   await page.getByRole("searchbox", { name: "Search Kojo's Gadgets" }).press("Enter");
   await expect(page).toHaveURL("/kojosgadgets/search?q=laptop");
-  await expect(page.getByRole("heading", { name: "14-Inch Everyday Laptop" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laptop (14-inch)" })).toBeVisible();
 });

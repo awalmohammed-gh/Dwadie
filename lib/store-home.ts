@@ -1,33 +1,70 @@
 import { discountPercentage } from "@/components/marketplace/DiscountBadge";
-import type { StoreCategoryLink, StoreProductCard } from "@/lib/types";
+import { destinationHref } from "@/lib/store-website";
+import type {
+  StoreCategoryLink,
+  StorefrontStore,
+  StoreProductCard,
+  StorePromotion,
+  StoreWebsite,
+  StoreWebsiteImage,
+} from "@/lib/types";
 
-// The rows that make a store's homepage feel like a marketplace (17.33):
-// departments with their products, deals, and low prices. Any template can
-// use them; the Tech template is the first.
+// The parts that make a store's homepage feel like a marketplace (17.33,
+// 17.34): banners, deals and more products. Any template can use them; the
+// Tech template is the first.
 //
-// Everything is worked out from the store's own products and prices. A row
-// without enough products is left out, so a small shop never looks half
+// Everything is worked out from the store's own website, products and prices.
+// A row without enough products is left out, so a small shop never looks half
 // empty.
 
-// ── Departments ──────────────────────────────────────────────
+// ── Banners ──────────────────────────────────────────────────
 
-export type StoreDepartment = {
-  category: StoreCategoryLink;
-  cards: StoreProductCard[];
+/** A banner ready to show: its words, its photo and where it leads. */
+export type StoreBanner = {
+  heading: string;
+  text?: string;
+  actionLabel: string;
+  href: string;
+  image?: StoreWebsiteImage;
 };
 
-/** Each category with its first products, those in stock first. */
-export function storeDepartments(
+/** One of the vendor's promotions as a banner. */
+export function promotionBanner(store: StorefrontStore, promotion: StorePromotion): StoreBanner {
+  return {
+    heading: promotion.heading,
+    text: promotion.text,
+    actionLabel: promotion.action.label,
+    href: destinationHref(store, promotion.action.to),
+    image: promotion.image,
+  };
+}
+
+const fewestCategoriesForBanners = 3;
+
+/** The two small banners beside the hero: the vendor's own, or the first two
+    categories. None for a shop with one or two categories, whose tiles would
+    only show the same again. */
+export function storeHeroBanners(
+  store: StorefrontStore,
+  website: StoreWebsite,
   categories: StoreCategoryLink[],
-  cards: StoreProductCard[],
-  mostProducts: number,
-): StoreDepartment[] {
-  return categories.map((category) => {
-    const inCategory = cards.filter((card) => card.category === category.name);
-    const inStock = inCategory.filter((card) => !card.outOfStock);
-    const soldOut = inCategory.filter((card) => card.outOfStock);
-    return { category, cards: [...inStock, ...soldOut].slice(0, mostProducts) };
-  });
+): StoreBanner[] {
+  if (website.heroTiles !== undefined) {
+    return website.heroTiles.map((tile) => promotionBanner(store, tile));
+  }
+
+  if (categories.length < fewestCategoriesForBanners) {
+    return [];
+  }
+
+  return categories.slice(0, 2).map((category) => ({
+    heading: category.name,
+    text: category.description,
+    actionLabel: "Shop now",
+    href: category.href,
+    // Nothing to describe: the heading beside the photo says what it shows.
+    image: category.imageSrc === undefined ? undefined : { src: category.imageSrc, alt: "" },
+  }));
 }
 
 // ── Deals ────────────────────────────────────────────────────
@@ -41,37 +78,6 @@ export function storeDeals(cards: StoreProductCard[]): StoreProductCard[] {
   return cards
     .filter((card) => !card.outOfStock && discountOf(card) >= 1)
     .sort((first, second) => discountOf(second) - discountOf(first));
-}
-
-// ── Low prices ───────────────────────────────────────────────
-
-export type StoreLowPrices = {
-  /** Every product shown costs less than this, in cedis. */
-  limit: number;
-  cards: StoreProductCard[];
-};
-
-const priceLimits = [50, 100, 200, 300, 500, 1000, 2000, 5000];
-const fewestLowPrices = 4;
-const mostLowPrices = 8;
-
-/** The store's cheapest products, under the lowest round price that at least
-    four of them are below. Undefined when there are too few, or when the row
-    would only repeat the whole shop. */
-export function storeLowPrices(cards: StoreProductCard[]): StoreLowPrices | undefined {
-  const inStock = cards.filter((card) => !card.outOfStock);
-
-  for (const limit of priceLimits) {
-    const cheaper = inStock.filter((card) => card.price < limit);
-    if (cheaper.length === inStock.length) {
-      return undefined;
-    }
-    if (cheaper.length >= fewestLowPrices) {
-      const cheapestFirst = cheaper.sort((first, second) => first.price - second.price);
-      return { limit, cards: cheapestFirst.slice(0, mostLowPrices) };
-    }
-  }
-  return undefined;
 }
 
 // ── More products ────────────────────────────────────────────

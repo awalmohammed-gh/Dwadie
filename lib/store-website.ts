@@ -555,26 +555,46 @@ export const kojosGadgetsWebsite: StoreWebsite = {
   templateId: "tech",
   businessType: "electronics",
   tagline: "Phones, laptops, audio and everyday tech accessories in Accra",
-  announcement: "Same-day dispatch across Accra on WhatsApp orders placed before 2pm",
+  announcement:
+    "Order on WhatsApp before 2pm for same-day pickup in Accra and faster delivery.",
 
   hero: {
-    heading: "Upgrade your everyday tech",
-    text:
-      "Phones, laptops, audio and accessories for work, study and life on the go.",
+    heading: "Tech for every day.",
+    text: "Phones, laptops, audio and accessories for work, study and play.",
     image: {
       src: "/images/templates/tech/hero-banner.jpg",
       alt: "Wireless headphones, smartphone and laptop with blue displays on a wooden desk",
     },
     overlayOpacity: 0.78,
-    action: { label: "Shop electronics", to: { page: "shop" } },
+    action: { label: "Shop now", to: { page: "shop" } },
   },
 
+  heroTiles: [
+    {
+      heading: "Audio essentials",
+      text: "Earbuds, headphones and more.",
+      action: { label: "Shop audio", to: { page: "collection", categorySlug: "audio" } },
+      image: {
+        src: "/images/templates/tech/banner-audio.jpg",
+        alt: "White wireless earbuds in their open case",
+      },
+    },
+    {
+      heading: "Stay connected",
+      text: "Latest smartphones in stock.",
+      action: { label: "Shop phones", to: { page: "collection", categorySlug: "phones" } },
+      image: {
+        src: "/images/templates/tech/banner-phones.jpg",
+        alt: "The back of a dark blue smartphone with three cameras",
+      },
+    },
+  ],
+
   promotion: {
-    heading: "Power your productivity",
-    text:
-      "Reliable laptops and accessories for work, study and more.",
+    heading: "Power your productivity.",
+    text: "Laptops and accessories for work, study and more.",
     action: {
-      label: "Shop computers",
+      label: "Shop laptops",
       to: { page: "collection", categorySlug: "computers" },
     },
     image: {
@@ -583,36 +603,55 @@ export const kojosGadgetsWebsite: StoreWebsite = {
     },
   },
 
+  secondPromotion: {
+    heading: "Sound that moves you.",
+    text: "Headphones and earbuds for every moment.",
+    action: { label: "Shop audio", to: { page: "collection", categorySlug: "audio" } },
+    image: {
+      src: "/images/templates/tech/promo-sound.jpg",
+      alt: "Black over-ear headphones beside a black Bluetooth speaker",
+    },
+  },
+
   highlights: [
     {
       icon: "whatsapp",
-      title: "Order via WhatsApp",
-      description: "Quick and direct ordering",
+      title: "Order on WhatsApp",
+      description: "Quick replies and easy ordering.",
     },
     {
-      icon: "quality",
-      title: "Tested Before Dispatch",
-      description: "Checked in our Accra shop",
-    },
-    {
-      icon: "selection",
-      title: "Wide Tech Selection",
-      description: "Phones, audio and laptops",
+      icon: "delivery",
+      title: "Delivery and pickup",
+      description: "By rider in Accra, or collect from us.",
     },
     {
       icon: "support",
-      title: "Friendly Tech Support",
-      description: "Ask us on WhatsApp",
+      title: "Direct store support",
+      description: "Real help from our team.",
     },
   ],
 
-  featuredCategorySlugs: ["phones", "accessories", "computers", "audio"],
+  featuredCategorySlugs: [
+    "phones",
+    "computers",
+    "audio",
+    "smartwatches",
+    "speakers",
+    "accessories",
+  ],
   featuredProductSlugs: [
-    "wireless-earbuds",
-    "bluetooth-speaker",
-    "smartwatch",
-    "usbc-fast-charger",
     "smart-phone-pro",
+    "everyday-work-laptop",
+    "wireless-earbuds",
+    "smartwatch",
+    "bluetooth-speaker",
+  ],
+  newArrivalSlugs: [
+    "smart-phone-256gb",
+    "large-screen-laptop",
+    "over-ear-headphones",
+    "charger-and-cable-set",
+    "usbc-fast-charger",
   ],
 
   story: {
@@ -1346,6 +1385,11 @@ export function storeCollectionHref(
   categorySlug: string,
 ): string {
   return `${storefrontHref(store)}/collections/${categorySlug}`;
+}
+
+/** The discounted products, e.g. "/kojosgadgets/deals" (17.34). */
+export function storeDealsHref(store: StorefrontStore): string {
+  return `${storefrontHref(store)}/deals`;
 }
 
 /** The search page, e.g. "/amasfashion/search?q=kente+top". With no words

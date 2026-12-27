@@ -11,8 +11,8 @@ import { ProductPrice } from "@/components/marketplace/ProductPrice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
 import type { StoreProductCard as CardData } from "@/lib/types";
 
-// A product on a Tech store (17.33): one cell of the ruled catalogue grid
-// (StoreProductGrid draws the lines). A square photo, the name, up to three
+// A product on a Tech store (17.33): a bordered card in the shop's
+// grid (StoreProductGrid). A square photo, the name, up to three
 // specifications taken from the vendor's description, the price and a button.
 //
 // Specifications are never cut short with dots, because half a specification
@@ -35,7 +35,9 @@ type TechProductCardProps = {
 
 // ── Styles ───────────────────────────────────────────────────
 
-const cardStyles = "group relative flex h-full flex-col bg-surface";
+const cardStyles =
+  "group relative flex h-full flex-col overflow-hidden rounded-xl border border-border " +
+  "bg-surface transition-colors duration-150 hover:border-foreground/30";
 
 const wideCardStyles = "sm:flex-row";
 
@@ -49,8 +51,8 @@ const noPhotoStyles =
   "font-medium text-muted-foreground";
 
 const discountStyles =
-  "absolute top-2.5 left-2.5 rounded-[4px] bg-store-primary px-2 py-1 text-xs leading-4 " +
-  "font-semibold text-surface";
+  "absolute top-2.5 left-2.5 rounded-[5px] bg-store-action px-2 py-1 text-xs leading-4 " +
+  "font-bold text-surface";
 const wishlistStyles = "absolute top-2 right-2 z-10";
 
 const detailsStyles = "flex flex-1 flex-col p-3 sm:p-4";

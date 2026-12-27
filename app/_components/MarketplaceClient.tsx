@@ -122,6 +122,17 @@ function subscribeToMarketplaceDay(onChange: () => void) {
   return () => window.clearInterval(timer);
 }
 
+/** The same products with each shop's first one in front, then each shop's
+    second, and so on, so a shop with many deals doesn't crowd out the others. */
+function shopsTakingTurns(products: HomeProduct[]): HomeProduct[] {
+  const withTurns = products.map((product, index) => {
+    const earlier = products.slice(0, index);
+    const turn = earlier.filter((other) => other.vendorSlug === product.vendorSlug).length;
+    return { product, turn };
+  });
+  return withTurns.sort((a, b) => a.turn - b.turn).map(({ product }) => product);
+}
+
 /** The discounted products in stock, biggest discount first. Each day the
     list starts one product further along and wraps round, so a longer list
     shows different deals each day. */
@@ -133,7 +144,8 @@ function dealsForDay(products: HomeProduct[], day: number): HomeProduct[] {
     return deals;
   }
   const start = day % deals.length;
-  return [...deals.slice(start), ...deals.slice(0, start)].slice(0, dealsLimit);
+  const fromToday = [...deals.slice(start), ...deals.slice(0, start)];
+  return shopsTakingTurns(fromToday).slice(0, dealsLimit);
 }
 
 // ── Rows of cards ────────────────────────────────────────────

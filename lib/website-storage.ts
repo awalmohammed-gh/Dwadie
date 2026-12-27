@@ -89,6 +89,13 @@ const isDestination: Check = (value) => {
 
 const isAction = withParts({ label: isText, to: isDestination });
 
+const isPromotion = withParts({
+  heading: isText,
+  text: optional(isText),
+  action: isAction,
+  image: optional(isImage),
+});
+
 const isWebsite = withParts({
   storeSlug: isText,
   templateId: isOneOf(["tech", "boutique", "fresh", "beauty", "artisan"]),
@@ -130,14 +137,9 @@ const isWebsite = withParts({
     action: isAction,
     secondaryAction: optional(isAction),
   }),
-  promotion: optional(
-    withParts({
-      heading: isText,
-      text: optional(isText),
-      action: isAction,
-      image: optional(isImage),
-    }),
-  ),
+  heroTiles: optional(listOf(isPromotion)),
+  promotion: optional(isPromotion),
+  secondPromotion: optional(isPromotion),
   highlights: listOf(
     withParts({
       icon: isOneOf([
@@ -155,6 +157,7 @@ const isWebsite = withParts({
   ),
   featuredCategorySlugs: listOf(isText),
   featuredProductSlugs: listOf(isText),
+  newArrivalSlugs: optional(listOf(isText)),
   promotionalCollections: optional(
     listOf(withParts({ id: isText, title: isText, productSlugs: listOf(isText) })),
   ),

@@ -76,7 +76,7 @@ test("another template shows on every page of the store", async ({ context, page
   await store.goto("/amasfashion");
   await expect(store.getByRole("link", { name: "Shop Collection" })).toHaveCSS(
     "background-color",
-    "rgb(37, 99, 235)",
+    "rgb(11, 80, 230)",
   );
 });
 

@@ -38,6 +38,9 @@ type StoreWebsiteFrameProps = {
   /** The website the page was built with (websiteFor). */
   builtWebsite: StoreWebsite;
   categories: StoreCategoryLink[];
+  /** The deals page (17.34). Only the Tech design links to it. Left out when
+      nothing is discounted. */
+  dealsHref?: string;
   /** The serif heading font's class (StoreTheme). */
   headingFontClassName: string;
   children: ReactNode;
@@ -47,6 +50,7 @@ export function StoreWebsiteFrame({
   store,
   builtWebsite,
   categories,
+  dealsHref,
   headingFontClassName,
   children,
 }: StoreWebsiteFrameProps) {
@@ -78,6 +82,7 @@ export function StoreWebsiteFrame({
         <TechHeader
           store={shownStore}
           categories={categories}
+          dealsHref={dealsHref}
           announcement={announcementMessage}
           whatsAppHref={announcementWhatsApp}
         />
@@ -131,6 +136,7 @@ export function StoreWebsiteFrame({
           store={shownStore}
           website={website}
           categories={categories}
+          dealsHref={dealsHref}
         />
       )}
 

@@ -1,19 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, Clock, Headphones, Mail, MapPin } from "lucide-react";
+import { ArrowRight, Clock, Mail, MapPin } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { TechBrand } from "@/components/store-website/tech/TechBrand";
+import {
+  techArrowStyles,
+  techOutlineOnDarkStyles,
+} from "@/components/store-website/tech/techStyles";
 import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
-import { Avatar } from "@/components/ui/Avatar";
-import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
 import {
   dwadieMarketplaceLink,
   dwadieWebsiteCredit,
+  storeAboutHref,
   storeContactHref,
   storeFaqHref,
   storePolicyHref,
   storeShopHref,
 } from "@/lib/store-website";
-import { storeGreetingMessage, storefrontHref } from "@/lib/storefront";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type {
   StoreCategoryLink,
   StorefrontStore,
@@ -21,134 +23,68 @@ import type {
   StoreWebsite,
 } from "@/lib/types";
 
-// Template 1 (Tech) Phase 7: Footer.
+// The bottom of every page of a Tech store (17.34), on the store's darkest
+// colour: the store and how to find it, its shop links, its own pages, its
+// help pages, and the way back to the Dwadie marketplace.
 //
-// Completes the Tech e-commerce website template across the homepage and
-// all internal pages:
-//   - Deep Navy (`bg-store-footer`, #14253B by default) or vendor-selected
-//     primary background with high-contrast white text.
-//   - Four structured columns:
-//       1. Brand: vendor logo (or clean tech headphone icon), bold
-//          Plus Jakarta Sans store name, tagline and real social links.
-//       2. Shop: "All Products" and only the current vendor's active
-//          populated categories.
-//       3. Help: FAQs, Contact Support and the store's four policy pages.
-//       4. Contact: direct WhatsApp chat link (never printing raw test phone
-//          numbers), business email when configured, location and opening
-//          hours when configured.
-//   - Bottom attribution bar separated by a subtle rule: subtle
-//     "Powered by Dwadie" credit on the left and an outlined
-//     "Browse marketplace ->" pill link on the right.
-//
-// Server Component: renders pure links and markup with zero client state.
+// Server Component: only links and words.
 
 type TechFooterProps = {
   store: StorefrontStore;
   website: StoreWebsite;
-  /** Active populated categories belonging to the current vendor. */
+  /** The store's categories that have products. */
   categories: StoreCategoryLink[];
+  /** The deals page. Left out when nothing is discounted. */
+  dealsHref?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Deep navy or vendor-selected dark footer surface with white focus outlines.
 const footerStyles =
-  "bg-store-footer pt-14 pb-9 text-surface lg:pt-16 " +
-  "[&_a:focus-visible]:outline-surface";
+  "bg-store-footer py-10 text-surface lg:py-12 [&_a:focus-visible]:outline-surface";
 
-// Four columns: stacked on mobile, 2 across on tablets, 4 across from 1024px.
-// On phones, Shop and Help stand side by side (17.33); the store and its
-// contact details have the whole width.
+// Phones: Shop on the left, Store and Support on the right. From 1024px, one row
+// with a line after the store and before the marketplace.
 const gridStyles =
-  "grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.8fr_1fr_1fr_1.4fr] lg:gap-12";
-const wholeWidthOnPhones = "col-span-2 lg:col-span-1";
+  "grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 " +
+  "lg:grid-cols-[1.9fr_1fr_1.1fr_1.3fr_1.4fr] lg:gap-x-8 xl:gap-x-12";
+const brandColumnStyles =
+  "col-span-full lg:col-span-1 lg:border-r lg:border-surface/20 lg:pr-8";
+const marketplaceColumnStyles =
+  "col-span-full flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t " +
+  "border-surface/20 pt-6 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-start " +
+  "lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8";
 
-// Brand mark link in the left column.
-const brandLinkStyles =
-  "inline-flex min-h-10 items-center gap-2.5 rounded-control";
+const taglineStyles = "mt-2 max-w-72 text-sm leading-6 text-surface/85";
+const detailsStyles = "mt-4 flex flex-col gap-2 text-sm leading-6 text-surface/85";
+const detailStyles = "flex items-start gap-2.5";
+const detailIconStyles = "mt-1 size-4 shrink-0";
 
-const fallbackMarkStyles =
-  "flex size-9 shrink-0 items-center justify-center rounded-lg " +
-  "bg-surface/10 text-[#60A5FA] ring-1 ring-surface/20";
+const columnHeadingStyles = "font-heading text-[15px] font-bold text-surface";
+const linkListStyles = "mt-2.5 flex flex-col";
+const linkStyles =
+  "inline-flex min-h-8.5 items-center text-sm text-surface/85 underline-offset-4 " +
+  "transition-colors duration-150 hover:text-surface hover:underline";
 
-const brandNameStyles =
-  "font-heading text-xl font-extrabold tracking-tight text-surface lg:text-[22px]";
+const creditStyles =
+  "inline-flex min-h-10 items-center gap-1 text-[13px] text-surface/80 underline-offset-4 " +
+  "hover:text-surface hover:underline lg:justify-center";
 
-const taglineStyles = "mt-3 max-w-72 text-sm leading-6 text-surface/85";
-
-const socialListStyles = "mt-4 flex flex-wrap gap-2";
-
-// Column headings and vertical link lists.
-const columnHeadingStyles =
-  "font-heading text-[15px] font-bold tracking-tight text-surface";
-
-const linkListStyles = "mt-3.5 flex flex-col gap-0.5";
-
-const navLinkStyles =
-  "inline-flex min-h-9 items-center text-sm text-surface/85 " +
-  "underline-offset-4 transition-colors duration-150 hover:text-surface hover:underline";
-
-// Contact column items with crisp 18px icons.
-const contactListStyles = "mt-3.5 flex flex-col gap-3";
-const contactRowStyles = "flex items-start gap-2.5 text-sm leading-6 text-surface/90";
-const contactIconStyles = "mt-0.5 size-4.5 shrink-0 text-[#60A5FA]";
-const contactLinkStyles =
-  "font-medium text-surface underline-offset-4 hover:underline";
-
-// Bottom attribution bar matching the Tech mockup.
-const bottomBarStyles =
-  "mt-12 flex flex-col gap-3 border-t border-surface/15 pt-6 text-[13px] " +
-  "sm:flex-row sm:items-center sm:justify-between";
-
-const creditLinkStyles =
-  "inline-flex min-h-10 items-center gap-1 text-surface/80 " +
-  "underline-offset-4 transition-colors duration-150 hover:text-surface hover:underline";
-
-const marketplaceButtonStyles =
-  "group inline-flex min-h-9 w-fit items-center gap-2 rounded-lg border " +
-  "border-surface/30 bg-surface/5 px-4 py-2 text-xs font-semibold text-surface " +
-  "transition-colors duration-150 hover:border-surface/55 hover:bg-surface/12";
-
-/** Renders the store name in crisp white with a sky-blue final-word accent
-    on the default navy footer, keeping contrast above 7 to 1. */
-function TechFooterWordmark({
-  name,
-  hasCustomPrimary,
-}: {
-  name: string;
-  hasCustomPrimary: boolean;
-}) {
-  const words = name.trim().split(/\s+/);
-  if (words.length <= 1 || hasCustomPrimary) {
-    return <span className={brandNameStyles}>{name}</span>;
-  }
-
-  const lastWord = words[words.length - 1];
-  const leadingWords = words.slice(0, -1).join(" ");
-
-  return (
-    <span className={brandNameStyles}>
-      {leadingWords}{" "}
-      <span className="text-[#60A5FA]">{lastWord}</span>
-    </span>
-  );
-}
-
-/** Reusable link column for Shop and Help sections. */
-function FooterLinkColumn({
-  heading,
-  links,
-}: {
+type LinkColumnProps = {
   heading: string;
   links: StoreMenuLink[];
-}) {
+  /** For layout only. */
+  className?: string;
+};
+
+function LinkColumn({ heading, links, className }: LinkColumnProps) {
   return (
-    <div>
+    <div className={className}>
       <h2 className={columnHeadingStyles}>{heading}</h2>
       <ul role="list" className={linkListStyles}>
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className={navLinkStyles}>
+            <Link href={link.href} className={linkStyles}>
               {link.label}
             </Link>
           </li>
@@ -158,124 +94,54 @@ function FooterLinkColumn({
   );
 }
 
-export function TechFooter({ store, website, categories }: TechFooterProps) {
+export function TechFooter({ store, website, categories, dealsHref }: TechFooterProps) {
+  const { contact } = website;
+
   const shopLinks: StoreMenuLink[] = [
-    { label: "All Products", href: storeShopHref(store) },
-    ...categories.map((category) => ({
-      label: category.name,
-      href: category.href,
-    })),
+    { label: "All products", href: storeShopHref(store) },
+    ...categories.map(({ name, href }) => ({ label: name, href })),
+  ];
+  if (dealsHref !== undefined) {
+    shopLinks.push({ label: "Deals", href: dealsHref });
+  }
+
+  const storeLinks: StoreMenuLink[] = [
+    { label: "About the store", href: storeAboutHref(store) },
+    { label: "Contact", href: storeContactHref(store) },
   ];
 
-  const helpLinks: StoreMenuLink[] = [
+  const supportLinks: StoreMenuLink[] = [
     { label: "FAQs", href: storeFaqHref(store) },
     ...website.policies.map((policy) => ({
       label: policy.title,
       href: storePolicyHref(store, policy.key),
     })),
-    { label: "Contact Support", href: storeContactHref(store) },
   ];
-
-  const whatsAppHref = buildWhatsAppUrl(
-    store.whatsAppNumber,
-    storeGreetingMessage(store),
-  );
-  const { contact } = website;
-  const hasCustomPrimary = website.brandColours?.primary !== undefined;
 
   return (
     <footer className={footerStyles}>
       <StoreContainer>
         <div className={gridStyles}>
-          {/* Column 1: Vendor brand mark, tagline and real social accounts */}
-          <div className={wholeWidthOnPhones}>
-            <Link href={storefrontHref(store)} className={brandLinkStyles}>
-              {store.logoSrc !== undefined ? (
-                <Avatar
-                  name={store.name}
-                  src={store.logoSrc}
-                  size="md"
-                  decorative
-                />
-              ) : (
-                <span aria-hidden="true" className={fallbackMarkStyles}>
-                  <Headphones className="size-5" />
-                </span>
-              )}
-              <TechFooterWordmark
-                name={store.name}
-                hasCustomPrimary={hasCustomPrimary}
-              />
-            </Link>
-
+          <div className={brandColumnStyles}>
+            <TechBrand store={store} place="footer" />
             <p className={taglineStyles}>{website.tagline}</p>
 
-            {store.socialLinks.length > 0 && (
-              <ul
-                role="list"
-                aria-label={`${store.name} on social media`}
-                className={socialListStyles}
-              >
-                {store.socialLinks.map((link) => (
-                  <li key={link.platform}>
-                    <StoreSocialLink link={link} storeName={store.name} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* Column 2: Shop links */}
-          <FooterLinkColumn heading="Shop" links={shopLinks} />
-
-          {/* Column 3: Help, FAQs and store policies */}
-          <FooterLinkColumn heading="Help" links={helpLinks} />
-
-          {/* Column 4: Actual business contact details */}
-          <div className={wholeWidthOnPhones}>
-            <h2 className={columnHeadingStyles}>Contact</h2>
-            <ul role="list" className={contactListStyles}>
-              {whatsAppHref !== undefined && (
-                <li className={contactRowStyles}>
-                  <SocialPlatformIcon
-                    platform="whatsapp"
-                    className="mt-0.5 size-4.5 shrink-0"
-                  />
-                  <a
-                    href={whatsAppHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={contactLinkStyles}
-                  >
-                    Order on WhatsApp
-                    <span className="sr-only">
-                      {" "}
-                      (opens WhatsApp in a new tab)
-                    </span>
-                  </a>
-                </li>
-              )}
-
+            <ul role="list" className={detailsStyles}>
+              <li className={detailStyles}>
+                <MapPin aria-hidden="true" className={detailIconStyles} />
+                {contact.address}
+              </li>
               {contact.email !== undefined && (
-                <li className={contactRowStyles}>
-                  <Mail aria-hidden="true" className={contactIconStyles} />
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className={contactLinkStyles}
-                  >
+                <li className={detailStyles}>
+                  <Mail aria-hidden="true" className={detailIconStyles} />
+                  <a href={`mailto:${contact.email}`} className="underline-offset-4 hover:underline">
                     {contact.email}
                   </a>
                 </li>
               )}
-
-              <li className={contactRowStyles}>
-                <MapPin aria-hidden="true" className={contactIconStyles} />
-                <span>{contact.address}</span>
-              </li>
-
               {contact.openingHours.length > 0 && (
-                <li className={contactRowStyles}>
-                  <Clock aria-hidden="true" className={contactIconStyles} />
+                <li className={detailStyles}>
+                  <Clock aria-hidden="true" className={detailIconStyles} />
                   <span>
                     <span className="sr-only">Opening hours: </span>
                     {contact.openingHours.map((line) => (
@@ -287,26 +153,38 @@ export function TechFooter({ store, website, categories }: TechFooterProps) {
                 </li>
               )}
             </ul>
+
+            {store.socialLinks.length > 0 && (
+              <ul
+                role="list"
+                aria-label={`${store.name} on social media`}
+                className="mt-4 flex flex-wrap gap-2"
+              >
+                {store.socialLinks.map((link) => (
+                  <li key={link.platform}>
+                    <StoreSocialLink link={link} storeName={store.name} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </div>
 
-        {/* Bottom bar: subtle Powered by Dwadie attribution + Browse marketplace pill */}
-        <div className={bottomBarStyles}>
-          <Link href={dwadieWebsiteCredit.href} className={creditLinkStyles}>
-            <span>Powered by</span>
-            <span className="font-bold text-[#60A5FA]">Dwadie</span>
-          </Link>
+          <LinkColumn heading="Shop" links={shopLinks} className="max-sm:row-span-2" />
+          <LinkColumn heading="Store" links={storeLinks} />
+          <LinkColumn heading="Support" links={supportLinks} />
 
-          <Link
-            href={dwadieMarketplaceLink.href}
-            className={marketplaceButtonStyles}
-          >
-            <span>Browse marketplace</span>
-            <ArrowRight
-              aria-hidden="true"
-              className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-            />
-          </Link>
+          <div className={marketplaceColumnStyles}>
+            <Link
+              href={dwadieMarketplaceLink.href}
+              className={`${techOutlineOnDarkStyles} whitespace-nowrap`}
+            >
+              Browse marketplace
+              <ArrowRight aria-hidden="true" className={techArrowStyles} />
+            </Link>
+            <Link href={dwadieWebsiteCredit.href} className={creditStyles}>
+              Powered by <span className="font-bold text-surface">Dwadie</span>
+            </Link>
+          </div>
         </div>
       </StoreContainer>
     </footer>

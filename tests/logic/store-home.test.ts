@@ -1,23 +1,23 @@
 import { expect, test } from "@playwright/test";
 import { storeCategoryLinks, storeProductCards } from "@/lib/store-catalog";
-import {
-  moreStoreProducts,
-  storeDeals,
-  storeDepartments,
-  storeLowPrices,
-} from "@/lib/store-home";
+import { moreStoreProducts, storeDeals, storeHeroBanners } from "@/lib/store-home";
+import { websiteFor } from "@/lib/store-website";
 import { sampleStorefronts } from "@/lib/storefront";
-import type { StoreProductCard } from "@/lib/types";
+import type { StorefrontStore, StoreProductCard } from "@/lib/types";
 
 // The marketplace rows on a store's homepage, built from its own products
-// (17.33).
+// (17.33, 17.34).
 
-function cardsOf(storeSlug: string): StoreProductCard[] {
+function sampleStore(storeSlug: string): StorefrontStore {
   const store = sampleStorefronts.find(({ slug }) => slug === storeSlug);
   if (store === undefined) {
     throw new Error(`No sample store called ${storeSlug}`);
   }
-  return storeProductCards(store);
+  return store;
+}
+
+function cardsOf(storeSlug: string): StoreProductCard[] {
+  return storeProductCards(sampleStore(storeSlug));
 }
 
 /** Made-up products, each with only a price that matters. */
@@ -32,39 +32,40 @@ function cardsPriced(prices: number[]): StoreProductCard[] {
   }));
 }
 
-test("each department shows only its own products, those in stock first", () => {
-  for (const store of sampleStorefronts) {
-    const cards = storeProductCards(store);
-    for (const department of storeDepartments(storeCategoryLinks(store), cards, 3)) {
-      expect(department.cards.length).toBeGreaterThan(0);
-      expect(department.cards.length).toBeLessThanOrEqual(3);
-      for (const card of department.cards) {
-        expect(card.category).toBe(department.category.name);
-      }
-      const soldOut = department.cards.map(({ outOfStock }) => outOfStock);
-      expect(soldOut).toEqual([...soldOut].sort());
-    }
-  }
+test("the banners beside the hero are the vendor's own when there are any", () => {
+  const store = sampleStore("kojosgadgets");
+  const banners = storeHeroBanners(store, websiteFor(store), storeCategoryLinks(store));
+  expect(banners.map(({ heading, href }) => [heading, href])).toEqual([
+    ["Audio essentials", "/kojosgadgets/collections/audio"],
+    ["Stay connected", "/kojosgadgets/collections/phones"],
+  ]);
+});
+
+test("without banners of its own, a store shows its first two categories", () => {
+  const store = sampleStore("amasfashion");
+  const categories = storeCategoryLinks(store);
+  const banners = storeHeroBanners(store, websiteFor(store), categories);
+  expect(banners.map(({ href }) => href)).toEqual(
+    categories.slice(0, 2).map(({ href }) => href),
+  );
+
+  // Two categories would only repeat the category tiles under the hero.
+  expect(storeHeroBanners(store, websiteFor(store), categories.slice(0, 2))).toEqual([]);
 });
 
 test("deals are discounted and in stock, the largest discount first", () => {
   const cards = cardsOf("kojosgadgets");
-  expect(storeDeals(cards).map(({ slug }) => slug)).toEqual(["wireless-earbuds", "smartwatch"]);
+  expect(storeDeals(cards).map(({ slug }) => slug)).toEqual([
+    "wireless-earbuds",
+    "bluetooth-speaker",
+    "smartwatch",
+    "over-ear-headphones",
+    "usbc-fast-charger",
+    "smart-phone-pro",
+  ]);
 
   const soldOut = cards.map((card) => ({ ...card, outOfStock: true }));
   expect(storeDeals(soldOut)).toEqual([]);
-});
-
-test("low prices use the lowest round price with four products under it", () => {
-  const lowPrices = storeLowPrices(cardsOf("kojosgadgets"));
-  expect(lowPrices?.limit).toBe(500);
-  expect(lowPrices?.cards.map(({ price }) => price)).toEqual([95, 320, 350, 420]);
-});
-
-test("low prices are left out when they would repeat the shop or be too few", () => {
-  expect(storeLowPrices(cardsPriced([10, 20, 30, 40, 45]))).toBeUndefined();
-  expect(storeLowPrices(cardsPriced([10, 20, 9000]))).toBeUndefined();
-  expect(storeLowPrices([])).toBeUndefined();
 });
 
 test("more products never repeats the row above, and needs four", () => {

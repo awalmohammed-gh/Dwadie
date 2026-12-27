@@ -61,16 +61,16 @@ export const storeTemplateDefinitions: Record<
     applicableBusinesses:
       "Electronics, phones, computers, gadgets and accessories",
     description:
-      "Set out like a shop counter: the best offer beside the main photo, a ruled catalogue with specifications, white and light grey with navy and blue.",
+      "Set out like an electronics shop: a search box on every page, a wide photo banner, category photos and a navy panel of deals, white with deep navy and cobalt.",
     headingFont: "sans",
     palette: {
-      primary: "#14253B",
-      action: "#2563EB",
-      accent: "#2563EB",
-      highlight: "#2563EB",
+      primary: "#0F223C",
+      action: "#0B50E6",
+      accent: "#0B50E6",
+      highlight: "#0B50E6",
       page: "#FFFFFF",
-      band: "#F4F6F9",
-      footer: "#14253B",
+      band: "#F2F3F7",
+      footer: "#0F223C",
     },
   },
   boutique: {

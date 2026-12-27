@@ -731,8 +731,14 @@ export type StoreWebsite = {
   /** The thin bar above the header (16.7). Leave out to hide the bar. */
   announcement?: string;
   hero: StoreHeroContent;
+  /** Two smaller banners beside the main one (used by Tech, 17.34). Without
+      them the store's first two categories stand there. */
+  heroTiles?: StorePromotion[];
   /** Leave out to hide the promotion banner. */
   promotion?: StorePromotion;
+  /** A second banner beside the promotion (used by Tech, 17.34). It shows
+      only with the first. */
+  secondPromotion?: StorePromotion;
   highlights: StoreHighlight[];
   /** Categories shown on the homepage, by slug, in this order. Each must be
       one of the store's active categories with products. */
@@ -740,6 +746,10 @@ export type StoreWebsite = {
   /** Products shown on the homepage, by slug, in this order. Each must be
       one of the store's published products. */
   featuredProductSlugs: string[];
+  /** The newest products, by slug, newest first (used by Tech, 17.34). The
+      sample products have no dates, so they are listed by hand; the backend
+      can work them out. Leave out for no "New arrivals". */
+  newArrivalSlugs?: string[];
   /** Optional named product shelves (used by Fresh; hidden when empty). */
   promotionalCollections?: StorePromotionalCollection[];
   story: StoreStory;

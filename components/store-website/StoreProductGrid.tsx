@@ -21,7 +21,7 @@ import type {
 // A Boutique store shows its photos larger (17.32): 2 across, then 3 from
 // 768px. Its one full row is 4 across from 1024px.
 //
-// A Tech store shows a catalogue with a line between its products (17.33): 2
+// A Tech store shows bordered cards with their specifications (17.33): 2
 // across, then 3 from 768px and 4 from 1024px. Its one full row is as wide as
 // the number of products in it: up to 5, and one or two have wide cards.
 //
@@ -60,10 +60,8 @@ const boutiqueRowStyles =
   "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6";
 const boutiquePhotoSizes = "(min-width: 1320px) 392px, (min-width: 768px) 33vw, 50vw";
 
-// The lines: every cell has all four, moved 1px over its neighbour's.
-const techLines =
-  "pt-px pl-px [&>li]:-mt-px [&>li]:-ml-px [&>li]:border [&>li]:border-border";
-const techGridStyles = `grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 ${techLines}`;
+const techGaps = "grid gap-3 lg:gap-4";
+const techGridStyles = `${techGaps} grid-cols-2 md:grid-cols-3 lg:grid-cols-4`;
 const techPhotoSizes = "(min-width: 1320px) 306px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 
 /** A Tech store's one full row, by how many products are in it. */
@@ -75,12 +73,12 @@ function techRowStyles(count: number): string {
     return techGridStyles;
   }
   if (count === 3) {
-    return `grid grid-cols-2 md:grid-cols-3 ${techLines}`;
+    return `${techGaps} grid-cols-2 md:grid-cols-3`;
   }
   if (count === 2) {
-    return `grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 ${techLines}`;
+    return `${techGaps} grid-cols-2 sm:grid-cols-1 lg:grid-cols-2`;
   }
-  return `grid grid-cols-1 ${techLines}`;
+  return techGaps;
 }
 
 /** One or two products alone in a row have wide cards, so the row is full. */

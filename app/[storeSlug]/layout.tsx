@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StoreWebsiteFrame } from "@/components/store-website/StoreWebsiteFrame";
 import { storeOpenGraph } from "@/lib/link-preview";
-import { storeCategoryLinks } from "@/lib/store-catalog";
-import { websiteFor } from "@/lib/store-website";
+import { storeCategoryLinks, storeProductCards } from "@/lib/store-catalog";
+import { storeDeals } from "@/lib/store-home";
+import { storeDealsHref, websiteFor } from "@/lib/store-website";
 import { findStorefront, sampleStorefronts } from "@/lib/storefront";
 
 // The frame of a store's website (16.13, VS3): every page under the
@@ -81,11 +82,14 @@ async function StoreWebsite({
     notFound();
   }
 
+  const hasDeals = storeDeals(storeProductCards(store)).length > 0;
+
   return (
     <StoreWebsiteFrame
       store={store}
       builtWebsite={websiteFor(store)}
       categories={storeCategoryLinks(store)}
+      dealsHref={hasDeals ? storeDealsHref(store) : undefined}
       headingFontClassName={fraunces.variable}
     >
       {children}

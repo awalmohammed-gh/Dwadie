@@ -37,12 +37,19 @@ for (const store of sampleStorefronts) {
 
     expect(new Set(productSlugs).size, "two products share an address").toBe(productSlugs.length);
     expect(productSlugs).toEqual(expect.arrayContaining(website.featuredProductSlugs));
+    expect(productSlugs).toEqual(expect.arrayContaining(website.newArrivalSlugs ?? []));
     expect(categorySlugs).toEqual(expect.arrayContaining(website.featuredCategorySlugs));
+
+    const banners = [
+      website.promotion,
+      website.secondPromotion,
+      ...(website.heroTiles ?? []),
+    ];
 
     const destinations: (StoreWebsiteDestination | undefined)[] = [
       website.hero.action.to,
       website.hero.secondaryAction?.to,
-      website.promotion?.action.to,
+      ...banners.map((banner) => banner?.action.to),
     ];
     for (const destination of destinations) {
       if (destination?.page === "product") {
@@ -57,7 +64,7 @@ for (const store of sampleStorefronts) {
       store.logoSrc,
       store.coverSrc,
       website.hero.image?.src,
-      website.promotion?.image?.src,
+      ...banners.map((banner) => banner?.image?.src),
       website.story.image?.src,
       ...products.flatMap(productPhotos),
     ];

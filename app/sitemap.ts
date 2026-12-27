@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
 import { siteAddress } from "@/lib/site-address";
-import { storeCategoryLinks } from "@/lib/store-catalog";
+import { storeCategoryLinks, storeProductCards } from "@/lib/store-catalog";
+import { storeDeals } from "@/lib/store-home";
 import {
   storeAboutHref,
   storeCollectionHref,
   storeContactHref,
+  storeDealsHref,
   storeFaqHref,
   storePolicyHref,
   storeShopHref,
@@ -36,6 +38,14 @@ const dwadiePages = [
   "/sign-in",
 ];
 
+/** The deals page, for a store that links to it: one in the Tech design with
+    discounts to show (17.34). */
+function storeDealsPages(store: StorefrontStore): string[] {
+  const hasDeals = storeDeals(storeProductCards(store)).length > 0;
+  const linksToDeals = websiteFor(store).templateId === "tech";
+  return hasDeals && linksToDeals ? [storeDealsHref(store)] : [];
+}
+
 function storePages(store: StorefrontStore): string[] {
   return [
     storefrontHref(store),
@@ -43,6 +53,7 @@ function storePages(store: StorefrontStore): string[] {
     storeAboutHref(store),
     storeContactHref(store),
     storeFaqHref(store),
+    ...storeDealsPages(store),
     ...storeCategoryLinks(store).map((category) => storeCollectionHref(store, category.slug)),
     ...storefrontProducts(store).map((product) => storefrontProductHref(store, product.slug)),
     ...websiteFor(store).policies.map((policy) => storePolicyHref(store, policy.key)),

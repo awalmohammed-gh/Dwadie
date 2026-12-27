@@ -20,6 +20,8 @@ import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 type StorePhoneMenuProps = {
   store: StorefrontStore;
   categories: StoreCategoryLink[];
+  /** The deals page, for a template that has one in its menu (17.34). */
+  dealsHref?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -43,13 +45,16 @@ const linkStyles =
 // The current page: the store's colour, bold, on its pale tint.
 const currentLinkStyles = "bg-store-primary-soft font-semibold text-store-primary";
 
-export function StorePhoneMenu({ store, categories }: StorePhoneMenuProps) {
+export function StorePhoneMenu({ store, categories, dealsHref }: StorePhoneMenuProps) {
   const pathname = usePathname();
 
   const mainLinks = [
     ...storeMenuLinks(store),
     { label: "Questions and answers", href: storeFaqHref(store) },
   ];
+  if (dealsHref !== undefined) {
+    mainLinks.splice(2, 0, { label: "Deals", href: dealsHref });
+  }
 
   // A link and its marking when it is the current page.
   function renderLink(link: { label: string; href: string }) {
