@@ -54,9 +54,9 @@ const colourStyles =
   `inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-[13px] lg:gap-3 lg:text-sm ${focusStyles}`;
 const sampleStyles = "size-7 lg:size-8 shrink-0 rounded-full border border-foreground/20";
 
-// The chosen colour: a lime ring inside a dark green one, as on the photos.
+// The chosen colour: a yellow ring inside a dark green one, as on the photos.
 const chosenSampleStyles =
-  "shadow-[0_0_0_2px_var(--color-accent),0_0_0_4px_var(--color-forest)]";
+  "shadow-[0_0_0_2px_var(--color-gold),0_0_0_4px_var(--color-forest)]";
 
 // Any other value: a white box, solid green when chosen.
 const boxStyles =

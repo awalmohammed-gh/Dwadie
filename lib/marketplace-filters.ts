@@ -172,7 +172,7 @@ export function countBusinesses(
   return options;
 }
 
-/** How many products the "Hide out of stock" option would show. */
+/** How many products the "In stock" option would show. */
 export function countAvailable(
   products: MarketplaceProduct[],
   choices: MarketplaceChoices,
@@ -187,8 +187,21 @@ export function countAvailable(
   ).length;
 }
 
+// Round amounts for the price slider. They grow further apart, because most
+// products cost little and a few cost thousands.
+const roundPrices = [0, 50, 100, 150, 200, 300, 500, 750, 1000, 2000, 3000, 5000, 7500, 10000, 20000, 50000];
+
+/** The amounts the price slider stops at (17.44): the round amounts up to the
+    first one that covers the dearest product. */
+export function priceSliderStops(products: MarketplaceProduct[]): number[] {
+  const dearest = Math.max(0, ...products.map(({ price }) => price));
+  const below = roundPrices.filter((price) => price < dearest);
+  const top = roundPrices.find((price) => price >= dearest) ?? Math.ceil(dearest);
+  return [...below, top];
+}
+
 /** How many filters are on, for the mobile filter button's count (4.22):
-    the price range counts once, "Hide out of stock" once, each business once. */
+    the price range counts once, "In stock" once, each business once. */
 export function countActiveFilters(filters: MarketplaceFilters): number {
   let count = filters.businesses.length;
   if (filters.price.min !== undefined || filters.price.max !== undefined) {

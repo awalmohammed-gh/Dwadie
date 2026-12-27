@@ -271,27 +271,48 @@ export type HomeProduct = {
   whatsAppHref?: string;
 };
 
-/** One of the homepage's category boxes: a category and four products (17.30). */
+/** A category card under "Today's Deals" on the homepage (17.42). */
 export type HomeCategoryBox = {
   category: Exclude<HomeCategoryId, "All">;
-  products: HomeProduct[];
-};
-
-/** The homepage's "Made in Ghana" feature: one store and what it makes. */
-export type HomeStoreFeature = {
-  store: HomeBusinessCard;
-  /** The store's own words about itself. */
+  /** The card's own name for it, e.g. "Beauty & Wellness". */
+  title: string;
   description: string;
+  /** The biggest discount in the category, in percent. Left out when nothing
+      in it is reduced. */
+  biggestDiscount?: number;
+  /** In fours: the card shows four, and the next four the day after. */
   products: HomeProduct[];
 };
 
 export type MarketplaceCardProduct = Omit<HomeProduct, "category" | "location" | "imageSrc"> & {
   imageSrc?: string;
+  /** The store's town, after its name. */
+  town?: string;
+  /** The words of the badge on the photo, when there is no discount to show. */
+  highlight?: "Best seller" | "New";
 };
 
 export type MarketplaceListing = MarketplaceProduct & Pick<HomeProduct, "vendorSlug" | "productSlug" | "vendorHref"> & {
   businessName: string;
   href: string;
+  /** In the homepage's "Best Sellers" or "New Arrivals". */
+  isBestSeller?: boolean;
+  isNewArrival?: boolean;
+};
+
+/** How /marketplace shows its products (17.44). */
+export type CatalogLayout = "small" | "large" | "list";
+
+/** The banner at the top of /marketplace (17.44). */
+export type FeaturedCollection = {
+  title: string;
+  description: string;
+  /** The featured product's own price, e.g. "GH₵185.00". */
+  price: string;
+  /** The page with more of the same, on the store's website. */
+  href: string;
+  /** Two square photos: the featured product, and one more from the store. */
+  photos: [string, string];
 };
 
 // ── Phase 8: Product Management Types ────────────────────────

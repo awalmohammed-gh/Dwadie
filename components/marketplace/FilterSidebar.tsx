@@ -1,20 +1,17 @@
 "use client";
 
-// The marketplace filters on desktop (4.20): a 256px white panel with a
-// "Filters" heading, "Clear all", and three groups: Price, Availability and
-// Business, built from the approved FilterSection (4.19), PriceRangeFilter
-// (4.18) and FilterCheckbox (4.17).
+// The marketplace filters on desktop (4.20, redrawn in 17.44): a 256px white
+// panel with a "Filters" heading, "Clear all", and the groups Categories,
+// Price, Location, Stores and Availability, built from the approved
+// FilterSection (4.19), PriceRangeFilter (4.18) and FilterCheckbox (4.17).
 //
 // The groups are also exported on their own as FilterGroups, so the mobile
 // filter sheet (4.23) shows exactly the same controls (FB4).
 //
 // Client Component (FB5): the controls report every change. The page keeps
 // the filters and passes them back in, so the sidebar and the sheet always agree.
-//
-// No category group (FB2): the category pills above the grid (4.8) already
-// choose the category, and two places for one choice could disagree.
 
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
 import { FilterSection } from "@/components/marketplace/FilterSection";
 import { PriceRangeFilter } from "@/components/marketplace/PriceRangeFilter";
@@ -28,11 +25,20 @@ type FilterGroupsProps = {
   onFiltersChange: (filters: MarketplaceFilters) => void;
   /** Every business, with how many of its products would show. */
   businessOptions: BusinessOption[];
-  /** How many products "Hide out of stock" would show. */
+  /** How many products "In stock" would show. */
   availableCount: number;
   categories?: ReactNode;
+  /** The towns, as FilterRadio rows. */
+  locations?: ReactNode;
   offers?: ReactNode;
+  /** The amounts the price slider stops at. Leave out for no slider. */
+  priceStops?: readonly number[];
+  /** Adds "Apply" under the prices, instead of filtering straight away. */
+  applyPrice?: boolean;
 };
+
+// The stores that show before "Show all stores".
+const firstStoreCount = 5;
 
 type FilterSidebarProps = FilterGroupsProps & {
   /** How many filters are on. "Clear all" shows only when this is above 0. */
@@ -41,17 +47,18 @@ type FilterSidebarProps = FilterGroupsProps & {
   onClearAll: () => void;
   /** For layout and visibility, e.g. "hidden lg:block". */
   className?: string;
-  compact?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
 // The panel (FB1): 256px wide, white, 12px corners, light border, 16px sides.
-const panelStyles = "w-64 shrink-0 rounded-xl border border-border bg-surface px-4";
+const panelStyles = "w-64 shrink-0 self-start rounded-xl border border-border bg-surface px-4";
 
 // "Filters" and "Clear all" on one row, a line under them.
 const headerStyles =
   "flex min-h-14 items-center justify-between gap-3 border-b border-border";
+const showAllStyles =
+  "mt-1 inline-flex min-h-9 items-center rounded-xs text-[13px] font-bold text-forest hover:underline pointer-coarse:min-h-11";
 
 // "Filters" (FB1): 16px semibold heading font.
 const headingStyles = "font-heading text-base font-semibold text-foreground";
@@ -70,8 +77,21 @@ export function FilterGroups({
   businessOptions,
   availableCount,
   categories,
+  locations,
   offers,
+  priceStops,
+  applyPrice,
 }: FilterGroupsProps) {
+  const [showAllStores, setShowAllStores] = useState(false);
+
+  // A ticked store always shows, even after the first five.
+  let shownStores = businessOptions;
+  if (!showAllStores) {
+    shownStores = businessOptions.filter(
+      ({ name }, index) => index < firstStoreCount || filters.businesses.includes(name),
+    );
+  }
+
   function changePrice(price: PriceRange) {
     onFiltersChange({ ...filters, price });
   }
@@ -92,25 +112,21 @@ export function FilterGroups({
 
   return (
     <>
-      <FilterSection title="Price">
-        <PriceRangeFilter range={filters.price} onRangeChange={changePrice} />
-      </FilterSection>
-
       {categories && <FilterSection title="Categories">{categories}</FilterSection>}
 
-      <FilterSection title="Availability">
-        <FilterCheckbox
-          label="Hide out of stock"
-          count={availableCount}
-          checked={filters.hideOutOfStock}
-          onChange={(event) => changeHideOutOfStock(event.target.checked)}
+      <FilterSection title="Price (GH₵)">
+        <PriceRangeFilter
+          range={filters.price}
+          onRangeChange={changePrice}
+          sliderStops={priceStops}
+          applyButton={applyPrice}
         />
       </FilterSection>
 
-      {offers && <FilterSection title="Offers">{offers}</FilterSection>}
+      {locations && <FilterSection title="Location">{locations}</FilterSection>}
 
-      <FilterSection title="Business">
-        {businessOptions.map((option) => (
+      <FilterSection title="Stores">
+        {shownStores.map((option) => (
           <FilterCheckbox
             key={option.name}
             label={option.name}
@@ -119,6 +135,26 @@ export function FilterGroups({
             onChange={(event) => changeBusiness(option.name, event.target.checked)}
           />
         ))}
+        {businessOptions.length > firstStoreCount && (
+          <button
+            type="button"
+            aria-expanded={showAllStores}
+            onClick={() => setShowAllStores(!showAllStores)}
+            className={showAllStyles}
+          >
+            {showAllStores ? "Show fewer stores" : `Show all ${businessOptions.length} stores`}
+          </button>
+        )}
+      </FilterSection>
+
+      <FilterSection title="Availability">
+        <FilterCheckbox
+          label="In stock"
+          count={availableCount}
+          checked={filters.hideOutOfStock}
+          onChange={(event) => changeHideOutOfStock(event.target.checked)}
+        />
+        {offers}
       </FilterSection>
     </>
   );
@@ -130,14 +166,13 @@ export function FilterSidebar({
   activeCount,
   onClearAll,
   className,
-  compact = false,
   ...groupProps
 }: FilterSidebarProps) {
   const headingId = useId();
-  const panelClasses = [panelStyles, compact && "w-60!", className].filter(Boolean).join(" ");
+  const panelClasses = [panelStyles, className].filter(Boolean).join(" ");
 
   return (
-    <aside aria-labelledby={headingId} className={panelClasses}>
+    <aside id="catalog-filters" aria-labelledby={headingId} className={panelClasses}>
       <div className={headerStyles}>
         <h2 id={headingId} className={headingStyles}>
           Filters

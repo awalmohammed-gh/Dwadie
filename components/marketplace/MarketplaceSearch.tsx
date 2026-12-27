@@ -22,6 +22,7 @@ import {
   type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { Search, X } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
@@ -38,6 +39,9 @@ type MarketplaceSearchProps = {
   focusOnMount?: boolean;
   showSubmit?: boolean;
   appearance?: "default" | "marketplace";
+  /** Shown at the start of the bar, before the field: the category menu in
+      the marketplace header (17.42). */
+  beforeField?: ReactNode;
   /** Text already in the field at first. Defaults to empty. */
   defaultQuery?: string;
   /** Runs on Enter with the text, spaces trimmed. Not called for an empty search. */
@@ -109,19 +113,19 @@ const clearButtonStyles =
   "absolute right-0.5 top-1/2 -translate-y-1/2 focus-visible:-outline-offset-2";
 
 // ── The "marketplace" appearance ─────────────────────────────
-// Used in the marketplace header, like the homepage's plain form: one 44px
-// bar with a light edge, a search icon and a green "Search" button inside. The whole bar
-// shows the focus outline (focus-within), so the field itself has none.
+// Used in the marketplace header, like the homepage's plain form: one white
+// 44px bar on dark green, with a yellow search button at its end (17.42). The
+// whole bar shows a yellow focus outline (focus-within), so the field itself
+// has none.
 
 const marketplaceFormStyles =
-  "relative flex w-full items-center rounded-lg " +
-  "border border-border bg-surface transition-colors hover:border-primary/60 " +
-  "focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary";
+  "relative flex w-full items-center rounded-lg bg-surface " +
+  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold";
 
 // Transparent so the bar's colour shows. 16px text on phones stops iPhones
 // zooming in; 14px from 768px.
 const marketplaceFieldBase =
-  "h-11 w-full bg-transparent pl-11 text-ellipsis " +
+  "h-11 w-full bg-transparent pl-4 text-ellipsis " +
   "text-base text-foreground placeholder:text-muted-foreground md:text-sm " +
   `focus-visible:outline-none ${hideBrowserClear}`;
 
@@ -129,16 +133,11 @@ const marketplaceFieldBase =
 const marketplaceFieldEmptyStyles = `${marketplaceFieldBase} pr-2`;
 const marketplaceFieldWithTextStyles = `${marketplaceFieldBase} pr-10`;
 
-// The search icon, 14px from the left in the marketplace's dark green.
-const marketplaceIconStyles =
-  "pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-primary";
-
-// "Search": dark green inside the bar. Its keyboard outline is white and
-// drawn inside, so it shows against the green.
+// The yellow button at the end of the bar, with only the search icon. Its
+// keyboard outline is dark green and drawn inside, so it shows on the yellow.
 const marketplaceSubmitStyles =
-  "mr-1 h-9 shrink-0 rounded-md bg-forest px-4 lg:px-5 " +
-  "text-sm font-bold text-surface hover:bg-primary-hover " +
-  "focus-visible:-outline-offset-4 focus-visible:outline-surface";
+  "grid h-11 w-13 shrink-0 place-items-center rounded-r-lg bg-gold text-forest " +
+  "hover:bg-gold-hover focus-visible:-outline-offset-4 focus-visible:outline-forest";
 
 // The default appearance's "Search" button: 48px tall, beside the field.
 const defaultSubmitStyles =
@@ -167,6 +166,7 @@ export function MarketplaceSearch({
   focusOnMount = false,
   showSubmit = false,
   appearance = "default",
+  beforeField,
   defaultQuery = "",
   onSearch,
   onQueryChange,
@@ -299,7 +299,7 @@ export function MarketplaceSearch({
   let fieldStyles = fieldEmptyStyles;
   let clearStyles = clearButtonStyles;
   let submitStyles = defaultSubmitStyles;
-  let iconStyles = searchIconStyles;
+  let submitContent: ReactNode = "Search";
   if (hasText) {
     fieldStyles = fieldWithTextStyles;
   }
@@ -312,7 +312,7 @@ export function MarketplaceSearch({
     // 36px, to fit inside the 44px bar.
     clearStyles = `${clearButtonStyles} size-9`;
     submitStyles = marketplaceSubmitStyles;
-    iconStyles = marketplaceIconStyles;
+    submitContent = <Search aria-hidden="true" className="size-5" />;
   }
 
   // The combobox labels, only when suggestions are on (SG5):
@@ -352,8 +352,9 @@ export function MarketplaceSearch({
       onSubmit={handleSubmit}
       className={[formAppearance, className].filter(Boolean).join(" ")}
     >
+      {beforeField}
       <div className="relative min-w-0 flex-1">
-        <Search aria-hidden="true" className={iconStyles} />
+        {!isMarketplace && <Search aria-hidden="true" className={searchIconStyles} />}
 
         <input
           ref={inputRef}
@@ -381,8 +382,8 @@ export function MarketplaceSearch({
       </div>
 
       {showSubmit && (
-        <button type="submit" className={submitStyles}>
-          Search
+        <button type="submit" aria-label="Search" className={submitStyles}>
+          {submitContent}
         </button>
       )}
 

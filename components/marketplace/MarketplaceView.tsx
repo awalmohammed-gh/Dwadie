@@ -2,31 +2,41 @@
 
 // The marketplace catalog page (/marketplace). Every published product of
 // every store, with search, categories, filters, sorting and pages of 24.
+// Between the header and footer it follows the owner's design (17.44): the
+// title, quick filters and view buttons, a featured product, then the filters
+// beside the products.
 //
 // What lives in the address (so it can be shared and the back button works):
 //   ?q=kente      the search words
 //   ?deals=1      only products on sale ("Deals & offers")
 //   ?category=X   a category picked on another page, e.g. the product page
 // What lives in state (the shopper's choices on this visit): the categories
-// ticked, the location, the filters, "On sale", the sort and the page.
+// ticked, the location, the filters, the quick filters, the sort, the view
+// (small cards, large cards or a list) and the page.
 //
 // Client Component: it keeps those choices. It reads the address with
 // useSearchParams, so the page file wraps it in Suspense as Next.js needs.
 // All the matching rules live in lib/marketplace-filters.ts, so the sidebar,
 // the phone sheet and the grid always agree.
 
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, SearchX, Tag, X } from "lucide-react";
+import { ChevronRight, Flame, Leaf, SearchX, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { MarketplaceCartWindow } from "@/app/_components/MarketplaceCartWindow";
 import { MarketplaceCategoryBar } from "@/app/_components/MarketplaceCategoryBar";
+import { SearchCategoryMenu } from "@/app/_components/SearchCategoryMenu";
 import { MarketplaceFooter } from "@/app/_components/MarketplaceFooter";
 import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
 import { MarketplaceProductCard } from "@/app/_components/MarketplaceProductCard";
 import { useMarketplaceBag } from "@/app/_components/useMarketplaceBag";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { CatalogBanner } from "@/components/marketplace/CatalogBanner";
+import { CatalogPages } from "@/components/marketplace/CatalogPages";
+import { CatalogQuickFilters, type QuickFilter } from "@/components/marketplace/CatalogQuickFilters";
+import { CatalogViewButtons } from "@/components/marketplace/CatalogViewButtons";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
+import { FilterRadio } from "@/components/marketplace/FilterRadio";
 import { FilterGroups, FilterSidebar } from "@/components/marketplace/FilterSidebar";
 import { MarketplaceSearch } from "@/components/marketplace/MarketplaceSearch";
 import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
@@ -39,12 +49,36 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatCedis } from "@/lib/format-price";
 import { allOfGhana } from "@/lib/locations";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
-import { marketplaceCategories, marketplaceCategoryHref, marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
-import { countActiveFilters, countAvailable, countBusinesses, emptyFilters, findProducts } from "@/lib/marketplace-filters";
-import type { CartShop, HomeCategoryId, MarketplaceFilters, MarketplaceListing, ProductSort, SuggestionSource } from "@/lib/types";
+import {
+  lowPriceLimit,
+  marketplaceCategories,
+  marketplaceCategoryHref,
+  marketplaceDealsHref,
+  marketplacePageHref,
+} from "@/lib/marketplace";
+import {
+  countActiveFilters,
+  countAvailable,
+  countBusinesses,
+  emptyFilters,
+  findProducts,
+  priceSliderStops,
+} from "@/lib/marketplace-filters";
+import type {
+  CartShop,
+  CatalogLayout,
+  FeaturedCollection,
+  HomeCategoryId,
+  MarketplaceFilters,
+  MarketplaceListing,
+  ProductSort,
+  SuggestionSource,
+} from "@/lib/types";
 
 type MarketplaceViewProps = {
   products: MarketplaceListing[];
+  /** The banner's product. Without one there is no banner. */
+  featured: FeaturedCollection | undefined;
   /** Every store, to name and send the bag's orders (cartShops). */
   shops: CartShop[];
   suggestionSource: SuggestionSource;
@@ -55,57 +89,49 @@ type MarketplaceViewProps = {
 // A removable chip above the grid, one per filter that is on.
 type ActiveChip = { id: string; label: string; remove: () => void };
 
-// Products per page.
+// Products per page: full rows of 2, 3, 4 or 6.
 const pageSize = 24;
-
-// The most page number buttons shown at once.
-const maxPageButtons = 5;
 
 // The categories a shopper can tick ("All" is not a category to tick).
 const filterCategories = marketplaceCategories.filter((category) => category !== "All");
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The page: a warm off-white. Below 1024px the bottom navigation (68px plus
+// The page: a very light grey green. Below 1024px the bottom navigation (68px plus
 // the phone's home bar) covers the end of the page, so that much space is
 // added at the bottom. From 1024px the bottom navigation is hidden.
 const pageStyles =
-  "flex min-h-full flex-col bg-[#f8f8f4] " +
+  "flex min-h-full flex-col bg-[#f8faf8] " +
   "pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0";
 
-// A white outlined button with green bold text ("Shop deals", "Reset filters").
+// A white outlined button with green bold text ("Reset filters").
 const actionStyles =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg " +
   "border border-primary/20 bg-surface px-3.5 " +
   "text-sm font-bold text-primary " +
   "hover:border-primary/50 hover:bg-primary-soft";
 
-// "Shop deals" is a little smaller on phones so it fits beside the heading.
-// From 640px it spans the heading and the line under it.
-const dealsLinkStyles = `${actionStyles} max-sm:min-h-9 max-sm:px-2.5 max-sm:text-xs sm:row-span-2 sm:self-center`;
+// The title on the left, and the sort and filter buttons on the right. On
+// phones they have a line of their own under the title, sharing its width.
+const headingRowStyles = "mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6";
+const headingStyles =
+  "font-heading text-[1.75rem] leading-tight font-extrabold tracking-tight text-foreground sm:text-[2rem]";
+const headingActionsStyles = "flex shrink-0 items-center gap-2.5 max-sm:flex-row-reverse";
 
-// The heading row: the heading takes the space left, "Shop deals" its own width.
-const headingRowStyles = "mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 sm:gap-x-4";
+// From 1024px this green button hides the filters beside the products, or
+// brings them back.
+const filterSwitchStyles =
+  "hidden h-11 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-bold text-surface hover:bg-primary-hover lg:inline-flex";
 
-// The filters and products. Phones and tablets: one column. From 1024px:
-// the sidebar at its own width on the left and the products filling the rest.
-const layoutStyles =
-  "gap-5 pt-4 pb-8 sm:pt-5 sm:pb-12 " +
-  "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-6";
+// The quick filters, with the view buttons at the end from 640px.
+const quickRowStyles =
+  "mt-4 flex items-start justify-between gap-4 border-b border-border pb-4 sm:mt-5 sm:pb-5";
 
-// The sidebar shows from 1024px only. It sticks below the sticky header
-// (top-36, 144px) and scrolls inside itself when it is taller than the screen.
-const sidebarStyles =
-  "hidden lg:block " +
-  "lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:overscroll-contain";
+// The filters beside the products from 1024px; one column below.
+const layoutStyles = "mt-6 flex items-start gap-6 lg:mt-7";
 
-// The toolbar above the grid: count, filter button and sort.
-// Phones: the count on its own row, then the button and sort side by side.
-// From 1024px: one row, count on the left and sort on the right.
-const toolbarStyles =
-  "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 " +
-  "rounded-xl border border-border bg-surface px-2.5 py-2 sm:px-3 " +
-  "lg:flex lg:justify-between";
+// The line above the products: what they are, then how many.
+const resultsLineStyles = "flex min-h-11 items-center justify-between gap-3";
 
 // A filter chip: a soft green pill with an X.
 const filterChipStyles =
@@ -116,18 +142,22 @@ const filterChipStyles =
 // "Clear all filters": an underlined text button after the chips.
 const clearAllStyles = "inline-flex min-h-9 items-center rounded-xs px-2 text-xs font-bold text-primary underline underline-offset-3";
 
-// The products: 2 columns on phones, 3 from 640px, 4 from 1280px.
-const productGridStyles =
-  "mt-3 grid grid-cols-2 gap-2.5 " +
-  "sm:mt-4 sm:grid-cols-3 sm:gap-4 " +
-  "xl:grid-cols-4 xl:gap-5";
-
-// The page buttons: white outlined squares. The current page is solid green.
-const pageButtonStyles =
-  "inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg " +
-  "border border-border bg-surface px-2 text-sm font-semibold text-primary " +
-  "enabled:hover:border-primary/50 disabled:opacity-40";
-const currentPageButtonStyles = "grid min-h-10 min-w-10 place-items-center rounded-lg bg-primary text-sm font-bold text-surface";
+// The columns of each view. Without the filters beside them there is room
+// for more.
+const gridStyles: Record<CatalogLayout, { withFilters: string; alone: string }> = {
+  small: {
+    withFilters: "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4",
+    alone: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6",
+  },
+  large: {
+    withFilters: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3",
+    alone: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+  },
+  list: {
+    withFilters: "grid-cols-1",
+    alone: "grid-cols-1 xl:grid-cols-2",
+  },
+};
 
 // ── Helpers ──────────────────────────────────────────────────
 
@@ -154,17 +184,17 @@ function catalogHref(query: string, dealsOnly: boolean) {
   return `${marketplacePageHref}?${params}`;
 }
 
-// The page numbers to show as buttons: up to five, with the current page in
-// the middle where possible. For example, page 7 of 20 shows 5, 6, 7, 8, 9;
-// page 1 shows 1 to 5; page 20 shows 16 to 20.
-function visiblePageNumbers(page: number, pageCount: number): number[] {
-  const buttonCount = Math.min(pageCount, maxPageButtons);
-  const lastPossibleFirst = pageCount - buttonCount + 1;
-  const first = Math.max(1, Math.min(page - 2, lastPossibleFirst));
-  return Array.from({ length: buttonCount }, (_, index) => first + index);
+// The filters a page of the catalog opens with: none, or the highest price in
+// its address. Anything that isn't a price above zero is ignored.
+function filtersFor(maxParam: string | null): MarketplaceFilters {
+  const max = Number(maxParam);
+  if (max > 0 && Number.isFinite(max)) {
+    return { ...emptyFilters, price: { max } };
+  }
+  return emptyFilters;
 }
 
-export function MarketplaceView({ products, shops, suggestionSource, locations }: MarketplaceViewProps) {
+export function MarketplaceView({ products, featured, shops, suggestionSource, locations }: MarketplaceViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim();
@@ -194,26 +224,55 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
   }
 
   const [location, setLocation] = useState(allOfGhana);
-  const [filters, setFilters] = useState<MarketplaceFilters>(emptyFilters);
+
+  // ── The highest price ──
+  // It can arrive in the address too (?max=100, from "Under GH₵100" on the
+  // homepage), and is kept with the address it came from like the categories.
+  const maxParam = searchParams.get("max");
+  const [filterState, setFilterState] = useState({ source: maxParam, values: filtersFor(maxParam) });
+  let filters = filtersFor(maxParam);
+  if (filterState.source === maxParam) {
+    filters = filterState.values;
+  }
+  function setFilters(values: MarketplaceFilters) {
+    setFilterState({ source: maxParam, values });
+  }
+
   const [sort, setSort] = useState<ProductSort>("recommended");
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
+  const [layout, setLayout] = useState<CatalogLayout>("small");
   const [onSale, setOnSale] = useState(false);
+  const [bestSellers, setBestSellers] = useState(false);
+  const [newArrivals, setNewArrivals] = useState(false);
+  // The towns' radio buttons, named apart in the sidebar and the phone sheet.
+  const townsName = useId();
   const [pagination, setPagination] = useState({ key: "", page: 1 });
   const results = useRef<HTMLElement>(null);
   const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
 
   // ── The list shown ──
-  let catalog = products;
+  // Best sellers and new arrivals together show both.
+  let collection = products;
+  if (bestSellers || newArrivals) {
+    collection = products.filter(
+      ({ isBestSeller, isNewArrival }) => (bestSellers && isBestSeller) || (newArrivals && isNewArrival),
+    );
+  }
+  let catalog = collection;
   if (dealsOnly || onSale) {
-    catalog = products.filter(isOnSale);
+    catalog = collection.filter(isOnSale);
   }
   const choices = { category: categories, location, query };
   const shownProducts = findProducts(catalog, choices, filters, sort);
   // Before the filters, for "3 of 5 products".
   const choiceCount = findProducts(catalog, choices, emptyFilters, "recommended").length;
-  const activeCount = countActiveFilters(filters) + categories.length + Number(onSale);
   const inLocation = location !== allOfGhana;
-  const hasFilters = activeCount > 0 || inLocation;
+  const activeCount =
+    countActiveFilters(filters) +
+    categories.length +
+    [onSale, bestSellers, newArrivals, inLocation].filter(Boolean).length;
+  const hasFilters = activeCount > 0;
 
   // The category bar highlights a category only when exactly one is ticked.
   let barCategory: HomeCategoryId = "All";
@@ -229,11 +288,10 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
     heading = "Deals & offers";
   }
   const isMainCatalog = !query && !dealsOnly;
-
-  let dealsLinkLabel = "Shop deals";
-  if (dealsOnly) {
-    dealsLinkLabel = "All products";
-  }
+  // The banner is for shoppers looking around. Someone who came for a search,
+  // a category or a price sees the products first. It depends on the address
+  // only, so ticking a filter never makes the page jump.
+  const showBanner = isMainCatalog && categoryParam === null && maxParam === null;
 
   let clearSearchHref = marketplacePageHref;
   if (dealsOnly) {
@@ -242,7 +300,7 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
 
   let gridLabel = heading;
   if (query) {
-    gridLabel = `Products for ${query}`;
+    gridLabel = `Products for "${query}"`;
   }
 
   // ── Pages ──
@@ -251,7 +309,7 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
   // page 1 without an effect. Math.min keeps the page in range if the list
   // got shorter.
   const pageCount = Math.ceil(shownProducts.length / pageSize);
-  const pageKey = JSON.stringify([query, dealsOnly, categories, location, filters, onSale, sort]);
+  const pageKey = JSON.stringify([query, dealsOnly, categories, location, filters, onSale, bestSellers, newArrivals, sort]);
   let page = 1;
   if (pagination.key === pageKey) {
     page = Math.min(pagination.page, Math.max(pageCount, 1));
@@ -267,12 +325,32 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
       <FilterCheckbox
         label="On sale"
         checked={onSale}
-        count={findProducts(products.filter(isOnSale), choices, filters, "recommended").length}
+        count={findProducts(collection.filter(isOnSale), choices, filters, "recommended").length}
         onChange={(event) => setOnSale(event.target.checked)}
       />
     );
   }
+
+  // The towns with something to sell, and the chosen one. One choice, shared
+  // with "Deliver to" in the header.
+  const townsWithProducts = locations.filter(
+    (name) => name === allOfGhana || name === location || products.some(({ town }) => town === name),
+  );
+  function townChoices(groupName: string) {
+    return townsWithProducts.map((name) => (
+      <FilterRadio
+        key={name}
+        name={groupName}
+        label={name}
+        count={findProducts(catalog, { ...choices, location: name }, filters, "recommended").length}
+        checked={name === location}
+        onChange={() => setLocation(name)}
+      />
+    ));
+  }
+
   const filterGroupProps = {
+    priceStops: priceSliderStops(products),
     filters,
     onFiltersChange: setFilters,
     businessOptions: countBusinesses(catalog, choices, filters),
@@ -292,6 +370,12 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
   // ── Chips for the filters that are on ──
   const { min, max } = filters.price;
   const activeChips: ActiveChip[] = [];
+  if (bestSellers) {
+    activeChips.push({ id: "best-sellers", label: "Best sellers", remove: () => setBestSellers(false) });
+  }
+  if (newArrivals) {
+    activeChips.push({ id: "new-arrivals", label: "New arrivals", remove: () => setNewArrivals(false) });
+  }
   for (const name of categories) {
     activeChips.push({ id: `category:${name}`, label: name, remove: () => toggleCategory(name, false) });
   }
@@ -318,6 +402,41 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
     });
   }
 
+  // ── Quick filters ──
+  // Short cuts to the same choices as the filters panel, so both always agree.
+  const isLowPrice = max === lowPriceLimit && min === undefined;
+  const quickFilters: QuickFilter[] = [
+    {
+      label: "Best sellers",
+      icon: <Flame aria-hidden="true" className="fill-[#f08a24] text-[#e2571f]" />,
+      isOn: bestSellers,
+      onToggle: () => setBestSellers(!bestSellers),
+    },
+    {
+      label: "New arrivals",
+      icon: <Sparkles aria-hidden="true" className="fill-gold text-gold" />,
+      isOn: newArrivals,
+      onToggle: () => setNewArrivals(!newArrivals),
+    },
+    { label: "On sale", isOn: dealsOnly || onSale, onToggle: toggleOnSale },
+    {
+      label: `Under GH₵${lowPriceLimit}`,
+      isOn: isLowPrice,
+      onToggle: () => setFilters({ ...filters, price: isLowPrice ? {} : { max: lowPriceLimit } }),
+    },
+    {
+      label: "In stock",
+      isOn: filters.hideOutOfStock,
+      onToggle: () => setFilters({ ...filters, hideOutOfStock: !filters.hideOutOfStock }),
+    },
+    {
+      label: "Made in Ghana",
+      icon: <Leaf aria-hidden="true" className="text-order" />,
+      isOn: categories.includes("Arts & Crafts"),
+      onToggle: () => toggleCategory("Arts & Crafts", !categories.includes("Arts & Crafts")),
+    },
+  ];
+
   // The empty state offers to reset the filters, or with none on, to browse
   // everything.
   let emptyAction = <Link href={marketplacePageHref} className={actionStyles}>Browse all products</Link>;
@@ -325,18 +444,26 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
     emptyAction = <button type="button" onClick={clearAllFilters} className={actionStyles}>Reset filters</button>;
   }
 
-  // "Clear all" in the sidebar and sheet: the filters, but not the location,
-  // which is chosen in the header.
-  function clearFilters() {
+  // Every filter, the quick ones and the location too. A search or the deals
+  // page stays.
+  function clearAllFilters() {
     setFilters(emptyFilters);
     setCategoryState({ source: categoryParam, values: [] });
     setOnSale(false);
+    setBestSellers(false);
+    setNewArrivals(false);
+    setLocation(allOfGhana);
   }
 
-  // "Clear all filters" above the grid: everything, the location too.
-  function clearAllFilters() {
-    clearFilters();
-    setLocation(allOfGhana);
+  // On the deals page everything is on sale, so switching it off there leads
+  // to every product.
+  function toggleOnSale() {
+    if (dealsOnly) {
+      setOnSale(false);
+      router.push(catalogHref(query, false), { scroll: false });
+      return;
+    }
+    setOnSale(!onSale);
   }
 
   function toggleCategory(name: HomeCategoryId, checked: boolean) {
@@ -351,8 +478,19 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
   // leaving any search or deals: "Gadgets & Accessories" is a search, so
   // going from it to Fashion must not look for "gadgets" in Fashion.
   function chooseBarCategory(nextCategory: HomeCategoryId) {
-    setCategoryState({ source: nextCategory, values: [nextCategory] });
+    if (nextCategory === "All") {
+      setCategoryState({ source: null, values: [] });
+    } else {
+      setCategoryState({ source: nextCategory, values: [nextCategory] });
+    }
     router.push(marketplaceCategoryHref(nextCategory));
+  }
+
+  // The category menu in the search bar only narrows this list, so the words
+  // searched for and the deals stay.
+  function chooseSearchCategory(nextCategory: HomeCategoryId) {
+    const values = nextCategory === "All" ? [] : [nextCategory];
+    setCategoryState({ source: categoryParam, values });
   }
 
   // Moves focus to the results (for screen readers and keyboards) and
@@ -367,6 +505,8 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
   function search(nextQuery: string) {
     router.push(catalogHref(nextQuery, false));
   }
+
+  const gridColumns = showFilters ? gridStyles[layout].withFilters : gridStyles[layout].alone;
 
   return (
     <div className={pageStyles}>
@@ -386,6 +526,7 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
             suggestionSource={suggestionSource}
             appearance="marketplace"
             showSubmit
+            beforeField={<SearchCategoryMenu value={barCategory} onChange={chooseSearchCategory} />}
             onSearch={search}
             onSuggestionSelect={(suggestion) => search(suggestion.name)}
           />
@@ -395,141 +536,139 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
       </MarketplaceHeader>
 
       <main className="flex-1">
-        <div className="border-b border-border bg-surface">
-          <PageContainer className="py-4 sm:py-5">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <Link href="/" className="rounded-xs hover:text-primary hover:underline">Home</Link>
-              <ChevronRight aria-hidden="true" className="size-3" />
-              <Link href={marketplacePageHref} className="rounded-xs hover:text-primary hover:underline">Marketplace</Link>
-              <ChevronRight aria-hidden="true" className="size-3" />
-              <span aria-current="page">{heading}</span>
-            </nav>
-            <div className={headingRowStyles}>
-              <h1 id="catalog-title" className="font-heading text-2xl leading-tight font-extrabold tracking-tight text-primary sm:text-[2rem]">{heading}</h1>
-              {/* scroll={false}: switching between deals and all products
-                  keeps the page where it is. */}
-              <Link href={catalogHref(query, !dealsOnly)} onClick={() => setOnSale(false)} className={dealsLinkStyles} scroll={false}>
-                <Tag aria-hidden="true" className="size-4" />
-                {dealsLinkLabel}
-              </Link>
+        <PageContainer className="pt-5 pb-10 sm:pt-6 sm:pb-16">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Link href="/" className="rounded-xs hover:text-forest hover:underline">Home</Link>
+            <ChevronRight aria-hidden="true" className="size-3" />
+            <Link href={marketplacePageHref} className="rounded-xs hover:text-forest hover:underline">Marketplace</Link>
+            <ChevronRight aria-hidden="true" className="size-3" />
+            <span aria-current="page" className="text-foreground">{heading}</span>
+          </nav>
+
+          <div className={headingRowStyles}>
+            <div className="min-w-0">
+              <h1 id="catalog-title" className={headingStyles}>{heading}</h1>
               {isMainCatalog && (
-                <p className="col-span-2 text-sm text-muted-foreground sm:col-span-1">
-                  Discover quality products from trusted local businesses across Ghana.
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Products from independent local businesses across Ghana.
                 </p>
               )}
             </div>
-          </PageContainer>
-        </div>
-
-        <PageContainer className={layoutStyles}>
-          <FilterSidebar
-            {...filterGroupProps}
-            compact
-            activeCount={activeCount}
-            onClearAll={clearFilters}
-            className={sidebarStyles}
-          />
-
-          {/* tabIndex={-1}: goToPage can move focus here; the outline is
-              hidden because the focus only marks where reading starts.
-              scroll-mt keeps it clear of the sticky header, which is
-              taller below 768px. */}
-          <section ref={results} tabIndex={-1} aria-labelledby="catalog-products-heading" className="min-w-0 scroll-mt-52 focus:outline-none md:scroll-mt-44">
-            <h2 id="catalog-products-heading" className="sr-only">Products</h2>
-            <div className={toolbarStyles}>
-              <ResultsSummary count={shownProducts.length} total={choiceCount} query={query} className="col-span-2 min-w-0" />
-              {/* Tighter on very small phones (below 380px) so it fits beside the sort. */}
+            <div className={headingActionsStyles}>
+              <SortingControl value={sort} onSortChange={setSort} labelInside className="max-sm:flex-1" />
               <MobileFilterButton
+                solid
                 activeCount={activeCount}
                 expanded={isSheetOpen}
                 onClick={() => setIsSheetOpen(true)}
-                className="max-[380px]:gap-1.5 max-[380px]:px-2.5 lg:hidden"
+                className="lg:hidden"
               />
-              <SortingControl value={sort} onSortChange={setSort} compactOnMobile className="min-w-0 justify-self-end" />
+              <button
+                type="button"
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters(!showFilters)}
+                className={filterSwitchStyles}
+              >
+                <SlidersHorizontal aria-hidden="true" className="size-4.5" />
+                {showFilters ? "Hide filters" : "Show filters"}
+              </button>
             </div>
+          </div>
 
-            {(hasFilters || query) && (
-              <ul role="list" aria-label="Applied filters and search" className="mt-3 flex flex-wrap items-center gap-2">
-                {query && (
-                  <li>
-                    <Link href={clearSearchHref} scroll={false} aria-label="Clear search" className={filterChipStyles}>
-                      Clear search <X aria-hidden="true" className="size-3.5 shrink-0" />
-                    </Link>
-                  </li>
-                )}
-                {activeChips.map(({ id, label, remove }) => (
-                  <li key={id} className="max-w-full">
-                    <button type="button" aria-label={`Remove filter: ${label}`} onClick={remove} className={filterChipStyles}>
-                      {/* wrap-anywhere: a long business name breaks instead of overflowing. */}
-                      <span className="wrap-anywhere">{label}</span><X aria-hidden="true" className="size-3.5 shrink-0" />
-                    </button>
-                  </li>
-                ))}
-                {hasFilters && (
-                  <li>
-                    <button type="button" onClick={clearAllFilters} className={clearAllStyles}>
-                      Clear all filters
-                    </button>
-                  </li>
-                )}
-              </ul>
-            )}
+          <div className={quickRowStyles}>
+            <CatalogQuickFilters filters={quickFilters} />
+            <CatalogViewButtons layout={layout} onLayoutChange={setLayout} className="max-sm:hidden" />
+          </div>
 
-            {visibleProducts.length > 0 ? (
-              <ul role="list" aria-label={gridLabel} className={productGridStyles}>
-                {visibleProducts.map((product, index) => (
-                  <li key={product.id} className="min-w-0">
-                    {/* The first photo loads straight away: it is the largest thing on screen. */}
-                    <MarketplaceProductCard product={toMarketplaceCard(product)} onAddToBag={bag.addItem} preloadImage={index === 0} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState
-                icon={<SearchX />}
-                title="No products found"
-                description="Try a different search or broaden your filters."
-                action={emptyAction}
-                className="mt-4 rounded-xl border border-border bg-surface"
+          {showBanner && featured && (
+            <div className="mt-5 lg:mt-6"><CatalogBanner collection={featured} /></div>
+          )}
+
+          <div className={layoutStyles}>
+            {showFilters && (
+              <FilterSidebar
+                {...filterGroupProps}
+                locations={townChoices(`${townsName}-sidebar`)}
+                applyPrice
+                activeCount={activeCount}
+                onClearAll={clearAllFilters}
+                className="hidden lg:block"
               />
             )}
-            {pageCount > 1 && (
-              <nav aria-label="Product pages" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <p className="text-xs text-muted-foreground" role="status">
-                  Showing {pageStart + 1} to {pageStart + visibleProducts.length} of {shownProducts.length}
-                </p>
-                <div className="flex items-center gap-1.5">
-                  <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => goToPage(page - 1)} className={pageButtonStyles}>
-                    <ChevronLeft aria-hidden="true" className="size-4" />
-                    <span className="hidden sm:inline">Previous</span>
-                  </button>
-                  {visiblePageNumbers(page, pageCount).map((number) => {
-                    const isCurrent = number === page;
-                    let buttonStyles = pageButtonStyles;
-                    if (isCurrent) {
-                      buttonStyles = currentPageButtonStyles;
-                    }
-                    return (
-                      <button
-                        key={number}
-                        type="button"
-                        aria-label={`Page ${number}`}
-                        aria-current={isCurrent ? "page" : undefined}
-                        onClick={() => goToPage(number)}
-                        className={buttonStyles}
-                      >
-                        {number}
-                      </button>
-                    );
-                  })}
-                  <button type="button" aria-label="Next page" disabled={page === pageCount} onClick={() => goToPage(page + 1)} className={pageButtonStyles}>
-                    <span className="hidden sm:inline">Next</span>
-                    <ChevronRight aria-hidden="true" className="size-4" />
-                  </button>
+
+            {/* tabIndex={-1}: goToPage can move focus here; the outline is
+                hidden because the focus only marks where reading starts.
+                scroll-mt keeps it clear of the sticky header, which is
+                taller below 768px. */}
+            <section ref={results} tabIndex={-1} aria-labelledby="catalog-products-heading" className="min-w-0 flex-1 scroll-mt-52 focus:outline-none md:scroll-mt-44">
+              <div className={resultsLineStyles}>
+                <h2 id="catalog-products-heading" className="min-w-0 text-sm font-semibold wrap-anywhere text-foreground">{gridLabel}</h2>
+                <div className="flex shrink-0 items-center gap-3">
+                  <ResultsSummary count={shownProducts.length} total={choiceCount} />
+                  <CatalogViewButtons layout={layout} onLayoutChange={setLayout} className="sm:hidden" />
                 </div>
-              </nav>
-            )}
-          </section>
+              </div>
+
+              {(hasFilters || query) && (
+                <ul role="list" aria-label="Applied filters and search" className="mt-1 mb-3 flex flex-wrap items-center gap-2">
+                  {query && (
+                    <li>
+                      <Link href={clearSearchHref} scroll={false} aria-label="Clear search" className={filterChipStyles}>
+                        Clear search <X aria-hidden="true" className="size-3.5 shrink-0" />
+                      </Link>
+                    </li>
+                  )}
+                  {activeChips.map(({ id, label, remove }) => (
+                    <li key={id} className="max-w-full">
+                      <button type="button" aria-label={`Remove filter: ${label}`} onClick={remove} className={filterChipStyles}>
+                        {/* wrap-anywhere: a long business name breaks instead of overflowing. */}
+                        <span className="wrap-anywhere">{label}</span><X aria-hidden="true" className="size-3.5 shrink-0" />
+                      </button>
+                    </li>
+                  ))}
+                  {hasFilters && (
+                    <li>
+                      <button type="button" onClick={clearAllFilters} className={clearAllStyles}>
+                        Clear all filters
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              )}
+
+              {visibleProducts.length > 0 ? (
+                <ul role="list" aria-label={gridLabel} className={`mt-2 grid gap-3 sm:gap-4 ${gridColumns}`}>
+                  {visibleProducts.map((product, index) => (
+                    <li key={product.id} className="min-w-0">
+                      {/* The first photo loads straight away: it is the largest thing on screen. */}
+                      <MarketplaceProductCard
+                        product={toMarketplaceCard(product)}
+                        onAddToBag={bag.addItem}
+                        preloadImage={index === 0}
+                        layout={layout === "list" ? "row" : "card"}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState
+                  icon={<SearchX />}
+                  title="No products found"
+                  description="Try a different search or broaden your filters."
+                  action={emptyAction}
+                  className="mt-4 rounded-xl border border-border bg-surface"
+                />
+              )}
+              {pageCount > 1 && (
+                <CatalogPages
+                  page={page}
+                  pageCount={pageCount}
+                  onPageChange={goToPage}
+                  summary={`Showing ${pageStart + 1} to ${pageStart + visibleProducts.length} of ${shownProducts.length} products`}
+                />
+              )}
+            </section>
+          </div>
         </PageContainer>
       </main>
 
@@ -546,9 +685,9 @@ export function MarketplaceView({ products, shops, suggestionSource, locations }
         onClose={() => setIsSheetOpen(false)}
         resultCount={shownProducts.length}
         activeCount={activeCount}
-        onClearAll={clearFilters}
+        onClearAll={clearAllFilters}
       >
-        <FilterGroups {...filterGroupProps} />
+        <FilterGroups {...filterGroupProps} locations={townChoices(`${townsName}-sheet`)} />
       </MobileFilterSheet>
       <MarketplaceCartWindow {...cartWindow} />
     </div>

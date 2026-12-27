@@ -10,11 +10,11 @@
 // Layout, top to bottom:
 //   header        the marketplace header and category bar
 //   photos        on the left, with the details tabs under them
-//   buying        on the right: name, price, options, quantity, "Add to bag"
+//   buying        on the right: name, price, options, quantity, "Add to cart"
 //                 and "Buy now", then delivery and the vendor
 //   shelves       "More from" the store and "You may also like"
 //   phone bar     below 768px a bar fixed to the bottom of the screen keeps
-//                 the price, "Add to bag" and "Buy now" in reach
+//                 the price, "Add to cart" and "Buy now" in reach
 //
 // Phones have one column: photos, buying, tabs, shelves.
 
@@ -24,6 +24,7 @@ import { useRouter } from "next/navigation";
 import { Check, Ruler, ShoppingBag, X } from "lucide-react";
 import { MarketplaceCartWindow } from "@/app/_components/MarketplaceCartWindow";
 import { MarketplaceCategoryBar } from "@/app/_components/MarketplaceCategoryBar";
+import { SearchCategoryMenu } from "@/app/_components/SearchCategoryMenu";
 import { MarketplaceFooter } from "@/app/_components/MarketplaceFooter";
 import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
 import { useMarketplaceBag } from "@/app/_components/useMarketplaceBag";
@@ -38,6 +39,7 @@ import { buyNowHref } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
 import { allOfGhana } from "@/lib/locations";
 import {
+  cartPageHref,
   checkoutPageHref,
   ghanaLocations,
   marketplaceCategoryHref,
@@ -178,7 +180,7 @@ export function MarketplaceProductDetails({
   // How many of this option the bag already holds.
   const storeCart = bag.orders.find(({ shop }) => shop.slug === store.slug);
   const quantityInBag = storeCart?.items.find((item) => item.id === line.id)?.quantity ?? 0;
-  // "Added to bag" shows only while it is still true: the same option and
+  // "Added to cart" shows only while it is still true: the same option and
   // quantity as the last add, and the bag still holds at least that many.
   // Changing the option or quantity, or emptying the bag, puts the button back.
   const addedCurrentSelection = added?.id === line.id && added.quantity === quantity && quantityInBag >= quantity;
@@ -223,16 +225,16 @@ export function MarketplaceProductDetails({
     stockColours = unavailableColours;
   }
 
-  // The words and icon on "Add to bag". The phone bar has the words only.
+  // The words and icon on "Add to cart". The phone bar has the words only.
   let addButtonContent = (
     <>
-      <ShoppingBag aria-hidden="true" className="size-5" /> Add to bag
+      <ShoppingBag aria-hidden="true" className="size-5" /> Add to cart
     </>
   );
   if (addedCurrentSelection) {
     addButtonContent = (
       <>
-        <Check aria-hidden="true" className="size-5" /> Added to bag
+        <Check aria-hidden="true" className="size-5" /> Added to cart
       </>
     );
   }
@@ -306,6 +308,12 @@ export function MarketplaceProductDetails({
             suggestionSource={suggestionSource}
             appearance="marketplace"
             showSubmit
+            beforeField={
+              <SearchCategoryMenu
+                value={category ?? "All"}
+                onChange={(next) => router.push(marketplaceCategoryHref(next))}
+              />
+            }
             onSearch={search}
             onSuggestionSelect={chooseSuggestion}
           />
@@ -395,7 +403,7 @@ export function MarketplaceProductDetails({
                   <QuantityControl value={quantity} onChange={setQuantity} max={unavailable ? 1 : largestQuantity} />
                 </div>
 
-                {/* Alone (the store has no WhatsApp number), "Add to bag" is full width. */}
+                {/* Alone (the store has no WhatsApp number), "Add to cart" is full width. */}
                 <div className="mt-4 grid grid-cols-2 gap-3 *:only:col-span-2">
                   <button type="button" onClick={addCurrentProduct} disabled={Boolean(unavailable)} className={outlineButtonStyles}>
                     {addButtonContent}
@@ -410,7 +418,9 @@ export function MarketplaceProductDetails({
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-soft px-4 py-2.5 text-sm text-forest">
                       <span>{added.label}</span>
                       <span className="flex gap-5">
-                        <button type="button" className={textLinkStyles} onClick={openBag}>View cart</button>
+                        {/* The cart window on phones and tablets, the cart page from 1024px. */}
+                        <button type="button" className={`${textLinkStyles} lg:hidden`} onClick={openBag}>View cart</button>
+                        <Link href={cartPageHref} className={`${textLinkStyles} max-lg:hidden`}>View cart</Link>
                         <Link href={checkoutPageHref} className={textLinkStyles}>Checkout</Link>
                       </span>
                     </div>
@@ -461,7 +471,7 @@ export function MarketplaceProductDetails({
           <div className="flex gap-2 max-[359px]:w-full">
             {/* min-w-27: 108px, so the button keeps its width when its words change. */}
             <button type="button" onClick={addCurrentProduct} disabled={Boolean(unavailable)} className={`min-w-27 ${outlineButtonStyles} ${phoneBarButtonStyles}`}>
-              {addedCurrentSelection ? "Added" : "Add to bag"}
+              {addedCurrentSelection ? "Added" : "Add to cart"}
             </button>
             {buyNowAction(phoneBarButtonStyles)}
           </div>

@@ -1,178 +1,98 @@
 "use client";
 
 // The marketplace homepage (/), top to bottom as in the owner's design
-// (17.23), with more to look at since 17.30. The page file (app/page.tsx)
-// builds every row on the server from the stores' own data
-// (lib/marketplace-listings.ts) and hands them in; this component runs in the
-// browser because it keeps the shopper's choices: the delivery location, the
-// bag and whether every store is showing.
+// (17.42). The page file (app/page.tsx) builds every row on the server from
+// the stores' own data (lib/marketplace-listings.ts) and hands them in; this
+// component runs in the browser because it keeps the shopper's choices: the
+// delivery location, the cart and whether every store is showing.
 //
 // Choosing a location swaps the rows for the stores and products there.
 // Categories open the marketplace page.
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, Package, RotateCcw, Tag, TrendingUp, Zap } from "lucide-react";
+import { Flame, RotateCcw } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { allOfGhana } from "@/lib/locations";
-import { marketplaceCategoryHref, marketplaceDealsHref, marketplacePageHref } from "@/lib/marketplace";
-import type {
-  CartShop,
-  HomeBusinessCard,
-  HomeCategoryBox,
-  HomeProduct,
-  HomeStoreFeature,
-} from "@/lib/types";
+import {
+  lowPriceLimit,
+  lowPricesHref,
+  marketplaceCategoryHref,
+  marketplacePageHref,
+} from "@/lib/marketplace";
+import type { CartShop, HomeBusinessCard, HomeCategoryBox, HomeProduct } from "@/lib/types";
 import { HomeProductCard } from "./HomeProductCard";
-import { MarketplaceCartWindow } from "./MarketplaceCartWindow";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
+import { MarketplaceCartWindow } from "./MarketplaceCartWindow";
 import { MarketplaceCategoryBar } from "./MarketplaceCategoryBar";
-import { MarketplaceCategoryBoxes } from "./MarketplaceCategoryBoxes";
+import { MarketplaceDeals } from "./MarketplaceDeals";
+import { MarketplaceDirectBanner } from "./MarketplaceDirectBanner";
 import { MarketplaceFooter } from "./MarketplaceFooter";
 import { MarketplaceHeader } from "./MarketplaceHeader";
 import { MarketplaceHeroBanner } from "./MarketplaceHeroBanner";
 import { MarketplaceLowPrices } from "./MarketplaceLowPrices";
-import { MarketplaceMadeInGhana } from "./MarketplaceMadeInGhana";
 import { MarketplacePromoBanners } from "./MarketplacePromoBanners";
 import { MarketplaceSectionHeader } from "./MarketplaceSectionHeader";
 import { MarketplaceSellerBanner } from "./MarketplaceSellerBanner";
 import { MarketplaceTowns } from "./MarketplaceTowns";
 import { MarketplaceTrustStrip } from "./MarketplaceTrustStrip";
+import { ProductCarousel } from "./ProductCarousel";
 import { useMarketplaceBag } from "./useMarketplaceBag";
 
 type MarketplaceClientProps = {
-  /** The five stores in "Featured stores". */
-  featuredBusinesses: HomeBusinessCard[];
-  /** The stores "View all stores" adds. */
-  moreBusinesses: HomeBusinessCard[];
+  /** Every store, the featured ones first. */
+  stores: HomeBusinessCard[];
   categoryBoxes: HomeCategoryBox[];
-  /** Left out when its store has no website. */
-  madeInGhana?: HomeStoreFeature;
+  bestSellers: HomeProduct[];
+  trendingProducts: HomeProduct[];
   /** "Under GH₵100". */
   lowPriceProducts: HomeProduct[];
-  trendingProducts: HomeProduct[];
   newArrivals: HomeProduct[];
-  /** Every product on the marketplace, for the deals and a location. */
+  /** Every product on the marketplace, for a location. */
   products: HomeProduct[];
-  /** Every store, to name and send the bag's orders (cartShops). */
+  /** Every store, to name and send the cart's orders (cartShops). */
   shops: CartShop[];
 };
 
-const dealsLimit = 6;
+/** How many stores "Featured Brand Stores" shows on laptops. Phones and
+    tablets slide through all of them. */
+const featuredStoreCount = 4;
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Space between the sections: 36px on phones, 44px from 1024px. The hero and
-// the strip under it belong together, so they sit closer.
-const pageStyles = "space-y-9 pt-4 pb-12 lg:space-y-11 lg:pt-5 lg:pb-16";
-const heroGroupStyles = "space-y-3 xl:space-y-4";
+// Space between the sections: 44px on phones, 56px from 1024px.
+const pageStyles = "space-y-11 pt-5 pb-14 lg:space-y-14 lg:pt-8 lg:pb-20";
 
-// Space inside a row of cards, the same for products and stores: 16px to 20px
-// under the heading, then 12px to 16px between the cards.
-const cardGapStyles = "mt-4 grid gap-x-2.5 gap-y-4 sm:gap-3 lg:mt-5 xl:gap-4";
+// Space inside a grid of cards, the same for products and stores.
+const cardGapStyles = "mt-5 grid gap-3 lg:gap-5";
 
-// Six products: 2 columns on phones, 3 from 640px, 6 from 1024px.
+// Products in a chosen place: 2 columns on phones, 3 from 640px, 6 from 1024px.
 const productGridStyles = `${cardGapStyles} grid-cols-2 sm:grid-cols-3 lg:grid-cols-6`;
-
-// New arrivals: seven smaller cards in one row from 1280px. Narrower screens
-// show six, so no row is left with one card. The seven sit closer together
-// (the ! overrides the usual gap), so a long price fits beside its button.
-const newArrivalsGridStyles =
-  `${productGridStyles} xl:grid-cols-7 xl:gap-2.5! max-xl:*:nth-7:hidden`;
-
-// Stores: the first four on phones and tablets, all five from 1024px. "View
-// all stores" shows every store, five to a row.
-const featuredStoresGridStyles =
-  `${cardGapStyles} grid-cols-2 lg:grid-cols-5 max-lg:*:nth-5:hidden`;
-const allStoresGridStyles = `${cardGapStyles} grid-cols-2 lg:grid-cols-5`;
+// Stores: one under another on phones, 2 columns from 640px, 4 from 1024px.
+const storeGridStyles = `${cardGapStyles} sm:grid-cols-2 lg:grid-cols-4`;
 
 // Sections a link can jump to stop below the sticky header, which is taller
 // below 768px, where the search has its own line.
-const jumpTargetStyles = "scroll-mt-52 md:scroll-mt-44";
+const jumpTargetStyles = "scroll-mt-52 md:scroll-mt-46";
 
-const sectionIconStyles = "size-6";
-
-// "Show all of Ghana": a white pill with a light edge.
+// "Show all of Ghana": a white button with a light edge.
 const resetButtonStyles =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 " +
-  "text-sm font-semibold text-primary hover:bg-primary-soft";
+  "inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-4 " +
+  "text-sm font-semibold text-forest hover:bg-primary-soft";
 
 const emptyMessageStyles =
   "rounded-xl border border-border bg-surface p-6 text-sm text-muted-foreground";
 
-// ── Today's deals rotation ───────────────────────────────────
-
-// Today's number, counted in whole days since 1 January 1970 (UTC). Ghana
-// uses UTC all year, so the row changes at midnight in Ghana.
-function readMarketplaceDay() {
-  return Math.floor(Date.now() / 86_400_000);
-}
-
-// On the server there is no "today" to agree on, so the first render uses 0
-// and the browser switches to the real day straight after loading. This
-// keeps the server and browser HTML the same (no hydration mismatch).
-function readInitialMarketplaceDay() {
-  return 0;
-}
-
-// Checks the day every 30 seconds, so a page left open past midnight moves
-// on to the next day's deals.
-function subscribeToMarketplaceDay(onChange: () => void) {
-  const timer = window.setInterval(onChange, 1000 * 30);
-  return () => window.clearInterval(timer);
-}
-
-/** The same products with each shop's first one in front, then each shop's
-    second, and so on, so a shop with many deals doesn't crowd out the others. */
-function shopsTakingTurns(products: HomeProduct[]): HomeProduct[] {
-  const withTurns = products.map((product, index) => {
-    const earlier = products.slice(0, index);
-    const turn = earlier.filter((other) => other.vendorSlug === product.vendorSlug).length;
-    return { product, turn };
-  });
-  return withTurns.sort((a, b) => a.turn - b.turn).map(({ product }) => product);
-}
-
-/** The discounted products in stock, biggest discount first. Each day the
-    list starts one product further along and wraps round, so a longer list
-    shows different deals each day. */
-function dealsForDay(products: HomeProduct[], day: number): HomeProduct[] {
-  const deals = products
-    .filter((product) => product.discountPercent !== undefined && product.inStock)
-    .sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
-  if (deals.length <= dealsLimit) {
-    return deals;
-  }
-  const start = day % deals.length;
-  const fromToday = [...deals.slice(start), ...deals.slice(0, start)];
-  return shopsTakingTurns(fromToday).slice(0, dealsLimit);
-}
-
-// ── Rows of cards ────────────────────────────────────────────
-
-function ProductGrid({ products, className }: { products: HomeProduct[]; className: string }) {
-  return (
-    <div className={className}>
-      {products.map((product) => <HomeProductCard key={product.id} product={product} />)}
-    </div>
-  );
-}
-
-function StoreGrid({ stores, className }: { stores: HomeBusinessCard[]; className: string }) {
-  return (
-    <div className={className}>
-      {stores.map((store) => <MarketplaceBusinessCard key={store.id} business={store} />)}
-    </div>
-  );
+function StoreCards({ stores }: { stores: HomeBusinessCard[] }) {
+  return stores.map((store) => <MarketplaceBusinessCard key={store.id} business={store} />);
 }
 
 export function MarketplaceClient({
-  featuredBusinesses,
-  moreBusinesses,
+  stores,
   categoryBoxes,
-  madeInGhana,
-  lowPriceProducts,
+  bestSellers,
   trendingProducts,
+  lowPriceProducts,
   newArrivals,
   products,
   shops,
@@ -181,19 +101,8 @@ export function MarketplaceClient({
   const [selectedLocation, setSelectedLocation] = useState<string>(allOfGhana);
   const [showAllStores, setShowAllStores] = useState(false);
   const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
-  const day = useSyncExternalStore(subscribeToMarketplaceDay, readMarketplaceDay, readInitialMarketplaceDay);
 
-  const allStores = [...featuredBusinesses, ...moreBusinesses];
-  const deals = dealsForDay(products, day);
-
-  let shownStores = featuredBusinesses;
-  let storesGridStyles = featuredStoresGridStyles;
-  let storesAction = "View all";
-  if (showAllStores) {
-    shownStores = allStores;
-    storesGridStyles = allStoresGridStyles;
-    storesAction = "Show fewer";
-  }
+  const techDiscount = categoryBoxes.find(({ category }) => category === "Electronics")?.biggestDiscount;
 
   // The rows change with the location, so jump back to the top to show them.
   function chooseLocation(location: string) {
@@ -203,27 +112,30 @@ export function MarketplaceClient({
 
   let content = (
     <PageContainer className={pageStyles}>
-      <div className={heroGroupStyles}>
-        <MarketplaceHeroBanner />
+      <div className="space-y-5 lg:space-y-9">
+        <MarketplaceHeroBanner techDiscount={techDiscount} />
         <MarketplaceTrustStrip />
       </div>
 
-      <section id="shop-by-category" aria-label="Shop by category" className={jumpTargetStyles}>
-        <MarketplaceCategoryBoxes boxes={categoryBoxes} />
+      <section id="shop-by-category" aria-labelledby="deals-heading" className={jumpTargetStyles}>
+        <MarketplaceDeals boxes={categoryBoxes} />
       </section>
 
-      <section aria-labelledby="deals-heading">
+      <section id="best-sellers" aria-labelledby="best-sellers-heading" className={jumpTargetStyles}>
         <MarketplaceSectionHeader
-          id="deals-heading"
-          look="bar"
-          icon={<Zap aria-hidden="true" className={`${sectionIconStyles} fill-current`} />}
-          title="Today's deals"
-          description="Limited-time offers from local sellers"
-          actionLabel="View all"
-          actionSubject="deals"
-          actionHref={marketplaceDealsHref}
+          id="best-sellers-heading"
+          icon={<Flame aria-hidden="true" className="size-6 fill-[#f08a24] text-[#e2571f]" />}
+          title={<>Top Selling Products <span className="max-sm:sr-only">| Best Sellers</span></>}
+          description="Popular picks from stores across Ghana"
+          actionLabel="See all"
+          actionSubject="best sellers"
+          actionHref={marketplacePageHref}
         />
-        <ProductGrid products={deals} className={productGridStyles} />
+        <ProductCarousel subject="best sellers">
+          {bestSellers.map((product) => (
+            <li key={product.id}><HomeProductCard product={product} /></li>
+          ))}
+        </ProductCarousel>
       </section>
 
       <MarketplacePromoBanners />
@@ -231,54 +143,71 @@ export function MarketplaceClient({
       <section id="trending-products" aria-labelledby="trending-heading" className={jumpTargetStyles}>
         <MarketplaceSectionHeader
           id="trending-heading"
-          icon={<TrendingUp aria-hidden="true" className={sectionIconStyles} />}
-          title="Trending products"
-          description="Popular picks from shoppers across Ghana."
-          actionLabel="View all"
-          actionSubject="trending"
+          title="Trending Products"
+          actionLabel="See all"
+          actionSubject="products"
           actionHref={marketplacePageHref}
         />
-        <ProductGrid products={trendingProducts} className={productGridStyles} />
+        <ProductCarousel subject="trending products">
+          {trendingProducts.map((product) => (
+            <li key={product.id}><HomeProductCard product={product} onAddToCart={bag.addItem} showTown /></li>
+          ))}
+        </ProductCarousel>
       </section>
 
-      {madeInGhana !== undefined && <MarketplaceMadeInGhana feature={madeInGhana} />}
+      <MarketplaceDirectBanner />
 
       <section id="featured-businesses" aria-labelledby="stores-heading" className={jumpTargetStyles}>
         <MarketplaceSectionHeader
           id="stores-heading"
-          icon={<Tag aria-hidden="true" className={`${sectionIconStyles} -scale-x-100`} />}
-          title="Featured stores"
-          description="Trusted independent businesses on Dwadie."
-          actionLabel={storesAction}
+          title="Featured Brand Stores"
+          actionLabel={showAllStores ? "Show fewer" : "See all"}
           actionSubject="stores"
           onActionClick={() => setShowAllStores(!showAllStores)}
         />
-        <StoreGrid stores={shownStores} className={storesGridStyles} />
+        {showAllStores && (
+          <div className={storeGridStyles}><StoreCards stores={stores} /></div>
+        )}
+        {!showAllStores && (
+          <ProductCarousel subject="stores" cards="store">
+            {stores.map((store, index) => (
+              <li key={store.id} className={index < featuredStoreCount ? "" : "lg:hidden"}><MarketplaceBusinessCard business={store} /></li>
+            ))}
+          </ProductCarousel>
+        )}
       </section>
 
-      {lowPriceProducts.length > 0 && <MarketplaceLowPrices products={lowPriceProducts} />}
+      {lowPriceProducts.length > 0 && (
+        <section aria-labelledby="low-prices-heading">
+          <MarketplaceSectionHeader
+            id="low-prices-heading"
+            title={`Under GH₵${lowPriceLimit}`}
+            actionLabel="See all"
+            actionSubject={`under GH₵${lowPriceLimit}`}
+            actionHref={lowPricesHref}
+          />
+          <MarketplaceLowPrices products={lowPriceProducts} />
+        </section>
+      )}
 
       <section id="new-arrivals" aria-labelledby="new-arrivals-heading" className={jumpTargetStyles}>
         <MarketplaceSectionHeader
           id="new-arrivals-heading"
-          icon={<Package aria-hidden="true" className={sectionIconStyles} />}
-          title="New arrivals"
-          description="Recently added products from local businesses."
-          actionLabel="View all"
-          actionSubject="new arrivals"
+          title="New Arrivals"
+          actionLabel="See all"
+          actionSubject="products"
           actionHref={marketplacePageHref}
         />
-        <ProductGrid products={newArrivals} className={newArrivalsGridStyles} />
+        <ProductCarousel subject="new arrivals">
+          {newArrivals.map((product) => (
+            <li key={product.id}><HomeProductCard product={product} onAddToCart={bag.addItem} isNew /></li>
+          ))}
+        </ProductCarousel>
       </section>
 
       <section aria-labelledby="towns-heading">
-        <MarketplaceSectionHeader
-          id="towns-heading"
-          icon={<MapPin aria-hidden="true" className={sectionIconStyles} />}
-          title="Shop by town"
-          description="See the stores near you, or far from you."
-        />
-        <MarketplaceTowns stores={allStores} onChoose={chooseLocation} />
+        <MarketplaceSectionHeader id="towns-heading" title="Shop by Region / Town" />
+        <MarketplaceTowns stores={stores} onChoose={chooseLocation} />
       </section>
 
       <MarketplaceSellerBanner />
@@ -286,13 +215,13 @@ export function MarketplaceClient({
   );
 
   if (selectedLocation !== allOfGhana) {
-    const localStores = allStores.filter((store) => store.location === selectedLocation);
+    const localStores = stores.filter((store) => store.location === selectedLocation);
     const localProducts = products.filter((product) => product.location === selectedLocation);
 
     content = (
       <PageContainer className="space-y-10 pt-8 pb-14 lg:space-y-14 lg:pt-10 lg:pb-20">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-forest">
+          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground">
             Shops in {selectedLocation}
           </h1>
           <button type="button" onClick={() => chooseLocation(allOfGhana)} className={resetButtonStyles}>
@@ -302,13 +231,17 @@ export function MarketplaceClient({
         {localStores.length > 0 && (
           <section aria-labelledby="local-stores-heading">
             <MarketplaceSectionHeader id="local-stores-heading" title="Stores" />
-            <StoreGrid stores={localStores} className={allStoresGridStyles} />
+            <div className={storeGridStyles}><StoreCards stores={localStores} /></div>
           </section>
         )}
         {localProducts.length > 0 && (
           <section aria-labelledby="local-products-heading">
             <MarketplaceSectionHeader id="local-products-heading" title="Products" />
-            <ProductGrid products={localProducts} className={productGridStyles} />
+            <div className={productGridStyles}>
+              {localProducts.map((product) => (
+                <HomeProductCard key={product.id} product={product} onAddToCart={bag.addItem} />
+              ))}
+            </div>
           </section>
         )}
         {localStores.length === 0 && localProducts.length === 0 && (

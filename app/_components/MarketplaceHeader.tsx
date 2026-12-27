@@ -1,37 +1,34 @@
 "use client";
 
-// The marketplace header, sticky at the top of the homepage, the catalog,
-// the product pages and Favorites. Three bands:
+// The marketplace header, sticky at the top of the homepage, the catalog, the
+// product pages, the cart and Favorites. As in the owner's design (17.42):
 //
-//   top strip     sand: the delivery location on the left, help and vendor
-//                 links on the right
-//   main row      logo, delivery location, search, account, favorites and
-//                 cart. Below 768px the search drops to its own line
-//   children      what the page puts under it, usually the category bar
+//   top strip     cream: the delivery location on the left, help on the right
+//   main row      dark green: logo, search, account, favorites and cart.
+//                 Below 768px the search drops to its own line
+//   children      what the page puts under it, usually the menu row
 //
 // The search: a page can pass its own (with suggestions, wired to its own
-// results) as `search`. Without one, a plain form sends the words to
-// /marketplace?q=... .
+// results) as `search`. Without one, a plain form sends the words and the
+// category to /marketplace.
 
-import type { FormEvent, ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { Heart, Search, ShieldCheck, ShoppingCart, Star, User } from "lucide-react";
+import { Heart, Search, ShoppingBag, ShoppingCart, User } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { PageContainer } from "@/components/layout/PageContainer";
-import {
-  favoritesPageHref,
-  ghanaLocations,
-  marketplacePageHref,
-  startSellingPageHref,
-} from "@/lib/marketplace";
+import { cartPageHref, favoritesPageHref, ghanaLocations, marketplacePageHref } from "@/lib/marketplace";
+import type { HomeCategoryId } from "@/lib/types";
 import { DeliveryLocationPicker } from "./DeliveryLocationPicker";
+import { SearchCategoryMenu } from "./SearchCategoryMenu";
 
 type MarketplaceHeaderProps = {
   selectedLocation: string;
   onLocationChange: (location: string) => void;
-  /** Items in the bag, for the count on the cart. */
+  /** Items in the cart, for its count. */
   bagCount: number;
+  /** What "Cart" does on phones and tablets. From 1024px it is a link to /cart. */
   onOpenBag: () => void;
   /** The places in the location menu. Defaults to the usual Ghana list. */
   locations?: readonly string[];
@@ -44,66 +41,56 @@ type MarketplaceHeaderProps = {
 // ── Top strip styles ─────────────────────────────────────────
 
 const stripRowStyles =
-  "flex min-h-8 items-center justify-between gap-3 " +
-  "text-xs whitespace-nowrap text-foreground";
-
-// "All of Ghana" and "Support Local Businesses": an icon and words, with a
-// thin line before them. Only where there is room for them.
-const stripNoteStyles = "hidden items-center gap-1.5 border-l border-primary/20 pl-4";
-
-const stripLinkStyles = "rounded-xs hover:text-primary hover:underline";
+  "flex min-h-9 items-center justify-between gap-3 text-xs whitespace-nowrap text-foreground";
+const stripLinkStyles = "rounded-xs hover:text-forest hover:underline";
 
 // ── Main row styles ──────────────────────────────────────────
 
 // Below 768px the row wraps, and the search (order-last, full width) drops
 // to its own line. From 768px it is one row that never wraps.
 const mainRowStyles =
-  "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 " +
-  "md:flex-nowrap md:gap-x-5 lg:py-2.5 xl:gap-x-7";
+  "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-2 pb-3 " +
+  "md:flex-nowrap md:gap-x-6 md:py-3.5 xl:gap-x-10";
 
-// The delivery location in the main row, from 1024px, after a thin line.
-const mainLocationStyles = "hidden shrink-0 border-l border-border pl-5 lg:block xl:pl-7";
+// The bag sits on the logo link's own left padding, so it is part of the link.
+const logoAreaStyles = "relative shrink-0 text-surface";
+const logoBagStyles =
+  "pointer-events-none absolute top-1/2 left-0 size-7 -translate-y-1/2 lg:size-8";
+const taglineStyles =
+  "pointer-events-none absolute bottom-0 left-9 hidden text-[10px] whitespace-nowrap text-surface/85 lg:left-10.5 lg:block";
 
 // Where the search sits: last and full width below 768px; from 768px back
-// in its place, filling the space between the logo and the buttons.
+// in its place, filling the space between the logo and the links.
 const searchPlacement = "order-last min-w-0 basis-full md:order-0 md:flex-1";
 
-// The plain search form: one 44px bar with a light edge. The whole bar shows
-// the focus outline (focus-within), so the field inside has none.
+// The plain search form: one white 44px bar. The whole bar shows the focus
+// outline (focus-within), so the field inside has none.
 const searchFormStyles =
-  `${searchPlacement} flex items-center rounded-lg ` +
-  "border border-border bg-surface transition-colors hover:border-primary/60 " +
-  "focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary";
+  `${searchPlacement} flex items-center rounded-lg bg-surface ` +
+  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold";
 
 // The field. 16px text on phones stops iPhones zooming in; 14px from 768px.
 const searchFieldStyles =
-  "h-11 min-w-0 flex-1 bg-transparent px-3 text-ellipsis " +
+  "h-11 min-w-0 flex-1 bg-transparent px-4 text-ellipsis " +
   "text-base text-foreground placeholder:text-muted-foreground md:text-sm " +
   "focus-visible:outline-none";
 
-// "Search": dark green inside the bar. Its keyboard outline is white and
-// drawn inside, so it shows against the green.
+// The yellow button. Its keyboard outline is dark green and drawn inside.
 const searchButtonStyles =
-  "mr-1 h-9 shrink-0 rounded-md bg-forest px-4 lg:px-5 " +
-  "text-sm font-bold text-surface hover:bg-primary-hover " +
-  "focus-visible:-outline-offset-4 focus-visible:outline-surface";
+  "grid h-11 w-13 shrink-0 place-items-center rounded-r-lg bg-gold text-forest " +
+  "hover:bg-gold-hover focus-visible:-outline-offset-4 focus-visible:outline-forest";
 
-// Favorites and Cart: an icon over a word. Phones show only the icon, in a
-// 44px square.
+// Account, Favorites and Cart: an icon in a 44px square on phones and
+// tablets, two lines of words from 1024px. Only the cart keeps its icon.
 const actionStyles =
-  "relative flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg " +
-  "text-xs font-bold text-foreground hover:text-primary";
-const actionLabelStyles = "hidden sm:block";
-
-// Account: an icon beside "Account" and a second line from 1280px.
-const accountStyles =
-  "flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-lg " +
-  "text-xs font-bold text-foreground hover:text-primary";
+  "relative flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-left " +
+  "text-sm leading-tight font-bold text-surface hover:text-gold focus-visible:outline-gold";
+const smallLineStyles = "block text-xs font-normal text-surface/90";
 
 // The count, over the cart's top right corner.
 const bagCountStyles =
-  "absolute -top-0.5 right-0 grid h-4.5 min-w-4.5 place-items-center rounded-full px-1 " +
-  "bg-forest text-[11px] font-bold text-surface";
+  "absolute -top-2 -right-2 grid h-4.5 min-w-4.5 place-items-center rounded-full px-1 " +
+  "bg-gold text-[11px] font-extrabold text-forest";
 
 // The plain form sends nothing when the field is empty or only spaces, so
 // an empty search never opens the catalog. (`required` alone lets spaces through.)
@@ -112,6 +99,35 @@ function stopEmptySearch(event: FormEvent<HTMLFormElement>) {
   if (typeof query !== "string" || query.trim() === "") {
     event.preventDefault();
   }
+}
+
+/** The plain search form, for pages without a search of their own. */
+function PlainSearch() {
+  const [category, setCategory] = useState<HomeCategoryId>("All");
+
+  return (
+    <Form action={marketplacePageHref} role="search" onSubmit={stopEmptySearch} className={searchFormStyles}>
+      {/* Without a name it is not sent, so "All Categories" stays out of the address. */}
+      <SearchCategoryMenu
+        value={category}
+        onChange={setCategory}
+        name={category === "All" ? undefined : "category"}
+      />
+      <input
+        type="search"
+        name="q"
+        aria-label="Search marketplace"
+        placeholder="Search products, stores and categories..."
+        enterKeyHint="search"
+        autoComplete="off"
+        required
+        className={searchFieldStyles}
+      />
+      <button type="submit" aria-label="Search" className={searchButtonStyles}>
+        <Search aria-hidden="true" className="size-5" />
+      </button>
+    </Form>
+  );
 }
 
 export function MarketplaceHeader({
@@ -123,95 +139,82 @@ export function MarketplaceHeader({
   search,
   children,
 }: MarketplaceHeaderProps) {
-  // The visible word "Cart" comes first, so voice control finds the button.
-  let bagLabel = "Cart. Open your cart";
+  // The visible word "Cart" comes first, so voice control finds it.
+  let bagLabel = "Cart, empty";
   if (bagCount === 1) {
-    bagLabel = "Cart. Open your cart (1 item)";
+    bagLabel = "Cart, 1 item";
   } else if (bagCount > 1) {
-    bagLabel = `Cart. Open your cart (${bagCount} items)`;
+    bagLabel = `Cart, ${bagCount} items`;
   }
-
-  let searchArea = (
-    <Form action={marketplacePageHref} role="search" onSubmit={stopEmptySearch} className={searchFormStyles}>
-      <Search aria-hidden="true" className="ml-3.5 size-5 shrink-0 text-primary" />
-      <input
-        type="search"
-        name="q"
-        aria-label="Search marketplace"
-        placeholder="Search for products, stores, and categories..."
-        enterKeyHint="search"
-        autoComplete="off"
-        required
-        className={searchFieldStyles}
-      />
-      <button type="submit" className={searchButtonStyles}>Search</button>
-    </Form>
+  const bagIcon = (
+    <span className="relative">
+      <ShoppingCart aria-hidden="true" className="size-6 lg:size-7" />
+      <span className={bagCountStyles}>{bagCount}</span>
+    </span>
   );
+
+  let searchArea = <PlainSearch />;
   if (search) {
     searchArea = <div className={searchPlacement}>{search}</div>;
   }
 
   return (
     // z-40: above the page, below dialogs.
-    <header className="sticky top-0 z-40 border-b border-primary/10 bg-surface">
-      {/* relative z-20: the location menu opens over the rows below. */}
-      <div className="relative z-20 bg-sand">
+    <header className="sticky top-0 z-40 bg-forest">
+      {/* relative z-30: the location menu opens over the rows below. */}
+      <div className="relative z-30 bg-cream">
         <PageContainer className={stripRowStyles}>
-          <div className="flex items-center gap-4">
-            <DeliveryLocationPicker
-              selectedLocation={selectedLocation}
-              onLocationChange={onLocationChange}
-              locations={locations}
-            />
-            <span className={`${stripNoteStyles} md:flex`}>
-              <ShieldCheck aria-hidden="true" className="size-4 text-primary" /> All of Ghana
-            </span>
-            <span className={`${stripNoteStyles} lg:flex`}>
-              <Star aria-hidden="true" className="size-4 text-primary" /> Support Local Businesses
-            </span>
-          </div>
-          <div className="flex items-center gap-3 sm:gap-5">
-            <Link href="/help" className={stripLinkStyles}>Help Center</Link>
-            <Link href={startSellingPageHref} className={`${stripLinkStyles} font-bold text-primary`}>
-              Become a Vendor
-            </Link>
-            <Link href="/contact" className={`${stripLinkStyles} hidden sm:inline`}>Contact Us</Link>
+          <DeliveryLocationPicker
+            selectedLocation={selectedLocation}
+            onLocationChange={onLocationChange}
+            locations={locations}
+          />
+          <div className="flex items-center gap-4 sm:gap-6">
+            <Link href="/help" className={stripLinkStyles}>Help</Link>
+            <Link href="/contact" className={stripLinkStyles}>Contact us</Link>
+            <span className="hidden sm:inline">Prices in GH₵</span>
           </div>
         </PageContainer>
       </div>
 
-      <div className="relative z-10">
+      {/* relative z-20: search suggestions open over the menu row. */}
+      <div className="relative z-20">
         <PageContainer className={mainRowStyles}>
-          <Logo size="md" className="shrink-0" />
-
-          <div className={mainLocationStyles}>
-            <DeliveryLocationPicker
-              selectedLocation={selectedLocation}
-              onLocationChange={onLocationChange}
-              locations={locations}
-              stacked
-            />
+          <div className={logoAreaStyles}>
+            <Logo colour="white" className="pl-9 lg:pb-3 lg:pl-10.5" />
+            <ShoppingBag aria-hidden="true" className={logoBagStyles} />
+            <span className={taglineStyles}>Shop local. Grow together.</span>
           </div>
 
           {searchArea}
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-3 xl:gap-5">
-            <Link href="/sign-in" className={accountStyles}>
-              <User aria-hidden="true" className="size-5.5 text-primary" />
-              <span className="sr-only xl:not-sr-only">
-                <span className="block">Account</span>
-                <span className="block font-normal text-muted-foreground">Sign in or register</span>
+          <div className="flex shrink-0 items-center gap-1 lg:gap-6 xl:gap-8">
+            <Link href="/sign-in" className={actionStyles}>
+              <User aria-hidden="true" className="size-6 lg:hidden" />
+              <span className="sr-only lg:not-sr-only">
+                <span className={smallLineStyles}>Hello, sign in</span> Account
               </span>
             </Link>
             <Link href={favoritesPageHref} aria-label="Favorites" className={actionStyles}>
-              <Heart aria-hidden="true" className="size-5.5 text-primary" />
-              <span className={actionLabelStyles}>Favorites</span>
+              <Heart aria-hidden="true" className="size-6 lg:hidden" />
+              <span className="hidden lg:block">
+                <span className={smallLineStyles}>Your saved</span> Favorites
+              </span>
             </Link>
-            <button type="button" onClick={onOpenBag} aria-label={bagLabel} className={actionStyles}>
-              <ShoppingCart aria-hidden="true" className="size-5.5 text-primary" />
-              <span className={actionLabelStyles}>Cart</span>
-              <span className={bagCountStyles}>{bagCount}</span>
+            {/* Phones and tablets: a button that opens the cart window.
+                From 1024px: a link to the cart page. */}
+            <button
+              type="button"
+              onClick={onOpenBag}
+              aria-label={bagLabel}
+              className={`${actionStyles} lg:hidden`}
+            >
+              {bagIcon}
             </button>
+            <Link href={cartPageHref} aria-label={bagLabel} className={`${actionStyles} max-lg:hidden`}>
+              {bagIcon}
+              <span className="ml-1.5">Cart</span>
+            </Link>
           </div>
         </PageContainer>
       </div>

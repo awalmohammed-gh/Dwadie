@@ -178,7 +178,7 @@ function CartSummary({ cart }: { cart: AllCarts }) {
       </p>
 
       <div className="mt-5 grid gap-3">
-        <Link href={checkoutPageHref} className={cartSolidButton}>Check out</Link>
+        <Link href={checkoutPageHref} className={cartSolidButton}>Checkout</Link>
         <Link href={marketplacePageHref} className={cartOutlineButton}>Continue shopping</Link>
       </div>
 

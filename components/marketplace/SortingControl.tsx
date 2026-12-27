@@ -19,6 +19,9 @@ type SortingControlProps = {
   /** Runs with the new order when the shopper picks one. */
   onSortChange: (sort: ProductSort) => void;
   compactOnMobile?: boolean;
+  /** "Sort by:" inside the box, before the choice, for the marketplace
+      (17.44). On phones only the choice shows. */
+  labelInside?: boolean;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -56,6 +59,14 @@ const selectStyles =
 const chevronStyles =
   "pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground";
 
+// With the label inside, the box is drawn round both, and shows the focus.
+const boxStyles =
+  "relative flex h-11 min-w-0 items-center rounded-lg border border-border bg-surface pl-3 hover:border-forest " +
+  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest";
+const boxSelectStyles =
+  "h-full min-w-0 flex-1 cursor-pointer appearance-none text-ellipsis bg-transparent pr-9 " +
+  "text-base font-semibold text-foreground sm:pl-1.5 md:text-sm focus-visible:outline-none";
+
 // ── Component ────────────────────────────────────────────────
 
 // The sort order for a chosen option's value, or "recommended" if unknown.
@@ -67,9 +78,37 @@ function sortFromValue(value: string): ProductSort {
   return option.value;
 }
 
-export function SortingControl({ value, onSortChange, compactOnMobile = false, className }: SortingControlProps) {
+export function SortingControl({
+  value,
+  onSortChange,
+  compactOnMobile = false,
+  labelInside = false,
+  className,
+}: SortingControlProps) {
   const selectId = useId();
   const rowClasses = [rowStyles, className].filter(Boolean).join(" ");
+  const options = sortOptions.map((option) => (
+    <option key={option.value} value={option.value}>
+      {option.label}
+    </option>
+  ));
+
+  if (labelInside) {
+    return (
+      <div className={[boxStyles, className].filter(Boolean).join(" ")}>
+        <label htmlFor={selectId} className={`${labelStyles} max-sm:sr-only`}>Sort by:</label>
+        <select
+          id={selectId}
+          value={value}
+          onChange={(event) => onSortChange(sortFromValue(event.target.value))}
+          className={boxSelectStyles}
+        >
+          {options}
+        </select>
+        <ChevronDown aria-hidden="true" className={chevronStyles} />
+      </div>
+    );
+  }
 
   return (
     <div className={rowClasses}>
@@ -83,11 +122,7 @@ export function SortingControl({ value, onSortChange, compactOnMobile = false, c
           onChange={(event) => onSortChange(sortFromValue(event.target.value))}
           className={compactOnMobile ? `${selectStyles} max-sm:w-full max-[380px]:pr-7 max-[380px]:pl-2 max-[359px]:text-sm` : selectStyles}
         >
-          {sortOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
+          {options}
         </select>
         <ChevronDown aria-hidden="true" className={compactOnMobile ? `${chevronStyles} max-[380px]:right-2` : chevronStyles} />
       </div>

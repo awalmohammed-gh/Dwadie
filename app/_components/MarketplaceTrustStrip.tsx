@@ -1,44 +1,29 @@
 import type { ReactNode } from "react";
-import { Store, Users } from "lucide-react";
+import { Store, Truck, Wallet } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
-// The sand strip under the hero: three points about how Dwadie works. One
-// under another on phones, side by side with thin lines between from 768px.
+// The cream strip under the hero (17.42): four short points about how buying
+// on Dwadie works. Two by two on phones, one row from 1024px.
 
-const iconStyles = "size-7 shrink-0 text-forest";
+const iconStyles = "size-5 shrink-0 text-order";
 
-const points: { icon: ReactNode; title: string; description: string }[] = [
-  {
-    icon: <WhatsAppIcon className={iconStyles} />,
-    title: "Order on WhatsApp",
-    description: "Chat with sellers to buy easily",
-  },
-  {
-    icon: <Store aria-hidden="true" className={iconStyles} />,
-    title: "Shop local sellers",
-    description: "Discover unique products from Ghanaian businesses",
-  },
-  {
-    icon: <Users aria-hidden="true" className={iconStyles} />,
-    title: "Contact sellers directly",
-    description: "Ask questions, confirm details, and order on WhatsApp",
-  },
+const points: { icon: ReactNode; text: string }[] = [
+  { icon: <Truck aria-hidden="true" className={iconStyles} />, text: "Delivery agreed with the seller" },
+  { icon: <WhatsAppIcon className={iconStyles} />, text: "Order on WhatsApp, no account" },
+  { icon: <Wallet aria-hidden="true" className={iconStyles} />, text: "Pay the seller directly" },
+  { icon: <Store aria-hidden="true" className={iconStyles} />, text: "Independent Ghanaian stores" },
 ];
 
 const listStyles =
-  "grid gap-5 rounded-xl bg-sand px-5 py-6 " +
-  "md:grid-cols-[0.8fr_1fr_1fr] md:gap-0 md:divide-x md:divide-primary/20 md:px-0 md:py-6";
+  "grid gap-x-4 gap-y-3 rounded-xl bg-cream px-5 py-4 sm:grid-cols-2 " +
+  "lg:flex lg:min-h-13 lg:items-center lg:justify-between lg:px-6 lg:py-3 xl:px-10";
 
 export function MarketplaceTrustStrip() {
   return (
-    <ul aria-label="Shopping on Dwadie" className={listStyles}>
-      {points.map(({ icon, title, description }) => (
-        <li key={title} className="flex items-center gap-3.5 md:justify-center md:px-4">
-          {icon}
-          <div>
-            <p className="text-sm leading-tight font-bold text-foreground">{title}</p>
-            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{description}</p>
-          </div>
+    <ul aria-label="How buying works" className={listStyles}>
+      {points.map(({ icon, text }) => (
+        <li key={text} className="flex items-center gap-2.5 text-sm font-semibold text-foreground lg:whitespace-nowrap lg:max-xl:text-[13px]">
+          {icon} {text}
         </li>
       ))}
     </ul>

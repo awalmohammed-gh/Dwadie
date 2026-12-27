@@ -69,9 +69,9 @@ const thumbnailRowStyles =
 const thumbnailStyles =
   "relative block aspect-5/4 w-full overflow-hidden rounded-xl bg-sand";
 
-// The chosen photo: a lime ring inside a dark green one, as on the colours.
+// The chosen photo: a yellow ring inside a dark green one, as on the colours.
 const chosenThumbnailStyles =
-  "shadow-[0_0_0_2px_var(--color-accent),0_0_0_4px_var(--color-forest)]";
+  "shadow-[0_0_0_2px_var(--color-gold),0_0_0_4px_var(--color-forest)]";
 const otherThumbnailStyles = "opacity-85 hover:opacity-100";
 
 const zoomDialogStyles =

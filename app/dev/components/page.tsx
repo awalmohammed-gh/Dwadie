@@ -2118,7 +2118,7 @@ export default function ComponentPreviewPage() {
       >
         <div className="mt-6 w-64 rounded-xl border border-border bg-surface px-4">
           <FilterSection title="Availability">
-            <FilterCheckbox label="Hide out of stock" count={9} />
+            <FilterCheckbox label="In stock" count={9} />
           </FilterSection>
           <FilterSection title="Business" defaultOpen={false}>
             {filterCheckboxBusinesses.map((option) => (

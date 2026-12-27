@@ -59,12 +59,22 @@
   --color-primary-light: #1e5a4d;
 
   /* Marketplace (17.23) */
-  /* The dark green of the navbar, banners and deals bar. White text on it
-     is 11.9:1, lime text 9.5:1. */
-  --color-forest: #02402b;
+  /* The dark green of the header, menu row, banners and footer (17.42).
+     White text on it is 9.3:1, gold text 5.6:1. */
+  --color-forest: #0f5133;
   /* The warm sand behind the top strip, tiles and footer. Grey text
      (#5B6C63) on it is 4.9:1. */
   --color-sand: #f7f0e7;
+  /* The yellow buttons and the cart's count (17.42). Forest text on it is
+     5.6:1, dark text 9.9:1. */
+  --color-gold: #f6c04d;
+  --color-gold-hover: #ecb136;
+  /* The green "Order on WhatsApp" buttons with white words, 4.8:1: WhatsApp's
+     own green is too light for white text. */
+  --color-order: #16834a;
+  --color-order-hover: #116c3c;
+  /* The red discount badge. White text on it is 4.9:1. */
+  --color-sale: #c2482b;
 
   /* Store websites (Phase 16 & Multi-Template System).
      Each store website's frame (StoreTheme) sets these CSS variables to

@@ -79,7 +79,7 @@ export function FavoritesView({ products, shops }: FavoritesViewProps) {
           {shown.length > 0 && (
             <div className={gridStyles}>
               {shown.map((product) => (
-                <MarketplaceProductCard key={product.id} product={product} onAddToBag={bag.addItem} />
+                <MarketplaceProductCard key={product.id} product={{ ...product, town: product.location }} onAddToBag={bag.addItem} />
               ))}
             </div>
           )}

@@ -1,19 +1,16 @@
 "use client";
 
-// The dark green category bar under the marketplace header. Five links from
-// the owner's design, spread across the bar from 1024px.
+// The menu row under the marketplace header, on the same dark green (17.42):
+// "All Categories" with a menu of every category, then the most used links.
+// The links scroll sideways inside the row where they don't fit.
 //
-// Below 1024px the bar scrolls sideways inside itself, and has room for the
-// three categories the design leaves out. On computers those are in the
-// filters of the marketplace page.
-//
-// Choosing a category calls onSelectCategory; the page decides what that
-// does. "Gadgets & Accessories" is a search, so it is a plain link.
+// Choosing a category calls onSelectCategory; the page decides what that does.
 
+import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { Headphones } from "lucide-react";
+import { LayoutGrid, Menu } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { gadgetsSearchHref } from "@/lib/marketplace";
+import { marketplaceCategories, marketplaceDealsHref, startSellingPageHref } from "@/lib/marketplace";
 import type { HomeCategoryId } from "@/lib/types";
 import { categoryIcons } from "./categoryIcons";
 
@@ -22,78 +19,119 @@ type MarketplaceCategoryBarProps = {
   onSelectCategory: (category: HomeCategoryId) => void;
 };
 
-type BarCategory = Exclude<HomeCategoryId, "All">;
-
-const beforeGadgets: { category: BarCategory; label: string }[] = [
+/** The categories with a place of their own in the row. */
+const rowCategories: { category: HomeCategoryId; label: string }[] = [
+  { category: "Arts & Crafts", label: "Made in Ghana" },
   { category: "Fashion", label: "Fashion" },
-  { category: "Beauty", label: "Beauty & Skincare" },
   { category: "Electronics", label: "Electronics" },
+  { category: "Home & Living", label: "Home & Living" },
+  { category: "Beauty", label: "Beauty" },
 ];
-
-const smallScreenCategories: BarCategory[] = ["Food & Drinks", "Groceries", "Arts & Crafts"];
 
 // ── Styles ───────────────────────────────────────────────────
 
-// One row that scrolls sideways when it doesn't fit, with the scrollbar
-// hidden. overscroll-x-none stops a swipe at the end from moving the page.
-// From 1024px the five links spread across the whole width. The row's side
-// padding is halved there (the ! overrides PageContainer's), because each
-// link has the other half: the first icon and last word meet the page edges.
-const rowStyles =
-  "flex items-center gap-1 py-1 " +
-  "overflow-x-auto overscroll-x-none [scrollbar-width:none] " +
-  "lg:justify-between lg:px-4!";
+const rowStyles = "flex items-center gap-1";
 
-// One link: an icon and words, never wrapping. The keyboard outline is lime
-// and drawn inside (-2px), so the scrolling row doesn't cut it off.
+// "All Categories", with a thin line after it.
+const menuButtonStyles =
+  "flex min-h-11 shrink-0 items-center gap-2.5 border-r border-surface/20 pr-4 " +
+  "text-sm font-bold whitespace-nowrap text-surface hover:text-gold focus-visible:outline-gold";
+
+// The links scroll sideways with the scrollbar hidden. overscroll-x-none
+// stops a swipe at the end from moving the page.
+const linksStyles =
+  "flex min-w-0 flex-1 items-center overflow-x-auto overscroll-x-none [scrollbar-width:none]";
+
+// The keyboard outline is drawn inside (-2px), so the scrolling row doesn't
+// cut it off.
 const itemStyles =
-  "flex min-h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 lg:min-h-9 lg:px-4 " +
-  "text-sm font-semibold whitespace-nowrap " +
-  "hover:bg-surface/12 " +
-  "focus-visible:-outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-11 shrink-0 items-center px-3 text-[13px] xl:px-2.5 font-medium whitespace-nowrap " +
+  "hover:text-gold focus-visible:-outline-offset-2 focus-visible:outline-gold";
 
-// The chosen category is lime on a lighter band; the others are white.
-const chosenColours = "bg-surface/15 text-accent";
-const otherColours = "text-surface";
+// The menu: a white card under the button, one category to a line. On a short
+// screen it scrolls.
+const menuStyles =
+  "absolute top-full left-0 z-40 max-h-[65dvh] w-64 overflow-y-auto rounded-b-xl " +
+  "border border-t-0 border-border bg-surface p-2 shadow-lg";
+const menuItemStyles =
+  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-foreground hover:bg-cream";
 
-const iconStyles = "size-5 shrink-0";
+const noteStyles = "hidden shrink-0 pl-4 text-[13px] font-semibold text-gold xl:block";
 
-export function MarketplaceCategoryBar({
-  selectedCategory,
-  onSelectCategory,
-}: MarketplaceCategoryBarProps) {
-  function renderCategory(category: BarCategory, label: string, layout = "") {
-    const Icon = categoryIcons[category];
-    const isChosen = selectedCategory === category;
-    let colours = otherColours;
-    if (isChosen) {
-      colours = chosenColours;
+export function MarketplaceCategoryBar({ selectedCategory, onSelectCategory }: MarketplaceCategoryBarProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the menu and puts focus back on its button.
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      setIsOpen(false);
+      menuButton.current?.focus();
     }
+  }
 
-    return (
-      <button
-        key={category}
-        type="button"
-        aria-pressed={isChosen}
-        onClick={() => onSelectCategory(category)}
-        className={`${itemStyles} ${colours} ${layout}`}
-      >
-        <Icon aria-hidden="true" className={iconStyles} />
-        {label}
-      </button>
-    );
+  function chooseFromMenu(category: HomeCategoryId) {
+    setIsOpen(false);
+    onSelectCategory(category);
   }
 
   return (
-    <nav id="categories" aria-label="Marketplace categories" className="bg-forest">
+    <nav aria-label="Marketplace categories" className="relative z-10 border-t border-surface/12 bg-forest">
       <PageContainer className={rowStyles}>
-        {beforeGadgets.map(({ category, label }) => renderCategory(category, label))}
-        <Link href={gadgetsSearchHref} className={`${itemStyles} ${otherColours}`}>
-          <Headphones aria-hidden="true" className={iconStyles} />
-          Gadgets &amp; Accessories
-        </Link>
-        {renderCategory("Home & Living", "Home & Living")}
-        {smallScreenCategories.map((category) => renderCategory(category, category, "lg:hidden"))}
+        <div className="relative" onKeyDown={handleKeyDown}>
+          <button
+            ref={menuButton}
+            type="button"
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen(!isOpen)}
+            className={menuButtonStyles}
+          >
+            <Menu aria-hidden="true" className="size-4.5" /> All Categories
+          </button>
+          {isOpen && (
+            <>
+              {/* A see-through layer over the page: a tap anywhere else closes the menu. */}
+              <div aria-hidden="true" onClick={() => setIsOpen(false)} className="fixed inset-0 z-30" />
+              <ul aria-label="All categories" className={menuStyles}>
+                {marketplaceCategories.map((category) => {
+                  const Icon = category === "All" ? LayoutGrid : categoryIcons[category];
+                  return (
+                    <li key={category}>
+                      <button type="button" onClick={() => chooseFromMenu(category)} className={menuItemStyles}>
+                        <Icon aria-hidden="true" className="size-5 shrink-0 text-forest" />
+                        {category === "All" ? "All products" : category}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+
+        <div className={linksStyles}>
+          <Link href={marketplaceDealsHref} className={`${itemStyles} text-surface`}>Today&apos;s Deals</Link>
+          <Link href="/#best-sellers" className={`${itemStyles} text-surface`}>Best Sellers</Link>
+          <Link href="/#new-arrivals" className={`${itemStyles} text-surface`}>New Arrivals</Link>
+          {rowCategories.map(({ category, label }) => {
+            const isChosen = category === selectedCategory;
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={isChosen}
+                onClick={() => onSelectCategory(category)}
+                className={`${itemStyles} ${isChosen ? "font-bold text-gold" : "text-surface"}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+          <Link href={startSellingPageHref} className={`${itemStyles} text-surface`}>Sell on Dwadie</Link>
+        </div>
+
+        <p className={noteStyles}>Order directly on WhatsApp</p>
       </PageContainer>
     </nav>
   );

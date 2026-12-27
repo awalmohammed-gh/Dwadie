@@ -1,4 +1,3 @@
-import type { Locator, Page } from "@playwright/test";
 import { choose, expect, sendCheckout, test, whatsAppMessage } from "./site-test";
 
 // A shopper's way through the site, up to the WhatsApp message.
@@ -47,29 +46,22 @@ test("a product page answers questions and leads to more from the shop", async (
 
 test("items from two shops are one list, with one checkout, kept after a reload", async ({ page }) => {
   await page.goto("/marketplace");
-  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
   await page.goto("/marketplace?q=shea oil");
-  await page.getByRole("button", { name: "Add Shea Oil (250ml) to bag" }).click();
+  await page.getByRole("button", { name: "Add Shea Oil (250ml) to cart" }).click();
   await page.reload();
-  await page.getByRole("banner").getByRole("button", { name: "Open your cart (2 items)" }).click();
+  // On a laptop there is no cart window: "Cart" opens the cart page.
+  await page.getByRole("banner").getByRole("link", { name: "Cart, 2 items" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // One list, not grouped by shop, in the window and on the full page. Each
-  // item names its vendor, and a line says there is more than one.
-  const cartWindow = page.getByRole("dialog", { name: "Your cart" });
-  await expect(cartWindow.getByText("2 items", { exact: true })).toBeVisible();
-  await expect(cartWindow.getByRole("list").getByRole("listitem")).toHaveCount(2);
-  await expect(cartWindow.getByText("Your items are from 2 different vendors.")).toBeVisible();
-  await expect(cartWindow.getByText("Sold by Ama's Fashion")).toBeVisible();
-  await expect(cartWindow.getByText("Sold by Abena's Naturals")).toBeVisible();
-  await expect(cartWindow.getByRole("link", { name: "Check out" })).toHaveCount(1);
-  await cartWindow.getByRole("link", { name: "View full cart" }).click();
-
+  // One list, not grouped by shop. Each item names its vendor, and a line
+  // says there is more than one.
   await expect(page).toHaveURL("/cart");
   const items = page.getByRole("region", { name: "Cart items" });
   await expect(items.getByRole("listitem")).toHaveCount(2);
   await expect(items.getByText("Your items are from 2 different vendors.")).toBeVisible();
   await expect(items.getByText("Sold by Abena's Naturals")).toBeVisible();
-  await page.getByRole("link", { name: "Check out" }).click();
+  await page.getByRole("link", { name: "Checkout" }).click();
 
   await expect(page).toHaveURL("/checkout");
   const order = page.getByRole("region", { name: "Order summary" });
@@ -95,7 +87,7 @@ test("a product with sizes can't be added without choosing one", async ({ page }
 test("a size chosen on the marketplace is in the shop's own cart", async ({ page }) => {
   await page.goto("/marketplace/amasfashion/ankara-dress");
   await choose(page.getByRole("radio", { name: "M", exact: true }));
-  await page.getByRole("button", { name: "Add to bag", exact: true }).first().click();
+  await page.getByRole("button", { name: "Add to cart", exact: true }).first().click();
   await expect(page.getByText("1 × Ankara Dress (M) added to your bag.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
   await page.goto("/amasfashion/cart");
@@ -115,7 +107,7 @@ test("a colour and size chosen on the marketplace go into the order and the bag"
     "/checkout/hoodhub?product=classic-low-sneakers&option=Black%2FWhite+%2F+42&quantity=2",
   );
 
-  await page.getByRole("button", { name: "Add to bag", exact: true }).first().click();
+  await page.getByRole("button", { name: "Add to cart", exact: true }).first().click();
   await expect(page.getByText("2 × Classic Leather Sneakers (Black/White / 42) added to your bag.")).toBeVisible();
 });
 
@@ -152,49 +144,14 @@ test("Buy now: the checkout asks for what is missing, then writes the order", as
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
-test("the cart window is in the middle of the screen, and its items can be changed", async ({ page }) => {
-  await page.goto("/marketplace");
-  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
-  const openCart = page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" });
-  await openCart.click();
-  const cartWindow = page.getByRole("dialog", { name: "Your cart" });
-  await expect(cartWindow).toBeVisible();
-
-  // The same space on the left as on the right, and above as below. Read
-  // until the opening movement is over.
-  await expect(async () => {
-    const box = await cartWindow.boundingBox();
-    const screen = await page.evaluate(() => ({
-      width: document.documentElement.clientWidth,
-      height: window.innerHeight,
-    }));
-    expect(Math.abs(box!.x * 2 + box!.width - screen.width)).toBeLessThan(3);
-    expect(Math.abs(box!.y * 2 + box!.height - screen.height)).toBeLessThan(3);
-    expect(box!.y).toBeGreaterThan(10);
-  }).toPass();
-
-  await cartWindow.getByRole("button", { name: "Increase quantity" }).click();
-  await expect(cartWindow.getByText("GH₵280.00").first()).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(cartWindow).toBeHidden();
-
-  await page.getByRole("banner").getByRole("button", { name: "Open your cart (2 items)" }).click();
-  await cartWindow.getByRole("button", { name: "Remove Adinkra Earrings from your cart" }).click();
-  await expect(cartWindow.getByText("Your cart is empty")).toBeVisible();
-  await expect(cartWindow.getByRole("link", { name: "View full cart" })).toHaveCount(0);
-  await expect(cartWindow.getByRole("group", { name: "Cart items" })).toBeFocused();
-  await cartWindow.getByRole("link", { name: "Browse products" }).click();
-  await expect(cartWindow).toBeHidden();
-});
-
 test("the full cart page: quantities, the summary and clearing", async ({ page }) => {
   await page.goto("/marketplace");
-  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
   await page.goto("/cart");
   const summary = page.getByRole("region", { name: "Summary" });
   await page.getByRole("button", { name: "Increase quantity" }).click();
   await expect(summary.getByText("GH₵280.00").first()).toBeVisible();
-  await expect(summary.getByRole("link", { name: "Check out" })).toBeVisible();
+  await expect(summary.getByRole("link", { name: "Checkout" })).toBeVisible();
   // One vendor: named on the item, with no line about several.
   await expect(page.getByText("Sold by Ama's Fashion")).toBeVisible();
   await expect(page.getByText(/different vendors/)).toHaveCount(0);
@@ -204,11 +161,11 @@ test("the full cart page: quantities, the summary and clearing", async ({ page }
   await expect(page.getByRole("heading", { name: "Your cart", level: 1 })).toBeFocused();
 });
 
-test("the cart window leads to the checkout, and closes on the way", async ({ page }) => {
+test("the cart page leads to the checkout, and back", async ({ page }) => {
   await page.goto("/marketplace");
-  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
-  await page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" }).click();
-  await page.getByRole("link", { name: "Check out" }).click();
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Cart, 1 item" }).click();
+  await page.getByRole("link", { name: "Checkout" }).click();
   await expect(page).toHaveURL("/checkout");
   await expect(page.getByRole("region", { name: "Order summary" }).getByText("Adinkra Earrings")).toBeVisible();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
@@ -224,7 +181,7 @@ test("the cart window leads to the checkout, and closes on the way", async ({ pa
 
 test("after sending: a changed order is not shown as sent, and the cart can be cleared", async ({ page }) => {
   await page.goto("/marketplace");
-  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
   await page.goto("/checkout");
   await page.getByRole("radio", { name: /^Self pickup/ }).check();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
@@ -236,7 +193,7 @@ test("after sending: a changed order is not shown as sent, and the cart can be c
   // One more of the same item: this order has not been sent.
   await page.getByRole("link", { name: "Back to cart" }).click();
   await page.getByRole("region", { name: "Cart items" }).getByRole("button", { name: "Increase quantity" }).click();
-  await page.getByRole("link", { name: "Check out" }).click();
+  await page.getByRole("link", { name: "Checkout" }).click();
   await expect(page.getByRole("region", { name: "Order summary" }).getByText("Qty: 2")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Full name" })).toHaveValue("Kofi");
   await expect(sentNote).toHaveCount(0);
@@ -273,7 +230,7 @@ test("a product's photos, its larger photo and its tabs", async ({ page }) => {
 
 test("removing items and clearing the cart", async ({ page }) => {
   await page.goto("/marketplace");
-  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
   await page.goto("/amasfashion/products/kente-top");
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await page.goto("/amasfashion/cart");
@@ -288,19 +245,9 @@ test("removing items and clearing the cart", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
 });
 
-test("the cart window on the homepage", async ({ page }) => {
-  await page.goto("/marketplace?q=shea oil");
-  await page.getByRole("button", { name: "Add Shea Oil (250ml) to bag" }).click();
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open your cart (1 item)" }).click();
-  const bag = page.getByRole("dialog");
-  await expect(bag.getByText("Shea Oil (250ml)")).toBeVisible();
-  await expect(bag.getByRole("link", { name: "Check out" })).toHaveAttribute("href", "/checkout");
-});
-
 test("ordering from a homepage card on WhatsApp", async ({ page }) => {
   await page.goto("/");
-  expect(await whatsAppMessage(page, /^Order Shea Oil .* on WhatsApp$/)).toContain("1 x Shea Oil");
+  expect(await whatsAppMessage(page, /^Order Shea Butter on WhatsApp$/)).toContain("1 x Shea Butter");
   // Sizes can't be chosen on the card, so the message asks about them.
   expect(await whatsAppMessage(page, /^Order Ankara Dress on WhatsApp$/)).toContain("Ankara Dress");
 });
@@ -312,72 +259,7 @@ test("choosing a place on the homepage, and going back to all of Ghana", async (
   await expect(page.getByRole("heading", { name: "Shops in Kumasi", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ama's Fashion" })).toHaveCount(0);
   await page.getByRole("button", { name: "Show all of Ghana" }).click();
-  await expect(page.getByRole("heading", { name: "Shop from Ghanaian businesses on Dwadie", level: 1 })).toBeVisible();
-});
-
-/** The homepage slide that is showing. The others are inert. */
-function slideShown(slides: Locator) {
-  return slides.locator('[aria-roledescription="slide"]:not([inert])');
-}
-
-/** Lets time pass, a second at a time, until this slide shows. The slides
-    start their timer a moment after the page appears, so one big step could
-    come too early and be missed. */
-async function waitForSlide(page: Page, slides: Locator, label: string) {
-  await expect
-    .poll(
-      async () => {
-        await page.clock.runFor(1000);
-        return slideShown(slides).getAttribute("aria-label");
-      },
-      { intervals: [100], timeout: 10_000 },
-    )
-    .toBe(label);
-}
-
-test("the homepage slides move on by themselves, also after the arrows are used", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/");
-  const slides = page.getByRole("group", { name: "Highlights" });
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
-  await waitForSlide(page, slides, "2 of 3");
-
-  // The mouse is still on the arrow afterwards; the slides move on anyway.
-  await slides.getByRole("button", { name: "Next slide" }).click();
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "3 of 3");
-  await page.clock.runFor(7500);
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
-
-  // A slide doesn't change while the mouse is on its button.
-  await slides.getByRole("link", { name: "Shop now" }).hover();
-  await page.clock.runFor(30_000);
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
-
-  // Opening it and coming back: they move again.
-  await slides.getByRole("link", { name: "Shop now" }).click();
-  await expect(page).toHaveURL("/marketplace");
-  await page.mouse.move(0, 0);
-  await page.goBack();
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
-  await waitForSlide(page, slides, "2 of 3");
-});
-
-test("the keyboard only reaches the homepage slide that is showing", async ({ page }) => {
-  await page.goto("/");
-  const slides = page.getByRole("group", { name: "Highlights" });
-  await slides.getByRole("link", { name: "Shop now" }).focus();
-  await page.keyboard.press("Tab");
-  await expect(slides.getByRole("button", { name: "Previous slide" })).toBeFocused();
-});
-
-test("the homepage slides stay still when the device asks for less motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
-  await page.goto("/");
-  const slides = page.getByRole("group", { name: "Highlights" });
-  await expect(slideShown(slides)).toHaveCount(1);
-  await page.clock.runFor(30_000);
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
+  await expect(page.getByRole("heading", { name: /^Ghana's Premier Marketplace/, level: 1 })).toBeVisible();
 });
 
 test("shopping by town, by category and by price from the homepage", async ({ page }) => {
@@ -387,19 +269,96 @@ test("shopping by town, by category and by price from the homepage", async ({ pa
   await expect(page.getByRole("link", { name: "Hood Hub", exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Show all of Ghana" }).click();
 
-  await expect(page.getByRole("link", { name: "Shop all Beauty" })).toHaveAttribute("href", /category=Beauty/);
-  await page.getByRole("region", { name: "Under GH₵100" }).getByRole("link", { name: /^Woven Fan/ }).click();
+  const deals = page.getByRole("region", { name: "Today's Deals | Flash Sales" });
+  await expect(deals.getByRole("listitem")).toHaveCount(5);
+  await expect(deals.getByRole("link", { name: "Beauty & Wellness" })).toHaveAttribute("href", /category=Beauty/);
+
+  // Everything under GH₵100, and one of the products.
+  const lowPrices = page.getByRole("region", { name: "Under GH₵100" });
+  await lowPrices.getByRole("link", { name: "See all under GH₵100" }).click();
+  await expect(page.getByRole("button", { name: "Remove filter: Up to GH₵100.00" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ankara Dress", exact: true }).filter({ visible: true })).toHaveCount(0);
+  await page.goBack();
+  await lowPrices.getByRole("link", { name: /^Woven Fan/ }).click();
   await expect(page).toHaveURL("/marketplace/bolgaweavers/woven-fan");
 });
 
-test("the green bar moves between a search and a category", async ({ page }) => {
+test("the clock on Today's Deals counts down to midnight, then new products show", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-27T21:14:48Z") });
   await page.goto("/");
+  const deals = page.getByRole("region", { name: "Today's Deals | Flash Sales" });
+  await page.clock.runFor(1000);
+  await expect(deals.getByText("02h")).toBeVisible();
+  await expect(deals.getByText("45m")).toBeVisible();
+
+  const firstPhoto = deals.getByRole("listitem").first().locator("img").first();
+  const photoToday = await firstPhoto.getAttribute("src");
+  await page.clock.fastForward("02:46:00");
+  await expect(firstPhoto).not.toHaveAttribute("src", photoToday ?? "");
+  await expect(deals.getByText("23h")).toBeVisible();
+});
+
+test("the homepage's rows slide on to more products, and add them to the cart", async ({ page }) => {
+  await page.goto("/");
+  const trending = page.getByRole("region", { name: "Trending Products" });
+  const last = trending.getByRole("listitem").last();
+  await expect(last).not.toBeInViewport();
+  await expect(trending.getByRole("button", { name: "Previous trending products" })).toHaveCount(0);
+  await trending.getByRole("button", { name: "More trending products" }).click();
+  await expect(last).toBeInViewport();
+  await expect(trending.getByRole("button", { name: "More trending products" })).toHaveCount(0);
+  await trending.getByRole("button", { name: "Previous trending products" }).click();
+
+  await trending.getByRole("button", { name: "Add Kente Handbag to cart" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Cart, 1 item" }).click();
+  await expect(page.getByRole("region", { name: "Cart items" }).getByText("Kente Handbag")).toBeVisible();
+});
+
+test("every store shows with \"See all stores\"", async ({ page }) => {
+  await page.goto("/");
+  const stores = page.getByRole("region", { name: "Featured Brand Stores" });
+  await expect(stores.getByRole("article")).toHaveCount(4);
+  await stores.getByRole("button", { name: "See all stores" }).click();
+  await expect(stores.getByRole("link", { name: "Scent Atelier", exact: true })).toBeVisible();
+  await expect(stores.getByRole("article")).toHaveCount(10);
+});
+
+test("searching inside one category from the header", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Category to search in" }).selectOption("Beauty");
+  await page.getByRole("searchbox", { name: "Search marketplace" }).fill("oil");
+  await page.getByRole("banner").getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page).toHaveURL(/\/marketplace\?category=Beauty&q=oil/);
+  await expect(page.getByRole("button", { name: "Add Shea Oil (250ml) to cart" }).filter({ visible: true })).toBeVisible();
+
+  // On the catalog the menu narrows the list and keeps the words.
+  const category = page.getByRole("combobox", { name: "Category to search in" }).filter({ visible: true });
+  await expect(category).toHaveValue("Beauty");
+  await category.selectOption("Electronics");
+  await expect(page.getByRole("button", { name: "Add Shea Oil (250ml) to cart" }).filter({ visible: true })).toHaveCount(0);
+});
+
+test("the menu row opens a category, and every category from its menu", async ({ page }) => {
+  await page.goto("/marketplace?q=shea");
   const bar = page.getByRole("navigation", { name: "Marketplace categories" });
-  await expect(bar.getByText("All Categories")).toHaveCount(0);
-  await bar.getByRole("link", { name: "Gadgets & Accessories" }).click();
-  await expect(page.getByRole("button", { name: "Add Wireless Earbuds to bag" })).toBeVisible();
   await bar.getByRole("button", { name: "Fashion" }).click();
   await expect(page.getByRole("link", { name: "Choose options for Ankara Dress" })).toBeVisible();
+
+  const menuButton = bar.getByRole("button", { name: "All Categories" });
+  await menuButton.click();
+  const menu = bar.getByRole("list", { name: "All categories" });
+  await expect(menu.getByRole("listitem")).toHaveCount(8);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(menuButton).toBeFocused();
+
+  await menuButton.click();
+  await menu.getByRole("button", { name: "Groceries" }).click();
+  await expect(page).toHaveURL("/marketplace?category=Groceries");
+  await menuButton.click();
+  await menu.getByRole("button", { name: "All products" }).click();
+  await expect(page).toHaveURL("/marketplace");
+  await expect(bar.getByRole("button", { name: "Fashion" })).toHaveAttribute("aria-pressed", "false");
 });
 
 test("a product saved with its heart is on the Favorites page", async ({ page }) => {
@@ -439,6 +398,72 @@ test("filtering the marketplace", async ({ page }) => {
   const list = page.getByRole("list", { name: "All products" });
   await expect(list.getByRole("link", { name: "Ankara Dress" })).toHaveCount(0);
   await expect(list.getByRole("link", { name: "Sobolo Drink (1L)" })).toBeVisible();
+});
+
+test("quick filters, towns and Clear all on the marketplace", async ({ page }) => {
+  await page.goto("/marketplace");
+  const list = page.getByRole("list", { name: "All products" });
+  const quickFilters = page.getByRole("list", { name: "Quick filters" });
+  await expect(page.getByRole("heading", { name: "Handcrafted Bolga baskets" })).toBeVisible();
+
+  // Best sellers only, then the ones under GH₵100.
+  const bestSellers = quickFilters.getByRole("button", { name: "Best sellers" });
+  await bestSellers.click();
+  await expect(bestSellers).toHaveAttribute("aria-pressed", "true");
+  await expect(list.getByRole("link", { name: "Woven Basket", exact: true })).toBeVisible();
+  await expect(list.getByRole("link", { name: "Ankara Dress", exact: true })).toHaveCount(0);
+  await quickFilters.getByRole("button", { name: "Under GH₵100" }).click();
+  await expect(page.getByRole("button", { name: "Remove filter: Up to GH₵100.00" })).toBeVisible();
+  await expect(list.getByRole("link", { name: "Woven Basket", exact: true })).toHaveCount(0);
+
+  // "Clear all" lets go of both, and of the town.
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  await filters.getByRole("radio", { name: /^Accra,/ }).check();
+  await filters.getByRole("button", { name: "Clear all" }).click();
+  await expect(bestSellers).toHaveAttribute("aria-pressed", "false");
+  await expect(filters.getByRole("radio", { name: /^All of Ghana,/ })).toBeChecked();
+  await expect(list.getByRole("link", { name: "Ankara Dress", exact: true })).toBeVisible();
+});
+
+test("the price slider filters when Apply is pressed", async ({ page }) => {
+  await page.goto("/marketplace");
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  const highest = filters.getByRole("slider", { name: "Highest price" });
+  await highest.press("ArrowLeft");
+  await expect(highest).toHaveAttribute("aria-valuetext", "GH₵5000");
+  await expect(filters.getByRole("textbox", { name: "Maximum price in cedis" })).toHaveValue("5000");
+  const removePrice = page.getByRole("button", { name: "Remove filter: Up to GH₵5,000.00" });
+  await expect(removePrice).toHaveCount(0);
+  await filters.getByRole("button", { name: "Apply price" }).click();
+  await expect(removePrice).toBeVisible();
+});
+
+test("the marketplace as a list, without the filters, and page by page", async ({ page }) => {
+  await page.goto("/marketplace");
+  const asList = page.getByRole("button", { name: "List", exact: true });
+  await asList.click();
+  await expect(asList).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
+  await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
+
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  await page.getByRole("button", { name: "Hide filters" }).click();
+  await expect(filters).toBeHidden();
+  await page.getByRole("button", { name: "Show filters" }).click();
+  await expect(filters).toBeVisible();
+
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText(/^Showing 25 to 48 of/)).toBeVisible();
+});
+
+test("On sale is already chosen on Today's Deals, and leads back to everything", async ({ page }) => {
+  await page.goto("/marketplace?deals=1");
+  const onSale = page.getByRole("list", { name: "Quick filters" }).getByRole("button", { name: "On sale" });
+  await expect(onSale).toHaveAttribute("aria-pressed", "true");
+  await onSale.click();
+  await expect(page).toHaveURL("/marketplace");
+  await expect(page.getByRole("heading", { name: "All Products", level: 1 })).toBeVisible();
+  await expect(onSale).toHaveAttribute("aria-pressed", "false");
 });
 
 test("a store with one product fills its row and shows no lone category", async ({

@@ -36,30 +36,36 @@ type ModalProps = {
   footer?: ReactNode;
   /** Set false for forms, so a stray click doesn't lose typing (MO6). Defaults to true. */
   closeOnOverlayClick?: boolean;
-  /** Maximum panel width: "440" (default, 440px), "480" (480px for form dialogs
-      such as 9.10) or "600" (600px for the marketplace's cart, 17.27). */
+  /** Maximum panel width: "440" (default, 440px) or "480" (480px for form
+      dialogs such as 9.10). Not used by placement "side". */
   maxWidth?: ModalWidth;
-  /** "marketplace": the larger, heavier title of the marketplace's pages.
-      Defaults to "plain". */
-  appearance?: "plain" | "marketplace";
+  /** "centre" (default): a box in the middle of the screen. "side": as tall as
+      the screen and sliding in from the right, with the marketplace's larger
+      title; it fills a phone (the marketplace's cart, 17.43). */
+  placement?: "centre" | "side";
 };
 
-type ModalWidth = "440" | "480" | "600";
+type ModalWidth = "440" | "480";
 
 // ── Styles ───────────────────────────────────────────────────
 
-// White box, 16px corners, soft shadow (MO1).
-// 440px wide at most, and 16px from each screen edge on phones.
+// Both placements: white, no border, soft shadow (MO1).
 // p-0: the panel inside holds the padding, so every click on the <dialog>
 // itself is a click on the overlay (MOT5).
-const dialogBoxBase =
-  "m-auto w-[calc(100%-2rem)] max-h-none rounded-2xl border-0 bg-surface p-0 " +
-  "text-foreground shadow-[0_16px_48px_rgb(23_34_30/0.2)]";
+const dialogBase =
+  "max-h-none border-0 bg-surface p-0 text-foreground shadow-[0_16px_48px_rgb(23_34_30/0.2)]";
+
+// The box in the middle: 16px corners.
+// 440px wide at most, and 16px from each screen edge on phones.
+const centreBox = "m-auto w-[calc(100%-2rem)] rounded-2xl";
+
+// The panel at the side: the whole screen on phones, 448px wide from 640px.
+// dvh follows phone address bars.
+const sideBox = "my-0 mr-0 ml-auto h-dvh w-full max-w-none sm:max-w-md";
 
 const dialogMaxWidths: Record<ModalWidth, string> = {
   "440": "max-w-110",
   "480": "max-w-120",
-  "600": "max-w-150",
 };
 
 // Dark overlay: #17221E at 50% (MO2).
@@ -74,6 +80,11 @@ const panelFade =
   "starting:open:opacity-0 starting:open:scale-95 " +
   "transition-[opacity,scale,display,overlay] duration-150 transition-discrete";
 
+// The side panel slides in from the right over 250ms, and back out.
+const sideSlide =
+  "translate-x-full open:translate-x-0 starting:open:translate-x-full " +
+  "transition-[translate,display,overlay] duration-250 ease-out transition-discrete";
+
 // The overlay fades in and out the same way.
 const overlayFade =
   "backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
@@ -81,20 +92,19 @@ const overlayFade =
   "backdrop:transition-discrete";
 
 // 24px padding, a column of title, description, body and footer.
-// Never taller than the visible screen minus 32px (dvh follows phone address bars).
-// The marketplace's stops at 720px on large screens, so it stays a window in
-// the middle rather than filling the page.
-const panelLayout = "relative flex max-h-[calc(100dvh-2rem)] flex-col";
+// In the middle: never taller than the visible screen minus 32px.
+// At the side: as tall as the screen, clear of the iPhone home bar.
+const panelLayout = "relative flex flex-col";
 const panelSizes = {
-  plain: "p-6",
-  marketplace: "p-5 sm:max-h-[min(45rem,calc(100dvh-4rem))] sm:p-6",
+  centre: "max-h-[calc(100dvh-2rem)] p-6",
+  side: "h-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6",
 };
 
-// 20px heading, or 24px and extra bold on the marketplace. pr-10 keeps a
+// 20px heading, or 24px and extra bold at the side. pr-10 keeps a
 // long title clear of the ✕ button.
 const titleStyles = {
-  plain: "pr-10 font-heading text-xl font-semibold text-foreground",
-  marketplace: "pr-10 font-heading text-2xl leading-tight font-extrabold tracking-tight text-foreground",
+  centre: "pr-10 font-heading text-xl font-semibold text-foreground",
+  side: "pr-10 font-heading text-2xl leading-tight font-extrabold tracking-tight text-foreground",
 };
 
 const descriptionStyles = "mt-1 text-sm text-muted-foreground";
@@ -122,7 +132,7 @@ export function Modal({
   footer,
   closeOnOverlayClick = true,
   maxWidth = "440",
-  appearance = "plain",
+  placement = "centre",
 }: ModalProps) {
   const id = useId();
   const titleId = `${id}-title`;
@@ -168,13 +178,11 @@ export function Modal({
     pressStartedOnOverlay.current = false;
   }
 
-  const dialogClasses = [
-    dialogBoxBase,
-    dialogMaxWidths[maxWidth],
-    overlayColour,
-    panelFade,
-    overlayFade,
-  ].join(" ");
+  let placementClasses = [centreBox, dialogMaxWidths[maxWidth], panelFade];
+  if (placement === "side") {
+    placementClasses = [sideBox, sideSlide];
+  }
+  const dialogClasses = [dialogBase, ...placementClasses, overlayColour, overlayFade].join(" ");
 
   return (
     <dialog
@@ -188,8 +196,8 @@ export function Modal({
       onClick={handleClick}
       className={dialogClasses}
     >
-      <div className={`${panelLayout} ${panelSizes[appearance]}`}>
-        <h2 id={titleId} className={titleStyles[appearance]}>
+      <div className={`${panelLayout} ${panelSizes[placement]}`}>
+        <h2 id={titleId} className={titleStyles[placement]}>
           {title}
         </h2>
 

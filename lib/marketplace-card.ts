@@ -9,6 +9,13 @@ import type { MarketplaceCardProduct, MarketplaceListing } from "@/lib/types";
 
 export function toMarketplaceCard(product: MarketplaceListing): MarketplaceCardProduct {
   const discount = discountPercentage(product.originalPrice, product.price);
+
+  let highlight: MarketplaceCardProduct["highlight"];
+  if (product.isBestSeller) {
+    highlight = "Best seller";
+  } else if (product.isNewArrival) {
+    highlight = "New";
+  }
   return {
     id: product.id,
     name: product.name,
@@ -23,5 +30,7 @@ export function toMarketplaceCard(product: MarketplaceListing): MarketplaceCardP
     inStock: !isOutOfStock(product.stockCount),
     quickAdd: product.quickAdd,
     imageSrc: product.imageSrc,
+    town: product.town,
+    highlight,
   };
 }

@@ -15,6 +15,9 @@ type MobileFilterButtonProps = Omit<
   activeCount?: number;
   /** Whether the filter sheet is open, for screen readers. Defaults to false. */
   expanded?: boolean;
+  /** Dark green with white words, for the marketplace (17.44). Defaults to
+      the white outlined button. */
+  solid?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -22,23 +25,28 @@ type MobileFilterButtonProps = Omit<
 // The button (MF1): 44px tall, 10px corners, grey outline, white inside, a
 // 20px icon and 14px semibold "Filters" 8px apart. Grey fill on hover and press.
 const buttonStyles =
-  "inline-flex h-11 shrink-0 items-center gap-2 rounded-control border border-input " +
-  "bg-surface px-4 text-sm font-semibold text-foreground transition-colors duration-150 " +
-  "hover:bg-muted active:bg-muted";
+  "inline-flex h-11 shrink-0 items-center gap-2 rounded-control border " +
+  "px-4 text-sm font-semibold transition-colors duration-150";
+const outlinedStyles = "border-input bg-surface text-foreground hover:bg-muted active:bg-muted";
+const solidStyles = "border-forest bg-forest text-surface hover:bg-primary-hover";
 
 const iconStyles = "size-5 shrink-0";
 
 // The count (MF2): a 20px dark green circle with 12px white digits, like the
 // cart count, so "this many are on" reads the same across the marketplace.
+// White on the solid button.
 const countStyles =
-  "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 " +
-  "text-xs leading-4 font-semibold text-surface tabular-nums";
+  "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 " +
+  "text-xs leading-4 font-semibold tabular-nums";
+const outlinedCountStyles = "bg-primary text-surface";
+const solidCountStyles = "bg-surface text-forest";
 
 // ── Component ────────────────────────────────────────────────
 
 export function MobileFilterButton({
   activeCount = 0,
   expanded = false,
+  solid = false,
   className,
   ...buttonProps
 }: MobileFilterButtonProps) {
@@ -51,7 +59,9 @@ export function MobileFilterButton({
     accessibleName = `Filters, ${activeCount} on`;
   }
 
-  const buttonClasses = [buttonStyles, className].filter(Boolean).join(" ");
+  const colourStyles = solid ? solidStyles : outlinedStyles;
+  const countColours = solid ? solidCountStyles : outlinedCountStyles;
+  const buttonClasses = [buttonStyles, colourStyles, className].filter(Boolean).join(" ");
 
   return (
     <button
@@ -65,7 +75,7 @@ export function MobileFilterButton({
       <SlidersHorizontal aria-hidden="true" className={iconStyles} />
       Filters
       {showCount && (
-        <span aria-hidden="true" className={countStyles}>
+        <span aria-hidden="true" className={`${countStyles} ${countColours}`}>
           {activeCount}
         </span>
       )}

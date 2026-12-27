@@ -11,9 +11,10 @@ export const cartPageHref = "/cart";
 /** One checkout for everything in the cart, whichever shops it is from. */
 export const checkoutPageHref = "/checkout";
 
-/** "Gadgets & Accessories" is not a category stores can choose, so its
-    links open a search instead. */
-export const gadgetsSearchHref = `${marketplacePageHref}?q=gadgets`;
+/** "Under GH₵100" on the homepage: the limit in cedis, and the catalog with
+    that as its highest price. */
+export const lowPriceLimit = 100;
+export const lowPricesHref = `${marketplacePageHref}?max=${lowPriceLimit}`;
 
 export function marketplaceCategoryHref(category: HomeCategoryId) {
   return category === "All"
@@ -40,7 +41,8 @@ export const ghanaLocations = [
   "Eastern Region",
 ] as const;
 
-/** The five stores in "Featured stores" on the homepage, in order. */
+/** The homepage's stores, in order: the first four are in "Featured Brand
+    Stores" on laptops. Phones and tablets slide on to the rest. */
 export const featuredBusinesses: HomeBusiness[] = [
   {
     id: "amas-fashion",
@@ -89,7 +91,7 @@ export const featuredBusinesses: HomeBusiness[] = [
   },
 ];
 
-/** The stores "View all stores" adds to them. */
+/** The stores after the first four. */
 export const moreBusinesses: HomeBusiness[] = [
   {
     id: "hood-hub",
@@ -138,7 +140,7 @@ export const moreBusinesses: HomeBusiness[] = [
   },
 ];
 
-/** "Shop by town" on the homepage, the widest tile first. The names match the
+/** "Shop by Region / Town" on the homepage. The names match the
     stores' towns; a town with no stores is left out. */
 export const homeTowns = [
   { name: "Accra", photo: "/images/marketplace/hero-makola-market.jpg" },

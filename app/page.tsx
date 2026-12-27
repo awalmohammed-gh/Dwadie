@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import {
+  bestSellingHomeProducts,
   featuredBusinessCards,
   homeCategoryBoxes,
   lowPriceHomeProducts,
-  madeInGhanaFeature,
   moreBusinessCards,
   marketplaceHomeProducts,
   newArrivalHomeProducts,
@@ -24,12 +24,11 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <MarketplaceClient
-      featuredBusinesses={featuredBusinessCards()}
-      moreBusinesses={moreBusinessCards()}
+      stores={[...featuredBusinessCards(), ...moreBusinessCards()]}
       categoryBoxes={homeCategoryBoxes()}
-      madeInGhana={madeInGhanaFeature()}
-      lowPriceProducts={lowPriceHomeProducts()}
+      bestSellers={bestSellingHomeProducts()}
       trendingProducts={trendingHomeProducts()}
+      lowPriceProducts={lowPriceHomeProducts()}
       newArrivals={newArrivalHomeProducts()}
       products={marketplaceHomeProducts()}
       shops={cartShops()}

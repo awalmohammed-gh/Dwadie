@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { marketplaceCategoryHref } from "@/lib/marketplace";
 
-// The two wide banners between Today's deals and Trending products: fashion
-// on sand, electronics on dark green. One under the other on phones, side by
+// The two wide banners between Best Sellers and Trending Products: fashion
+// on cream, electronics on dark green. One under the other on phones, side by
 // side from 768px.
 
 // The fashion banner's three photos, shown edge to edge. All three are
@@ -18,37 +17,35 @@ const fashionPhotos = [
 // ── Styles ───────────────────────────────────────────────────
 
 const bannerStyles =
-  "relative isolate flex min-h-52 items-center overflow-hidden rounded-2xl px-5 py-7 lg:min-h-60 lg:px-8 lg:py-8";
+  "relative isolate flex min-h-56 items-center overflow-hidden rounded-xl px-5 py-7 lg:min-h-64 lg:px-8 lg:py-8";
 
 const headingStyles =
-  "font-heading text-[1.625rem] leading-[1.06] font-extrabold tracking-[-0.025em] " +
-  "whitespace-nowrap [word-spacing:0.06em] max-[359px]:text-xl xl:text-[1.875rem]";
+  "font-heading text-[1.625rem] leading-[1.15] font-extrabold tracking-[-0.025em] " +
+  "whitespace-nowrap max-[359px]:text-xl xl:text-[1.875rem]";
 
-const textStyles = "mt-2.5 max-w-[24ch] text-[13px] leading-snug";
+const textStyles = "mt-2.5 max-w-[20ch] text-sm leading-snug";
 
-// The lime pill, 44px tall.
 const actionStyles =
-  "mt-5 inline-flex min-h-11 items-center gap-2.5 rounded-full bg-accent px-4.5 " +
-  "text-sm font-bold whitespace-nowrap text-forest hover:bg-accent-hover";
+  "mt-5 inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-bold whitespace-nowrap";
 
 export function MarketplacePromoBanners() {
   return (
-    <div className="grid gap-3 md:grid-cols-2 xl:gap-4">
-      <section aria-labelledby="fashion-banner-heading" className={`${bannerStyles} bg-sand`}>
+    <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
+      <section aria-labelledby="fashion-banner-heading" className={`${bannerStyles} bg-cream`}>
         <div className="absolute inset-y-0 right-0 -z-10 flex w-[56%]">
           {fashionPhotos.map(({ src, alt }) => (
             <div key={src} className="relative flex-1">
               <Image src={src} alt={alt} fill sizes="(min-width: 768px) 180px, 30vw" className="object-cover object-top" />
             </div>
           ))}
-          {/* The sand fades out over the first photo, so there is no hard edge. */}
-          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[15%] bg-linear-to-r from-sand to-transparent" />
+          {/* The cream fades out over the first photo, so there is no hard edge. */}
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[15%] bg-linear-to-r from-cream to-transparent" />
         </div>
         <div className="max-w-[48%]">
-          <h2 id="fashion-banner-heading" className={`${headingStyles} text-forest`}>Your style.<br />Your rules.</h2>
-          <p className={`${textStyles} text-foreground`}>Shop everyday fits, sneakers and more.</p>
-          <Link href={marketplaceCategoryHref("Fashion")} className={actionStyles}>
-            Shop fashion <ArrowRight aria-hidden="true" className="size-4" />
+          <h2 id="fashion-banner-heading" className={`${headingStyles} text-foreground`}>Your Style.<br />Your Rules.</h2>
+          <p className={`${textStyles} text-foreground`}>Expressive Ghanaian apparel and fabrics.</p>
+          <Link href={marketplaceCategoryHref("Fashion")} className={`${actionStyles} bg-forest text-surface hover:bg-primary-hover`}>
+            Shop Fashion
           </Link>
         </div>
       </section>
@@ -66,11 +63,11 @@ export function MarketplacePromoBanners() {
         </div>
         <div>
           <h2 id="electronics-banner-heading" className={headingStyles}>
-            Top electronics<br />for everyday life.
+            Top Electronics<br />for Everyday Life
           </h2>
-          <p className={`${textStyles} text-surface/90`}>Laptops, phones, accessories and more from local sellers.</p>
-          <Link href={marketplaceCategoryHref("Electronics")} className={`${actionStyles} focus-visible:outline-accent`}>
-            Shop electronics <ArrowRight aria-hidden="true" className="size-4" />
+          <p className={`${textStyles} text-surface/90`}>Laptops, phones and audio gear.</p>
+          <Link href={marketplaceCategoryHref("Electronics")} className={`${actionStyles} bg-gold text-foreground hover:bg-gold-hover focus-visible:outline-gold`}>
+            Shop Tech
           </Link>
         </div>
       </section>

@@ -16,6 +16,12 @@ type PriceRangeFilterProps = {
   range?: PriceRange;
   /** Runs when a finished, valid range differs from `range`. */
   onRangeChange?: (range: PriceRange) => void;
+  /** Amounts from low to high. When given, a slider with two handles shows
+      above the boxes and stops at these (17.44). */
+  sliderStops?: readonly number[];
+  /** Adds an "Apply" button. The range is then handed over only on Apply or
+      Enter, not on leaving a box or letting go of a handle. */
+  applyButton?: boolean;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -47,6 +53,27 @@ const fieldErrorStyles = "border-error focus-visible:outline-error";
 
 // The message under the boxes (PR3): 14px red.
 const errorStyles = "mt-1.5 text-sm text-error";
+
+// The slider: a thin line, dark green between the two handles. Each handle is
+// a whole browser slider laid over the line. Only the handles can be pressed
+// (pointer-events), so one slider never covers the other.
+const sliderAreaStyles = "relative mb-4 h-6";
+const sliderLineStyles = "absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded-full";
+const sliderInputStyles =
+  "pointer-events-none absolute inset-0 m-0 h-full w-full appearance-none bg-transparent focus-visible:outline-none " +
+  // Chrome, Edge and Safari
+  "[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-4.5 " +
+  "[&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none " +
+  "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-forest " +
+  "focus-visible:[&::-webkit-slider-thumb]:ring-4 focus-visible:[&::-webkit-slider-thumb]:ring-forest/25 " +
+  // Firefox
+  "[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-4.5 " +
+  "[&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:border-0 " +
+  "[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-forest " +
+  "focus-visible:[&::-moz-range-thumb]:ring-4 focus-visible:[&::-moz-range-thumb]:ring-forest/25";
+
+const applyStyles =
+  "mt-3 min-h-10 w-full rounded-lg bg-forest text-sm font-bold text-surface hover:bg-primary-hover pointer-coarse:min-h-11";
 
 // ── Reading and writing amounts (PR2) ────────────────────────
 
@@ -90,11 +117,28 @@ function amountOrNone(read: ReadAmount): number | undefined {
   return undefined;
 }
 
+// The stop nearest an amount, as its place in the list. No amount means no
+// limit, which is the end of the slider on that side.
+function nearestStop(stops: readonly number[], amount: number | undefined, whenEmpty: number): number {
+  if (amount === undefined) {
+    return whenEmpty;
+  }
+  let nearest = 0;
+  stops.forEach((stop, index) => {
+    if (Math.abs(stop - amount) < Math.abs((stops[nearest] ?? 0) - amount)) {
+      nearest = index;
+    }
+  });
+  return nearest;
+}
+
 // ── Component ────────────────────────────────────────────────
 
 export function PriceRangeFilter({
   range = {},
   onRangeChange,
+  sliderStops = [],
+  applyButton = false,
   className,
 }: PriceRangeFilterProps) {
   const id = useId();
@@ -157,6 +201,13 @@ export function PriceRangeFilter({
     }
   }
 
+  // Without an Apply button, leaving a box or letting go of a handle is enough.
+  function handleLeave() {
+    if (!applyButton) {
+      finishTyping();
+    }
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {
       finishTyping();
@@ -168,11 +219,71 @@ export function PriceRangeFilter({
     return `${fieldStyles} ${colourStyles}`;
   }
 
+  // ── The slider ──
+  const lastStop = sliderStops.length - 1;
+  const lowStop = nearestStop(sliderStops, minValue, 0);
+  const highStop = nearestStop(sliderStops, maxValue, lastStop);
+
+  // The handles write in the boxes, and stay one stop apart. At either end
+  // the box is empty: no limit.
+  function moveLow(stop: number) {
+    const next = Math.min(stop, highStop - 1);
+    setMinText(next <= 0 ? "" : writeAmount(sliderStops[next]));
+  }
+
+  function moveHigh(stop: number) {
+    const next = Math.max(stop, lowStop + 1);
+    setMaxText(next >= lastStop ? "" : writeAmount(sliderStops[next]));
+  }
+
+  const handles = [
+    { name: "Lowest price", stop: lowStop, move: moveLow, isFree: lowStop === 0 },
+    { name: "Highest price", stop: highStop, move: moveHigh, isFree: highStop === lastStop },
+  ];
+
+  let boxLabelStyles = labelStyles;
+  if (sliderStops.length > 0) {
+    boxLabelStyles = "sr-only";
+  }
+
   return (
     <div className={className}>
+      {sliderStops.length > 1 && (
+        <div className={sliderAreaStyles}>
+          <span aria-hidden="true" className={`${sliderLineStyles} bg-border`} />
+          <span
+            aria-hidden="true"
+            className={`${sliderLineStyles} bg-forest`}
+            // The line is 8px in from each side, and its green part runs
+            // from one handle to the other.
+            style={{
+              left: `calc(0.5rem + (100% - 1rem) * ${lowStop / lastStop})`,
+              right: `calc(0.5rem + (100% - 1rem) * ${1 - highStop / lastStop})`,
+            }}
+          />
+          {handles.map(({ name, stop, move, isFree }) => (
+            <input
+              key={name}
+              type="range"
+              min={0}
+              max={lastStop}
+              step={1}
+              value={stop}
+              aria-label={name}
+              aria-valuetext={isFree ? "No limit" : `GH₵${sliderStops[stop]}`}
+              onChange={(event) => move(Number(event.target.value))}
+              onPointerUp={handleLeave}
+              onBlur={handleLeave}
+              onKeyDown={handleKeyDown}
+              className={sliderInputStyles}
+            />
+          ))}
+        </div>
+      )}
+
       <div className={rowStyles}>
         <div>
-          <label htmlFor={minId} className={labelStyles}>
+          <label htmlFor={minId} className={boxLabelStyles}>
             Minimum
             {/* Screen readers hear "Minimum price in cedis" (PR5). */}
             <span className="sr-only"> price in cedis</span>
@@ -189,7 +300,7 @@ export function PriceRangeFilter({
               placeholder="0"
               value={minText}
               onChange={(event) => setMinText(event.target.value)}
-              onBlur={finishTyping}
+              onBlur={handleLeave}
               onKeyDown={handleKeyDown}
               aria-invalid={minMarked || undefined}
               aria-describedby={minMarked ? errorId : undefined}
@@ -199,7 +310,7 @@ export function PriceRangeFilter({
         </div>
 
         <div>
-          <label htmlFor={maxId} className={labelStyles}>
+          <label htmlFor={maxId} className={boxLabelStyles}>
             Maximum
             {/* Screen readers hear "Maximum price in cedis" (PR5). */}
             <span className="sr-only"> price in cedis</span>
@@ -216,7 +327,7 @@ export function PriceRangeFilter({
               placeholder="Any"
               value={maxText}
               onChange={(event) => setMaxText(event.target.value)}
-              onBlur={finishTyping}
+              onBlur={handleLeave}
               onKeyDown={handleKeyDown}
               aria-invalid={maxMarked || undefined}
               aria-describedby={maxMarked ? errorId : undefined}
@@ -230,6 +341,12 @@ export function PriceRangeFilter({
         <p id={errorId} className={errorStyles}>
           {visibleMessage}
         </p>
+      )}
+
+      {applyButton && (
+        <button type="button" onClick={finishTyping} className={applyStyles}>
+          Apply<span className="sr-only"> price</span>
+        </button>
       )}
     </div>
   );

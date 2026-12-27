@@ -118,6 +118,34 @@ test("the shop's whole name shows beside its logo", async ({ context, page }) =>
   expect(await isNameCut(store, "amasfashion")).toBe(false);
 });
 
+test("the featured stores slide to the next one, only when the customer slides them", async ({ page }) => {
+  await page.goto("/");
+  const stores = page.getByRole("region", { name: "Featured Brand Stores" });
+  await stores.scrollIntoViewIfNeeded();
+  const cards = stores.getByRole("article");
+  await expect(cards).toHaveCount(10);
+
+  // The next store peeks in, and nothing moves by itself.
+  const row = stores.getByRole("list");
+  await expect(cards.nth(1)).toBeInViewport();
+  await page.waitForTimeout(3000);
+  expect(await row.evaluate((list) => list.scrollLeft)).toBe(0);
+
+  await row.evaluate((list) => list.scrollBy({ left: list.clientWidth }));
+  await expect(cards.nth(1)).toBeInViewport({ ratio: 0.9 });
+  await expect(cards.nth(0)).not.toBeInViewport({ ratio: 0.1 });
+});
+
+test("the marketplace's filters open from the bottom and count what they show", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const filters = page.getByRole("dialog", { name: "Filters" });
+  await filters.getByRole("radio", { name: /^Eastern Region,/ }).check();
+  await filters.getByRole("button", { name: "Show 1 product" }).click();
+  await expect(filters).toBeHidden();
+  await expect(page.getByRole("list", { name: "All products" }).getByRole("listitem")).toHaveCount(1);
+});
+
 test("the shop's menu opens and leads to its pages", async ({ page }) => {
   await page.goto("/amasfashion");
   await page.locator("header").getByRole("button", { name: /menu/i }).click();
@@ -160,22 +188,89 @@ test("the bar at the bottom of a product page leads to the checkout", async ({ p
   await page.goto("/marketplace/hoodhub/classic-low-sneakers");
   const bar = page.getByRole("region", { name: "Buy this product" });
   await expect(bar).toBeInViewport();
-  await bar.getByRole("button", { name: "Add to bag" }).click();
+  await bar.getByRole("button", { name: "Add to cart" }).click();
   await expect(bar.getByRole("button", { name: "Added" })).toBeVisible();
   await bar.getByRole("link", { name: "Buy now" }).click();
   await expect(page).toHaveURL(/\/checkout\/hoodhub\?product=classic-low-sneakers/);
   await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
 });
 
-test("the cart window fits a phone, with its buttons in reach", async ({ page }) => {
+test("the cart fills a phone's screen, with its buttons in reach", async ({ page }) => {
   await page.goto("/marketplace");
-  await page.getByRole("button", { name: "Add Adinkra Earrings to bag" }).click();
-  await page.getByRole("banner").getByRole("button", { name: "Open your cart (1 item)" }).click();
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
+  const openCart = page.getByRole("banner").getByRole("button", { name: "Cart, 1 item" });
+  await openCart.click();
   const cartWindow = page.getByRole("dialog", { name: "Your cart" });
+  // Read until the sliding is over.
+  await expect(async () => {
+    const box = await cartWindow.boundingBox();
+    const screen = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      height: window.innerHeight,
+    }));
+    expect(box).toEqual({ x: 0, y: 0, ...screen });
+  }).toPass();
   await expect(cartWindow.getByRole("link", { name: "View full cart" })).toBeInViewport({ ratio: 1 });
-  await expect(cartWindow.getByRole("link", { name: "Check out" })).toBeInViewport({ ratio: 1 });
+  await expect(cartWindow.getByRole("link", { name: "Checkout" })).toBeInViewport({ ratio: 1 });
   const isTooWide = await cartWindow.evaluate((element) => element.scrollWidth > element.clientWidth);
   expect(isTooWide).toBe(false);
+
+  await cartWindow.getByRole("button", { name: "Close" }).click();
+  await expect(cartWindow).toBeHidden();
+  await expect(openCart).toBeFocused();
+
+  // "Keep shopping" closes it too, on the page the shopper was on.
+  await openCart.click();
+  await cartWindow.getByRole("button", { name: "Keep shopping" }).click();
+  await expect(cartWindow).toBeHidden();
+  await expect(page).toHaveURL("/marketplace");
+});
+
+test("changing the items in the phone's cart", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
+  await page.goto("/marketplace?q=shea oil");
+  await page.getByRole("button", { name: "Add Shea Oil (250ml) to cart" }).click();
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Cart, 2 items" }).click();
+
+  // One list for both shops. Each item names its vendor.
+  const cartWindow = page.getByRole("dialog", { name: "Your cart" });
+  await expect(cartWindow.getByText("2 items", { exact: true })).toBeVisible();
+  await expect(cartWindow.getByRole("list").getByRole("listitem")).toHaveCount(2);
+  await expect(cartWindow.getByText("Your items are from 2 different vendors.")).toBeVisible();
+  await expect(cartWindow.getByText("Sold by Ama's Fashion")).toBeVisible();
+  await expect(cartWindow.getByText("Sold by Abena's Naturals")).toBeVisible();
+
+  await cartWindow.getByRole("button", { name: "Remove Shea Oil (250ml) from your cart" }).click();
+  await cartWindow.getByRole("button", { name: "Increase quantity" }).click();
+  await expect(cartWindow.getByText("GH₵280.00").first()).toBeVisible();
+  await cartWindow.getByRole("button", { name: "Remove Adinkra Earrings from your cart" }).click();
+  await expect(cartWindow.getByText("Your cart is empty")).toBeVisible();
+  await expect(cartWindow.getByRole("link", { name: "View full cart" })).toHaveCount(0);
+  await expect(cartWindow.getByRole("group", { name: "Cart items" })).toBeFocused();
+  await cartWindow.getByRole("link", { name: "Browse products" }).click();
+  await expect(cartWindow).toBeHidden();
+});
+
+test("the phone's cart leads to the checkout, and closes on wide screens", async ({ page }) => {
+  await page.goto("/marketplace");
+  await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Cart, 1 item" }).click();
+  const cartWindow = page.getByRole("dialog", { name: "Your cart" });
+  await expect(cartWindow).toBeVisible();
+
+  // A tablet turned on its side: the window closes, and "Cart" is a link.
+  const phoneScreen = page.viewportSize()!;
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await expect(cartWindow).toBeHidden();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Cart, 1 item" })).toHaveAttribute("href", "/cart");
+
+  await page.setViewportSize(phoneScreen);
+  await page.getByRole("banner").getByRole("button", { name: "Cart, 1 item" }).click();
+  await cartWindow.getByRole("link", { name: "Checkout" }).click();
+  await expect(page).toHaveURL("/checkout");
+  await expect(cartWindow).toBeHidden();
 });
 
 test("the product list is a list on phones, with its actions in reach", async ({ page }) => {
