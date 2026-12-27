@@ -300,9 +300,20 @@ export type VendorProductStatus = "published" | "draft" | "archived";
 
 export type VendorProductAvailability = "in_stock" | "out_of_stock";
 
-export type ProductStatusFilterValue = "all" | VendorProductStatus;
+/** How much is left: "low" is only a few (lowStockLimit in lib/product-list.ts). */
+export type ProductStockLevel = "in" | "low" | "out";
 
-export type ProductAvailabilityFilterValue = "all" | VendorProductAvailability;
+/** Where shoppers can find a published product (18.1). A product is added
+    once, however many places it is sold in. */
+export type ProductPlace = "everywhere" | "shop" | "marketplace";
+
+/** What can be done with one product in the dashboard's list (18.1). */
+export type ProductListActions = {
+  onSelect: (product: VendorProduct, selected: boolean) => void;
+  onTogglePublish: (product: VendorProduct) => void;
+  onCopy: (product: VendorProduct) => void;
+  onDelete: (product: VendorProduct) => void;
+};
 
 export type VendorProductImage = {
   id: string;
@@ -322,6 +333,8 @@ export type VendorProductVariant = {
   name: string;
   price: number;
   available: boolean;
+  /** How many are left. Left out when the vendor doesn't count them. */
+  stock?: number;
 };
 
 export type VendorProduct = {
@@ -334,9 +347,14 @@ export type VendorProduct = {
   discountPrice?: number;
   status: VendorProductStatus;
   availability: VendorProductAvailability;
+  /** How many are left, for a product without options (18.1). With options,
+      each one has its own. Left out when the vendor doesn't count them. */
+  stock?: number;
+  soldIn: ProductPlace;
   images: VendorProductImage[];
   optionGroups: VendorProductOptionGroup[];
   variants: VendorProductVariant[];
+  /** The date and time of the last change, e.g. "2026-12-24T09:30:00Z". */
   updatedAt: string;
 };
 

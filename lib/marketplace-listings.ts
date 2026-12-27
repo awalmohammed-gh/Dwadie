@@ -9,8 +9,9 @@ import { formatCedis } from "@/lib/format-price";
 import { sampleStoreSlug } from "@/lib/sample-store";
 import { townOf } from "@/lib/store-website";
 import {
+  categoryOfVendorProduct,
+  findMarketplaceProduct,
   findStorefront,
-  findStorefrontProduct,
   isOpen,
   openStorefronts,
   productOptionsMessage,
@@ -19,9 +20,8 @@ import {
   quickAddFor,
   sampleStorefronts,
   singleCartItem,
-  storefrontCategoryDetails,
   storefrontHref,
-  storefrontProducts,
+  storeMarketplaceProducts,
 } from "@/lib/storefront";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type {
@@ -78,9 +78,7 @@ export function marketplaceCategoryOf(
   store: StorefrontStore,
   product: VendorProduct,
 ): Exclude<HomeCategoryId, "All"> | undefined {
-  const storeCategory = storefrontCategoryDetails(store).find(
-    (category) => category.name === product.category,
-  );
+  const storeCategory = categoryOfVendorProduct(store, product);
   const name = storeCategory?.marketplaceCategory ?? store.category;
   if (isMarketplaceCategory(name)) {
     return name;
@@ -174,7 +172,7 @@ function homeProductsFor(references: ProductReference[]): HomeProduct[] {
   const products: HomeProduct[] = [];
   for (const reference of references) {
     const store = findStorefront(reference.storeSlug);
-    const product = store && findStorefrontProduct(store, reference.productSlug);
+    const product = store && findMarketplaceProduct(store, reference.productSlug);
     if (store && product) {
       const card = toHomeProduct(store, product);
       if (card) products.push(card);
@@ -188,7 +186,7 @@ function homeProductsFor(references: ProductReference[]): HomeProduct[] {
     above. Each product shows once, and each store at most twice. */
 export function trendingHomeProducts(): HomeProduct[] {
   const demoStore = findStorefront(sampleStoreSlug);
-  const demoProducts = demoStore ? storefrontProducts(demoStore) : [];
+  const demoProducts = demoStore ? storeMarketplaceProducts(demoStore) : [];
   const viewed = sampleTopProducts.flatMap(({ name }) => {
     const match = demoProducts.find((product) => product.name === name);
     return match ? [{ storeSlug: sampleStoreSlug, productSlug: match.slug }] : [];
@@ -296,7 +294,7 @@ const foodCategories: HomeCategoryId[] = ["Food & Drinks", "Groceries"];
 export function lowPriceHomeProducts(): HomeProduct[] {
   const found: { price: number; card: HomeProduct }[] = [];
   for (const store of sampleStorefronts) {
-    for (const product of storefrontProducts(store)) {
+    for (const product of storeMarketplaceProducts(store)) {
       const price = productPrice(product, undefined).current;
       const card = toHomeProduct(store, product);
       if (card?.inStock && price < lowPriceLimit && !foodCategories.includes(card.category)) {
@@ -314,7 +312,7 @@ export function lowPriceHomeProducts(): HomeProduct[] {
     and the Favorites page. */
 export function marketplaceHomeProducts(): HomeProduct[] {
   return sampleStorefronts.flatMap((store) =>
-    storefrontProducts(store).flatMap((product) => {
+    storeMarketplaceProducts(store).flatMap((product) => {
       const card = toHomeProduct(store, product);
       return card ? [card] : [];
     }),
@@ -379,11 +377,11 @@ export function toMarketplaceProduct(
   };
 }
 
-/** Every published product of every store, store by store, for the
+/** Every product sold on the marketplace, store by store, for the
     /marketplace page. */
 export function marketplaceProducts(): MarketplaceListing[] {
   return sampleStorefronts.flatMap((store) =>
-    storefrontProducts(store).map((product) => toMarketplaceProduct(store, product)),
+    storeMarketplaceProducts(store).map((product) => toMarketplaceProduct(store, product)),
   );
 }
 
@@ -402,7 +400,7 @@ export function marketplaceSuggestionSource(): SuggestionSource {
       href: storefrontHref(store),
     });
 
-    for (const product of storefrontProducts(store)) {
+    for (const product of storeMarketplaceProducts(store)) {
       products.push({
         kind: "product",
         name: product.name,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
-import { AddProductFormAssembly } from "@/components/products/AddProductFormAssembly";
+import { NewProductView } from "@/components/products/NewProductView";
 
 export const metadata: Metadata = {
   title: "Add Product",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function AddProductPage() {
   return (
     <DashboardLayout currentPage="products">
-      <AddProductFormAssembly />
+      <NewProductView />
     </DashboardLayout>
   );
 }

@@ -13,7 +13,7 @@ import { cartPageHref, checkoutPageHref } from "@/lib/marketplace";
 import {
   cartShop,
   findStorefront,
-  findStorefrontProduct,
+  findMarketplaceProduct,
   sampleStorefronts,
 } from "@/lib/storefront";
 import type { StorefrontStore } from "@/lib/types";
@@ -84,7 +84,7 @@ type BuyNowCheckoutProps = {
 };
 
 function BuyNowCheckout({ store, productSlug, optionName, quantity }: BuyNowCheckoutProps) {
-  const product = findStorefrontProduct(store, productSlug);
+  const product = findMarketplaceProduct(store, productSlug);
   if (product === undefined) {
     notFound();
   }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
-import { EditProductFormAssembly } from "@/components/products/EditProductFormAssembly";
+import { EditProductView } from "@/components/products/EditProductView";
 import { sampleVendorProducts } from "@/lib/products";
 
 export const metadata: Metadata = {
@@ -20,15 +19,10 @@ export default async function EditProductPage({
   params,
 }: EditProductPageProps) {
   const { id } = await params;
-  const product = sampleVendorProducts.find((item) => item.id === id);
-
-  if (!product) {
-    notFound();
-  }
 
   return (
     <DashboardLayout currentPage="products">
-      <EditProductFormAssembly product={product} />
+      <EditProductView productId={id} />
     </DashboardLayout>
   );
 }

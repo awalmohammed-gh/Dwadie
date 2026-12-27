@@ -5,11 +5,10 @@ import { storeColoursForTemplate } from "@/lib/store-colours";
 import { websiteFor } from "@/lib/store-website";
 import {
   findStorefront,
-  findStorefrontProduct,
   productPhotos,
   productPrice,
+  publishedProducts,
   sampleStorefronts,
-  storefrontProducts,
 } from "@/lib/storefront";
 
 // The picture shown when a product is shared (17.20), for example
@@ -19,7 +18,7 @@ import {
 // Drawn for every published product while the site is built.
 export function generateStaticParams() {
   return sampleStorefronts.flatMap((store) =>
-    storefrontProducts(store).map((product) => ({
+    publishedProducts(store).map((product) => ({
       storeSlug: store.slug,
       productSlug: product.slug,
     })),
@@ -32,7 +31,7 @@ export async function GET(
 ) {
   const { storeSlug, productSlug } = await params;
   const store = findStorefront(storeSlug);
-  const product = store && findStorefrontProduct(store, productSlug);
+  const product = store && publishedProducts(store).find(({ slug }) => slug === productSlug);
   if (store === undefined || product === undefined) {
     notFound();
   }

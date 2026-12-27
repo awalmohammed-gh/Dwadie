@@ -68,10 +68,11 @@ function sampleProduct(storeSlug: string, input: SampleProductInput): VendorProd
     discountPrice: input.discountPrice,
     status: "published",
     availability: "in_stock",
+    soldIn: "everywhere",
     images: [mainImage, ...moreImages],
     optionGroups,
     variants: syncVariantsWithOptionGroups(optionGroups, input.discountPrice ?? input.price, []),
-    updatedAt: "1 week ago",
+    updatedAt: "2026-12-18T09:00:00Z",
   };
 }
 

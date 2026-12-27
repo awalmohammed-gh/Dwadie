@@ -4,7 +4,7 @@ import { CheckoutFrame } from "@/components/checkout/CheckoutFrame";
 import { CheckoutHeading } from "@/components/checkout/CheckoutHeading";
 import { optionsByProduct, type OptionsByProduct } from "@/lib/checkout";
 import { cartPageHref } from "@/lib/marketplace";
-import { cartShops, sampleStorefronts, storefrontProducts } from "@/lib/storefront";
+import { cartShops, publishedProducts, sampleStorefronts } from "@/lib/storefront";
 
 // The marketplace's checkout, /checkout (17.28): everything in the cart,
 // whichever shops it is from, ordered in one go. "Buy now" has a page of its
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 function everyShopsOptions(): OptionsByProduct {
   const options: OptionsByProduct = {};
   for (const store of sampleStorefronts) {
-    Object.assign(options, optionsByProduct(store.slug, storefrontProducts(store)));
+    Object.assign(options, optionsByProduct(store.slug, publishedProducts(store)));
   }
   return options;
 }

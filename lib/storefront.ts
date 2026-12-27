@@ -107,14 +107,23 @@ export function storefrontCartHref(store: StorefrontStore): string {
 
 // ── Products and categories ──────────────────────────────────
 
-/** The store's products shoppers can see: published only (SV1). Drafts and
-    archived products stay in the dashboard. */
-export function storefrontProducts(store: StorefrontStore): VendorProduct[] {
-  const products = productsByStore[store.slug];
-  if (products === undefined) {
-    return [];
-  }
+/** The store's published products (SV1). Drafts and archived products stay
+    in the dashboard. */
+export function publishedProducts(store: StorefrontStore): VendorProduct[] {
+  const products = productsByStore[store.slug] ?? [];
   return products.filter((product) => product.status === "published");
+}
+
+/** The products on the store's own website. The vendor can keep a product
+    to the marketplace (18.1). */
+export function storefrontProducts(store: StorefrontStore): VendorProduct[] {
+  return publishedProducts(store).filter((product) => product.soldIn !== "marketplace");
+}
+
+/** The store's products on the marketplace. The vendor can keep a product
+    to their own shop (18.1). */
+export function storeMarketplaceProducts(store: StorefrontStore): VendorProduct[] {
+  return publishedProducts(store).filter((product) => product.soldIn !== "shop");
 }
 
 /** One of the store's visible products, or undefined. */
@@ -124,6 +133,24 @@ export function findStorefrontProduct(
 ): VendorProduct | undefined {
   return storefrontProducts(store).find(
     (product) => product.slug === productSlug,
+  );
+}
+
+/** One of the store's marketplace products, or undefined. */
+export function findMarketplaceProduct(
+  store: StorefrontStore,
+  productSlug: string,
+): VendorProduct | undefined {
+  return storeMarketplaceProducts(store).find((product) => product.slug === productSlug);
+}
+
+/** The active store category a product is in, or undefined. */
+export function categoryOfVendorProduct(
+  store: StorefrontStore,
+  product: VendorProduct,
+): VendorCategory | undefined {
+  return categoriesByStore[store.slug]?.find(
+    ({ name, status }) => status === "active" && name === product.category,
   );
 }
 

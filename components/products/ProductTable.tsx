@@ -1,86 +1,94 @@
-import { Package } from "lucide-react";
+import { Package, SearchX } from "lucide-react";
 import { MobileProductRow } from "@/components/products/MobileProductRow";
 import { ProductTableHeader } from "@/components/products/ProductTableHeader";
 import { ProductTableRow } from "@/components/products/ProductTableRow";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
-import type { VendorProduct } from "@/lib/types";
+import type { ProductListActions, VendorProduct } from "@/lib/types";
 
-// 8.13 ProductTable: White surface, rounded border, approved headers and rows.
+// The products (8.13, rebuilt in 18.1): a table when there is room for one,
+// and otherwise a list. The room is measured on the panel itself (@container),
+// because the dashboard's menu takes part of the screen.
 
 type ProductTableProps = {
   products: VendorProduct[];
-  isFiltered?: boolean;
-  onResetFilters?: () => void;
-  onTogglePublish?: (productId: string) => void;
-  onDeleteRequest?: (productId: string) => void;
+  selectedIds: ReadonlySet<string>;
+  onSelectAll: (selected: boolean) => void;
+  actions: ProductListActions;
+  /** Clears the search and filters. Left out when none is on, so an empty
+      list means the vendor has no products. */
+  onReset?: () => void;
 };
 
 export function ProductTable({
   products,
-  isFiltered = false,
-  onResetFilters,
-  onTogglePublish,
-  onDeleteRequest,
+  selectedIds,
+  onSelectAll,
+  actions,
+  onReset,
 }: ProductTableProps) {
-  if (products.length === 0) {
+  if (products.length === 0 && onReset !== undefined) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-6">
-        <EmptyState
-          icon={<Package />}
-          title={isFiltered ? "No matching products" : "No products yet"}
-          description={
-            isFiltered
-              ? "Try changing your search text or clearing one of the filters."
-              : "Add your first product so customers can browse your storefront and order on WhatsApp."
-          }
-          action={
-            isFiltered && onResetFilters ? (
-              <Button variant="outline" onClick={onResetFilters}>
-                Clear filters
-              </Button>
-            ) : (
-              <ButtonLink href="/dashboard/products/new">
-                Add your first product
-              </ButtonLink>
-            )
-          }
-        />
-      </div>
+      <EmptyState
+        icon={<SearchX />}
+        title="No products match"
+        description="Try other words, or clear the filters to see every product."
+        action={
+          <Button variant="outline" onClick={onReset}>
+            Clear filters
+          </Button>
+        }
+        className="px-4 py-14"
+      />
     );
   }
 
-  return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      {/* Desktop & tablet table */}
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[680px] border-collapse">
-          <ProductTableHeader />
-          <tbody>
-            {products.map((product) => (
-              <ProductTableRow
-                key={product.id}
-                product={product}
-                onTogglePublish={onTogglePublish}
-                onDeleteRequest={onDeleteRequest}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+  if (products.length === 0) {
+    return (
+      <EmptyState
+        icon={<Package />}
+        title="No products yet"
+        description="Add your first product, so customers can find it and order on WhatsApp."
+        action={<ButtonLink href="/dashboard/products/new">Add a product</ButtonLink>}
+        className="px-4 py-14"
+      />
+    );
+  }
 
-      {/* Compact mobile rows (8.14) */}
-      <div className="divide-y divide-border md:hidden">
+  const selectedCount = products.filter(({ id }) => selectedIds.has(id)).length;
+
+  return (
+    <div className="@container">
+      <table className="hidden w-full border-collapse @2xl:table">
+        <caption className="sr-only">Your products</caption>
+        <ProductTableHeader
+          allSelected={selectedCount === products.length}
+          someSelected={selectedCount > 0 && selectedCount < products.length}
+          onSelectAll={onSelectAll}
+        />
+        <tbody>
+          {products.map((product) => (
+            <ProductTableRow
+              key={product.id}
+              product={product}
+              isSelected={selectedIds.has(product.id)}
+              actions={actions}
+            />
+          ))}
+        </tbody>
+      </table>
+
+      <ul role="list" aria-label="Your products" className="divide-y divide-border @2xl:hidden">
         {products.map((product) => (
           <MobileProductRow
             key={product.id}
             product={product}
-            onTogglePublish={onTogglePublish}
-            onDeleteRequest={onDeleteRequest}
+            isSelected={selectedIds.has(product.id)}
+            actions={actions}
           />
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

@@ -11,25 +11,21 @@ import {
 import Link from "next/link";
 import {
   CheckCircle2,
+  Copy,
   Ellipsis,
   ExternalLink,
-  FileEdit,
+  EyeOff,
   Pencil,
   Trash2,
 } from "lucide-react";
-import { buildProductPublicUrl } from "@/lib/products";
-import type { VendorProductStatus } from "@/lib/types";
+import { publicProductHref } from "@/lib/product-list";
+import type { ProductListActions, VendorProduct } from "@/lib/types";
 
-// 8.11 ProductActionsMenu: 36px trigger, edit, view, publish and delete options.
+// One product's menu (8.11): edit, view, copy, publish and delete.
 
 type ProductActionsMenuProps = {
-  productId: string;
-  productName: string;
-  productSlug: string;
-  status: VendorProductStatus;
-  editHref?: string;
-  onTogglePublish?: (productId: string) => void;
-  onDeleteRequest?: (productId: string) => void;
+  product: VendorProduct;
+  actions: ProductListActions;
 };
 
 const panelPlacement =
@@ -43,13 +39,8 @@ const rowBase =
   "transition-colors hover:bg-muted focus-visible:-outline-offset-2 [&_svg]:size-4 [&_svg]:shrink-0";
 
 export function ProductActionsMenu({
-  productId,
-  productName,
-  productSlug,
-  status,
-  editHref,
-  onTogglePublish,
-  onDeleteRequest,
+  product,
+  actions,
 }: ProductActionsMenuProps) {
   const id = useId();
   const triggerId = `${id}-trigger`;
@@ -60,9 +51,8 @@ export function ProductActionsMenu({
   const focusOnOpen = useRef<"first" | "last">("first");
   const [isOpen, setIsOpen] = useState(false);
 
-  const resolvedEditHref = editHref ?? `/dashboard/products/${productId}/edit`;
-  const publicUrl = `https://${buildProductPublicUrl(productSlug)}`;
-  const isPublished = status === "published";
+  const publicHref = publicProductHref(product);
+  const isPublished = product.status === "published";
 
   function getMenuItems(): HTMLElement[] {
     const panel = panelRef.current;
@@ -162,13 +152,13 @@ export function ProductActionsMenu({
         type="button"
         id={triggerId}
         popoverTarget={panelId}
-        aria-label={`Actions for ${productName}`}
+        aria-label={`Actions for ${product.name}`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={panelId}
         style={{ anchorName }}
         onKeyDown={handleTriggerKeyDown}
-        className="inline-flex size-9 items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
+        className="inline-flex size-10 items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
       >
         <Ellipsis aria-hidden="true" className="size-4.5" />
       </button>
@@ -186,7 +176,7 @@ export function ProductActionsMenu({
         className={`min-w-45 rounded-xl border border-border bg-surface p-1 text-foreground opacity-0 shadow-[0_8px_24px_rgb(23_34_30/0.12)] transition-[opacity,display,overlay] duration-100 transition-discrete open:opacity-100 starting:open:opacity-0 ${panelPlacement}`}
       >
         <Link
-          href={resolvedEditHref}
+          href={`/dashboard/products/${product.id}/edit`}
           role="menuitem"
           tabIndex={-1}
           onClick={closeMenu}
@@ -196,62 +186,66 @@ export function ProductActionsMenu({
           <span>Edit product</span>
         </Link>
 
-        <a
-          href={publicUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          role="menuitem"
-          tabIndex={-1}
-          onClick={closeMenu}
-          className={`${rowBase} [&_svg]:text-muted-foreground`}
-        >
-          <ExternalLink aria-hidden="true" />
-          <span>View in store</span>
-        </a>
-
-        {onTogglePublish && (
-          <button
-            type="button"
+        {publicHref !== undefined && (
+          <a
+            href={publicHref}
+            target="_blank"
+            rel="noopener"
             role="menuitem"
             tabIndex={-1}
-            onClick={() => {
-              closeMenu();
-              onTogglePublish(productId);
-            }}
+            onClick={closeMenu}
             className={`${rowBase} [&_svg]:text-muted-foreground`}
           >
-            {isPublished ? (
-              <>
-                <FileEdit aria-hidden="true" />
-                <span>Move to draft</span>
-              </>
-            ) : (
-              <>
-                <CheckCircle2 aria-hidden="true" />
-                <span>Publish product</span>
-              </>
-            )}
-          </button>
+            <ExternalLink aria-hidden="true" />
+            <span>
+              {product.soldIn === "marketplace" ? "View on marketplace" : "View in shop"}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </span>
+          </a>
         )}
 
-        {onDeleteRequest && (
-          <>
-            <div role="separator" className="my-1 h-px bg-border" />
-            <button
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              onClick={() => {
-                closeMenu();
-                onDeleteRequest(productId);
-              }}
-              className={`${rowBase} text-error-hover hover:bg-error-soft [&_svg]:text-error-hover`}
-            >
-              <Trash2 aria-hidden="true" />
-              <span>Delete product</span>
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => {
+            closeMenu();
+            actions.onCopy(product);
+          }}
+          className={`${rowBase} [&_svg]:text-muted-foreground`}
+        >
+          <Copy aria-hidden="true" />
+          <span>Make a copy</span>
+        </button>
+
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => {
+            closeMenu();
+            actions.onTogglePublish(product);
+          }}
+          className={`${rowBase} [&_svg]:text-muted-foreground`}
+        >
+          {isPublished ? <EyeOff aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
+          <span>{isPublished ? "Unpublish" : "Publish"}</span>
+        </button>
+
+        <div role="separator" className="my-1 h-px bg-border" />
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => {
+            closeMenu();
+            actions.onDelete(product);
+          }}
+          className={`${rowBase} text-error-hover hover:bg-error-soft [&_svg]:text-error-hover`}
+        >
+          <Trash2 aria-hidden="true" />
+          <span>Delete</span>
+        </button>
       </div>
     </div>
   );

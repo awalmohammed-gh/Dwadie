@@ -1,9 +1,7 @@
 import { sampleProducts, sampleStore } from "@/lib/sample-store";
 import type {
-  ProductAvailabilityFilterValue,
   ProductFormErrors,
   ProductFormValues,
-  ProductStatusFilterValue,
   VendorProduct,
   VendorProductAvailability,
   VendorProductOptionGroup,
@@ -83,6 +81,7 @@ export function syncVariantsWithOptionGroups(
       name: variantName,
       price: previous ? previous.price : fallbackPrice,
       available: previous ? previous.available : true,
+      stock: previous?.stock,
     };
   });
 }
@@ -169,43 +168,34 @@ export function productToFormValues(product: VendorProduct): ProductFormValues {
   };
 }
 
-/** Filters the vendor's product list using the toolbar's search and select controls (8.2 to 8.6). */
-export function filterVendorProducts(
-  products: VendorProduct[],
-  filters: {
-    query: string;
-    category: string;
-    status: ProductStatusFilterValue;
-    availability: ProductAvailabilityFilterValue;
-  },
-): VendorProduct[] {
-  const normalizedQuery = filters.query.trim().toLowerCase();
+/** What the form holds as a product, saved at `updatedAt`. Saving changes to a
+    product keeps what the form doesn't show, such as its stock. */
+export function productFromForm(
+  values: ProductFormValues,
+  id: string,
+  updatedAt: string,
+  previous?: VendorProduct,
+): VendorProduct {
+  const discountPrice = values.discountPrice.trim();
 
-  return products.filter((product) => {
-    if (filters.category !== "all" && product.category !== filters.category) {
-      return false;
-    }
-    if (filters.status !== "all" && product.status !== filters.status) {
-      return false;
-    }
-    if (
-      filters.availability !== "all" &&
-      product.availability !== filters.availability
-    ) {
-      return false;
-    }
-    if (normalizedQuery !== "") {
-      const matchesName = product.name.toLowerCase().includes(normalizedQuery);
-      const matchesCategory = product.category
-        .toLowerCase()
-        .includes(normalizedQuery);
-      const matchesSlug = product.slug.toLowerCase().includes(normalizedQuery);
-      if (!matchesName && !matchesCategory && !matchesSlug) {
-        return false;
-      }
-    }
-    return true;
-  });
+  return {
+    id,
+    name: values.name.trim(),
+    slug: values.slug.trim(),
+    description: values.description.trim(),
+    category: values.category,
+    // A draft may not have a price yet.
+    price: Number(values.price.trim()),
+    discountPrice: discountPrice === "" ? undefined : Number(discountPrice),
+    status: values.status,
+    availability: values.availability,
+    stock: previous?.stock,
+    soldIn: previous?.soldIn ?? "everywhere",
+    images: values.images,
+    optionGroups: values.optionGroups,
+    variants: values.variants,
+    updatedAt,
+  };
 }
 
 /** Sample vendor products for Ama's Fashion. */
@@ -220,6 +210,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     price: sampleProducts.ankaraDress.price,
     status: "published",
     availability: "in_stock",
+    soldIn: "everywhere",
     images: [
       {
         id: "img-ankara-1",
@@ -232,12 +223,12 @@ export const sampleVendorProducts: VendorProduct[] = [
       { id: "opt-size", name: "Size", values: ["S", "M", "L", "XL"] },
     ],
     variants: [
-      { id: "var-s", name: "S", price: 248, available: true },
-      { id: "var-m", name: "M", price: 248, available: true },
-      { id: "var-l", name: "L", price: 248, available: true },
-      { id: "var-xl", name: "XL", price: 260, available: false },
+      { id: "var-s", name: "S", price: 248, available: true, stock: 6 },
+      { id: "var-m", name: "M", price: 248, available: true, stock: 9 },
+      { id: "var-l", name: "L", price: 248, available: true, stock: 4 },
+      { id: "var-xl", name: "XL", price: 260, available: false, stock: 0 },
     ],
-    updatedAt: "2 days ago",
+    updatedAt: "2026-12-25T10:20:00Z",
   },
   {
     id: "prod-kente-top",
@@ -249,6 +240,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     price: sampleProducts.kenteTop.price,
     status: "published",
     availability: "in_stock",
+    soldIn: "shop",
     images: [
       {
         id: "img-kente-top-1",
@@ -259,11 +251,11 @@ export const sampleVendorProducts: VendorProduct[] = [
     ],
     optionGroups: [{ id: "opt-size-kt", name: "Size", values: ["S", "M", "L"] }],
     variants: [
-      { id: "var-kt-s", name: "S", price: 158, available: true },
-      { id: "var-kt-m", name: "M", price: 158, available: true },
-      { id: "var-kt-l", name: "L", price: 158, available: true },
+      { id: "var-kt-s", name: "S", price: 158, available: true, stock: 5 },
+      { id: "var-kt-m", name: "M", price: 158, available: true, stock: 8 },
+      { id: "var-kt-l", name: "L", price: 158, available: true, stock: 3 },
     ],
-    updatedAt: "3 days ago",
+    updatedAt: "2026-12-24T16:05:00Z",
   },
   {
     id: "prod-adinkra-earrings",
@@ -276,6 +268,8 @@ export const sampleVendorProducts: VendorProduct[] = [
     discountPrice: 140,
     status: "published",
     availability: "in_stock",
+    stock: 4,
+    soldIn: "everywhere",
     images: [
       {
         id: "img-earrings-1",
@@ -286,7 +280,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     ],
     optionGroups: [],
     variants: [],
-    updatedAt: "3 days ago",
+    updatedAt: "2026-12-24T09:30:00Z",
   },
   {
     id: "prod-kente-tunic",
@@ -298,6 +292,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     price: sampleProducts.kenteTunic.price,
     status: "published",
     availability: "in_stock",
+    soldIn: "everywhere",
     images: [
       {
         id: "img-tunic-1",
@@ -310,11 +305,11 @@ export const sampleVendorProducts: VendorProduct[] = [
       { id: "opt-size-tu", name: "Size", values: ["M", "L", "XL"] },
     ],
     variants: [
-      { id: "var-tu-m", name: "M", price: 310, available: true },
-      { id: "var-tu-l", name: "L", price: 310, available: true },
-      { id: "var-tu-xl", name: "XL", price: 325, available: true },
+      { id: "var-tu-m", name: "M", price: 310, available: true, stock: 3 },
+      { id: "var-tu-l", name: "L", price: 310, available: true, stock: 5 },
+      { id: "var-tu-xl", name: "XL", price: 325, available: true, stock: 2 },
     ],
-    updatedAt: "4 days ago",
+    updatedAt: "2026-12-23T11:45:00Z",
   },
   {
     id: "prod-kente-handbag",
@@ -326,6 +321,8 @@ export const sampleVendorProducts: VendorProduct[] = [
     price: 275,
     status: "draft",
     availability: "in_stock",
+    stock: 8,
+    soldIn: "everywhere",
     images: [
       {
         id: "img-bag-1",
@@ -336,7 +333,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     ],
     optionGroups: [],
     variants: [],
-    updatedAt: "5 days ago",
+    updatedAt: "2026-12-22T14:10:00Z",
   },
   {
     id: "prod-leather-sandals",
@@ -348,6 +345,8 @@ export const sampleVendorProducts: VendorProduct[] = [
     price: 195,
     status: "published",
     availability: "out_of_stock",
+    stock: 0,
+    soldIn: "everywhere",
     images: [
       {
         id: "img-sandals-1",
@@ -358,7 +357,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     ],
     optionGroups: [],
     variants: [],
-    updatedAt: "1 week ago",
+    updatedAt: "2026-12-20T08:15:00Z",
   },
   {
     id: "prod-royal-kente-stole",
@@ -370,9 +369,11 @@ export const sampleVendorProducts: VendorProduct[] = [
     price: 420,
     status: "archived",
     availability: "out_of_stock",
+    stock: 0,
+    soldIn: "everywhere",
     images: [],
     optionGroups: [],
     variants: [],
-    updatedAt: "2 weeks ago",
+    updatedAt: "2026-12-13T12:00:00Z",
   },
 ];

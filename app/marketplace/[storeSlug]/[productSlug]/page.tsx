@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { MarketplaceProductDetails } from "@/components/marketplace/MarketplaceProductDetails";
@@ -9,6 +9,7 @@ import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
 import {
   marketplaceCategoryOf,
+  marketplaceProductHref,
   marketplaceProducts,
   marketplaceSuggestionSource,
   toMarketplaceProduct,
@@ -16,21 +17,22 @@ import {
 import { storePolicyHref, websiteFor } from "@/lib/store-website";
 import {
   cartShops,
+  findMarketplaceProduct,
   findStorefront,
   findStorefrontProduct,
   sampleStorefronts,
   storefrontProductHref,
-  storefrontProducts,
+  storeMarketplaceProducts,
 } from "@/lib/storefront";
 
 // A product's page on the Dwadie marketplace, for example
 // /marketplace/amasfashion/ankara-dress (16.39, decision VS10).
 //
-// Builds a page for every published product of every sample store ahead
+// Builds a page for every marketplace product of every sample store ahead
 // of time.
 export function generateStaticParams() {
   return sampleStorefronts.flatMap((store) =>
-    storefrontProducts(store).map((product) => ({
+    storeMarketplaceProducts(store).map((product) => ({
       storeSlug: store.slug,
       productSlug: product.slug,
     })),
@@ -48,18 +50,23 @@ export async function generateMetadata({
     return { title: "Product not found" };
   }
 
-  const product = findStorefrontProduct(store, productSlug);
+  const product = findMarketplaceProduct(store, productSlug);
   if (product === undefined) {
     return { title: "Product not found" };
+  }
+
+  // The store's own page shows the same product. Search engines list that
+  // one, so the two don't compete.
+  let mainAddress = storefrontProductHref(store, product.slug);
+  if (product.soldIn === "marketplace") {
+    mainAddress = marketplaceProductHref(store, product.slug);
   }
 
   return {
     title: `${product.name} from ${store.name}`,
     description: productPreviewText(product),
     openGraph: productOpenGraph(store, product, "Dwadie"),
-    // The store's own page shows the same product. Search engines list that
-    // one, so the two don't compete.
-    alternates: { canonical: storefrontProductHref(store, product.slug) },
+    alternates: { canonical: mainAddress },
   };
 }
 
@@ -91,8 +98,13 @@ async function MarketplaceProductContent({
     notFound();
   }
 
-  const product = findStorefrontProduct(store, productSlug);
+  const product = findMarketplaceProduct(store, productSlug);
   if (product === undefined) {
+    // Sold in the store's own shop only (18.1): show it there, so a link in
+    // the marketplace cart or an old shared one still works.
+    if (findStorefrontProduct(store, productSlug) !== undefined) {
+      redirect(storefrontProductHref(store, productSlug));
+    }
     notFound();
   }
 

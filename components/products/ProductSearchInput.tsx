@@ -35,7 +35,7 @@ export function ProductSearchInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="h-11 w-full rounded-control border border-input bg-surface pr-10 pl-10 text-sm text-foreground transition-colors duration-150 placeholder:text-muted-foreground hover:border-muted-foreground focus-visible:border-primary focus-visible:outline-offset-0 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-control border border-input bg-surface pr-10 pl-10 text-base text-foreground sm:text-sm transition-colors duration-150 placeholder:text-muted-foreground hover:border-muted-foreground focus-visible:border-primary focus-visible:outline-offset-0 [&::-webkit-search-cancel-button]:hidden"
       />
 
       {value !== "" && (

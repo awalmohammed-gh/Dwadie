@@ -423,7 +423,7 @@ export function EditProductFormAssembly({
 
       <DeleteProductDialog
         open={deleteDialogOpen}
-        productName={values.name || product.name}
+        productNames={[values.name || product.name]}
         onClose={() => setDeleteDialogOpen(false)}
         onConfirmDelete={() => {
           onDeleted?.(product.id);

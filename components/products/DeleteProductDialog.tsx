@@ -2,27 +2,36 @@ import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 
-// 8.31 DeleteProductDialog: Approved modal, clear warning, and destructive button.
+// Asks before deleting one product or several (8.31, 18.1).
 
 type DeleteProductDialogProps = {
   open: boolean;
-  productName: string;
+  /** The products to delete, by name. */
+  productNames: string[];
   onClose: () => void;
   onConfirmDelete: () => void;
 };
 
+/** The most names listed; the rest are counted. */
+const longestNameList = 5;
+
 export function DeleteProductDialog({
   open,
-  productName,
+  productNames,
   onClose,
   onConfirmDelete,
 }: DeleteProductDialogProps) {
+  const isOne = productNames.length === 1;
+  const subject = isOne ? `“${productNames[0]}”` : `These ${productNames.length} products`;
+  const shownNames = productNames.slice(0, longestNameList);
+  const otherCount = productNames.length - shownNames.length;
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Delete product?"
-      description="This action permanently removes the product from your storefront."
+      title={isOne ? "Delete this product?" : `Delete ${productNames.length} products?`}
+      description="This can't be undone."
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
@@ -36,7 +45,7 @@ export function DeleteProductDialog({
               onClose();
             }}
           >
-            Delete product
+            {isOne ? "Delete product" : `Delete ${productNames.length} products`}
           </Button>
         </>
       }
@@ -44,11 +53,19 @@ export function DeleteProductDialog({
       <div className="flex items-start gap-3 rounded-xl border border-error/25 bg-error-soft p-3.5 text-sm text-error-hover">
         <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         <p>
-          Customers with a link to{" "}
-          <strong className="font-semibold">&ldquo;{productName}&rdquo;</strong>{" "}
-          will no longer be able to view or order it on WhatsApp.
+          {subject} will be removed from your product list, your shop and the
+          marketplace. To hide{" "}
+          {isOne ? "it" : "them"} for now, unpublish {isOne ? "it" : "them"} instead.
         </p>
       </div>
+      {!isOne && (
+        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-foreground">
+          {shownNames.map((name, index) => (
+            <li key={index}>{name}</li>
+          ))}
+          {otherCount > 0 && <li>and {otherCount} more</li>}
+        </ul>
+      )}
     </Modal>
   );
 }

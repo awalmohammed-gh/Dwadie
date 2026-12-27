@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { ProductDetailsAssembly } from "@/components/storefront/ProductDetailsAssembly";
 import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
 import { categoryOfProduct, toStoreProductCard } from "@/lib/store-catalog";
+import { marketplaceProductHref } from "@/lib/marketplace-listings";
 import { storeCollectionHref, websiteFor } from "@/lib/store-website";
 import {
+  findMarketplaceProduct,
   findStorefront,
   findStorefrontProduct,
   relatedProducts,
@@ -75,6 +77,10 @@ export default async function StoreProductPage({
 
   const product = findStorefrontProduct(store, productSlug);
   if (product === undefined) {
+    // Sold on the marketplace only (18.1): show it there.
+    if (findMarketplaceProduct(store, productSlug) !== undefined) {
+      redirect(marketplaceProductHref(store, productSlug));
+    }
     notFound();
   }
 

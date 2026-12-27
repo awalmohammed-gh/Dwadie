@@ -29,12 +29,13 @@ import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import {
   filterVendorProducts,
-  productToFormValues,
-  sampleVendorProducts,
-} from "@/lib/products";
+  noProductFilters,
+  type ProductFilters,
+  type ProductOrder,
+} from "@/lib/product-list";
+import { productToFormValues, sampleVendorProducts } from "@/lib/products";
 import type {
-  ProductAvailabilityFilterValue,
-  ProductStatusFilterValue,
+  ProductListActions,
   VendorProductAvailability,
   VendorProductImage,
   VendorProductStatus,
@@ -44,11 +45,8 @@ export function ProductManagementPreviews() {
   const firstProduct = sampleVendorProducts[0]!;
 
   // Toolbar + table preview state (8.1 - 8.14)
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const [status, setStatus] = useState<ProductStatusFilterValue>("all");
-  const [availability, setAvailability] =
-    useState<ProductAvailabilityFilterValue>("all");
+  const [filters, setFilters] = useState<ProductFilters>(noProductFilters);
+  const [order, setOrder] = useState<ProductOrder>("newest");
 
   // Individual field preview state (8.15 - 8.31)
   const [name, setName] = useState(firstProduct.name);
@@ -75,12 +73,13 @@ export function ProductManagementPreviews() {
     "none",
   );
 
-  const filtered = filterVendorProducts(sampleVendorProducts, {
-    query,
-    category,
-    status,
-    availability,
-  });
+  const filtered = filterVendorProducts(sampleVendorProducts, filters);
+  const actions: ProductListActions = {
+    onSelect: () => {},
+    onTogglePublish: () => {},
+    onCopy: () => {},
+    onDelete: () => setDeleteOpen(true),
+  };
 
   return (
     <section
@@ -120,36 +119,23 @@ export function ProductManagementPreviews() {
       <div className="mt-8 flex flex-col gap-5 rounded-xl bg-background p-4 sm:p-6">
         <ProductsPageHeader
           totalCount={sampleVendorProducts.length}
-          filteredCount={filtered.length}
         />
 
-        <ProductToolbar
-          query={query}
-          onQueryChange={setQuery}
-          category={category}
-          onCategoryChange={setCategory}
-          status={status}
-          onStatusChange={setStatus}
-          availability={availability}
-          onAvailabilityChange={setAvailability}
-          onResetFilters={() => {
-            setQuery("");
-            setCategory("all");
-            setStatus("all");
-            setAvailability("all");
-          }}
-        />
-
-        <ProductTable
-          products={filtered}
-          isFiltered={
-            query !== "" ||
-            category !== "all" ||
-            status !== "all" ||
-            availability !== "all"
-          }
-          onDeleteRequest={() => setDeleteOpen(true)}
-        />
+        <div className="overflow-hidden rounded-xl border border-border bg-surface">
+          <ProductToolbar
+            filters={filters}
+            onFiltersChange={(changed) => setFilters({ ...filters, ...changed })}
+            order={order}
+            onOrderChange={setOrder}
+          />
+          <ProductTable
+            products={filtered}
+            selectedIds={new Set()}
+            onSelectAll={() => {}}
+            actions={actions}
+            onReset={() => setFilters(noProductFilters)}
+          />
+        </div>
 
         <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-surface p-4">
@@ -162,13 +148,7 @@ export function ProductManagementPreviews() {
               <ProductStatusBadge status="published" />
               <ProductStatusBadge status="draft" />
               <ProductStatusBadge status="archived" />
-              <ProductActionsMenu
-                productId={firstProduct.id}
-                productName={firstProduct.name}
-                productSlug={firstProduct.slug}
-                status={firstProduct.status}
-                onDeleteRequest={() => setDeleteOpen(true)}
-              />
+              <ProductActionsMenu product={firstProduct} actions={actions} />
             </div>
           </div>
 
@@ -176,10 +156,9 @@ export function ProductManagementPreviews() {
             <p className="border-b border-border px-4 py-2 text-xs font-semibold text-muted-foreground uppercase">
               8.14 MobileProductRow (compact view)
             </p>
-            <MobileProductRow
-              product={firstProduct}
-              onDeleteRequest={() => setDeleteOpen(true)}
-            />
+            <ul role="list">
+              <MobileProductRow product={firstProduct} isSelected={false} actions={actions} />
+            </ul>
           </div>
         </div>
       </div>
@@ -315,7 +294,7 @@ export function ProductManagementPreviews() {
 
       <DeleteProductDialog
         open={deleteOpen}
-        productName={name || firstProduct.name}
+        productNames={[name || firstProduct.name]}
         onClose={() => setDeleteOpen(false)}
         onConfirmDelete={() => setDeleteOpen(false)}
       />

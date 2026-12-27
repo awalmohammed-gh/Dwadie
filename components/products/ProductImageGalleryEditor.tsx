@@ -38,11 +38,8 @@ export function ProductImageGalleryEditor({
   }
 
   function handleRemove(id: string) {
-    const removed = images.find((img) => img.id === id);
-    if (removed && removed.url.startsWith("blob:")) {
-      URL.revokeObjectURL(removed.url);
-    }
-
+    // The photo's address isn't freed: a saved product, or a copy of it, may
+    // still show the photo. The browser frees it when the page is closed.
     const next = images.filter((img) => img.id !== id);
     if (next.length > 0 && !next.some((img) => img.isPrimary)) {
       const first = next[0];

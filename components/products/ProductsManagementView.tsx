@@ -1,112 +1,262 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DeleteProductDialog } from "@/components/products/DeleteProductDialog";
+import { ProductListNotice, type ProductNotice } from "@/components/products/ProductListNotice";
+import { ProductListPages } from "@/components/products/ProductListPages";
+import { ProductSelectionBar } from "@/components/products/ProductSelectionBar";
+import { ProductsPageHeader } from "@/components/products/ProductsPageHeader";
+import { ProductStatusTabs } from "@/components/products/ProductStatusTabs";
 import { ProductTable } from "@/components/products/ProductTable";
 import { ProductToolbar } from "@/components/products/ProductToolbar";
-import { ProductsPageHeader } from "@/components/products/ProductsPageHeader";
-import { filterVendorProducts, sampleVendorProducts } from "@/lib/products";
-import type {
-  ProductAvailabilityFilterValue,
-  ProductStatusFilterValue,
-  VendorProduct,
-} from "@/lib/types";
+import { useVendorProducts } from "@/components/products/useVendorProducts";
+import { downloadTextFile } from "@/lib/download-file";
+import {
+  changeStatus,
+  copyProduct,
+  countByStatus,
+  filterVendorProducts,
+  missingToPublish,
+  noProductFilters,
+  productsAsCsv,
+  sortVendorProducts,
+  type ProductFilters,
+  type ProductOrder,
+} from "@/lib/product-list";
+import { sampleStoreSlug } from "@/lib/sample-store";
+import type { ProductListActions, VendorProduct } from "@/lib/types";
+import { setVendorProducts } from "@/lib/vendor-products-store";
 
-type ProductsManagementViewProps = {
-  initialProducts?: VendorProduct[];
-};
+// The dashboard's Products page (Phase 8, rebuilt in 18.1): the vendor finds,
+// sorts, publishes, copies, downloads and deletes products, one at a time or
+// several together.
+//
+// Client Component: it keeps the filters and the chosen products. The
+// products themselves are shared with the add and edit pages
+// (useVendorProducts), and go back to the sample ones after a refresh.
 
-export function ProductsManagementView({
-  initialProducts = sampleVendorProducts,
-}: ProductsManagementViewProps) {
-  const [products, setProducts] = useState<VendorProduct[]>(initialProducts);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const [status, setStatus] = useState<ProductStatusFilterValue>("all");
-  const [availability, setAvailability] =
-    useState<ProductAvailabilityFilterValue>("all");
-  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+const productsPerPage = 25;
 
-  const filteredProducts = useMemo(
-    () =>
-      filterVendorProducts(products, {
-        query,
-        category,
-        status,
-        availability,
-      }),
-    [products, query, category, status, availability],
-  );
+/** Now, as a product's updatedAt. */
+function rightNow(): string {
+  return new Date().toISOString();
+}
+
+/** "“Ankara Dress” is" for one product, "3 products are" for several. */
+function subjectOf(products: VendorProduct[]): string {
+  const [first] = products;
+  if (products.length === 1 && first !== undefined) {
+    return `“${first.name}” is`;
+  }
+  return `${products.length} products are`;
+}
+
+/** Why some products could not be published. */
+function notReadyText(notReady: VendorProduct[]): string {
+  const [first] = notReady;
+  if (notReady.length === 1 && first !== undefined) {
+    return `“${first.name}” needs ${missingToPublish(first)} before it can be published.`;
+  }
+  return `${notReady.length} products need a category or a price before they can be published.`;
+}
+
+export function ProductsManagementView() {
+  const products = useVendorProducts();
+  const [filters, setFilters] = useState<ProductFilters>(noProductFilters);
+  const [order, setOrder] = useState<ProductOrder>("newest");
+  const [page, setPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+  const [idsToDelete, setIdsToDelete] = useState<string[]>([]);
+  const [notice, setNotice] = useState<ProductNotice>();
+  const messageArea = useRef<HTMLDivElement>(null);
+
+  // ── What is showing ────────────────────────────────────────
+
+  const found = sortVendorProducts(filterVendorProducts(products, filters), order);
+  const pageCount = Math.max(1, Math.ceil(found.length / productsPerPage));
+  const shownPage = Math.min(page, pageCount);
+  const firstIndex = (shownPage - 1) * productsPerPage;
+  const shown = found.slice(firstIndex, firstIndex + productsPerPage);
+
+  // A chosen product that the filters hide is left alone.
+  const selected = found.filter(({ id }) => selectedIds.has(id));
+  const productsToDelete = products.filter(({ id }) => idsToDelete.includes(id));
 
   const isFiltered =
-    query.trim() !== "" ||
-    category !== "all" ||
-    status !== "all" ||
-    availability !== "all";
+    filters.query.trim() !== "" ||
+    filters.category !== "all" ||
+    filters.status !== "all" ||
+    filters.stock !== "all";
 
-  const productPendingDelete =
-    pendingDeleteId !== null
-      ? products.find((item) => item.id === pendingDeleteId)
-      : undefined;
+  // Next.js keeps this page while the vendor is on another one: an old
+  // message shouldn't be here when they come back.
+  useLayoutEffect(() => {
+    return () => setNotice(undefined);
+  }, []);
 
-  function handleResetFilters() {
-    setQuery("");
-    setCategory("all");
-    setStatus("all");
-    setAvailability("all");
+  // The button that was pressed may be gone, e.g. a deleted product's menu.
+  // The keyboard then goes on from the message instead of the top of the page.
+  useEffect(() => {
+    if (notice !== undefined && document.activeElement === document.body) {
+      messageArea.current?.focus({ preventScroll: true });
+    }
+  }, [notice]);
+
+  // ── Changes ────────────────────────────────────────────────
+
+  function changeFilters(changed: Partial<ProductFilters>) {
+    setFilters({ ...filters, ...changed });
+    setPage(1);
   }
 
-  function handleTogglePublish(productId: string) {
-    setProducts((prev) =>
-      prev.map((item) =>
-        item.id === productId
-          ? {
-              ...item,
-              status: item.status === "published" ? "draft" : "published",
-            }
-          : item,
-      ),
+  function clearFilters() {
+    changeFilters(noProductFilters);
+  }
+
+  function select(chosen: VendorProduct[], isSelected: boolean) {
+    const nextIds = new Set(selectedIds);
+    for (const { id } of chosen) {
+      if (isSelected) {
+        nextIds.add(id);
+      } else {
+        nextIds.delete(id);
+      }
+    }
+    setSelectedIds(nextIds);
+    setNotice(undefined);
+  }
+
+  function clearSelection() {
+    setSelectedIds(new Set());
+  }
+
+  function setStatusOf(chosen: VendorProduct[], status: "published" | "draft") {
+    const ids = chosen.map(({ id }) => id);
+    const { products: nextProducts, changed, notReady } = changeStatus(
+      products,
+      ids,
+      status,
+      rightNow(),
     );
+    setVendorProducts(nextProducts);
+
+    const result = status === "published" ? "published" : "unpublished";
+    const messages: string[] = [];
+    if (changed.length > 0) {
+      messages.push(`${subjectOf(changed)} ${result}.`);
+    }
+    if (notReady.length > 0) {
+      messages.push(notReadyText(notReady));
+    }
+    if (messages.length === 0) {
+      messages.push(`${subjectOf(chosen)} already ${result}.`);
+    }
+    clearSelection();
+    setNotice({ text: messages.join(" "), isWarning: notReady.length > 0 });
   }
 
-  function handleConfirmDelete() {
-    if (pendingDeleteId === null) return;
-    setProducts((prev) => prev.filter((item) => item.id !== pendingDeleteId));
-    setPendingDeleteId(null);
+  function copy(product: VendorProduct) {
+    const newProduct = copyProduct(products, product, rightNow());
+    setVendorProducts([newProduct, ...products]);
+    setNotice({
+      text: `“${product.name}” is copied. The copy is a draft.`,
+      link: { label: "Edit the copy", href: `/dashboard/products/${newProduct.id}/edit` },
+    });
   }
+
+  function deleteChosen() {
+    setVendorProducts(products.filter(({ id }) => !idsToDelete.includes(id)));
+    clearSelection();
+    setNotice({ text: `${subjectOf(productsToDelete)} deleted.` });
+  }
+
+  function download(chosen: VendorProduct[]) {
+    const today = rightNow().slice(0, 10);
+    downloadTextFile(
+      `${sampleStoreSlug}-products-${today}.csv`,
+      productsAsCsv(chosen),
+      "text/csv;charset=utf-8",
+    );
+    clearSelection();
+    setNotice({ text: `${subjectOf(chosen)} downloaded. The file opens in Excel or Google Sheets.` });
+  }
+
+  const rowActions: ProductListActions = {
+    onSelect: (product, isSelected) => select([product], isSelected),
+    onTogglePublish: (product) =>
+      setStatusOf([product], product.status === "published" ? "draft" : "published"),
+    onCopy: copy,
+    onDelete: (product) => setIdsToDelete([product.id]),
+  };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div>
       <ProductsPageHeader
         totalCount={products.length}
-        filteredCount={filteredProducts.length}
+        onDownload={found.length > 0 ? () => download(found) : undefined}
       />
 
-      <ProductToolbar
-        query={query}
-        onQueryChange={setQuery}
-        category={category}
-        onCategoryChange={setCategory}
-        status={status}
-        onStatusChange={setStatus}
-        availability={availability}
-        onAvailabilityChange={setAvailability}
-        onResetFilters={handleResetFilters}
-      />
+      <section
+        aria-label="Product list"
+        className="mt-5 overflow-hidden rounded-xl border border-border bg-surface"
+      >
+        <ProductStatusTabs
+          value={filters.status}
+          counts={countByStatus(products)}
+          onChange={(status) => changeFilters({ status })}
+        />
+        <ProductToolbar
+          filters={filters}
+          onFiltersChange={changeFilters}
+          order={order}
+          onOrderChange={(nextOrder) => {
+            setOrder(nextOrder);
+            setPage(1);
+          }}
+          onReset={isFiltered ? clearFilters : undefined}
+        />
+        <ProductTable
+          products={shown}
+          selectedIds={selectedIds}
+          onSelectAll={(isSelected) => select(shown, isSelected)}
+          actions={rowActions}
+          onReset={isFiltered ? clearFilters : undefined}
+        />
+        {pageCount > 1 && (
+          <ProductListPages
+            first={firstIndex + 1}
+            last={firstIndex + shown.length}
+            total={found.length}
+            onPrevious={() => setPage(shownPage - 1)}
+            onNext={() => setPage(shownPage + 1)}
+          />
+        )}
+      </section>
 
-      <ProductTable
-        products={filteredProducts}
-        isFiltered={isFiltered}
-        onResetFilters={handleResetFilters}
-        onTogglePublish={handleTogglePublish}
-        onDeleteRequest={(id) => setPendingDeleteId(id)}
-      />
+      {/* Stays at the bottom of the screen while the list scrolls. */}
+      <div className="sticky bottom-3 z-10 mt-4 sm:bottom-5">
+        {selected.length > 0 && (
+          <ProductSelectionBar
+            count={selected.length}
+            onPublish={() => setStatusOf(selected, "published")}
+            onUnpublish={() => setStatusOf(selected, "draft")}
+            onDownload={() => download(selected)}
+            onDelete={() => setIdsToDelete(selected.map(({ id }) => id))}
+            onClear={clearSelection}
+          />
+        )}
+        <div ref={messageArea} role="status" tabIndex={-1} className="rounded-xl">
+          {notice !== undefined && selected.length === 0 && (
+            <ProductListNotice notice={notice} onClose={() => setNotice(undefined)} />
+          )}
+        </div>
+      </div>
 
       <DeleteProductDialog
-        open={productPendingDelete !== undefined}
-        productName={productPendingDelete?.name ?? "this product"}
-        onClose={() => setPendingDeleteId(null)}
-        onConfirmDelete={handleConfirmDelete}
+        open={idsToDelete.length > 0}
+        productNames={productsToDelete.map(({ name }) => name)}
+        onClose={() => setIdsToDelete([])}
+        onConfirmDelete={deleteChosen}
       />
     </div>
   );
