@@ -85,7 +85,10 @@ const isDestination: Check = (value) => {
   if (value.page === "product") {
     return isText(value.productSlug);
   }
-  return isOneOf(["shop", "about", "contact", "faq"])(value.page);
+  if (value.page === "shop") {
+    return optional(isText)(value.scent);
+  }
+  return isOneOf(["about", "contact", "faq"])(value.page);
 };
 
 const isAction = withParts({ label: isText, to: isDestination });
@@ -99,7 +102,7 @@ const isPromotion = withParts({
 
 const isWebsite = withParts({
   storeSlug: isText,
-  templateId: isOneOf(["tech", "boutique", "fresh", "beauty", "artisan"]),
+  templateId: isOneOf(["tech", "boutique", "fresh", "beauty", "fragrance", "artisan"]),
   businessType: isOneOf([
     "fashion",
     "food",

@@ -17,6 +17,8 @@ import {
   beautyPageHeadingStyles,
 } from "@/components/store-website/beauty/beautyStyles";
 import { beautyWords } from "@/components/store-website/beauty/beautyWords";
+import { FragranceProductRow } from "@/components/store-website/fragrance/FragranceProductRow";
+import { FragranceProfile } from "@/components/store-website/fragrance/FragranceProfile";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import type { ProductChoice } from "@/components/storefront/useProductChoice";
@@ -41,9 +43,10 @@ import type {
   VendorProduct,
 } from "@/lib/types";
 
-// A product's page in a Beauty store (17.35): the photos on the left; the
+// A product's page in a Beauty (17.35) or Fragrance store: the photos on the left; the
 // name, price, options and buttons on the right, with how it can be received.
-// Under both, everything there is to read, then other products of the store.
+// Under both, a fragrance's notes and details, everything there is to read, then
+// other products of the store.
 //
 //   Add to bag   puts it in the store's bag and says so
 //   Buy now      the store's checkout with only this product
@@ -108,6 +111,8 @@ export function BeautyProductView({
   const addedText = lastAdded?.lineId === line.id ? lastAdded.text : undefined;
 
   const canBuy = unavailableReason === undefined;
+  const isFragrance = website.templateId === "fragrance";
+  const ProductRow = isFragrance ? FragranceProductRow : BeautyProductRow;
   const words = beautyWords(website.businessType);
   const size = productUnit(product);
   // The rest of the description is in the tabs below.
@@ -255,6 +260,8 @@ export function BeautyProductView({
         </div>
       </div>
 
+      {isFragrance && <FragranceProfile store={store} product={product} />}
+
       <BeautyProductTabs
         description={product.description}
         policies={website.policies}
@@ -268,7 +275,7 @@ export function BeautyProductView({
             heading={words.related}
             link={{ label: "Shop all", href: storeShopHref(store) }}
           />
-          <BeautyProductRow
+          <ProductRow
             label={words.related}
             cards={relatedCards.slice(0, mostRelated)}
             storeSlug={store.slug}

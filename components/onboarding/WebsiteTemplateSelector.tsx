@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { storeTemplateList } from "@/lib/store-templates";
 import type { StoreTemplateId } from "@/lib/types";
 
-// Accessible radio-card selector for choosing one of Dwadie's five website
+// Accessible radio-card selector for choosing one of Dwadie's six website
 // templates (Tech, Boutique, Fresh, Beauty and Artisan).
 //
 // Used in both vendor onboarding (Step 3: Branding) and dashboard Branding

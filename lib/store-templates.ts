@@ -3,13 +3,14 @@ import type { StoreTemplateId } from "@/lib/types";
 // E-commerce website template definitions and category-to-template
 // recommendations.
 //
-// Dwadie provides five distinct website templates so every vendor gets a
+// Dwadie provides six distinct website templates so every vendor gets a
 // storefront tailored to the products they sell:
 //   1. Tech      electronics, phones, computers, gadgets and accessories
 //   2. Boutique  clothing, sneakers, footwear, bags and fashion accessories
 //   3. Fresh     groceries, produce, supermarkets and food provisions
-//   4. Beauty    cosmetics, skincare, haircare, fragrances and beauty
-//   5. Artisan   arts, crafts, handmade items and homeware (existing design)
+//   4. Beauty    cosmetics, skincare, haircare and beauty
+//   5. Fragrance perfumes, perfume oils and body mists
+//   6. Artisan   arts, crafts, handmade items and homeware (existing design)
 //
 // Each template supplies recommended default colours and typography, while
 // vendors remain free to customize their branding or switch templates
@@ -50,7 +51,7 @@ export type StoreTemplateDefinition = {
   palette: StoreTemplatePalette;
 };
 
-/** All five website templates in recommended presentation order. */
+/** All six website templates in recommended presentation order. */
 export const storeTemplateDefinitions: Record<
   StoreTemplateId,
   StoreTemplateDefinition
@@ -113,7 +114,7 @@ export const storeTemplateDefinitions: Record<
     id: "beauty",
     label: "Beauty",
     applicableBusinesses:
-      "Cosmetics, skincare, haircare, fragrances and beauty products",
+      "Cosmetics, skincare, haircare and beauty products",
     description:
       "Soft cream surfaces, deep plum and dusty rose tones, offers on plum, routines by concern and orders on WhatsApp.",
     headingFont: "serif",
@@ -125,6 +126,23 @@ export const storeTemplateDefinitions: Record<
       page: "#FDF9F6",
       band: "#F7ECE9",
       footer: "#5B2C3E",
+    },
+  },
+  fragrance: {
+    id: "fragrance",
+    label: "Fragrance & Perfume",
+    applicableBusinesses: "Perfumes, perfume oils, body mists and gift sets",
+    description:
+      "Laid out like a perfume counter: a wide dark photo, bottles in rows of six, shopping by scent, warm ivory with espresso and bronze.",
+    headingFont: "serif",
+    palette: {
+      primary: "#211C19",
+      action: "#785237",
+      accent: "#795537",
+      highlight: "#CFA274",
+      page: "#F7F3EA",
+      band: "#EEE5D8",
+      footer: "#211C19",
     },
   },
   artisan: {
@@ -152,6 +170,7 @@ export const storeTemplateList: StoreTemplateDefinition[] = [
   storeTemplateDefinitions.boutique,
   storeTemplateDefinitions.fresh,
   storeTemplateDefinitions.beauty,
+  storeTemplateDefinitions.fragrance,
   storeTemplateDefinitions.artisan,
 ];
 
@@ -203,12 +222,16 @@ export function recommendedTemplateForCategory(category: string): StoreTemplateI
     return "fresh";
   }
 
+  // Before "beauty", so "Beauty & Fragrance" suits its perfumes.
+  if (normalized.includes("fragrance") || normalized.includes("perfume")) {
+    return "fragrance";
+  }
+
   if (
     normalized.includes("beauty") ||
     normalized.includes("cosmetic") ||
     normalized.includes("skincare") ||
     normalized.includes("hair") ||
-    normalized.includes("fragrance") ||
     normalized.includes("wellness") ||
     normalized.includes("health")
   ) {

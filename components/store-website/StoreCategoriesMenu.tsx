@@ -101,6 +101,11 @@ const looks: Record<StoreTemplateId, MenuLook> = {
     link: "rounded-control hover:bg-store-band hover:text-store-primary",
     strong: "text-store-primary",
   },
+  fragrance: {
+    panel: "rounded-control",
+    link: "rounded-control hover:bg-store-band hover:text-store-primary",
+    strong: "text-store-primary",
+  },
   artisan: {
     panel: "rounded-xl",
     link: "rounded-control hover:bg-muted",

@@ -239,6 +239,7 @@ const takenSlugs = [
   "kofissnacks",
   "kojosgadgets",
   "naaksbeads",
+  "scentatelier",
 ];
 
 /** The full store link as shown, e.g. "dwadie.co/amas-kitchen". */

@@ -47,6 +47,7 @@ export function templateHeroStyle(
       return "split";
     case "fresh":
     case "beauty":
+    case "fragrance":
       return "photo";
     case "artisan":
       return layoutStyleFor(businessType).heroLayout === "full-width" ? "photo" : "split";

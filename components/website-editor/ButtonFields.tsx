@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { websiteLimits, type WebsiteChoice } from "@/lib/website-editor";
+import { scentInPage, websiteLimits, type WebsiteChoice } from "@/lib/website-editor";
 
 // A button on the store's website (17.11): its words, and the page it
 // opens, chosen from the store's own pages, collections and products, so a
@@ -40,6 +40,9 @@ export function ButtonFields({
   categories,
   products,
 }: ButtonFieldsProps) {
+  // Listed only when the button opens one already, so saving keeps it.
+  const scent = scentInPage(page);
+
   return (
     <div className={fieldsStyles}>
       <Input
@@ -59,6 +62,7 @@ export function ButtonFields({
         onChange={(event) => onPageChange(event.target.value)}
       >
         <option value="shop">All products</option>
+        {scent !== undefined && <option value={page}>{scent} scents</option>}
         <option value="about">Our story</option>
         <option value="contact">Contact</option>
         <option value="faq">Questions and answers</option>

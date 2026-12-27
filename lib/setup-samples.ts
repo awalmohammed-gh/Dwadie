@@ -16,6 +16,7 @@ const firstKindFor: Record<StoreTemplateId, string> = {
   boutique: "Fashion",
   fresh: "Groceries",
   beauty: "Beauty",
+  fragrance: "Beauty",
   artisan: "Arts & Crafts",
 };
 
@@ -24,6 +25,7 @@ export const sampleCovers: Record<StoreTemplateId, string> = {
   boutique: "/images/templates/boutique/hero-banner.jpg",
   fresh: "/images/templates/fresh/hero-banner.jpg",
   beauty: "/images/templates/beauty/hero-banner.jpg",
+  fragrance: "/images/templates/fragrance/hero.webp",
   artisan: "/images/marketplace/interest-crafts.jpg",
 };
 

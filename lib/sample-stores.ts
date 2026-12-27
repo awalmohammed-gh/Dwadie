@@ -1,5 +1,6 @@
 import { testWhatsAppNumber } from "@/lib/marketplace";
 import { optionCombinations, slugifyProduct } from "@/lib/products";
+import { scentAtelier } from "@/lib/scent-atelier";
 import type {
   StorefrontStore,
   VendorCategory,
@@ -850,4 +851,5 @@ export const otherSampleStores: SampleStoreData[] = [
   naaKsBeads,
   kofisSnacks,
   hoodHub,
+  scentAtelier,
 ];

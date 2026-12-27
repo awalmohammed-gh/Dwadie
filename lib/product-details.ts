@@ -67,6 +67,11 @@ const color: OptionSuggestion = { name: "Color", example: "Black, Gold" };
 
 // ── Perfume and electronics ──────────────────────────────────
 
+// "Shop by scent" in the Fragrance design groups perfumes by this answer.
+const scentFamily: DetailField = {
+  label: "Scent family",
+  choices: ["Floral", "Woody", "Fresh", "Amber", "Citrus", "Sweet"],
+};
 const scentNotes: DetailField = {
   label: "Scent notes",
   example: "e.g. Bergamot, rose, sandalwood",
@@ -79,10 +84,18 @@ const perfume: Questions = {
   fields: [
     {
       label: "Concentration",
-      choices: ["Parfum", "Eau de parfum", "Eau de toilette", "Eau de cologne", "Perfume oil"],
+      choices: [
+        "Parfum",
+        "Eau de parfum",
+        "Eau de toilette",
+        "Eau de cologne",
+        "Perfume oil",
+        "Body mist",
+      ],
     },
     bottleSize,
     whoFor,
+    scentFamily,
     scentNotes,
   ],
   options: [bottleSizes],

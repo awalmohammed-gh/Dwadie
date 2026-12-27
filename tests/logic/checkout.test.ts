@@ -107,6 +107,18 @@ test("the message says what, who and where", () => {
   expect(pickupMessage).not.toContain("Spintex");
 });
 
+test("notes and a reference are in the message when there are any", () => {
+  const item = buyNowItem(sneakers, "White/Burgundy / 42", 1);
+  const orders = [{ shop: sampleShop("hoodhub"), items: [item!] }];
+
+  const withBoth = buildCheckoutMessage(orders, { ...complete, notes: " It's a gift. " }, "DW-ABC234");
+  expect(withBoth).toContain("Notes: It's a gift.");
+  expect(withBoth).toContain("Order reference: DW-ABC234");
+
+  const withNeither = buildCheckoutMessage(orders, { ...complete, notes: "  " });
+  expect(withNeither).not.toMatch(/notes|reference/i);
+});
+
 test("an order from several shops is one message, with one total", () => {
   const dress = buyNowItem(sampleProduct("amasfashion", "ankara-dress"), "M", 1);
   const pair = buyNowItem(sneakers, "White/Burgundy / 42", 2);

@@ -382,7 +382,7 @@ test("the homepage slides stay still when the device asks for less motion", asyn
 
 test("shopping by town, by category and by price from the homepage", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Accra 5 stores" }).click();
+  await page.getByRole("button", { name: "Accra 6 stores" }).click();
   await expect(page.getByRole("heading", { name: "Shops in Accra", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Hood Hub", exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Show all of Ghana" }).click();

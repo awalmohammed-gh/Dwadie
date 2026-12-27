@@ -8,6 +8,7 @@ import { CartRemoveButton } from "@/components/cart/CartRemoveButton";
 import { useCart, useCartRestored } from "@/components/cart/useCart";
 import { ProductImage } from "@/components/marketplace/ProductImage";
 import { BeautyProductRow } from "@/components/store-website/beauty/BeautyProductRow";
+import { FragranceProductRow } from "@/components/store-website/fragrance/FragranceProductRow";
 import { BeautySectionHeader } from "@/components/store-website/beauty/BeautySectionHeader";
 import {
   beautyArrowStyles,
@@ -26,7 +27,7 @@ import { storeCheckoutHref, storeShopHref } from "@/lib/store-website";
 import { cartOptionText, storefrontHref, storefrontProductHref } from "@/lib/storefront";
 import type { CartItem, StorefrontStore, StoreProductCard, StoreWebsite, VendorProduct } from "@/lib/types";
 
-// The shopping bag of a Beauty store (17.35): what is in it on the left, what
+// The shopping bag of a Beauty (17.35) or Fragrance store: what is in it on the left, what
 // it costs and the way to the checkout on the right, then products that are
 // not in it yet.
 //
@@ -37,9 +38,11 @@ import type { CartItem, StorefrontStore, StoreProductCard, StoreWebsite, VendorP
 
 type BeautyBagProps = {
   store: StorefrontStore;
-  /** The store's products, to name an item's options and size. */
+  /** Whose product cards the row under the bag shows. */
+  templateId: "beauty" | "fragrance";
   /** What the store sells, for the headings (beautyWords). */
   businessType: StoreWebsite["businessType"];
+  /** The store's products, to name an item's options and size. */
   products: VendorProduct[];
   /** The same products as cards, for the row under the bag. */
   cards: StoreProductCard[];
@@ -79,7 +82,14 @@ const summaryRowStyles = "flex items-baseline justify-between gap-4";
 
 const emptyStyles = "max-w-[34rem] py-10 lg:py-14";
 
-export function BeautyBag({ store, businessType, products, cards }: BeautyBagProps) {
+export function BeautyBag({
+  store,
+  templateId,
+  businessType,
+  products,
+  cards,
+}: BeautyBagProps) {
+  const ProductRow = templateId === "fragrance" ? FragranceProductRow : BeautyProductRow;
   const cart = useCart(store.slug);
   const isRestored = useCartRestored();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -221,7 +231,7 @@ export function BeautyBag({ store, businessType, products, cards }: BeautyBagPro
             heading={words.related}
             link={{ label: "Shop all", href: storeShopHref(store) }}
           />
-          <BeautyProductRow
+          <ProductRow
             label={words.related}
             cards={suggestions}
             storeSlug={store.slug}

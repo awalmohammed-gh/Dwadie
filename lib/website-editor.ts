@@ -229,9 +229,16 @@ function textFromDestination(destination: StoreWebsiteDestination): string {
       return `collection:${destination.categorySlug}`;
     case "product":
       return `product:${destination.productSlug}`;
+    case "shop":
+      return destination.scent === undefined ? "shop" : `scent:${destination.scent}`;
     default:
       return destination.page;
   }
+}
+
+/** The scent a list box's text opens the shop on, e.g. "Woody". */
+export function scentInPage(page: string): string | undefined {
+  return page.match(/^scent:(.+)$/)?.[1];
 }
 
 /** The page a list box's text stands for. Anything unknown is the shop. */
@@ -242,6 +249,8 @@ function destinationFromText(text: string): StoreWebsiteDestination {
       return { page, categorySlug: slug };
     case "product":
       return { page, productSlug: slug };
+    case "scent":
+      return { page: "shop", scent: slug };
     case "about":
     case "contact":
     case "faq":

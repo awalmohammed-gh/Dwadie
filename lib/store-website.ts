@@ -1,4 +1,5 @@
 import { startSellingPageHref } from "@/lib/marketplace";
+import { scentAtelierWebsite } from "@/lib/scent-atelier";
 import { sampleStoreSlug } from "@/lib/sample-store";
 import {
   businessTypeForCategory,
@@ -1218,6 +1219,10 @@ export function findStoreWebsite(storeSlug: string): StoreWebsite | undefined {
     otherwise one built from its store data (16.36). Every store therefore
     has a complete website from the day it opens. */
 export function websiteFor(store: StorefrontStore): StoreWebsite {
+  // Its policies are the ones every store starts with.
+  if (store.slug === scentAtelierWebsite.storeSlug) {
+    return { ...defaultStoreWebsite(store), ...scentAtelierWebsite };
+  }
   return findStoreWebsite(store.slug) ?? defaultStoreWebsite(store);
 }
 
@@ -1420,9 +1425,22 @@ export function storeDealsHref(store: StorefrontStore): string {
   return `${storefrontHref(store)}/deals`;
 }
 
-/** The store's own checkout (17.35). Only the Beauty design links to it. */
+/** The store's own checkout (17.35). Only the Beauty and Fragrance designs link
+    to it. */
 export function storeCheckoutHref(store: { slug: string }): string {
   return `/${store.slug}/checkout`;
+}
+
+/** The order just sent from the store's checkout. Only the Fragrance design
+    opens it. */
+export function storeOrderHref(store: { slug: string }): string {
+  return `/${store.slug}/order`;
+}
+
+/** The shop with one scent family chosen, e.g. "/scentatelier/shop?scent=Woody"
+    (lib/store-shop.ts). */
+export function storeScentHref(store: StorefrontStore, scent: string): string {
+  return `${storeShopHref(store)}?${new URLSearchParams({ scent })}`;
 }
 
 /** The products for one concern, e.g. "/abenasnaturals/concerns/dry-skin"
@@ -1483,7 +1501,9 @@ export function destinationHref(
 ): string {
   switch (destination.page) {
     case "shop":
-      return storeShopHref(store);
+      return destination.scent === undefined
+        ? storeShopHref(store)
+        : storeScentHref(store, destination.scent);
     case "about":
       return storeAboutHref(store);
     case "contact":

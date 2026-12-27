@@ -1,4 +1,5 @@
 import { BeautyShop } from "@/components/store-website/beauty/BeautyShop";
+import { FragranceShop } from "@/components/store-website/fragrance/FragranceShop";
 import { StoreCategoryLinks } from "@/components/store-website/StoreCategoryLinks";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StoreDesignSwitch } from "@/components/store-website/StoreDesignSwitch";
@@ -22,7 +23,8 @@ import type {
 // ("Electronics") or one category ("Speakers"). They have the same title,
 // links and list, so they are one view.
 //
-// A Beauty store has its own, with filters, banners and pages (17.35).
+// A Beauty store has its own, with filters, banners and pages (17.35), and so
+// has a Fragrance store, with a filter for scents.
 //
 // Server Component: it reads the store's products.
 
@@ -63,22 +65,23 @@ export function StoreShopView({ store, kind, category }: StoreShopViewProps) {
     breadcrumbItems.push({ label: "Shop", href: storeShopHref(store) });
   }
 
+  const shop = {
+    store,
+    website,
+    cards,
+    categories,
+    shopCount: allCards.length,
+    kind,
+    category,
+    breadcrumbItems,
+  };
+
   return (
     <StoreDesignSwitch
       storeSlug={store.slug}
       builtTemplateId={website.templateId}
-      beauty={
-        <BeautyShop
-          store={store}
-          website={website}
-          cards={cards}
-          categories={categories}
-          shopCount={allCards.length}
-          kind={kind}
-          category={category}
-          breadcrumbItems={breadcrumbItems}
-        />
-      }
+      beauty={<BeautyShop {...shop} />}
+      fragrance={<FragranceShop {...shop} />}
     >
       <StorePageTitle
         title={title}

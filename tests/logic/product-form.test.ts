@@ -63,6 +63,7 @@ test("the questions fit the type", () => {
     "Concentration",
     "Bottle size",
     "Who it's for",
+    "Scent family",
     "Scent notes",
   ]);
   expect(labels("Fashion", "Dresses")).toContain("Fit");

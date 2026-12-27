@@ -48,7 +48,9 @@ export async function generateMetadata({
     return { title: "Category not found" };
   }
 
-  return { title: category.name, description: category.description };
+  // A vendor may leave a category's description empty.
+  const description = category.description?.trim() || `${category.name} from ${store.name}.`;
+  return { title: category.name, description };
 }
 
 export default async function StoreCategoryPage({

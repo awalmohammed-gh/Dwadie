@@ -11,9 +11,9 @@ import type {
   VendorProduct,
 } from "@/lib/types";
 
-// A store's cart page in the store's design: Beauty has a shopping bag of its
-// own that leads to the store's checkout (17.35), the other designs share
-// CartPageAssembly.
+// A store's cart page in the store's design: Beauty and Fragrance have a
+// shopping bag that leads to the store's checkout (17.35), the other designs
+// share CartPageAssembly.
 //
 // Client Component: the vendor may have saved another design in this browser.
 
@@ -36,9 +36,15 @@ export function StoreCartView({
 }: StoreCartViewProps) {
   const templateId = useStoreTemplate(store.slug, builtTemplateId);
 
-  if (templateId === "beauty") {
+  if (templateId === "beauty" || templateId === "fragrance") {
     return (
-      <BeautyBag store={store} businessType={businessType} products={products} cards={cards} />
+      <BeautyBag
+        store={store}
+        templateId={templateId}
+        businessType={businessType}
+        products={products}
+        cards={cards}
+      />
     );
   }
   return <CartPageAssembly store={store} products={products} />;

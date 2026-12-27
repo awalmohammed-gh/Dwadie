@@ -7,13 +7,15 @@ import {
   hasErrors,
   type CheckoutErrors,
   type CheckoutValues,
+  type OptionsByProduct,
 } from "@/lib/checkout";
 import { focusFirstFieldWithError } from "@/lib/form-focus";
 import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 
 // What a checkout does, without how it looks (17.26, 17.28): the shopper's
 // details, the checks on them, and the order's WhatsApp link. The marketplace's
-// checkout (CheckoutForm) and a store's own (BeautyCheckout, 17.35) share it.
+// checkout (CheckoutForm) and the stores' own (BeautyCheckout, 17.35, and
+// FragranceCheckout) share it.
 //
 // Opening WhatsApp doesn't place the order or empty the bag (CA5): the order
 // exists once the shop replies. What the shopper types is never saved (CT6).
@@ -26,6 +28,22 @@ type CheckoutInput = {
   /** "Buy now": order only this. Left out, everything in the bag is
       ordered. */
   buyNow?: CartItem;
+  /** Sends an order whose details are complete, for a checkout with a page of
+      its own to show afterwards. Left out, WhatsApp opens and the checkout
+      stays as it is. */
+  onSend?: (orders: ShopOrder[], values: CheckoutValues) => void;
+};
+
+/** What a store's own checkout is given (17.35): BeautyCheckout and
+    FragranceCheckout. */
+export type StoreCheckoutProps = {
+  shop: CartShop;
+  /** What the products' options are called. */
+  productOptions: OptionsByProduct;
+  /** "Buy now": order only this. Left out, the store's bag is ordered. */
+  buyNow?: CartItem;
+  /** Where the shopper came from: the bag, or the product. */
+  back: { label: string; href: string };
 };
 
 export type ChangeCheckoutValue = (field: keyof CheckoutValues, value: string) => void;
@@ -50,7 +68,7 @@ export type Checkout = {
   clearedHere: boolean;
 };
 
-export function useCheckout({ shops, buyNow }: CheckoutInput): Checkout {
+export function useCheckout({ shops, buyNow, onSend }: CheckoutInput): Checkout {
   const cart = useAllCarts(shops);
   const bagIsRead = useCartRestored();
   const [values, setValues] = useState<CheckoutValues>(emptyCheckout);
@@ -76,6 +94,10 @@ export function useCheckout({ shops, buyNow }: CheckoutInput): Checkout {
     setTriedToSend(true);
     if (!isComplete) {
       focusFirstFieldWithError(event.currentTarget, currentErrors);
+      return;
+    }
+    if (onSend !== undefined) {
+      onSend(orders, values);
       return;
     }
     window.open(orderHref, "_blank", "noopener,noreferrer");

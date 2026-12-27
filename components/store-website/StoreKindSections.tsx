@@ -106,6 +106,11 @@ const looks: Record<StoreTemplateId, KindLook> = {
     heading: "font-semibold tracking-[-0.015em]",
     button: "rounded-control bg-store-primary text-surface hover:bg-store-primary-hover",
   },
+  fragrance: {
+    panel: "rounded-control bg-store-band text-store-primary",
+    heading: "font-medium tracking-[-0.015em]",
+    button: "rounded-control bg-store-primary text-surface hover:bg-store-primary-hover",
+  },
   artisan: {
     spacing: "pb-16 lg:pb-24",
     panel: "rounded-xl bg-store-primary text-surface [&_a:focus-visible]:outline-surface",

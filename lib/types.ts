@@ -495,6 +495,7 @@ export type StoreTemplateId =
   | "boutique"
   | "fresh"
   | "beauty"
+  | "fragrance"
   | "artisan";
 
 /** Controls which optional sections appear on a vendor's homepage. Any
@@ -538,7 +539,9 @@ export type StoreWebsiteImage = {
     name, not an address, so the address rules live in one place (16.2)
     and the content never holds a link that could go stale. */
 export type StoreWebsiteDestination =
-  | { page: "shop" | "about" | "contact" | "faq" }
+  /** With `scent`, the shop opens on one scent family (lib/fragrance.ts). */
+  | { page: "shop"; scent?: string }
+  | { page: "about" | "contact" | "faq" }
   | { page: "collection"; categorySlug: string }
   | { page: "product"; productSlug: string };
 
@@ -747,6 +750,9 @@ export type StoreProductCard = {
   /** Package weight, volume or unit when stated on the product, e.g.
       "5kg" or "250ml" (used by the Fresh and Beauty templates). */
   unitLabel?: string;
+  /** What the vendor answered in the product form, e.g. "Scent notes"
+      (used by Fragrance). */
+  details?: ProductDetail[];
   /** Available colour option names when the vendor configured a Colour
       option group on the product (used by Boutique and Beauty). */
   colourOptions?: string[];

@@ -31,8 +31,9 @@ export async function generateMetadata({
     return { title: "Store not found" };
   }
 
+  const saysBag = ["beauty", "fragrance"].includes(websiteFor(store).templateId);
   return {
-    title: websiteFor(store).templateId === "beauty" ? "Shopping bag" : "Your cart",
+    title: saysBag ? "Shopping bag" : "Your cart",
     robots: { index: false },
   };
 }

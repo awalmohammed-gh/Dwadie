@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { WhatsAppIcon } from "@/app/_components/WhatsAppIcon";
 import { MobileFilterButton } from "@/components/marketplace/MobileFilterButton";
 import { MobileFilterSheet } from "@/components/marketplace/MobileFilterSheet";
@@ -21,20 +20,16 @@ import {
 } from "@/components/store-website/beauty/beautyStyles";
 import { StoreCategoryLinks } from "@/components/store-website/StoreCategoryLinks";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import {
+  StoreShopFromAddress,
+  type StoreShopState,
+} from "@/components/store-website/StoreShopFromAddress";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Pagination } from "@/components/ui/Pagination";
 import { storeDeals } from "@/lib/store-home";
 import { kindOfCategory, severalKinds } from "@/lib/store-kinds";
-import {
-  activeFilterCount,
-  chosenShopCards,
-  everyProduct,
-  readShopChoices,
-  shopChoicesHref,
-  shopPage,
-  type ShopChoices,
-} from "@/lib/store-shop";
+import { shopChoicesHref } from "@/lib/store-shop";
 import { destinationHref, storeDealsHref, storeShopHref } from "@/lib/store-website";
 import { storeGreetingMessage } from "@/lib/storefront";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -55,9 +50,10 @@ import type {
 // the products, and a category after the first row. They step aside once a
 // shopper filters or moves to another page.
 //
-// The filters, the order and the page are in the address (lib/store-shop.ts).
+// The filters, the order and the page are in the address
+// (StoreShopFromAddress).
 //
-// Client Component: it reads and changes the address.
+// Client Component: it opens and closes the filters.
 
 type BeautyShopProps = {
   store: StorefrontStore;
@@ -99,33 +95,12 @@ const footStyles =
   "md:justify-between lg:mt-12";
 
 export function BeautyShop(props: BeautyShopProps) {
-  // Until the address is read, everything shows in the store's own order.
+  const { store, cards, kind, category } = props;
+  const pageHref = category?.href ?? kind?.href ?? storeShopHref(store);
   return (
-    <Suspense fallback={<BeautyShopPage {...props} choices={everyProduct} onChoose={() => {}} />}>
-      <BeautyShopFromAddress {...props} />
-    </Suspense>
-  );
-}
-
-function BeautyShopFromAddress(props: BeautyShopProps) {
-  const address = useSearchParams().toString();
-
-  // The address follows a moment after a choice, so the choice itself is shown
-  // until it does: a ticked box never flickers. Once the address has changed,
-  // whoever changed it, it is right again.
-  const [lastAddress, setLastAddress] = useState(address);
-  const [justChosen, setJustChosen] = useState<ShopChoices>();
-  if (address !== lastAddress) {
-    setLastAddress(address);
-    setJustChosen(undefined);
-  }
-
-  return (
-    <BeautyShopPage
-      {...props}
-      choices={justChosen ?? readShopChoices(new URLSearchParams(address))}
-      onChoose={setJustChosen}
-    />
+    <StoreShopFromAddress cards={cards} pageHref={pageHref}>
+      {(shop) => <BeautyShopPage {...props} pageHref={pageHref} shop={shop} />}
+    </StoreShopFromAddress>
   );
 }
 
@@ -138,20 +113,16 @@ function BeautyShopPage({
   kind,
   category,
   breadcrumbItems,
-  choices,
-  onChoose,
-}: BeautyShopProps & { choices: ShopChoices; onChoose: (choices: ShopChoices) => void }) {
+  pageHref,
+  shop,
+}: BeautyShopProps & { pageHref: string; shop: StoreShopState }) {
   const website = useStoreWebsite(builtWebsite);
   const [filtersAreOpen, setFiltersAreOpen] = useState(false);
 
-  const shopHref = storeShopHref(store);
-  const pageHref = category?.href ?? kind?.href ?? shopHref;
+  const { choices, change, clearFilters, chosen, shown, filterCount } = shop;
   const pageName = category?.name ?? kind?.name;
   const currentKind = kind ?? kindOfCategory(severalKinds(store, categories), category?.slug);
 
-  const chosen = chosenShopCards(cards, choices);
-  const shown = shopPage(chosen, choices.page);
-  const filterCount = activeFilterCount(choices);
   const hasFilters = shopCount >= fewestToFilter;
 
   // The banners belong to the shop as it opens.
@@ -162,18 +133,6 @@ function BeautyShopPage({
   );
   const showsCategoryBanner =
     isFirstPage && isUntouched && shown.cards.length > productsBeforeBanner;
-
-  // The address changes at once, without loading the page again. Next.js
-  // gives the new one to useSearchParams.
-  function change(changed: Partial<ShopChoices>) {
-    const nextChoices = { ...choices, page: 1, ...changed };
-    onChoose(nextChoices);
-    window.history.replaceState(null, "", shopChoicesHref(pageHref, nextChoices));
-  }
-
-  function clearFilters() {
-    change({ ...everyProduct, sort: choices.sort });
-  }
 
   const countText = `${chosen.length} ${chosen.length === 1 ? "product" : "products"}`;
   const title = pageName ?? "Shop all products";

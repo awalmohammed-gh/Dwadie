@@ -140,6 +140,8 @@ export type CheckoutValues = {
   streetAddress: string;
   gpsAddress: string;
   landmark: string;
+  /** Anything else for the store. Only some checkouts ask. */
+  notes: string;
 };
 
 export const emptyCheckout: CheckoutValues = {
@@ -152,6 +154,7 @@ export const emptyCheckout: CheckoutValues = {
   streetAddress: "",
   gpsAddress: "",
   landmark: "",
+  notes: "",
 };
 
 // ── Checks ───────────────────────────────────────────────────
@@ -250,7 +253,11 @@ function deliveryLines(values: CheckoutValues, hasSeveralShops: boolean): string
 
     An order from several shops is one message too. It greets Dwadie, and
     lists the items under each shop's name. */
-export function buildCheckoutMessage(orders: ShopOrder[], values: CheckoutValues): string {
+export function buildCheckoutMessage(
+  orders: ShopOrder[],
+  values: CheckoutValues,
+  reference?: string,
+): string {
   const onlyOrder = orders.length === 1 ? orders[0] : undefined;
   const hasSeveralShops = onlyOrder === undefined;
 
@@ -266,6 +273,14 @@ export function buildCheckoutMessage(orders: ShopOrder[], values: CheckoutValues
     `WhatsApp: ${formatWhatsAppNumber(values.dialCode, values.whatsAppNumber)}`,
   ];
 
+  const extraLines: string[] = [];
+  if (values.notes.trim() !== "") {
+    extraLines.push(`Notes: ${values.notes.trim()}`);
+  }
+  if (reference !== undefined) {
+    extraLines.push(`Order reference: ${reference}`);
+  }
+
   let closing = "Please confirm the items are available, the delivery fee, and how I can pay.";
   if (values.deliveryMethod === "pickup") {
     closing =
@@ -276,7 +291,7 @@ export function buildCheckoutMessage(orders: ShopOrder[], values: CheckoutValues
     greeting,
     itemGroups,
     totalLabel: "Items total",
-    details: [contactLines, deliveryLines(values, hasSeveralShops)],
+    details: [contactLines, deliveryLines(values, hasSeveralShops), extraLines],
     closing,
   });
 }
@@ -290,8 +305,9 @@ export function buildCheckoutMessage(orders: ShopOrder[], values: CheckoutValues
 export function checkoutOrderUrl(
   orders: ShopOrder[],
   values: CheckoutValues,
+  reference?: string,
 ): string | undefined {
   const onlyShop = orders.length === 1 ? orders[0]?.shop : undefined;
   const phoneNumber = onlyShop?.whatsAppNumber ?? sharedOrderWhatsAppNumber;
-  return buildWhatsAppUrl(phoneNumber, buildCheckoutMessage(orders, values));
+  return buildWhatsAppUrl(phoneNumber, buildCheckoutMessage(orders, values, reference));
 }

@@ -79,7 +79,7 @@ export function useOnboardingState() {
     setValues((previous) => ({ ...previous, storeCategories }));
   }
 
-  /** Choose one of the five website templates. */
+  /** Choose one of the six website templates. */
   function updateTemplate(templateId: StoreTemplateId) {
     setHasPickedTemplate(true);
     setValues((previous) => ({

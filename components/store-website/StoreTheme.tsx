@@ -21,7 +21,7 @@ import type { StoreBrandColours, StoreTemplateId } from "@/lib/types";
 // Server Component: no client JavaScript required.
 
 type StoreThemeProps = {
-  /** Which of the five website templates this store uses. Defaults to
+  /** Which of the six website templates this store uses. Defaults to
       "artisan" so existing callers continue working without changes. */
   templateId?: StoreTemplateId;
   /** Optional vendor colour overrides (contrast-checked before use). */
@@ -48,6 +48,7 @@ const templateCorners: Partial<Record<StoreTemplateId, ReturnType<typeof corners
   boutique: cornersOf("2px"),
   tech: cornersOf("8px"),
   beauty: cornersOf("10px"),
+  fragrance: cornersOf("4px"),
 };
 
 export function StoreTheme({
@@ -58,8 +59,8 @@ export function StoreTheme({
 }: StoreThemeProps) {
   const definition = templateDefinitionFor(templateId);
 
-  // Tech and Fresh use crisp Plus Jakarta Sans headings; Boutique, Beauty
-  // and Artisan use the editorial Fraunces serif loaded by the store layout.
+  // Tech and Fresh use crisp Plus Jakarta Sans headings; Boutique, Beauty,
+  // Fragrance and Artisan use the editorial Fraunces serif loaded by the store layout.
   const headingFontVariable =
     definition.headingFont === "sans"
       ? "var(--font-plus-jakarta-sans)"

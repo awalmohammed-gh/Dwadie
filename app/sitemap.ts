@@ -42,11 +42,11 @@ const dwadiePages = [
   "/sign-in",
 ];
 
-/** The deals page, for a store that links to it: one in the Tech design with
-    discounts to show (17.34). */
+/** The deals page, for a store whose design links to it and that has discounts
+    to show (17.34). */
 function storeDealsPages(store: StorefrontStore): string[] {
   const hasDeals = storeDeals(storeProductCards(store)).length > 0;
-  const linksToDeals = ["tech", "beauty"].includes(websiteFor(store).templateId);
+  const linksToDeals = ["tech", "beauty", "fragrance"].includes(websiteFor(store).templateId);
   return hasDeals && linksToDeals ? [storeDealsHref(store)] : [];
 }
 

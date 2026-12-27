@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
 import { PriceRangeFilter } from "@/components/marketplace/PriceRangeFilter";
 import { BeautyPriceSlider } from "@/components/store-website/beauty/BeautyPriceSlider";
+import { scentFamilies } from "@/lib/fragrance";
 import { highestShopPrice, isOnOffer, type ShopChoices } from "@/lib/store-shop";
 import { severalKinds } from "@/lib/store-kinds";
 import { storeShopHref } from "@/lib/store-website";
@@ -13,12 +14,14 @@ import type {
   StoreProductCard,
 } from "@/lib/types";
 
-// The filters of a Beauty shop (17.35): price, availability and offers, with
+// The filters of a Beauty (17.35) or Fragrance shop: the scent, when the
+// products have one, then price, availability and offers, with
 // the categories above them on computers. The same filters are in the sheet
 // phones and tablets open, where the categories are a row above the products
 // instead.
 //
-// Used by BeautyShop, a Client Component, which keeps the choices.
+// Used by BeautyShop and FragranceShop, Client Components, which keep the
+// choices.
 
 type BeautyShopFiltersProps = {
   /** Every product of the page, before the filters. */
@@ -47,9 +50,29 @@ const countStyles = "ml-auto text-sm font-normal text-muted-foreground tabular-n
 export function BeautyShopFilters({ cards, choices, onChange }: BeautyShopFiltersProps) {
   const inStockCount = cards.filter((card) => !card.outOfStock).length;
   const offerCount = cards.filter(isOnOffer).length;
+  const families = scentFamilies(cards);
+
+  function changeScent(name: string, isChosen: boolean) {
+    const others = choices.scents.filter((scent) => scent !== name);
+    onChange({ scents: isChosen ? [...others, name] : others });
+  }
 
   return (
     <>
+      {families.length > 1 && (
+        <FilterGroup title="Scent">
+          {families.map(({ name, productCount }) => (
+            <FilterCheckbox
+              key={name}
+              label={name}
+              count={productCount}
+              checked={choices.scents.includes(name)}
+              onChange={(event) => changeScent(name, event.target.checked)}
+            />
+          ))}
+        </FilterGroup>
+      )}
+
       <FilterGroup title="Price range">
         <BeautyPriceSlider
           range={choices.price}

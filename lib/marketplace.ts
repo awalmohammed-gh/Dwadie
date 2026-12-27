@@ -127,6 +127,15 @@ export const moreBusinesses: HomeBusiness[] = [
     category: "Groceries",
     coverImage: "/images/marketplace/biz-kofis-snacks.jpg",
   },
+  {
+    id: "scent-atelier",
+    storeSlug: "scentatelier",
+    name: "Scent Atelier",
+    tagline: "Perfumes & body mists",
+    location: "Accra",
+    category: "Beauty",
+    coverImage: "/images/templates/fragrance/hero.webp",
+  },
 ];
 
 /** "Shop by town" on the homepage, the widest tile first. The names match the

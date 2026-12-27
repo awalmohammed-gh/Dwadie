@@ -120,8 +120,8 @@ export function ProductDetailsAssembly({
   const choice = useProductChoice(product);
   const { selection, quantity, photos, price, line, unavailableReason } = choice;
 
-  // Beauty has a page of its own (17.35).
-  if (website.templateId === "beauty") {
+  // Beauty has a page of its own (17.35), and Fragrance shares it.
+  if (website.templateId === "beauty" || website.templateId === "fragrance") {
     return (
       <BeautyProductView
         store={store}

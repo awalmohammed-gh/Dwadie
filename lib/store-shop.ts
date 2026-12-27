@@ -1,9 +1,10 @@
 import { discountPercentage } from "@/components/marketplace/DiscountBadge";
+import { scentFamilyOf } from "@/lib/fragrance";
 import { sortStoreProductCards } from "@/lib/store-listing";
 import type { PriceRange, ProductSort, StoreProductCard } from "@/lib/types";
 
-// A Beauty store's shop page (17.35): what a shopper has chosen there, kept in
-// the page's address so that Back, a refresh and a shared link all show the
+// The shop page of a Beauty (17.35) or Fragrance store: what a shopper has
+// chosen there, kept in the page's address so that Back, a refresh and a shared link all show the
 // same products:
 //
 //   /abenasnaturals/shop?min=50&max=100&stock=1&offers=1&sort=price-low-high&page=2
@@ -11,6 +12,8 @@ import type { PriceRange, ProductSort, StoreProductCard } from "@/lib/types";
 // Only what differs from "everything, in the store's own order" is written.
 
 export type ShopChoices = {
+  /** Scent families, e.g. ["Woody", "Amber"]. Empty shows them all. */
+  scents: string[];
   price: PriceRange;
   inStockOnly: boolean;
   offersOnly: boolean;
@@ -20,6 +23,7 @@ export type ShopChoices = {
 };
 
 export const everyProduct: ShopChoices = {
+  scents: [],
   price: {},
   inStockOnly: false,
   offersOnly: false,
@@ -51,6 +55,7 @@ function readAmount(text: string | null): number | undefined {
 export function readShopChoices(address: URLSearchParams): ShopChoices {
   const page = Number(address.get("page"));
   return {
+    scents: (address.get("scent") ?? "").split(",").filter((scent) => scent !== ""),
     price: { min: readAmount(address.get("min")), max: readAmount(address.get("max")) },
     inStockOnly: address.get("stock") === "1",
     offersOnly: address.get("offers") === "1",
@@ -62,6 +67,9 @@ export function readShopChoices(address: URLSearchParams): ShopChoices {
 /** A page's address with these choices, e.g. "/abenasnaturals/shop?page=2". */
 export function shopChoicesHref(pageHref: string, choices: ShopChoices): string {
   const address = new URLSearchParams();
+  if (choices.scents.length > 0) {
+    address.set("scent", choices.scents.join(","));
+  }
   if (choices.price.min !== undefined) {
     address.set("min", String(choices.price.min));
   }
@@ -92,21 +100,27 @@ export function isOnOffer(card: StoreProductCard): boolean {
 }
 
 /** How many filters are on. The order and the page are not filters. */
-export function activeFilterCount({ price, inStockOnly, offersOnly }: ShopChoices): number {
+export function activeFilterCount({
+  scents,
+  price,
+  inStockOnly,
+  offersOnly,
+}: ShopChoices): number {
   const hasPrice = price.min !== undefined || price.max !== undefined;
-  return [hasPrice, inStockOnly, offersOnly].filter(Boolean).length;
+  return scents.length + [hasPrice, inStockOnly, offersOnly].filter(Boolean).length;
 }
 
 /** The products that fit the filters, in the chosen order. */
 export function chosenShopCards(
   cards: StoreProductCard[],
-  { price, inStockOnly, offersOnly, sort }: ShopChoices,
+  { scents, price, inStockOnly, offersOnly, sort }: ShopChoices,
 ): StoreProductCard[] {
   const fitting = cards.filter((card) => {
+    const isInScents = scents.length === 0 || scents.includes(scentFamilyOf(card) ?? "");
     const isInPrice = card.price >= (price.min ?? 0) && card.price <= (price.max ?? Infinity);
     const isInStock = !inStockOnly || !card.outOfStock;
     const isInOffers = !offersOnly || isOnOffer(card);
-    return isInPrice && isInStock && isInOffers;
+    return isInScents && isInPrice && isInStock && isInOffers;
   });
   return sortStoreProductCards(fitting, sort);
 }

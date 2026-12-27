@@ -40,6 +40,12 @@ const pages = [
   "/abenasnaturals/concerns/dry-skin",
   "/abenasnaturals/cart",
   "/abenasnaturals/checkout?product=shea-butter&quantity=1",
+  "/scentatelier",
+  "/scentatelier/shop",
+  "/scentatelier/products/bloom-atelier",
+  "/scentatelier/cart",
+  "/scentatelier/checkout?product=rose-elixir&quantity=1",
+  "/scentatelier/order",
   "/dashboard",
   "/dashboard/products",
   "/dashboard/products/new",
@@ -85,7 +91,15 @@ async function isNameCut(page: Page, storeSlug: string): Promise<boolean> {
 }
 
 // One store of each design.
-for (const slug of ["amasfashion", "kojosgadgets", "abenasnaturals", "amaskitchen", "bolgaweavers"]) {
+const oneOfEachDesign = [
+  "amasfashion",
+  "kojosgadgets",
+  "abenasnaturals",
+  "amaskitchen",
+  "bolgaweavers",
+  "scentatelier",
+];
+for (const slug of oneOfEachDesign) {
   test(`the whole name of /${slug} shows at the top`, async ({ page }) => {
     await page.goto(`/${slug}`);
     expect(await isNameCut(page, slug)).toBe(false);

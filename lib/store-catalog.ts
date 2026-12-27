@@ -27,7 +27,9 @@ import type {
 
 /** Extracts a trailing or parenthesized unit, weight or volume from a
     product name or description when actually stated (for example "5kg",
-    "250g", "250ml", "1L"), without inventing measurements. */
+    "250g", "250ml", "1L"), without inventing measurements. When neither has
+    one, a perfume's "Bottle size" from the product form, unless the shopper
+    chooses the size. */
 export function productUnit(product: VendorProduct): string | undefined {
   const unitPattern = /\b(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|oz|pack|pcs))\b/;
   const fromName = product.name.match(unitPattern)?.[1];
@@ -38,7 +40,10 @@ export function productUnit(product: VendorProduct): string | undefined {
   if (fromDescription !== undefined) {
     return fromDescription.replace(/\s+/g, "");
   }
-  return undefined;
+  if (product.optionGroups.some(({ name }) => name === "Bottle size")) {
+    return undefined;
+  }
+  return product.details?.find(({ name }) => name === "Bottle size")?.value;
 }
 
 /** "Shea Oil (250ml)" as "Shea Oil", for a design that shows the size on a
@@ -79,7 +84,7 @@ function extractColourOptions(product: VendorProduct): string[] | undefined {
     least one available option. */
 function extractSizeOptions(product: VendorProduct): string[] | undefined {
   const sizePlace = product.optionGroups.findIndex((group) =>
-    ["size", "sizes"].includes(group.name.trim().toLowerCase()),
+    ["size", "sizes", "bottle size"].includes(group.name.trim().toLowerCase()),
   );
   const sizeGroup = product.optionGroups[sizePlace];
   if (sizeGroup === undefined) {
@@ -114,6 +119,7 @@ export function toStoreProductCard(
     hasOptions: product.optionGroups.length > 0,
     cartItem: singleCartItem(product),
     specs: extractProductSpecs(product),
+    details: product.details,
     unitLabel: productUnit(product),
     colourOptions: extractColourOptions(product),
     sizeOptions: extractSizeOptions(product),
@@ -199,12 +205,21 @@ export function categoryOfProduct(
 
 // ── Search ───────────────────────────────────────────────────
 
-/** Every visible product's card with the words a search looks in: its
-    name, category and description, in small letters. The search page
-    matches them in the browser with matchingCards (lib/store-listing.ts). */
+/** The words a search looks in: a product's name, category, description and
+    details, such as its scent notes. In small letters. */
+function searchTextOf(product: VendorProduct): string {
+  const details = (product.details ?? []).map(({ value }) => value);
+  return [product.name, product.category, product.description, ...details]
+    .join(" ")
+    .toLowerCase();
+}
+
+/** Every visible product's card with the words a search looks in. The search
+    page matches them in the browser with matchingCards
+    (lib/store-listing.ts). */
 export function searchableStoreProducts(store: StorefrontStore): SearchableStoreProduct[] {
   return storefrontProducts(store).map((product) => ({
     card: toStoreProductCard(store, product),
-    searchText: `${product.name} ${product.category} ${product.description}`.toLowerCase(),
+    searchText: searchTextOf(product),
   }));
 }

@@ -8,7 +8,14 @@ import { expect, test } from "./site-test";
 // crafts, homeware and fashion.
 
 const kinds = ["Arts & Crafts", "Home & Living", "Fashion"];
-const templates: StoreTemplateId[] = ["tech", "boutique", "fresh", "beauty", "artisan"];
+const templates: StoreTemplateId[] = [
+  "tech",
+  "boutique",
+  "fresh",
+  "beauty",
+  "artisan",
+  "fragrance",
+];
 
 /** Opens Bolga Weavers as if its vendor had chosen another design. */
 async function openInDesign(page: Page, templateId: StoreTemplateId, address = "/bolgaweavers") {

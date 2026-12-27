@@ -3,6 +3,7 @@ import { StoreAskPanel } from "@/components/store-website/StoreAskPanel";
 import { StoreProductCard } from "@/components/store-website/StoreProductCard";
 import { BeautyProductCard } from "@/components/store-website/beauty/BeautyProductCard";
 import { BoutiqueProductCard } from "@/components/store-website/boutique/BoutiqueProductCard";
+import { FragranceProductCard } from "@/components/store-website/fragrance/FragranceProductCard";
 import { FreshProductCard } from "@/components/store-website/fresh/FreshProductCard";
 import { TechProductCard } from "@/components/store-website/tech/TechProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -33,7 +34,7 @@ import type {
 // its homepage's row, and an invitation to ask fills what is left (17.37).
 //
 // Dispatches each product card to the active template's card design
-// (Tech, Boutique, Fresh, Beauty or Artisan) so homepage featured rows,
+// (Tech, Boutique, Fresh, Beauty, Fragrance or Artisan) so homepage featured rows,
 // Shop, Collections, Search and Wishlist pages all share one cohesive
 // visual identity per vendor.
 //
@@ -85,6 +86,10 @@ const boutiquePhotoSizes = "(min-width: 1320px) 392px, (min-width: 768px) 33vw, 
 const beautyGridStyles =
   "grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-12";
 const beautyPhotoSizes = "(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw";
+
+const fragranceGridStyles =
+  "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+const fragrancePhotoSizes = "(min-width: 1024px) 240px, (min-width: 768px) 33vw, 50vw";
 
 const techGaps = "grid gap-3 lg:gap-4";
 const techGridStyles = `${techGaps} grid-cols-2 md:grid-cols-3 lg:grid-cols-4`;
@@ -171,6 +176,14 @@ export function TemplateProductCard({
           imageSizes={imageSizes}
         />
       );
+    case "fragrance":
+      return (
+        <FragranceProductCard
+          card={card}
+          storeSlug={storeSlug}
+          imageSizes={imageSizes}
+        />
+      );
     case "artisan":
       return (
         <StoreProductCard
@@ -222,6 +235,10 @@ export function StoreProductGrid({
   if (templateId === "beauty") {
     columns = beautyGridStyles;
     cardPhotoSizes = beautyPhotoSizes;
+  }
+  if (templateId === "fragrance") {
+    columns = fragranceGridStyles;
+    cardPhotoSizes = fragrancePhotoSizes;
   }
 
   const wideCards = oneRow && cards.length <= mostWideCards;

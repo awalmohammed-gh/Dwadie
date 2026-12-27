@@ -11,6 +11,9 @@ import { BeautyFooter } from "@/components/store-website/beauty/BeautyFooter";
 import { BeautyHeader } from "@/components/store-website/beauty/BeautyHeader";
 import { BoutiqueFooter } from "@/components/store-website/boutique/BoutiqueFooter";
 import { BoutiqueHeader } from "@/components/store-website/boutique/BoutiqueHeader";
+import { FragranceCheckoutHeader } from "@/components/store-website/fragrance/FragranceCheckoutHeader";
+import { FragranceFooter } from "@/components/store-website/fragrance/FragranceFooter";
+import { FragranceHeader } from "@/components/store-website/fragrance/FragranceHeader";
 import { FreshFooter } from "@/components/store-website/fresh/FreshFooter";
 import { FreshHeader } from "@/components/store-website/fresh/FreshHeader";
 import { TechFooter } from "@/components/store-website/tech/TechFooter";
@@ -29,10 +32,10 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 //   main        the page itself
 //   footer      links, contact and the small Dwadie links
 //
-// Each template (Tech, Boutique, Fresh, Beauty) has its own header and
-// footer. Artisan uses StoreAnnouncementBar, StoreSiteHeader and
-// StoreSiteFooter. Beauty's checkout has a shorter header and the same footer
-// as its other pages (17.35).
+// Each template (Tech, Boutique, Fresh, Beauty, Fragrance) has its own header
+// and footer. Artisan uses StoreAnnouncementBar, StoreSiteHeader and
+// StoreSiteFooter. The checkouts of Beauty (17.35) and Fragrance have a shorter
+// header and the same footer as their other pages.
 //
 // Client Component: it shows the vendor's edited website when this browser
 // has one (useStoreWebsite).
@@ -42,8 +45,8 @@ type StoreWebsiteFrameProps = {
   /** The website the page was built with (websiteFor). */
   builtWebsite: StoreWebsite;
   categories: StoreCategoryLink[];
-  /** The deals page (17.34). Only the Tech and Beauty designs link to it.
-      Left out when nothing is discounted. */
+  /** The deals page (17.34). Only the Tech, Beauty and Fragrance designs
+      link to it. Left out when nothing is discounted. */
   dealsHref?: string;
   /** The serif heading font's class (StoreTheme). */
   headingFontClassName: string;
@@ -126,6 +129,21 @@ export function StoreWebsiteFrame({
         />
       )}
 
+      {website.templateId === "fragrance" && isCheckout && (
+        <FragranceCheckoutHeader store={shownStore} whatsAppHref={whatsAppHref} />
+      )}
+
+      {website.templateId === "fragrance" && !isCheckout && (
+        <FragranceHeader
+          store={shownStore}
+          categories={categories}
+          offersHref={dealsHref}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+          hasOwnColour={website.brandColours?.primary !== undefined}
+        />
+      )}
+
       {website.templateId === "artisan" && (
         <>
           {showArtisanAnnouncement && (
@@ -168,6 +186,15 @@ export function StoreWebsiteFrame({
 
       {website.templateId === "beauty" && (
         <BeautyFooter
+          store={shownStore}
+          website={website}
+          categories={categories}
+          offersHref={dealsHref}
+        />
+      )}
+
+      {website.templateId === "fragrance" && (
+        <FragranceFooter
           store={shownStore}
           website={website}
           categories={categories}

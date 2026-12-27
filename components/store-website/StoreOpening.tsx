@@ -5,6 +5,7 @@ import {
 } from "@/components/store-website/StoreShowcaseHero";
 import { BeautyHero } from "@/components/store-website/beauty/BeautyHero";
 import { BoutiqueHero } from "@/components/store-website/boutique/BoutiqueHero";
+import { FragranceHero } from "@/components/store-website/fragrance/FragranceHero";
 import { FreshHero } from "@/components/store-website/fresh/FreshHero";
 import { TechHero } from "@/components/store-website/tech/TechHero";
 import { templateHeroStyle } from "@/lib/store-heroes";
@@ -20,8 +21,8 @@ import type {
 // or else the one its template was made with.
 //
 // Each design is drawn once and works in every template, because it takes
-// the store's own colours and fonts (StoreTheme). Fresh and Artisan have
-// their own big photo, and Artisan its own side by side.
+// the store's own colours and fonts (StoreTheme). Fresh, Fragrance and Artisan
+// have their own big photo, and Artisan its own side by side.
 //
 // Server Component: no client state.
 
@@ -37,7 +38,7 @@ type StoreOpeningProps = {
   sideBanners: StoreBanner[];
   /** For "products": the store's products that have a photo. */
   products: ShowcaseProduct[];
-  /** The vendor chose a main colour (TechHero). */
+  /** The vendor chose a main colour (TechHero, FragranceHero). */
   hasOwnColour: boolean;
 };
 
@@ -91,6 +92,9 @@ export function StoreOpening({
   }
   if (templateId === "fresh") {
     return <FreshHero {...common} />;
+  }
+  if (templateId === "fragrance") {
+    return <FragranceHero {...common} hasOwnColour={hasOwnColour} />;
   }
   return <BeautyHero {...common} />;
 }

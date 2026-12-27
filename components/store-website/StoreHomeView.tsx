@@ -13,6 +13,7 @@ import { BoutiqueCampaignBanner } from "@/components/store-website/boutique/Bout
 import { BoutiqueCollections } from "@/components/store-website/boutique/BoutiqueCollections";
 import { BoutiqueLookbook } from "@/components/store-website/boutique/BoutiqueLookbook";
 import { BoutiqueStorySection } from "@/components/store-website/boutique/BoutiqueStorySection";
+import { FragranceHome } from "@/components/store-website/fragrance/FragranceHome";
 import { FreshBannerAndIntro } from "@/components/store-website/fresh/FreshBannerAndIntro";
 import { FreshBenefits } from "@/components/store-website/fresh/FreshBenefits";
 import { FreshCategoryGrid } from "@/components/store-website/fresh/FreshCategoryGrid";
@@ -65,7 +66,7 @@ import type {
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 // A store's homepage sections (16.20, 17.10), in the store's template:
-// Tech, Boutique, Fresh, Beauty or Artisan. All five read the same website
+// Tech, Boutique, Fresh, Beauty, Fragrance or Artisan. All six read the same website
 // content, products and categories, so a vendor can switch template without
 // losing anything.
 //
@@ -91,6 +92,7 @@ const mostCategoryTiles: Record<StoreTemplateId, number> = {
   boutique: 4,
   fresh: 6,
   beauty: 4,
+  fragrance: 6,
   artisan: 4,
 };
 
@@ -413,7 +415,26 @@ export function StoreHomeView({
     );
   }
 
-  // ── Template 5: Artisan (existing craft design) ──────────────
+  // ── Template 5: Fragrance ────────────────────────────────────
+  if (website.templateId === "fragrance") {
+    return (
+      <FragranceHome
+        opening={opening}
+        store={store}
+        website={website}
+        showCategories={showCategories}
+        tiles={tiles}
+        allCategoriesHref={allCategoriesHref}
+        newArrivals={newArrivals}
+        featuredCards={featuredCards}
+        cards={cards}
+        departments={departments}
+        whatsAppHref={whatsAppHref}
+      />
+    );
+  }
+
+  // ── Template 6: Artisan (existing craft design) ──────────────
   return (
     <>
       {opening}

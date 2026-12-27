@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import type { StoreCheckoutProps } from "@/components/checkout/useCheckout";
 import { BeautyCheckout } from "@/components/store-website/beauty/BeautyCheckout";
+import { FragranceCheckout } from "@/components/store-website/fragrance/FragranceCheckout";
+import { StoreDesignSwitch } from "@/components/store-website/StoreDesignSwitch";
 import { Spinner } from "@/components/ui/Spinner";
 import { buyNowItem, optionsByProduct } from "@/lib/checkout";
+import { websiteFor } from "@/lib/store-website";
 import {
   cartShop,
   findStorefront,
@@ -13,15 +17,17 @@ import {
   storefrontProductHref,
   storefrontProducts,
 } from "@/lib/storefront";
+import type { StorefrontStore } from "@/lib/types";
 
-// A store's own checkout, inside its website (17.35), to the owner's design:
+// A store's own checkout, inside its website (17.35), in the store's design:
 //
 //   /abenasnaturals/checkout                      everything in the store's bag
 //   /abenasnaturals/checkout?product=...          "Buy now": only this product
 //                           &option=...&quantity=...
 //
-// Only the Beauty design links to it. The other designs send the order from
-// their cart page, and the marketplace has /checkout.
+// Only the Beauty and Fragrance designs link to it, each with a checkout of its
+// own. The other designs send the order from their cart page, and the
+// marketplace has /checkout.
 
 type StoreCheckoutPageProps = PageProps<"/[storeSlug]/checkout">;
 
@@ -61,7 +67,8 @@ async function StoreCheckout({ params, searchParams }: StoreCheckoutPageProps) {
 
   if (typeof productSlug !== "string") {
     return (
-      <BeautyCheckout
+      <CheckoutInDesign
+        store={store}
         shop={cartShop(store)}
         productOptions={productOptions}
         back={{ label: "Back to shopping bag", href: storefrontCartHref(store) }}
@@ -83,11 +90,26 @@ async function StoreCheckout({ params, searchParams }: StoreCheckoutPageProps) {
   }
 
   return (
-    <BeautyCheckout
+    <CheckoutInDesign
+      store={store}
       shop={cartShop(store)}
       productOptions={productOptions}
       buyNow={item}
       back={{ label: "Back to product", href: productHref }}
     />
+  );
+}
+
+/** The checkout in the design the vendor chose. */
+function CheckoutInDesign({ store, ...checkout }: StoreCheckoutProps & { store: StorefrontStore }) {
+  return (
+    <StoreDesignSwitch
+      storeSlug={store.slug}
+      builtTemplateId={websiteFor(store).templateId}
+      beauty={<BeautyCheckout {...checkout} />}
+      fragrance={<FragranceCheckout {...checkout} />}
+    >
+      <BeautyCheckout {...checkout} />
+    </StoreDesignSwitch>
   );
 }
