@@ -99,6 +99,7 @@ export function toStoreProductCard(
   return {
     slug: product.slug,
     name: product.name,
+    category: product.category,
     href: storefrontProductHref(store, product.slug),
     imageSrc: productPhotos(product)[0],
     price: price.current,

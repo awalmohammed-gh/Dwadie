@@ -12,8 +12,9 @@ import type { StoreBrandColours, StoreTemplateId } from "@/lib/types";
 //   2. Points `--font-heading` at Plus Jakarta Sans for clean sans-serif
 //      templates (Tech, Fresh) or Fraunces for editorial serif templates
 //      (Boutique, Beauty, Artisan), while keeping Inter for body text.
-//   3. Gives Boutique nearly square corners on every photo, card, button and
-//      field (17.32); the other templates keep Dwadie's rounded ones.
+//   3. Gives Boutique nearly square corners (17.32) and Tech small ones
+//      (17.33) on every photo, card, button and field; the other templates
+//      keep Dwadie's rounded ones.
 //   4. Applies the template's page background (`bg-store-page`) across the
 //      full viewport height so internal pages and footers align cleanly.
 //
@@ -33,12 +34,19 @@ type StoreThemeProps = {
 // Full-height flex column painted in the active template's page surface.
 const themeStyles = "flex min-h-full flex-1 flex-col bg-store-page text-foreground";
 
-// Boutique's corners: 2px, whichever rounded class a part uses.
-const boutiqueCorners = {
-  "--radius-control": "2px",
-  "--radius-lg": "2px",
-  "--radius-xl": "2px",
-  "--radius-2xl": "2px",
+/** The same corners, whichever rounded class a part uses. */
+function cornersOf(size: string) {
+  return {
+    "--radius-control": size,
+    "--radius-lg": size,
+    "--radius-xl": size,
+    "--radius-2xl": size,
+  };
+}
+
+const templateCorners: Partial<Record<StoreTemplateId, ReturnType<typeof cornersOf>>> = {
+  boutique: cornersOf("2px"),
+  tech: cornersOf("6px"),
 };
 
 export function StoreTheme({
@@ -58,7 +66,7 @@ export function StoreTheme({
 
   const variables = {
     ...storeThemeVariablesForTemplate(templateId, brandColours),
-    ...(templateId === "boutique" ? boutiqueCorners : {}),
+    ...templateCorners[templateId],
     "--font-heading": headingFontVariable,
   };
 

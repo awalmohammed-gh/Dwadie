@@ -61,7 +61,7 @@ export const storeTemplateDefinitions: Record<
     applicableBusinesses:
       "Electronics, phones, computers, gadgets and accessories",
     description:
-      "Crisp white and light-grey surfaces with deep navy and electric blue accents for technology catalogues.",
+      "Set out like a shop counter: the best offer beside the main photo, a ruled catalogue with specifications, white and light grey with navy and blue.",
     headingFont: "sans",
     palette: {
       primary: "#14253B",

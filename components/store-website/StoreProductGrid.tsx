@@ -21,6 +21,10 @@ import type {
 // A Boutique store shows its photos larger (17.32): 2 across, then 3 from
 // 768px. Its one full row is 4 across from 1024px.
 //
+// A Tech store shows a catalogue with a line between its products (17.33): 2
+// across, then 3 from 768px and 4 from 1024px. Its one full row is as wide as
+// the number of products in it: up to 5, and one or two have wide cards.
+//
 // Dispatches each product card to the active template's card design
 // (Tech, Boutique, Fresh, Beauty or Artisan) so homepage featured rows,
 // Shop, Collections, Search and Wishlist pages all share one cohesive
@@ -56,6 +60,33 @@ const boutiqueRowStyles =
   "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6";
 const boutiquePhotoSizes = "(min-width: 1320px) 392px, (min-width: 768px) 33vw, 50vw";
 
+// The lines: every cell has all four, moved 1px over its neighbour's.
+const techLines =
+  "pt-px pl-px [&>li]:-mt-px [&>li]:-ml-px [&>li]:border [&>li]:border-border";
+const techGridStyles = `grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 ${techLines}`;
+const techPhotoSizes = "(min-width: 1320px) 306px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
+
+/** A Tech store's one full row, by how many products are in it. */
+function techRowStyles(count: number): string {
+  if (count >= 5) {
+    return `${techGridStyles} xl:grid-cols-5`;
+  }
+  if (count === 4) {
+    return techGridStyles;
+  }
+  if (count === 3) {
+    return `grid grid-cols-2 md:grid-cols-3 ${techLines}`;
+  }
+  if (count === 2) {
+    return `grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 ${techLines}`;
+  }
+  return `grid grid-cols-1 ${techLines}`;
+}
+
+/** One or two products alone in a row have wide cards, so the row is full. */
+const mostWideCards = 2;
+const wideTechPhotoSizes = "(min-width: 640px) 490px, 100vw";
+
 const photoSizes =
   "(min-width: 1320px) 240px, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, " +
   "(min-width: 768px) 33vw, 50vw";
@@ -67,6 +98,7 @@ function renderTemplateCard(
   card: CardData,
   storeSlug: string,
   layoutStyle: StoreLayoutStyle,
+  wide: boolean,
 ) {
   switch (templateId) {
     case "tech":
@@ -74,7 +106,8 @@ function renderTemplateCard(
         <TechProductCard
           card={card}
           storeSlug={storeSlug}
-          imageSizes={photoSizes}
+          imageSizes={wide ? wideTechPhotoSizes : techPhotoSizes}
+          wide={wide}
         />
       );
     case "boutique":
@@ -145,8 +178,13 @@ export function StoreProductGrid({
     }
   }
 
+  if (templateId === "tech") {
+    columns = oneRow ? techRowStyles(cards.length) : techGridStyles;
+  }
+
   const gridClasses = [columns, className].filter(Boolean).join(" ");
   const shownCards = oneRow ? cards.slice(0, mostInOneRow) : cards;
+  const wideCards = oneRow && cards.length <= mostWideCards;
 
   return (
     <ul role="list" aria-label={label} className={gridClasses}>
@@ -155,7 +193,7 @@ export function StoreProductGrid({
           key={card.slug}
           className={oneRow ? oneRowVisibility[index] : undefined}
         >
-          {renderTemplateCard(templateId, card, storeSlug, layoutStyle)}
+          {renderTemplateCard(templateId, card, storeSlug, layoutStyle, wideCards)}
         </li>
       ))}
     </ul>

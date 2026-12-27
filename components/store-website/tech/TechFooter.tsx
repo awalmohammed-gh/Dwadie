@@ -57,8 +57,11 @@ const footerStyles =
   "[&_a:focus-visible]:outline-surface";
 
 // Four columns: stacked on mobile, 2 across on tablets, 4 across from 1024px.
+// On phones, Shop and Help stand side by side (17.33); the store and its
+// contact details have the whole width.
 const gridStyles =
-  "grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr_1.4fr] lg:gap-12";
+  "grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.8fr_1fr_1fr_1.4fr] lg:gap-12";
+const wholeWidthOnPhones = "col-span-2 lg:col-span-1";
 
 // Brand mark link in the left column.
 const brandLinkStyles =
@@ -185,7 +188,7 @@ export function TechFooter({ store, website, categories }: TechFooterProps) {
       <StoreContainer>
         <div className={gridStyles}>
           {/* Column 1: Vendor brand mark, tagline and real social accounts */}
-          <div>
+          <div className={wholeWidthOnPhones}>
             <Link href={storefrontHref(store)} className={brandLinkStyles}>
               {store.logoSrc !== undefined ? (
                 <Avatar
@@ -229,7 +232,7 @@ export function TechFooter({ store, website, categories }: TechFooterProps) {
           <FooterLinkColumn heading="Help" links={helpLinks} />
 
           {/* Column 4: Actual business contact details */}
-          <div>
+          <div className={wholeWidthOnPhones}>
             <h2 className={columnHeadingStyles}>Contact</h2>
             <ul role="list" className={contactListStyles}>
               {whatsAppHref !== undefined && (

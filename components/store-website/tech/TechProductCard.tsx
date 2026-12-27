@@ -6,118 +6,104 @@ import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
 import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
-import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
+import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { ProductPrice } from "@/components/marketplace/ProductPrice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
 import type { StoreProductCard as CardData } from "@/lib/types";
 
-// Template 1 (Tech) Phase 4: Structured rectangular product card.
+// A product on a Tech store (17.33): one cell of the ruled catalogue grid
+// (StoreProductGrid draws the lines). A square photo, the name, up to three
+// specifications taken from the vendor's description, the price and a button.
 //
-// Built for electronics, phones, computers, audio gear and accessories:
-//   - Crisp white rectangular card with subtle border and hover elevation.
-//   - Cool light-grey (#F4F6F9, `bg-store-band`) 4 to 3 top photograph well
-//     with genuine discount badge (top-left) and wishlist heart (top-right).
-//   - Bold sans-serif product title linked across the card to the product
-//     details page.
-//   - Concise specification bullet list (`card.specs`, up to 3 lines) when
-//     factual specifications exist in the vendor's product description.
-//   - Bold Electric Blue price (`ProductPrice` with `store-accent`), crossed
-//     out original price when discounted, and clear stock availability pill.
-//   - Full-width Electric Blue "Add to cart" button (`AddToCartButton` with
-//     shopping bag icon), or an outlined "Select options" link when the
-//     product has variations (sizes, storage or colours).
+// Specifications are never cut short with dots, because half a specification
+// is no use: they take a second line, and phones show two of them, not three.
 //
-// Client Component: connects to the store's cart, wishlist and image error
-// fallback state.
+// "In stock" is not repeated on every product. Only "Out of stock" shows.
+//
+// Client Component: it uses the store's cart and wishlist, and swaps a photo
+// that fails to load for an icon.
 
 type TechProductCardProps = {
   card: CardData;
   storeSlug: string;
-  /** Responsive `sizes` hint matching the grid's column breakpoints. */
+  /** Responsive `sizes` hint matching the grid's columns. */
   imageSizes: string;
+  /** From 640px, the photo beside the words instead of above them: for a
+      shop with only one or two products. */
+  wide?: boolean;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Structured rectangular white card with 16px corners and focus-within ring.
-const cardStyles =
-  "group relative flex h-full flex-col overflow-hidden rounded-2xl border " +
-  "border-border bg-surface transition-all duration-150 " +
-  "hover:border-input hover:shadow-[0_12px_28px_-14px_rgb(20_37_59/0.16)] " +
-  "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 " +
-  "has-[a:focus-visible]:outline-store-action";
+const cardStyles = "group relative flex h-full flex-col bg-surface";
 
-// Top photograph well: 1 to 1 square studio frame on cool light grey (#F4F6F9)
-// so phones, smartwatches, earbuds and laptops never clip at top or bottom.
-const imageWellStyles =
-  "relative aspect-square w-full overflow-hidden border-b border-border/70 " +
-  "bg-store-band";
+const wideCardStyles = "sm:flex-row";
 
-const imageStyles =
-  "object-cover transition-transform duration-300 group-hover:scale-[1.03]";
+const photoFrameStyles = "relative aspect-square w-full overflow-hidden bg-store-band";
+const widePhotoStyles = "sm:w-2/5 sm:shrink-0 sm:self-start";
+const photoStyles =
+  "object-cover transition-transform duration-300 group-hover:scale-[1.03] " +
+  "motion-reduce:transition-none motion-reduce:group-hover:scale-100";
+const noPhotoStyles =
+  "absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs " +
+  "font-medium text-muted-foreground";
 
-// Placeholder shown when no photograph exists or loading fails.
-const fallbackStyles =
-  "absolute inset-0 flex flex-col items-center justify-center gap-1.5 " +
-  "text-xs font-medium text-muted-foreground";
+const discountStyles =
+  "absolute top-2.5 left-2.5 rounded-[4px] bg-store-primary px-2 py-1 text-xs leading-4 " +
+  "font-semibold text-surface";
+const wishlistStyles = "absolute top-2 right-2 z-10";
 
-// Wishlist heart positioned cleanly inside the top-right corner of the well.
-const wishlistPositionStyles = "absolute top-2.5 right-2.5 z-10";
+const detailsStyles = "flex flex-1 flex-col p-3 sm:p-4";
+const wideDetailsStyles = "sm:justify-center sm:p-6 lg:p-8";
 
-// Card body with spacious padding and flex-grow so action buttons align across rows.
-const bodyStyles = "flex flex-1 flex-col p-3.5 sm:p-4";
+const nameStyles =
+  "line-clamp-2 font-heading text-[15px] leading-5 font-bold text-foreground " +
+  "transition-colors duration-150 group-hover:text-store-action lg:text-base lg:leading-6";
+// The name's link covers the whole card; the buttons stand above it.
+const nameLinkStyles = "after:absolute after:inset-0 after:-outline-offset-2";
 
-// Bold Plus Jakarta Sans title, clamped to 2 lines.
-const titleStyles =
-  "line-clamp-2 font-heading text-[15px] leading-5 font-bold " +
-  "text-store-primary lg:text-base lg:leading-5.5";
+const specificationsStyles =
+  "mt-1.5 flex flex-col gap-1 text-[13px] leading-[1.125rem] text-muted-foreground";
+const thirdSpecification = "max-sm:hidden";
 
-// Stretches the title link over the whole card while interactive buttons sit above at z-10.
-const stretchedLinkStyles =
-  "after:absolute after:inset-0 focus-visible:outline-none";
+// The price and the button stand at the bottom, so they line up in a row.
+const buyingStyles = "mt-auto pt-3";
+const wideBuyingStyles = "sm:mt-2 sm:max-w-72";
+const outOfStockStyles = "text-[13px] leading-5 font-semibold text-error";
 
-// Factual specification bullet list extracted from the vendor's description.
-const specsListStyles =
-  "mt-2 flex flex-col gap-1 text-xs leading-4 text-muted-foreground";
-
-const specItemStyles = "flex items-start gap-1.5";
-const specDotStyles =
-  "mt-1.5 size-1 shrink-0 rounded-full bg-muted-foreground/70";
-
-// Bottom metadata block pinned above the action button.
-const priceAndStockRowStyles =
-  "mt-auto flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-3";
-
-// Subtle stock availability indicators so shoppers immediately know status.
-const inStockStyles =
-  "inline-flex items-center gap-1 text-[11px] font-semibold text-success-strong";
-const inStockDotStyles = "size-1.5 rounded-full bg-success";
-const outOfStockStyles =
-  "inline-flex items-center rounded-full bg-error-soft px-2 py-0.5 " +
-  "text-[11px] font-semibold text-error";
-
-// Action area at the bottom of the card.
-const actionWrapStyles = "mt-3";
-
-// Outlined button link for products requiring variant selection first.
-const selectOptionsLinkStyles =
-  "relative z-10 inline-flex h-10 w-full items-center justify-center " +
-  "rounded-control border border-store-action px-3 text-sm font-semibold " +
-  "text-store-action transition-colors duration-150 hover:bg-store-action-soft";
+const chooseStyles =
+  "relative z-10 mt-2.5 inline-flex h-10 w-full items-center justify-center rounded-control " +
+  "border border-foreground/30 px-3 text-sm font-semibold whitespace-nowrap text-foreground " +
+  "transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-[3px] " +
+  "hover:border-store-action hover:bg-store-action hover:text-surface";
 
 export function TechProductCard({
   card,
   storeSlug,
   imageSizes,
+  wide = false,
 }: TechProductCardProps) {
   const cart = useCart(storeSlug);
+  // The photo that couldn't load, so an icon shows instead.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
   const showPhoto = card.imageSrc !== undefined && card.imageSrc !== failedSrc;
+  const discount = discountPercentage(card.originalPrice, card.price);
+  const specifications = card.specs ?? [];
+
+  let chooseWords = "Choose options";
+  if (card.sizeOptions !== undefined && card.sizeOptions.length > 0) {
+    chooseWords = "Choose a size";
+  }
+
+  /** The class list, with its wide version added on a wide card. */
+  function forWidth(styles: string, wideStyles: string): string {
+    return wide ? `${styles} ${wideStyles}` : styles;
+  }
 
   return (
-    <article className={cardStyles}>
-      {/* Top photograph well with discount badge and wishlist heart */}
-      <div className={imageWellStyles}>
+    <article className={forWidth(cardStyles, wideCardStyles)}>
+      <div className={forWidth(photoFrameStyles, widePhotoStyles)}>
         {showPhoto ? (
           <Image
             src={card.imageSrc ?? ""}
@@ -125,24 +111,23 @@ export function TechProductCard({
             fill
             sizes={imageSizes}
             onError={() => setFailedSrc(card.imageSrc ?? null)}
-            className={imageStyles}
+            className={photoStyles}
           />
         ) : (
-          <div aria-hidden="true" className={fallbackStyles}>
+          <div aria-hidden="true" className={noPhotoStyles}>
             <ImageOff className="size-7" />
             <span>No photo</span>
           </div>
         )}
 
-        {/* Decorative badge: ProductPrice below announces "was" to screen readers */}
-        <div aria-hidden="true">
-          <DiscountBadge
-            originalPrice={card.originalPrice}
-            currentPrice={card.price}
-          />
-        </div>
+        {/* Seen only: the price below already says "was" to screen readers. */}
+        {discount >= 1 && (
+          <span aria-hidden="true" className={discountStyles}>
+            {discount}% off
+          </span>
+        )}
 
-        <div className={wishlistPositionStyles}>
+        <div className={wishlistStyles}>
           <StoreWishlistButton
             storeSlug={storeSlug}
             productSlug={card.slug}
@@ -151,59 +136,46 @@ export function TechProductCard({
         </div>
       </div>
 
-      {/* Product title, specifications, price, availability and cart CTA */}
-      <div className={bodyStyles}>
-        <h3 className={titleStyles}>
-          <Link href={card.href} className={stretchedLinkStyles}>
+      <div className={forWidth(detailsStyles, wideDetailsStyles)}>
+        <h3 className={nameStyles}>
+          <Link href={card.href} className={nameLinkStyles}>
             {card.name}
           </Link>
         </h3>
 
-        {card.specs !== undefined && card.specs.length > 0 && (
-          <ul aria-label="Key specifications" className={specsListStyles}>
-            {card.specs.map((spec) => (
-              <li key={spec} className={specItemStyles}>
-                <span aria-hidden="true" className={specDotStyles} />
-                <span className="line-clamp-1">{spec}</span>
+        {specifications.length > 0 && (
+          <ul aria-label="Key specifications" className={specificationsStyles}>
+            {specifications.map((specification, index) => (
+              <li key={specification} className={index === 2 ? thirdSpecification : undefined}>
+                {specification}
               </li>
             ))}
           </ul>
         )}
 
-        <div className={priceAndStockRowStyles}>
+        <div className={forWidth(buyingStyles, wideBuyingStyles)}>
           <ProductPrice
             currentPrice={card.price}
             originalPrice={card.originalPrice}
-            priceColour="store-accent"
-            className="[&>span:first-child]:font-heading [&>span:first-child]:font-extrabold"
+            className="[&>span:first-child]:font-heading [&>span:first-child]:font-bold"
           />
+          {card.outOfStock && <p className={outOfStockStyles}>Out of stock</p>}
 
-          {card.outOfStock ? (
-            <span className={outOfStockStyles}>Out of stock</span>
-          ) : (
-            <span className={inStockStyles}>
-              <span aria-hidden="true" className={inStockDotStyles} />
-              In stock
-            </span>
-          )}
-        </div>
-
-        <div className={actionWrapStyles}>
           {card.hasOptions && !card.outOfStock ? (
             <Link
               href={card.href}
-              aria-label={`Select options, ${card.name}`}
-              className={selectOptionsLinkStyles}
+              aria-label={`${chooseWords}, ${card.name}`}
+              className={chooseStyles}
             >
-              Select options
+              {chooseWords}
             </Link>
           ) : (
             <AddToCartButton
               productName={card.name}
               onAdd={() => cart.addItem(card.cartItem)}
               disabled={card.outOfStock}
-              showIcon
-              className="z-10"
+              look="outline"
+              className="z-10 mt-2.5"
             />
           )}
         </div>

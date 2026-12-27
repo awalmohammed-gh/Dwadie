@@ -654,6 +654,8 @@ export type StoreProductCard = {
   /** The product's address part, e.g. "ankara-dress". */
   slug: string;
   name: string;
+  /** The name of its category, e.g. "Audio". */
+  category: string;
   /** The product's page on the store's website. */
   href: string;
   /** The main photo. Leave out to show the "No photo" stand-in. */

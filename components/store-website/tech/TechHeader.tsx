@@ -60,7 +60,7 @@ const brandLinkStyles =
 
 // Geometric tech icon badge shown only when the vendor has not uploaded a logo.
 const fallbackMarkStyles =
-  "flex size-9 shrink-0 items-center justify-center rounded-lg " +
+  "flex size-9 shrink-0 items-center justify-center rounded-lg max-[359px]:hidden " +
   "bg-store-band text-store-primary ring-1 ring-border";
 
 // Bold sans-serif store title in Plus Jakarta Sans.

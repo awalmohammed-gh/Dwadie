@@ -54,8 +54,9 @@
   }
 }
 
-/* Boutique's hero has its photo beside the words, not behind them, so it
-   needs no room at its sides and its words may use their whole column. */
+/* Boutique's and Tech's heroes have their photo beside the words, not behind
+   them, so they need no room at their sides and their words may use their
+   whole column. */
 .hero > section:has(> div[data-photo-beside]) {
   padding-block: 0;
 }
@@ -63,13 +64,13 @@
 .hero section > div[data-photo-beside] {
   --preview-copy-width: 100%;
   align-self: stretch;
-  padding-inline: 0;
+  padding: 0;
 }
 
 /* On a phone the photo is above the words, and a little shorter here so the
    words are in view too. */
 @container (width < 32rem) {
-  .hero div[data-photo-beside] > div:first-child {
+  .hero div[data-hero-photo] {
     aspect-ratio: 5 / 4;
   }
 }
