@@ -95,7 +95,6 @@ import { CartIcon } from "@/components/marketplace/CartIcon";
 import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
 import { FilterSection } from "@/components/marketplace/FilterSection";
-import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
 import { MobileNavigationItem } from "@/components/marketplace/MobileNavigationItem";
 import { ResultsSummary } from "@/components/marketplace/ResultsSummary";
 import { LocationSelector } from "@/components/marketplace/LocationSelector";
@@ -2182,13 +2181,11 @@ export default function ComponentPreviewPage() {
       <PreviewSection
         id="mobile-bottom-navigation"
         title="Mobile bottom navigation"
-        description="Fixed to the bottom of the screen below 1024px: Home, Businesses, Cart and Account. Here it is held inside a 375px frame so it doesn't cover this page."
+        description="Fixed to the bottom of the screen on phones, on every marketplace page: Home, Categories, Cart, Wishlist and Account. It is on this page's own marketplace link below."
       >
-        {/* transform makes this frame the box that fixed positioning measures
-            from, so the bar sits at the frame's bottom, not the screen's. */}
-        <div className="relative mt-6 h-40 max-w-[375px] overflow-hidden rounded-xl border border-border bg-background [transform:translateZ(0)]">
-          <MobileBottomNavigation activeItem="home" cartCount={3} />
-        </div>
+        <ButtonLink href="/" className="mt-6">
+          Open the homepage
+        </ButtonLink>
       </PreviewSection>
 
       <PreviewSection

@@ -75,7 +75,9 @@ export function FieldGroup({
           </span>
         )}
       </label>
-      <div className={`${boxBaseStyles} ${boxFocusStyles} ${edgeStyles}`}>{children}</div>
+      <div data-field className={`${boxBaseStyles} ${boxFocusStyles} ${edgeStyles}`}>
+        {children}
+      </div>
       {message && (
         <p id={messageId} className={`mt-1.5 text-sm ${messageColour}`}>
           {message}

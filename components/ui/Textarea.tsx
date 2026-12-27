@@ -95,6 +95,7 @@ export function Textarea({
         )}
       </label>
       <textarea
+        data-field
         id={textareaId}
         required={required}
         maxLength={maxLength}

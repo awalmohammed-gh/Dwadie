@@ -36,6 +36,17 @@ export const fragranceArrowStyles =
   "size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 " +
   "motion-reduce:transition-none";
 
+// ── Cards ────────────────────────────────────────────────────
+
+/** A white card on the checkout. */
+export const fragranceCardStyles =
+  "rounded-[10px] border border-store-accent/40 bg-surface p-4 sm:p-6 lg:px-7";
+
+/** Its heading. */
+export const fragranceCardHeadingStyles =
+  "font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.015em] text-foreground " +
+  "lg:text-[1.625rem]";
+
 // ── Buttons ──────────────────────────────────────────────────
 
 const buttonBase =
@@ -64,3 +75,22 @@ export function fragranceButtonOnDark(hasOwnColour: boolean): string {
     : "bg-store-action text-surface hover:bg-store-action-hover";
   return `${buttonBase} ${colours} focus-visible:outline-surface`;
 }
+
+// ── Fields ───────────────────────────────────────────────────
+
+/** How the boxes to fill in look and behave inside a form (17.50). It is set
+    once, on the form, and restyles the shared fields (data-field):
+      at rest     a thin warm grey edge
+      mouse over  a darker edge
+      in use      a bronze edge with a soft glow, for the mouse and the keyboard
+      a mistake   a thin red edge, and a red glow while it is being corrected
+    The last line keeps the browser's blue off the boxes it fills in itself. */
+export const fragranceFieldStyles =
+  "[--color-input:#8f857c] [&_label]:text-[15px] [&_textarea]:block " +
+  "[&_[data-field]]:rounded-md [&_[data-field]]:transition-[border-color,box-shadow] " +
+  "[&_[data-field]:hover:not(:focus-within,.border-error)]:border-store-primary " +
+  "[&_[data-field]:focus-within]:border-store-action [&_[data-field]:focus-within]:outline-hidden " +
+  "[&_[data-field]:focus-within]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-store-action)_20%,transparent)] " +
+  "[&_[data-field].border-error:focus-within]:border-error " +
+  "[&_[data-field].border-error:focus-within]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-error)_16%,transparent)] " +
+  "[&_input:autofill]:[transition:background-color_0s_99999s]";

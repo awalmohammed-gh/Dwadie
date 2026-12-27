@@ -1,15 +1,18 @@
+"use client";
+
 import type { ReactElement } from "react";
 import Link from "next/link";
 
-// One link in the bottom navigation on phones (4.25): a 22px icon over an
+// One place in the bottom navigation on phones (4.25): a 22px icon over an
 // 11px label. The current page's item is dark green with a pale green pill
-// behind its icon.
+// behind its icon. It is a link, or a button for what opens on the page itself.
 //
-// Server Component (MN4): a link with no state.
+// No state of its own (MN4).
 
 type MobileNavigationItemProps = {
-  /** Where it goes, e.g. "/marketplace". */
+  /** Where it goes, e.g. "/marketplace". Not used with onClick. */
   href: string;
+  /** Makes it a button that does this, in place of a link. */
   onClick?: () => void;
   /** The words under the icon, e.g. "Home". */
   label: string;
@@ -26,10 +29,10 @@ type MobileNavigationItemProps = {
 // ── Styles ───────────────────────────────────────────────────
 
 // The item (MN1): fills its share of the bar, icon over label, at least
-// 44px tall and 64px wide, so it is easy to tap. rounded-control gives the
-// focus ring soft corners.
+// 44px tall. Five fit the smallest phones, about 60px each (17.52).
+// rounded-control gives the focus ring soft corners.
 const itemStyles =
-  "flex min-h-11 min-w-16 flex-1 flex-col items-center justify-center gap-1 " +
+  "group flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 " +
   "rounded-control transition-colors duration-150";
 
 // Colours (MN2): the current page is dark green (#113f36, 11.74:1 on white);
@@ -39,9 +42,10 @@ const inactiveStyles = "text-muted-foreground hover:text-foreground";
 
 // The pill behind the icon (MN2): 56 by 28px. Pale green on the current page,
 // so the current item is marked by a shape as well as a colour.
-// [&_svg]:size-5.5 makes any icon 22px.
+// [&_svg]:size-5.5 makes any icon 22px. It shrinks a little under the finger.
 const iconPillStyles =
-  "relative flex h-7 w-14 items-center justify-center rounded-full [&_svg]:size-5.5";
+  "relative flex h-7 w-13 items-center justify-center rounded-full [&_svg]:size-5.5 " +
+  "transition-transform duration-100 group-active:scale-90";
 const activePillStyles = "bg-primary-soft";
 
 // The label (MN1): 11px, semibold on the current page, medium otherwise.
@@ -72,6 +76,11 @@ function countWords(count: number): string {
     return "1 item";
   }
   return `${count} items`;
+}
+
+// Tapping the place one is already in goes back to its top, as in an app.
+function goToTop() {
+  window.scrollTo({ top: 0 });
 }
 
 export function MobileNavigationItem({
@@ -110,11 +119,23 @@ export function MobileNavigationItem({
   );
 
   return onClick ? (
-    <button type="button" onClick={onClick} aria-label={accessibleName} className={itemClasses}>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      aria-label={accessibleName}
+      className={itemClasses}
+    >
       {content}
     </button>
   ) : (
-    <Link href={href} aria-current={active ? "page" : undefined} aria-label={accessibleName} className={itemClasses}>
+    <Link
+      href={href}
+      onClick={active ? goToTop : undefined}
+      aria-current={active ? "page" : undefined}
+      aria-label={accessibleName}
+      className={itemClasses}
+    >
       {content}
     </Link>
   );

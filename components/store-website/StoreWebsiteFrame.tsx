@@ -11,6 +11,7 @@ import { BeautyFooter } from "@/components/store-website/beauty/BeautyFooter";
 import { BeautyHeader } from "@/components/store-website/beauty/BeautyHeader";
 import { BoutiqueFooter } from "@/components/store-website/boutique/BoutiqueFooter";
 import { BoutiqueHeader } from "@/components/store-website/boutique/BoutiqueHeader";
+import { FragranceCheckoutFooter } from "@/components/store-website/fragrance/FragranceCheckoutFooter";
 import { FragranceCheckoutHeader } from "@/components/store-website/fragrance/FragranceCheckoutHeader";
 import { FragranceFooter } from "@/components/store-website/fragrance/FragranceFooter";
 import { FragranceHeader } from "@/components/store-website/fragrance/FragranceHeader";
@@ -203,7 +204,11 @@ export function StoreWebsiteFrame({
         />
       )}
 
-      {website.templateId === "fragrance" && (
+      {website.templateId === "fragrance" && isCheckout && (
+        <FragranceCheckoutFooter store={shownStore} website={website} />
+      )}
+
+      {website.templateId === "fragrance" && !isCheckout && (
         <FragranceFooter
           store={shownStore}
           website={website}

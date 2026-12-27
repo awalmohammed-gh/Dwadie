@@ -41,8 +41,9 @@ type ModalProps = {
   maxWidth?: ModalWidth;
   /** "centre" (default): a box in the middle of the screen. "side": as tall as
       the screen and sliding in from the right, with the marketplace's larger
-      title; it fills a phone (the marketplace's cart, 17.43). */
-  placement?: "centre" | "side";
+      title; it fills a phone (the marketplace's cart, 17.43). "bottom": a sheet
+      that slides up from the bottom edge (the phone's categories, 17.52). */
+  placement?: "centre" | "side" | "bottom";
 };
 
 type ModalWidth = "440" | "480";
@@ -62,6 +63,9 @@ const centreBox = "m-auto w-[calc(100%-2rem)] rounded-2xl";
 // The panel at the side: the whole screen on phones, 448px wide from 640px.
 // dvh follows phone address bars.
 const sideBox = "my-0 mr-0 ml-auto h-dvh w-full max-w-none sm:max-w-md";
+
+// The sheet at the bottom: as wide as the screen, with rounded top corners.
+const bottomBox = "mx-auto mt-auto mb-0 w-full max-w-none rounded-t-2xl sm:max-w-xl";
 
 const dialogMaxWidths: Record<ModalWidth, string> = {
   "440": "max-w-110",
@@ -85,6 +89,11 @@ const sideSlide =
   "translate-x-full open:translate-x-0 starting:open:translate-x-full " +
   "transition-[translate,display,overlay] duration-250 ease-out transition-discrete";
 
+// The sheet slides up from the bottom edge, and back down.
+const bottomSlide =
+  "translate-y-full open:translate-y-0 starting:open:translate-y-full " +
+  "transition-[translate,display,overlay] duration-250 ease-out transition-discrete";
+
 // The overlay fades in and out the same way.
 const overlayFade =
   "backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
@@ -94,10 +103,12 @@ const overlayFade =
 // 24px padding, a column of title, description, body and footer.
 // In the middle: never taller than the visible screen minus 32px.
 // At the side: as tall as the screen, clear of the iPhone home bar.
+// At the bottom: as tall as what is in it, up to 85% of the screen.
 const panelLayout = "relative flex flex-col";
 const panelSizes = {
   centre: "max-h-[calc(100dvh-2rem)] p-6",
   side: "h-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6",
+  bottom: "max-h-[85dvh] px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6",
 };
 
 // 20px heading, or 24px and extra bold at the side. pr-10 keeps a
@@ -105,6 +116,7 @@ const panelSizes = {
 const titleStyles = {
   centre: "pr-10 font-heading text-xl font-semibold text-foreground",
   side: "pr-10 font-heading text-2xl leading-tight font-extrabold tracking-tight text-foreground",
+  bottom: "pr-10 font-heading text-xl leading-tight font-extrabold tracking-tight text-foreground",
 };
 
 const descriptionStyles = "mt-1 text-sm text-muted-foreground";
@@ -181,6 +193,9 @@ export function Modal({
   let placementClasses = [centreBox, dialogMaxWidths[maxWidth], panelFade];
   if (placement === "side") {
     placementClasses = [sideBox, sideSlide];
+  }
+  if (placement === "bottom") {
+    placementClasses = [bottomBox, bottomSlide];
   }
   const dialogClasses = [dialogBase, ...placementClasses, overlayColour, overlayFade].join(" ");
 

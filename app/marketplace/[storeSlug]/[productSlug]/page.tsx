@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { PageContainer } from "@/components/layout/PageContainer";
+import { MarketplaceLoading } from "@/components/marketplace/MarketplaceLoading";
 import { MarketplaceProductDetails } from "@/components/marketplace/MarketplaceProductDetails";
 import { isOutOfStock } from "@/components/marketplace/ProductAvailability";
 import { shelfColumns } from "@/components/marketplace/MarketplaceProductShelf";
+import { marketplaceViewport } from "@/lib/app-colours";
 import { productOpenGraph, productPreviewText } from "@/lib/link-preview";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
 import {
@@ -28,6 +29,8 @@ import {
 // A product's page on the Dwadie marketplace, for example
 // /marketplace/amasfashion/ankara-dress (16.39, decision VS10).
 //
+export const viewport = marketplaceViewport;
+
 // Builds a page for every marketplace product of every sample store ahead
 // of time.
 export function generateStaticParams() {
@@ -74,15 +77,7 @@ export default function MarketplaceProductPage({
   params,
 }: PageProps<"/marketplace/[storeSlug]/[productSlug]">) {
   return (
-    <Suspense fallback={
-      <PageContainer className="pt-6">
-        <p role="status" className="sr-only">Loading product details</p>
-        <div aria-hidden="true" className="grid gap-6 md:grid-cols-2 lg:gap-9">
-          <div className="aspect-4/3 rounded-2xl bg-muted" />
-          <div className="h-64 rounded-2xl bg-muted" />
-        </div>
-      </PageContainer>
-    }>
+    <Suspense fallback={<MarketplaceLoading shops={cartShops()} message="Loading product details" />}>
       <MarketplaceProductContent params={params} />
     </Suspense>
   );

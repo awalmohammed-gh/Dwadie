@@ -34,6 +34,7 @@ import { MarketplaceSearch } from "@/components/marketplace/MarketplaceSearch";
 import { QuantityControl } from "@/components/storefront/QuantityControl";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
 import { cartItemId, itemName, largestQuantity } from "@/lib/cart";
 import { buyNowHref } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
@@ -90,8 +91,8 @@ type MarketplaceProductDetailsProps = {
 // The page: warm off-white. On phones, room at the bottom (80px plus the
 // phone's home bar) so the phone bar never covers the footer.
 const pageStyles =
-  "flex min-h-full flex-col bg-[#fbfbf8] " +
-  "pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0";
+  "flex min-h-full flex-1 flex-col bg-[#fbfbf8] " +
+  "pb-17.5 md:pb-0";
 
 // From 768px two columns: the photos with the tabs under them, and the buying
 // column beside both. The photos get more of the width as the page grows.
@@ -123,11 +124,11 @@ const stockStyles = "inline-flex items-center gap-1.5 rounded-full px-3 py-1 tex
 const inStockColours = "bg-[#dcefdc] text-forest";
 const unavailableColours = "bg-warning-soft text-warning-strong";
 
-// The phone bar fixed to the bottom of the screen: white, a soft shadow above
-// it, and room for the phone's home bar.
+// The buying bar on phones, white with a soft shadow above it. It stands on the
+// 60px navigation bar at the bottom of the screen.
 const phoneBarStyles =
-  "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface " +
-  "pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgb(0_0_0/0.06)] md:hidden";
+  "fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-border " +
+  "bg-surface shadow-[0_-2px_12px_rgb(0_0_0/0.06)] md:hidden";
 
 // Its two buttons are narrower, so the price fits beside them.
 const phoneBarButtonStyles = "px-3 text-sm whitespace-nowrap max-[359px]:grow";
@@ -283,6 +284,10 @@ export function MarketplaceProductDetails({
     }
   }
 
+  function openCategory(next: HomeCategoryId) {
+    router.push(marketplaceCategoryHref(next));
+  }
+
   // Adds the chosen option and quantity to the bag as one line, named with
   // its option (for example "Ankara Dress (Medium)").
   function addCurrentProduct() {
@@ -311,7 +316,7 @@ export function MarketplaceProductDetails({
             beforeField={
               <SearchCategoryMenu
                 value={category ?? "All"}
-                onChange={(next) => router.push(marketplaceCategoryHref(next))}
+                onChange={openCategory}
               />
             }
             onSearch={search}
@@ -319,7 +324,7 @@ export function MarketplaceProductDetails({
           />
         }
       >
-        <MarketplaceCategoryBar selectedCategory={category ?? "All"} onSelectCategory={(next) => router.push(marketplaceCategoryHref(next))} />
+        <MarketplaceCategoryBar selectedCategory={category ?? "All"} onSelectCategory={openCategory} />
       </MarketplaceHeader>
 
       <main className="flex-1">
@@ -461,6 +466,12 @@ export function MarketplaceProductDetails({
       </main>
 
       <MarketplaceFooter />
+      <MobileBottomNavigation
+        cartCount={bag.itemCount}
+        onOpenCart={openBag}
+        selectedCategory={category}
+        onSelectCategory={openCategory}
+      />
       <section aria-label="Buy this product" className={phoneBarStyles}>
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-2.5">
           {/* The smallest phones have room for the buttons only. */}

@@ -383,6 +383,22 @@ test("the menu row opens a category, and every category from its menu", async ({
   await expect(bar.getByRole("button", { name: "Fashion" })).toHaveAttribute("aria-pressed", "false");
 });
 
+test("a page stops at its ends, and its footer reaches the bottom of the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  for (const address of ["/", "/favorites", "/cart", "/help"]) {
+    await page.goto(address);
+    const overscroll = await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY);
+    expect(overscroll, address).toBe("none");
+
+    const footer = page.getByRole("contentinfo");
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      const box = (await footer.boundingBox())!;
+      expect(Math.abs(box.y + box.height - 1000), address).toBeLessThanOrEqual(1);
+    }).toPass();
+  }
+});
+
 test("a product saved with its heart is on the Favorites page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Save Woven Stool to your wishlist" }).click();

@@ -26,10 +26,11 @@ import {
   itemCountText,
 } from "@/components/marketplace/MarketplaceCartParts";
 import { Spinner } from "@/components/ui/Spinner";
+import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
 import { formatCedis } from "@/lib/format-price";
 import { allOfGhana } from "@/lib/locations";
 import { checkoutPageHref, marketplaceCategoryHref, marketplacePageHref } from "@/lib/marketplace";
-import type { CartShop } from "@/lib/types";
+import type { CartShop, HomeCategoryId } from "@/lib/types";
 
 type CartViewProps = {
   /** Every store (cartShops). */
@@ -83,6 +84,10 @@ export function CartView({ shops }: CartViewProps) {
     headingRef.current?.focus({ preventScroll: true });
   }
 
+  function openCategory(category: HomeCategoryId) {
+    router.push(marketplaceCategoryHref(category));
+  }
+
   let content: ReactNode;
   if (!cartIsRead) {
     content = (
@@ -116,17 +121,14 @@ export function CartView({ shops }: CartViewProps) {
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-[#fbfbf8]">
+    <div className="flex min-h-full flex-1 flex-col bg-[#fbfbf8]">
       <MarketplaceHeader
         selectedLocation={location}
         onLocationChange={setLocation}
         bagCount={cart.itemCount}
         onOpenBag={goToTop}
       >
-        <MarketplaceCategoryBar
-          selectedCategory="All"
-          onSelectCategory={(category) => router.push(marketplaceCategoryHref(category))}
-        />
+        <MarketplaceCategoryBar selectedCategory="All" onSelectCategory={openCategory} />
       </MarketplaceHeader>
 
       <main className="flex-1">
@@ -150,6 +152,12 @@ export function CartView({ shops }: CartViewProps) {
       </main>
 
       <MarketplaceFooter />
+      <MobileBottomNavigation
+        activeItem="cart"
+        cartCount={cart.itemCount}
+        onOpenCart={goToTop}
+        onSelectCategory={openCategory}
+      />
     </div>
   );
 }

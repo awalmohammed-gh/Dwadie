@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Flame, RotateCcw } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
 import { allOfGhana } from "@/lib/locations";
 import {
   lowPriceLimit,
@@ -20,7 +21,7 @@ import {
   marketplaceCategoryHref,
   marketplacePageHref,
 } from "@/lib/marketplace";
-import type { CartShop, HomeBusinessCard, HomeCategoryBox, HomeProduct } from "@/lib/types";
+import type { CartShop, HomeBusinessCard, HomeCategoryBox, HomeCategoryId, HomeProduct } from "@/lib/types";
 import { HomeProductCard } from "./HomeProductCard";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
 import { MarketplaceCartWindow } from "./MarketplaceCartWindow";
@@ -71,9 +72,9 @@ const productGridStyles = `${cardGapStyles} grid-cols-2 sm:grid-cols-3 lg:grid-c
 // Stores: one under another on phones, 2 columns from 640px, 4 from 1024px.
 const storeGridStyles = `${cardGapStyles} sm:grid-cols-2 lg:grid-cols-4`;
 
-// Sections a link can jump to stop below the sticky header, which is taller
-// below 768px, where the search has its own line.
-const jumpTargetStyles = "scroll-mt-52 md:scroll-mt-46";
+// Sections a link can jump to stop below the sticky header, which is shorter
+// on phones.
+const jumpTargetStyles = "scroll-mt-34 md:scroll-mt-46";
 
 // "Show all of Ghana": a white button with a light edge.
 const resetButtonStyles =
@@ -103,6 +104,10 @@ export function MarketplaceClient({
   const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
 
   const techDiscount = categoryBoxes.find(({ category }) => category === "Electronics")?.biggestDiscount;
+
+  function openCategory(category: HomeCategoryId) {
+    router.push(marketplaceCategoryHref(category));
+  }
 
   // The rows change with the location, so jump back to the top to show them.
   function chooseLocation(location: string) {
@@ -254,22 +259,25 @@ export function MarketplaceClient({
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-surface">
+    <div className="flex min-h-full flex-1 flex-col bg-surface">
       <MarketplaceHeader
         selectedLocation={selectedLocation}
         onLocationChange={chooseLocation}
         bagCount={bag.itemCount}
         onOpenBag={openBag}
       >
-        <MarketplaceCategoryBar
-          selectedCategory="All"
-          onSelectCategory={(category) => router.push(marketplaceCategoryHref(category))}
-        />
+        <MarketplaceCategoryBar selectedCategory="All" onSelectCategory={openCategory} />
       </MarketplaceHeader>
 
       <main className="flex-1">{content}</main>
 
       <MarketplaceFooter />
+      <MobileBottomNavigation
+        activeItem="home"
+        cartCount={bag.itemCount}
+        onOpenCart={openBag}
+        onSelectCategory={openCategory}
+      />
       <MarketplaceCartWindow {...cartWindow} />
     </div>
   );

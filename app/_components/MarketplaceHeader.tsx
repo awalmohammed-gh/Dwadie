@@ -4,9 +4,12 @@
 // product pages, the cart and Favorites. As in the owner's design (17.42):
 //
 //   top strip     cream: the delivery location on the left, help on the right
-//   main row      dark green: logo, search, account, favorites and cart.
-//                 Below 768px the search drops to its own line
+//   main row      dark green: logo, search, account, favorites and cart
 //   children      what the page puts under it, usually the menu row
+//
+// Phones have only the logo with help beside it, and the search on a line of
+// its own (17.52). The rest is in the bar at the bottom of the screen
+// (MobileBottomNavigation).
 //
 // The search: a page can pass its own (with suggestions, wired to its own
 // results) as `search`. Without one, a plain form sends the words and the
@@ -28,7 +31,7 @@ type MarketplaceHeaderProps = {
   onLocationChange: (location: string) => void;
   /** Items in the cart, for its count. */
   bagCount: number;
-  /** What "Cart" does on phones and tablets. From 1024px it is a link to /cart. */
+  /** What "Cart" does on tablets. From 1024px it is a link to /cart. */
   onOpenBag: () => void;
   /** The places in the location menu. Defaults to the usual Ghana list. */
   locations?: readonly string[];
@@ -38,18 +41,27 @@ type MarketplaceHeaderProps = {
   children?: ReactNode;
 };
 
+// Always in view (z-40: above the page, below dialogs). On a phone held
+// sideways it scrolls away with the page, as the screen is so short.
+const headerStyles = "sticky top-0 z-40 bg-forest pt-[env(safe-area-inset-top)] max-md:landscape:relative";
+
 // ── Top strip styles ─────────────────────────────────────────
 
 const stripRowStyles =
   "flex min-h-9 items-center justify-between gap-3 text-xs whitespace-nowrap text-foreground";
 const stripLinkStyles = "rounded-xs hover:text-forest hover:underline";
 
+// Help and Contact us beside the logo, on phones.
+const phoneLinkStyles =
+  "inline-flex min-h-11 items-center rounded-xs text-[13px] font-medium text-surface " +
+  "hover:underline focus-visible:outline-gold";
+
 // ── Main row styles ──────────────────────────────────────────
 
 // Below 768px the row wraps, and the search (order-last, full width) drops
 // to its own line. From 768px it is one row that never wraps.
 const mainRowStyles =
-  "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-2 pb-3 " +
+  "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1.5 pb-3 " +
   "md:flex-nowrap md:gap-x-6 md:py-3.5 xl:gap-x-10";
 
 // The bag sits on the logo link's own left padding, so it is part of the link.
@@ -80,8 +92,8 @@ const searchButtonStyles =
   "grid h-11 w-13 shrink-0 place-items-center rounded-r-lg bg-gold text-forest " +
   "hover:bg-gold-hover focus-visible:-outline-offset-4 focus-visible:outline-forest";
 
-// Account, Favorites and Cart: an icon in a 44px square on phones and
-// tablets, two lines of words from 1024px. Only the cart keeps its icon.
+// Account, Favorites and Cart: an icon in a 44px square on tablets, two lines
+// of words from 1024px. Only the cart keeps its icon.
 const actionStyles =
   "relative flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-left " +
   "text-sm leading-tight font-bold text-surface hover:text-gold focus-visible:outline-gold";
@@ -159,20 +171,19 @@ export function MarketplaceHeader({
   }
 
   return (
-    // z-40: above the page, below dialogs.
-    <header className="sticky top-0 z-40 bg-forest">
+    <header className={headerStyles}>
       {/* relative z-30: the location menu opens over the rows below. */}
-      <div className="relative z-30 bg-cream">
+      <div className="relative z-30 bg-cream max-md:hidden">
         <PageContainer className={stripRowStyles}>
           <DeliveryLocationPicker
             selectedLocation={selectedLocation}
             onLocationChange={onLocationChange}
             locations={locations}
           />
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-6">
             <Link href="/help" className={stripLinkStyles}>Help</Link>
             <Link href="/contact" className={stripLinkStyles}>Contact us</Link>
-            <span className="hidden sm:inline">Prices in GH₵</span>
+            <span>Prices in GH₵</span>
           </div>
         </PageContainer>
       </div>
@@ -188,7 +199,12 @@ export function MarketplaceHeader({
 
           {searchArea}
 
-          <div className="flex shrink-0 items-center gap-1 lg:gap-6 xl:gap-8">
+          <div className="flex items-center gap-4.5 md:hidden">
+            <Link href="/help" className={phoneLinkStyles}>Help</Link>
+            <Link href="/contact" className={phoneLinkStyles}>Contact us</Link>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1 max-md:hidden lg:gap-6 xl:gap-8">
             <Link href="/sign-in" className={actionStyles}>
               <User aria-hidden="true" className="size-6 lg:hidden" />
               <span className="sr-only lg:not-sr-only">
@@ -201,8 +217,8 @@ export function MarketplaceHeader({
                 <span className={smallLineStyles}>Your saved</span> Favorites
               </span>
             </Link>
-            {/* Phones and tablets: a button that opens the cart window.
-                From 1024px: a link to the cart page. */}
+            {/* Tablets: a button that opens the cart window. From 1024px: a
+                link to the cart page. */}
             <button
               type="button"
               onClick={onOpenBag}

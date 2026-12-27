@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketplaceViewport } from "@/lib/app-colours";
 import { cartShops } from "@/lib/storefront";
 import { CartView } from "./_components/CartView";
 
@@ -6,6 +7,8 @@ import { CartView } from "./_components/CartView";
 // in one list. It is ordered on one checkout page, /checkout (17.28).
 //
 // Server Component: CartView runs in the browser, where the saved carts are.
+
+export const viewport = marketplaceViewport;
 
 export const metadata: Metadata = {
   title: "Your cart",

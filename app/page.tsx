@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketplaceViewport } from "@/lib/app-colours";
 import {
   bestSellingHomeProducts,
   featuredBusinessCards,
@@ -11,6 +12,8 @@ import {
 } from "@/lib/marketplace-listings";
 import { cartShops } from "@/lib/storefront";
 import { MarketplaceClient } from "./_components/MarketplaceClient";
+
+export const viewport = marketplaceViewport;
 
 export const metadata: Metadata = {
   title: "Dwadie: Discover Ghanaian Shops & Products",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketplaceViewport } from "@/lib/app-colours";
 import { marketplaceHomeProducts } from "@/lib/marketplace-listings";
 import { cartShops } from "@/lib/storefront";
 import { FavoritesView } from "./_components/FavoritesView";
@@ -8,6 +9,8 @@ import { FavoritesView } from "./_components/FavoritesView";
 //
 // Server Component: FavoritesView runs in the browser, where the saved
 // products are.
+
+export const viewport = marketplaceViewport;
 
 export const metadata: Metadata = {
   title: "Your favorites",

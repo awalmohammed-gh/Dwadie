@@ -4,34 +4,34 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { WhatsAppIcon } from "@/app/_components/WhatsAppIcon";
 import {
   CheckoutAddressFields,
   CheckoutContactFields,
 } from "@/components/checkout/CheckoutFields";
 import { deliveryChoices } from "@/components/checkout/DeliveryMethodPicker";
 import { useCheckout, type StoreCheckoutProps } from "@/components/checkout/useCheckout";
-import { FragranceCheckoutOrder } from "@/components/store-website/fragrance/FragranceCheckoutOrder";
+import { FragranceCheckoutSummary } from "@/components/store-website/fragrance/FragranceCheckoutSummary";
 import {
   fragranceArrowStyles,
   fragranceButtonStyles,
+  fragranceCardHeadingStyles,
+  fragranceCardStyles,
+  fragranceFieldStyles,
   fragrancePageHeadingStyles,
   fragranceTextLinkStyles,
 } from "@/components/store-website/fragrance/fragranceStyles";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
-import { cartSubtotal } from "@/lib/cart";
 import { checkoutOrderUrl, type CheckoutValues } from "@/lib/checkout";
-import { formatCedis } from "@/lib/format-price";
 import { keepOrderRequest, orderReferenceFor } from "@/lib/order-request-store";
 import { storeOrderHref } from "@/lib/store-website";
 import type { ShopOrder } from "@/lib/types";
 
-// A Fragrance store's checkout, e.g. /scentatelier/checkout: the page is split
-// in two, the order on the store's dark colour on the left and the form on
-// ivory on the right, with the send button at the form's end. On phones the
-// order folds into one row above the form.
+// A Fragrance store's checkout, e.g. /scentatelier/checkout (17.50, from the
+// owner's design): white cards on ivory with the details on the left, and the
+// order with its button on the right, in view while the page moves. On phones
+// the order comes after the details, at the button.
 //
 // Sending checks the details, opens WhatsApp with the whole order written out,
 // then shows the order's own page (FragranceOrder).
@@ -40,31 +40,23 @@ import type { ShopOrder } from "@/lib/types";
 
 // ── Styles ───────────────────────────────────────────────────
 
-const splitStyles = "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]";
-// Both sides line up with the header's edges (StoreContainer, 1320px wide).
-const formSideStyles =
-  "mx-auto w-full max-w-172 px-4 pt-5 pb-14 sm:px-5 lg:mx-0 lg:max-w-184 lg:px-14 lg:pt-10 " +
-  "lg:pb-20 xl:px-20";
+const pageStyles = "pt-6 pb-12 lg:pt-8 lg:pb-16";
+const columnsStyles =
+  "mt-6 grid gap-4 lg:mt-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:gap-7";
+const fieldsStyles = "grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2";
 
-const partStyles = "mt-9 lg:mt-11";
-const partHeadingStyles =
-  "mb-4 font-heading text-[1.375rem] leading-tight font-medium text-foreground lg:mb-5 lg:text-2xl";
-const fieldsStyles = "grid grid-cols-1 items-start gap-5 sm:grid-cols-2 [&_label]:text-sm";
-
-// The chosen way is filled with the store's dark colour.
+// One way to receive the order: the icon, its words, and the round button in
+// the corner. The chosen one has a bronze edge on a pale fill.
 const methodStyles =
-  "group flex min-h-32 cursor-pointer flex-col justify-between gap-4 rounded-control border " +
-  "border-store-primary/25 bg-surface p-4 transition-colors duration-150 " +
-  "hover:border-store-primary has-checked:border-store-primary has-checked:bg-store-primary " +
-  "has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 " +
-  "has-focus-visible:outline-store-accent sm:p-5";
+  "flex min-h-19 cursor-pointer items-center gap-4 rounded-md border border-input/70 bg-surface " +
+  "px-4 py-3.5 transition-colors duration-150 hover:border-store-primary " +
+  "has-checked:border-store-action has-checked:bg-store-page has-checked:ring-1 " +
+  "has-checked:ring-store-action has-focus-visible:outline-2 has-focus-visible:outline-offset-2 " +
+  "has-focus-visible:outline-store-action lg:max-xl:gap-3 lg:max-xl:px-3.5 xl:px-5";
 const radioStyles =
-  "grid size-5 shrink-0 appearance-none place-items-center rounded-full border-[1.5px] " +
-  "border-input before:size-2.5 before:rounded-full checked:border-surface " +
-  "checked:before:bg-surface focus-visible:outline-none";
-
-const endStyles = "mt-10 border-t border-store-primary/20 pt-6 lg:mt-12";
-const noteStyles = "mt-4 text-[15px] leading-6 text-foreground/80";
+  "ml-auto grid size-5.5 shrink-0 appearance-none place-items-center self-start rounded-full " +
+  "border-[1.5px] border-input bg-surface before:size-2.5 before:rounded-full " +
+  "checked:border-store-action checked:before:bg-store-action focus-visible:outline-none";
 
 export function FragranceCheckout({ shop, productOptions, buyNow, back }: StoreCheckoutProps) {
   const router = useRouter();
@@ -113,38 +105,44 @@ export function FragranceCheckout({ shop, productOptions, buyNow, back }: StoreC
     );
   }
 
+  const isDelivery = values.deliveryMethod === "delivery";
+
   return (
-    <div className={splitStyles}>
-      <FragranceCheckoutOrder
-        order={order}
-        productOptions={productOptions}
-        deliveryMethod={values.deliveryMethod}
-      />
+    <StoreContainer className={pageStyles}>
+      <Link href={back.href} className={`${fragranceTextLinkStyles} text-store-accent`}>
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {back.label}
+      </Link>
+      <h1 className={fragrancePageHeadingStyles}>Checkout</h1>
 
       {/* noValidate: the page shows its own messages, not the browser's. */}
-      <form noValidate onSubmit={checkout.submit} className={formSideStyles}>
-        <Link href={back.href} className={`${fragranceTextLinkStyles} text-store-accent`}>
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          {back.label}
-        </Link>
-        <h1 className={`${fragrancePageHeadingStyles} mt-2`}>Checkout</h1>
+      <form
+        noValidate
+        onSubmit={checkout.submit}
+        className={`${columnsStyles} ${fragranceFieldStyles}`}
+      >
+        <div className="grid min-w-0 gap-4 lg:gap-5">
+          <CheckoutPart id="checkout-contact" title="Contact information">
+            <div className={fieldsStyles}>
+              <CheckoutContactFields {...fields} hasShortPhoneExample />
+            </div>
+          </CheckoutPart>
 
-        <CheckoutPart id="checkout-contact" title="Your details">
-          <div className={fieldsStyles}>
-            <CheckoutContactFields {...fields} hasShortPhoneExample />
-          </div>
-        </CheckoutPart>
-
-        <CheckoutPart id="checkout-method" title="Delivery or pickup">
-          <div
-            role="radiogroup"
-            aria-labelledby="checkout-method"
-            className="grid grid-cols-2 gap-3 sm:gap-4"
-          >
-            {deliveryChoices.map(({ method, name, explanation, Icon }) => (
-              <label key={method} className={methodStyles}>
-                <span className="flex items-start justify-between">
-                  <Icon aria-hidden="true" strokeWidth={1.4} className="size-7" />
+          <CheckoutPart id="checkout-method" title="Delivery method">
+            <div
+              role="radiogroup"
+              aria-labelledby="checkout-method"
+              className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:max-xl:gap-3"
+            >
+              {deliveryChoices.map(({ method, name, explanation, Icon }) => (
+                <label key={method} className={methodStyles}>
+                  <Icon aria-hidden="true" strokeWidth={1.4} className="size-8 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block text-base leading-6 font-semibold">{name}</span>
+                    <span className="block text-sm leading-5 font-normal text-foreground/80">
+                      {explanation}
+                    </span>
+                  </span>
                   <input
                     type="radio"
                     name="deliveryMethod"
@@ -153,76 +151,50 @@ export function FragranceCheckout({ shop, productOptions, buyNow, back }: StoreC
                     onChange={() => change("deliveryMethod", method)}
                     className={radioStyles}
                   />
-                </span>
-                <span>
-                  <span className="block text-base leading-6 font-semibold">{name}</span>
-                  <span className="block text-sm leading-5 opacity-80">{explanation}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </CheckoutPart>
-
-        {values.deliveryMethod === "delivery" ? (
-          <CheckoutPart id="checkout-address" title="Delivery address">
-            <div className={fieldsStyles}>
-              <CheckoutAddressFields {...fields} />
+                </label>
+              ))}
             </div>
           </CheckoutPart>
-        ) : (
-          <CheckoutPart id="checkout-pickup" title="Where to collect">
-            <p className="text-base leading-7 text-foreground/85">
-              <strong className="block font-semibold text-foreground">
-                {shop.name}, {shop.location}
-              </strong>
-              The exact place and time are agreed on WhatsApp.
-            </p>
-          </CheckoutPart>
-        )}
 
-        <CheckoutPart id="checkout-notes" title="Anything else?">
-          <Textarea
-            label={
-              <>
-                Order notes <span className="font-normal text-muted-foreground">(optional)</span>
-              </>
-            }
-            name="notes"
-            placeholder="e.g. It's a gift, please leave the price out."
-            value={values.notes}
-            onChange={(event) => change("notes", event.target.value)}
-            className="[&_label]:text-sm [&_textarea]:min-h-20"
-          />
-        </CheckoutPart>
-
-        <div className={endStyles}>
-          <p className="flex items-baseline justify-between gap-4 text-xl font-semibold">
-            <span className="font-heading">Items total</span>
-            <span className="tabular-nums">{formatCedis(cartSubtotal(order.items))}</span>
-          </p>
-
-          {checkout.canBeSent ? (
-            <>
-              <button
-                type="submit"
-                className={`${fragranceButtonStyles} mt-5 min-h-14! w-full text-base!`}
-              >
-                <WhatsAppIcon className="size-5.5 shrink-0" />
-                Send order via WhatsApp
-              </button>
-              <p className={noteStyles}>
-                WhatsApp opens with your order written out. Nothing is paid here: {shop.name}{" "}
-                replies with the delivery fee and how to pay.
+          <CheckoutPart
+            id="checkout-place"
+            title={isDelivery ? "Delivery address" : "Where to collect"}
+          >
+            {isDelivery ? (
+              <div className={`${fieldsStyles} [&_textarea]:min-h-18!`}>
+                <CheckoutAddressFields {...fields} />
+              </div>
+            ) : (
+              <p className="text-base leading-7 text-foreground/85">
+                <strong className="block font-semibold text-foreground">
+                  {shop.name}, {shop.location}
+                </strong>
+                The exact place and time are agreed on WhatsApp.
               </p>
-            </>
-          ) : (
-            <p className={noteStyles}>
-              {shop.name} hasn&apos;t added a WhatsApp number yet, so this order can&apos;t be sent.
-            </p>
-          )}
+            )}
+            <Textarea
+              label={
+                <>
+                  Order notes <span className="font-normal text-muted-foreground">(optional)</span>
+                </>
+              }
+              name="notes"
+              placeholder="e.g. It's a gift, please leave the price out."
+              value={values.notes}
+              onChange={(event) => change("notes", event.target.value)}
+              className="mt-5 [&_textarea]:min-h-18"
+            />
+          </CheckoutPart>
         </div>
+
+        <FragranceCheckoutSummary
+          order={order}
+          productOptions={productOptions}
+          deliveryMethod={values.deliveryMethod}
+          canBeSent={checkout.canBeSent}
+        />
       </form>
-    </div>
+    </StoreContainer>
   );
 }
 
@@ -234,8 +206,8 @@ type CheckoutPartProps = {
 
 function CheckoutPart({ id, title, children }: CheckoutPartProps) {
   return (
-    <section aria-labelledby={id} className={partStyles}>
-      <h2 id={id} className={partHeadingStyles}>
+    <section aria-labelledby={id} className={fragranceCardStyles}>
+      <h2 id={id} className={`${fragranceCardHeadingStyles} mb-4 lg:mb-5`}>
         {title}
       </h2>
       {children}

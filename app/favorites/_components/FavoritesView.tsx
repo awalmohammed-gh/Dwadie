@@ -10,9 +10,10 @@ import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
 import { MarketplaceProductCard } from "@/app/_components/MarketplaceProductCard";
 import { useMarketplaceBag } from "@/app/_components/useMarketplaceBag";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
 import { allOfGhana } from "@/lib/locations";
 import { marketplaceCategoryHref, marketplacePageHref } from "@/lib/marketplace";
-import type { CartShop, HomeProduct } from "@/lib/types";
+import type { CartShop, HomeCategoryId, HomeProduct } from "@/lib/types";
 import { readServerWishlists, readWishlists, subscribeToWishlists } from "@/lib/wishlist-store";
 
 // The Favorites page: the saved products as catalog cards, so they can go
@@ -44,6 +45,10 @@ export function FavoritesView({ products, shops }: FavoritesViewProps) {
   const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
   const wishlists = useSyncExternalStore(subscribeToWishlists, readWishlists, readServerWishlists);
 
+  function openCategory(category: HomeCategoryId) {
+    router.push(marketplaceCategoryHref(category));
+  }
+
   const saved = products.filter((product) =>
     wishlists[product.vendorSlug]?.includes(product.productSlug),
   );
@@ -58,17 +63,14 @@ export function FavoritesView({ products, shops }: FavoritesViewProps) {
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-surface">
+    <div className="flex min-h-full flex-1 flex-col bg-surface">
       <MarketplaceHeader
         selectedLocation={location}
         onLocationChange={setLocation}
         bagCount={bag.itemCount}
         onOpenBag={openBag}
       >
-        <MarketplaceCategoryBar
-          selectedCategory="All"
-          onSelectCategory={(category) => router.push(marketplaceCategoryHref(category))}
-        />
+        <MarketplaceCategoryBar selectedCategory="All" onSelectCategory={openCategory} />
       </MarketplaceHeader>
 
       <main className="flex-1">
@@ -93,6 +95,12 @@ export function FavoritesView({ products, shops }: FavoritesViewProps) {
       </main>
 
       <MarketplaceFooter />
+      <MobileBottomNavigation
+        activeItem="wishlist"
+        cartCount={bag.itemCount}
+        onOpenCart={openBag}
+        onSelectCategory={openCategory}
+      />
       <MarketplaceCartWindow {...cartWindow} />
     </div>
   );

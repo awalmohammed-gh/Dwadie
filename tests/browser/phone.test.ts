@@ -12,6 +12,12 @@ import {
 // The site on a phone. A page wider than the screen slides sideways under
 // the thumb, the most common way a page breaks on a phone.
 
+/** The bar at the bottom of every marketplace page: Home, Categories, Cart,
+    Wishlist and Account. */
+function bottomBar(page: Page) {
+  return page.getByRole("navigation", { name: "Main" });
+}
+
 const pages = [
   "/",
   "/marketplace",
@@ -247,7 +253,7 @@ test("the bar at the bottom of a product page leads to the checkout", async ({ p
 test("the cart fills a phone's screen, with its buttons in reach", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
-  const openCart = page.getByRole("banner").getByRole("button", { name: "Cart, 1 item" });
+  const openCart = bottomBar(page).getByRole("button", { name: "Cart, 1 item" });
   await openCart.click();
   const cartWindow = page.getByRole("dialog", { name: "Your cart" });
   // Read until the sliding is over.
@@ -281,7 +287,7 @@ test("changing the items in the phone's cart", async ({ page }) => {
   await page.goto("/marketplace?q=shea oil");
   await page.getByRole("button", { name: "Add Shea Oil (250ml) to cart" }).click();
   await page.goto("/");
-  await page.getByRole("banner").getByRole("button", { name: "Cart, 2 items" }).click();
+  await bottomBar(page).getByRole("button", { name: "Cart, 2 items" }).click();
 
   // One list for both shops. Each item names its vendor.
   const cartWindow = page.getByRole("dialog", { name: "Your cart" });
@@ -305,7 +311,7 @@ test("changing the items in the phone's cart", async ({ page }) => {
 test("the phone's cart leads to the checkout, and closes on wide screens", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
-  await page.getByRole("banner").getByRole("button", { name: "Cart, 1 item" }).click();
+  await bottomBar(page).getByRole("button", { name: "Cart, 1 item" }).click();
   const cartWindow = page.getByRole("dialog", { name: "Your cart" });
   await expect(cartWindow).toBeVisible();
 
@@ -316,10 +322,202 @@ test("the phone's cart leads to the checkout, and closes on wide screens", async
   await expect(page.getByRole("banner").getByRole("link", { name: "Cart, 1 item" })).toHaveAttribute("href", "/cart");
 
   await page.setViewportSize(phoneScreen);
-  await page.getByRole("banner").getByRole("button", { name: "Cart, 1 item" }).click();
+  await bottomBar(page).getByRole("button", { name: "Cart, 1 item" }).click();
   await cartWindow.getByRole("link", { name: "Checkout" }).click();
   await expect(page).toHaveURL("/checkout");
   await expect(cartWindow).toBeHidden();
+});
+
+test("the bar at the bottom of the screen leads around the marketplace", async ({ page }) => {
+  await page.goto("/");
+  const bar = bottomBar(page);
+  await expect(bar.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+
+  // The header keeps the logo, help and the search. The rest is in the bar.
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Dwadie" })).toBeVisible();
+  await expect(header.getByRole("searchbox", { name: "Search marketplace" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Deliver to Ghana" })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "All Categories" })).toHaveCount(0);
+  await expect(header.getByRole("link", { name: "Favorites" })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: /^Cart/ })).toHaveCount(0);
+
+  // Categories opens the sheet, and closes on the button it came from.
+  const openCategories = bar.getByRole("button", { name: "Categories" });
+  await openCategories.click();
+  const sheet = page.getByRole("dialog", { name: "Shop by category" });
+  await expect(sheet.getByRole("list", { name: "All categories" }).getByRole("listitem")).toHaveCount(8);
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(openCategories).toBeFocused();
+
+  // A link to a part of the homepage goes there, clear of the header.
+  await openCategories.click();
+  await sheet.getByRole("link", { name: "New Arrivals" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole("heading", { name: "New Arrivals" })).toBeInViewport();
+
+  await openCategories.click();
+  await sheet.getByRole("button", { name: "Beauty" }).click();
+  await expect(page).toHaveURL("/marketplace?category=Beauty");
+  await expect(sheet).toBeHidden();
+  await openCategories.click();
+  await expect(sheet.getByRole("button", { name: "Beauty" })).toHaveAttribute("aria-pressed", "true");
+  await sheet.getByRole("button", { name: "Close" }).click();
+
+  await bar.getByRole("link", { name: "Wishlist" }).click();
+  await expect(page).toHaveURL("/favorites");
+  await expect(bar.getByRole("link", { name: "Wishlist" })).toHaveAttribute("aria-current", "page");
+  await bar.getByRole("link", { name: "Account" }).click();
+  await expect(page).toHaveURL("/sign-in");
+});
+
+test("the header and the bottom bar stay on the screen while pages change", async ({ page }) => {
+  await page.goto("/");
+  const bar = bottomBar(page);
+  await expect(bar).toBeVisible();
+
+  // Looks at every frame, and counts those without the bar in its place.
+  await page.evaluate(() => {
+    const counts = { frames: 0, withoutBar: 0 };
+    Object.assign(window, { counts });
+    function look() {
+      const bars = [...document.querySelectorAll('nav[aria-label="Main"]')];
+      const isInPlace = bars.some((element) => {
+        const box = element.getBoundingClientRect();
+        return box.height > 0 && Math.abs(box.bottom - window.innerHeight) < 1;
+      });
+      counts.frames += 1;
+      if (!isInPlace) {
+        counts.withoutBar += 1;
+      }
+      requestAnimationFrame(look);
+    }
+    look();
+  });
+
+  await bar.getByRole("link", { name: "Wishlist" }).click();
+  await expect(page).toHaveURL("/favorites");
+  await bar.getByRole("button", { name: "Categories" }).click();
+  await page.getByRole("dialog", { name: "Shop by category" }).getByRole("button", { name: "Fashion" }).click();
+  await expect(page).toHaveURL("/marketplace?category=Fashion");
+  await page.getByRole("link", { name: "Choose options for Ankara Dress" }).click();
+  await expect(page).toHaveURL("/marketplace/amasfashion/ankara-dress");
+  await bar.getByRole("link", { name: "Account" }).click();
+  await expect(page).toHaveURL("/sign-in");
+  await expect(bar.getByRole("link", { name: "Account" })).toHaveAttribute("aria-current", "page");
+  await bar.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL("/");
+
+  const counts = await page.evaluate(
+    () => (window as unknown as { counts: { frames: number; withoutBar: number } }).counts,
+  );
+  expect(counts.frames).toBeGreaterThan(10);
+  expect(counts.withoutBar).toBe(0);
+
+  // The place the shopper is already in goes back to its top.
+  await page.getByRole("heading", { name: "New Arrivals" }).scrollIntoViewIfNeeded();
+  await bar.getByRole("link", { name: "Home" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a phone can put Dwadie on its home screen", async ({ page, request }) => {
+  await page.goto("/");
+  const address = await page.locator('link[rel="manifest"]').getAttribute("href");
+  const app = await (await request.get(address!)).json();
+  expect(app).toMatchObject({ name: "Dwadie", start_url: "/", display: "standalone" });
+  for (const { src } of app.icons) {
+    const icon = await request.get(src);
+    expect(icon.ok(), src).toBe(true);
+    expect(icon.headers()["content-type"]).toBe("image/png");
+  }
+});
+
+test("the bottom bar never covers the end of a page or the buying bar", async ({ page }) => {
+  await page.goto("/marketplace/hoodhub/classic-low-sneakers");
+  const bar = bottomBar(page);
+  const buyingBar = page.getByRole("region", { name: "Buy this product" });
+  await expect(async () => {
+    const barTop = (await bar.boundingBox())!.y;
+    const buyingBox = (await buyingBar.boundingBox())!;
+    expect(Math.abs(buyingBox.y + buyingBox.height - barTop)).toBeLessThanOrEqual(1);
+  }).toPass();
+
+  // Scrolled to the end, the footer's last line is above both bars.
+  const lastLine = page.getByRole("contentinfo").getByText(/All rights reserved/);
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const line = (await lastLine.boundingBox())!;
+    expect(line.y + line.height).toBeLessThan((await buyingBar.boundingBox())!.y);
+  }).toPass();
+
+  // Tablets have the header's own icons in place of the bar.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("button", { name: "Cart, empty" })).toBeVisible();
+});
+
+test("the homepage banner is a row of cards that follows the finger", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const banner = page.getByRole("group", { name: "Highlights" });
+  const card = banner.locator("[aria-roledescription=slide]:not([inert])");
+  const finger = await page.context().newCDPSession(page);
+
+  /** Moves a finger over the card's button, and lifts it. Gives back how far
+      from its place the card was at most, up to the end of the movement. */
+  async function swipe(distance: number, upwards = 0) {
+    // The card glides to its place first: 20px from the screen's edge.
+    const place = 20;
+    await expect.poll(async () => Math.round((await card.boundingBox())!.x)).toBe(place);
+    let furthest = 0;
+    const button = (await card.getByRole("link").boundingBox())!;
+    const start = { x: page.viewportSize()!.width / 2 - distance / 2, y: button.y + button.height / 2 };
+    await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+    for (let step = 1; step <= 5; step++) {
+      const point = { x: start.x + (distance * step) / 5, y: start.y - (upwards * step) / 5 };
+      await finger.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] });
+      furthest = Math.max(furthest, Math.abs((await card.boundingBox())!.x - place));
+    }
+    await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    return furthest;
+  }
+
+  // The next card's edge shows beside this one. There are no arrows.
+  const nextCard = banner.locator("[aria-roledescription=slide]").nth(1);
+  await expect(card).toHaveAccessibleName("1 of 5");
+  await expect(nextCard).toBeInViewport();
+  await expect(nextCard).not.toBeInViewport({ ratio: 0.1 });
+  await expect(banner.getByRole("button", { name: "Next slide" })).toBeHidden();
+
+  await banner.getByRole("button", { name: "Slide 3: Fashion" }).click();
+  await expect(card).toHaveAccessibleName("3 of 5");
+  await swipe(-160);
+  await expect(card).toHaveAccessibleName("4 of 5");
+  await swipe(160);
+  await expect(card).toHaveAccessibleName("3 of 5");
+  await expect(page).toHaveURL("/");
+
+  await page.clock.runFor(6000);
+  await expect(card).toHaveAccessibleName("4 of 5");
+
+  // Scrolling the page at a slant leaves the card where it is.
+  await page.clock.runFor(1000);
+  expect(await swipe(60, 120)).toBeLessThan(1);
+  await expect(card).toHaveAccessibleName("4 of 5");
+});
+
+test("how buying works is one row to swipe on phones", async ({ page }) => {
+  await page.goto("/");
+  const points = page.getByRole("list", { name: "How buying works" }).getByRole("listitem");
+  await expect(points).toHaveCount(4);
+  await points.first().scrollIntoViewIfNeeded();
+  const tops = await points.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+
+  await expect(points.last()).not.toBeInViewport({ ratio: 0.9 });
+  await points.last().scrollIntoViewIfNeeded();
+  await expect(points.last()).toBeInViewport({ ratio: 1 });
 });
 
 test("the product list is a list on phones, with its actions in reach", async ({ page }) => {

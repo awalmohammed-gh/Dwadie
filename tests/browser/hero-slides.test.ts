@@ -8,12 +8,15 @@ function banner(page: Page) {
   return page.getByRole("group", { name: "Highlights" });
 }
 
-/** The slide that shows. The others are inert: nobody can reach them. */
+/** The slide that shows, once it has glided to its place. The others are inert:
+    nobody can reach them. */
 async function expectSlide(page: Page, number: number, title: string | RegExp) {
   const slide = banner(page).locator("[aria-roledescription=slide]:not([inert])");
   await expect(slide).toHaveCount(1);
   await expect(slide).toHaveAccessibleName(`${number} of 5`);
   await expect(slide.getByRole("heading", { level: 2 })).toHaveText(title);
+  const bannerLeft = (await banner(page).boundingBox())!.x;
+  await expect.poll(async () => Math.round((await slide.boundingBox())!.x - bannerLeft)).toBe(0);
 }
 
 test("the slides change on a timer, and start again after the last", async ({ page }) => {
@@ -50,6 +53,15 @@ test("the slides wait while the mouse is on a slide's button", async ({ page }) 
   await banner(page).getByRole("button", { name: "Slide 5: Selling on Dwadie" }).click();
   await banner(page).getByRole("link", { name: "Start selling" }).click();
   await expect(page).toHaveURL("/start-selling");
+});
+
+test("the banner can't be scrolled out of its place", async ({ page }) => {
+  await page.goto("/");
+  // What a browser does to reach something in a slide that is off to the side.
+  await banner(page).getByRole("link", { name: "Shop tech", includeHidden: true }).evaluate((link) => {
+    link.scrollIntoView({ inline: "center" });
+  });
+  await expectSlide(page, 1, /local sellers/);
 });
 
 test("with less motion, only the customer moves the slides", async ({ page }) => {

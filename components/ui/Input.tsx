@@ -81,7 +81,9 @@ export function Input({
           </span>
         )}
       </label>
+      {/* data-field: a store's design can restyle the box (17.50). */}
       <input
+        data-field
         id={inputId}
         type={type}
         required={required}

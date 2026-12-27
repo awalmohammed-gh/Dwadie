@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { siteOpenGraph } from "@/lib/link-preview";
 import { siteAddress } from "@/lib/site-address";
@@ -32,6 +32,15 @@ export const metadata: Metadata = {
   // The page's own address without anything after "?", so search engines
   // count a page once.
   alternates: { canonical: "./" },
+  // Its name under the icon on an iPhone's home screen (17.53). Android reads
+  // app/manifest.ts.
+  appleWebApp: { title: "Dwadie" },
+};
+
+// Edge to edge on phones, so the bars at the bottom reach the end of the
+// screen. They keep their buttons clear of the phone's own bar themselves.
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

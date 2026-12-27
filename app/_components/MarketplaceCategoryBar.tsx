@@ -2,7 +2,8 @@
 
 // The menu row under the marketplace header, on the same dark green (17.42):
 // "All Categories" with a menu of every category, then the most used links.
-// The links scroll sideways inside the row where they don't fit.
+// The links scroll sideways inside the row where they don't fit. Phones don't
+// have it: their categories are in the bar at the bottom of the screen (17.52).
 //
 // Choosing a category calls onSelectCategory; the page decides what that does.
 
@@ -77,7 +78,7 @@ export function MarketplaceCategoryBar({ selectedCategory, onSelectCategory }: M
   }
 
   return (
-    <nav aria-label="Marketplace categories" className="relative z-10 border-t border-surface/12 bg-forest">
+    <nav aria-label="Marketplace categories" className="relative z-10 border-t border-surface/12 bg-forest max-md:hidden">
       <PageContainer className={rowStyles}>
         <div className="relative" onKeyDown={handleKeyDown}>
           <button

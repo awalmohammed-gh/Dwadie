@@ -39,14 +39,21 @@ test("an order goes out on WhatsApp, then has a page of its own", async ({ page 
   await page.getByRole("link", { name: "Proceed to checkout" }).click();
   await expect(page).toHaveURL(`${store}/checkout`);
 
+  const summary = page.getByRole("region", { name: "Order summary" });
+  await expect(summary.getByText("Rose Elixir")).toBeVisible();
+  await expect(summary.getByText("Confirmed by seller")).toBeVisible();
+
   // Nothing is sent until the details are complete.
   await page.getByRole("button", { name: "Send order via WhatsApp" }).click();
   await expect(page.getByText("Enter your full name.")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Full name" })).toBeFocused();
 
   await fillContact(page);
-  await page.getByRole("radio", { name: /Self pickup/ }).check();
   await page.getByRole("textbox", { name: /Order notes/ }).fill("It's a gift.");
+  // The notes stay when the address makes way for where to collect.
+  await page.getByRole("radio", { name: /Self pickup/ }).check();
+  await expect(page.getByRole("heading", { name: "Where to collect" })).toBeVisible();
+  await expect(summary.getByText("None for pickup")).toBeVisible();
   const message = await sendCheckout(page);
   expect(message).toContain("• 2 x Rose Elixir: GH₵390.00");
   expect(message).toContain("Notes: It's a gift.");

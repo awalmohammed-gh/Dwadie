@@ -33,7 +33,7 @@ const linkStyles =
 
 export function InformationPage({ page }: InformationPageProps) {
   return (
-    <div className="flex min-h-full flex-col bg-surface">
+    <div className="flex min-h-full flex-1 flex-col bg-surface">
       <MarketplaceTopBar />
 
       <main className="flex-1">

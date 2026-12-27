@@ -100,9 +100,7 @@ const filterCategories = marketplaceCategories.filter((category) => category !==
 // The page: a very light grey green. Below 1024px the bottom navigation (68px plus
 // the phone's home bar) covers the end of the page, so that much space is
 // added at the bottom. From 1024px the bottom navigation is hidden.
-const pageStyles =
-  "flex min-h-full flex-col bg-[#f8faf8] " +
-  "pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0";
+const pageStyles = "flex min-h-full flex-1 flex-col bg-[#f8faf8]";
 
 // A white outlined button with green bold text ("Reset filters").
 const actionStyles =
@@ -599,8 +597,8 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
             {/* tabIndex={-1}: goToPage can move focus here; the outline is
                 hidden because the focus only marks where reading starts.
                 scroll-mt keeps it clear of the sticky header, which is
-                taller below 768px. */}
-            <section ref={results} tabIndex={-1} aria-labelledby="catalog-products-heading" className="min-w-0 flex-1 scroll-mt-52 focus:outline-none md:scroll-mt-44">
+                shorter on phones. */}
+            <section ref={results} tabIndex={-1} aria-labelledby="catalog-products-heading" className="min-w-0 flex-1 scroll-mt-34 focus:outline-none md:scroll-mt-44">
               <div className={resultsLineStyles}>
                 <h2 id="catalog-products-heading" className="min-w-0 text-sm font-semibold wrap-anywhere text-foreground">{gridLabel}</h2>
                 <div className="flex shrink-0 items-center gap-3">
@@ -674,11 +672,11 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
 
       <MarketplaceFooter />
       <MobileBottomNavigation
-        activeItem="home"
+        activeItem="categories"
         cartCount={bag.itemCount}
-        onOpenBag={openBag}
-        destinations={{ businesses: "/#featured-businesses", account: "/sign-in" }}
-        className="lg:hidden"
+        onOpenCart={openBag}
+        selectedCategory={barCategory}
+        onSelectCategory={chooseBarCategory}
       />
       <MobileFilterSheet
         open={isSheetOpen}

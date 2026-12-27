@@ -106,6 +106,7 @@ export function Select({
       {/* relative: lets the chevron sit on top of the field's right edge. */}
       <div className="relative">
         <select
+          data-field
           id={selectId}
           required={required}
           value={value}

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function StartSellingPage() {
   return (
-    <div className="flex min-h-full flex-col bg-morning-mint">
+    <div className="flex min-h-full flex-1 flex-col bg-morning-mint">
       <LandingNavbar />
 
       <main className="flex flex-1 flex-col">
