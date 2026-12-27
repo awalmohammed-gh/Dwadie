@@ -304,7 +304,7 @@ function slideShown(slides: Locator) {
   return slides.locator('[aria-roledescription="slide"]:not([inert])');
 }
 
-test("the homepage slides move on, and stop when the shopper pauses or picks one", async ({ page }) => {
+test("the homepage slides move on by themselves, also after the arrows are used", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   const slides = page.getByRole("group", { name: "Highlights" });
@@ -312,21 +312,25 @@ test("the homepage slides move on, and stop when the shopper pauses or picks one
   await page.clock.runFor(7500);
   await expect(slideShown(slides)).toHaveAttribute("aria-label", "2 of 3");
 
-  await slides.getByRole("button", { name: "Pause the slides" }).click();
-  await page.mouse.move(0, 0);
-  await page.clock.runFor(30_000);
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "2 of 3");
-
-  // Play works again without clicking anywhere else first.
-  await slides.getByRole("button", { name: "Play the slides" }).click();
-  await page.mouse.move(0, 0);
-  await page.clock.runFor(7500);
-  await expect(slideShown(slides)).toHaveAttribute("aria-label", "3 of 3");
-
+  // The mouse is still on the arrow afterwards; the slides move on anyway.
   await slides.getByRole("button", { name: "Next slide" }).click();
-  await page.mouse.move(0, 0);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "3 of 3");
+  await page.clock.runFor(7500);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
+
+  // A slide doesn't change while the mouse is on its button.
+  await slides.getByRole("link", { name: "Shop now" }).hover();
   await page.clock.runFor(30_000);
   await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
+
+  // Opening it and coming back: they move again.
+  await slides.getByRole("link", { name: "Shop now" }).click();
+  await expect(page).toHaveURL("/marketplace");
+  await page.mouse.move(0, 0);
+  await page.goBack();
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
+  await page.clock.runFor(7500);
+  await expect(slideShown(slides)).toHaveAttribute("aria-label", "2 of 3");
 });
 
 test("the keyboard only reaches the homepage slide that is showing", async ({ page }) => {
@@ -342,7 +346,7 @@ test("the homepage slides stay still when the device asks for less motion", asyn
   await page.clock.install();
   await page.goto("/");
   const slides = page.getByRole("group", { name: "Highlights" });
-  await expect(slides.getByRole("button", { name: "Play the slides" })).toBeVisible();
+  await expect(slideShown(slides)).toHaveCount(1);
   await page.clock.runFor(30_000);
   await expect(slideShown(slides)).toHaveAttribute("aria-label", "1 of 3");
 });

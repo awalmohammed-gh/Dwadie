@@ -1,22 +1,22 @@
 "use client";
 
 // The large panel at the top of the marketplace homepage: three slides that
-// change by themselves (17.30). Each has a few words, a button and a photo.
+// change by themselves on a timer (17.30, 17.31). Each has a few words, a
+// button and a photo.
 //
-//   it moves on    every 7 seconds, while playing
-//   it waits       under the mouse, while the keyboard is in it, and while
-//                  the browser tab is hidden. A tap or a click doesn't
-//                  count, or the slides would stay still after "Play"
-//   it stops       at the pause button, and once the shopper picks a slide
+//   it moves on    every 7 seconds. The arrows start the 7 seconds again
+//   it waits       while the mouse is on a slide's button, so it can't change
+//                  under a click; while the keyboard is in it; and while the
+//                  browser tab is hidden
 //
-// On a device that asks for less motion it starts paused. All the slides are
-// in the same grid cell, so the panel keeps the height of the tallest one.
-// Hidden slides are inert: no link in them can be reached.
+// On a device that asks for less motion only the arrows move it. All the
+// slides are in the same grid cell, so the panel keeps the height of the
+// tallest one. Hidden slides are inert: no link in them can be reached.
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { marketplaceCategoryHref, marketplacePageHref } from "@/lib/marketplace";
 
 const secondsPerSlide = 7;
@@ -147,16 +147,14 @@ function readServerLessMotion() {
 export function MarketplaceHeroSlides() {
   const [current, setCurrent] = useState(0);
   const lessMotion = useSyncExternalStore(subscribeToLessMotion, readLessMotion, readServerLessMotion);
-  // Undefined until the shopper presses play or pause, or picks a slide.
-  const [chosenToPlay, setChosenToPlay] = useState<boolean>();
-  const [isMouseOver, setIsMouseOver] = useState(false);
+  const [isMouseOnButton, setIsMouseOnButton] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
+  const isWaiting = isMouseOnButton || hasFocus;
 
-  const isPlaying = chosenToPlay ?? !lessMotion;
-  const isWaiting = isMouseOver || hasFocus;
-
+  // The timer. "current" is in the list below so that every change of slide,
+  // the arrows' too, starts the 7 seconds again.
   useEffect(() => {
-    if (!isPlaying || isWaiting) {
+    if (lessMotion || isWaiting) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -165,11 +163,21 @@ export function MarketplaceHeroSlides() {
       }
     }, secondsPerSlide * 1000);
     return () => window.clearInterval(timer);
-  }, [isPlaying, isWaiting]);
+  }, [current, lessMotion, isWaiting]);
+
+  // Next.js keeps this page, hidden, after the shopper opens a slide's link.
+  // Forget the mouse and keyboard then, so the slides move again when the
+  // shopper comes back.
+  useEffect(() => {
+    return () => {
+      setIsMouseOnButton(false);
+      setHasFocus(false);
+    };
+  }, []);
 
   function show(index: number) {
     setCurrent((index + slides.length) % slides.length);
-    setChosenToPlay(false);
+    setIsMouseOnButton(false);
   }
 
   return (
@@ -178,15 +186,13 @@ export function MarketplaceHeroSlides() {
       role="group"
       aria-roledescription="carousel"
       aria-label="Highlights"
-      onPointerEnter={(event) => setIsMouseOver(event.pointerType === "mouse")}
-      onPointerLeave={() => setIsMouseOver(false)}
       onFocus={(event) => setHasFocus(event.target.matches(":focus-visible"))}
       onBlur={() => setHasFocus(false)}
       className="relative overflow-hidden rounded-2xl"
     >
-      {/* Read out when the shopper changes the slide, not when it moves on
+      {/* Read out when the keyboard changes the slide, not when it moves on
           by itself. */}
-      <div aria-live={isPlaying ? "off" : "polite"} className="grid h-full">
+      <div aria-live={hasFocus ? "polite" : "off"} className="grid h-full">
         {slides.map((slide, index) => (
           <div
             key={slide.id}
@@ -199,7 +205,12 @@ export function MarketplaceHeroSlides() {
             <div className={wordsStyles}>
               <h2 className={titleStyles}>{slide.title}</h2>
               <p className={textStyles}>{slide.text}</p>
-              <Link href={slide.href} className={`${actionStyles} ${slide.button}`}>
+              <Link
+                href={slide.href}
+                onPointerEnter={(event) => setIsMouseOnButton(event.pointerType === "mouse")}
+                onPointerLeave={() => setIsMouseOnButton(false)}
+                className={`${actionStyles} ${slide.button}`}
+              >
                 {slide.action} <ArrowRight aria-hidden="true" className="size-5" />
               </Link>
             </div>
@@ -227,15 +238,6 @@ export function MarketplaceHeroSlides() {
         <span aria-hidden="true" className={counterStyles}>{current + 1} / {slides.length}</span>
         <button type="button" onClick={() => show(current + 1)} aria-label="Next slide" className={controlStyles}>
           <ChevronRight aria-hidden="true" className="size-5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setChosenToPlay(!isPlaying)}
-          aria-label={isPlaying ? "Pause the slides" : "Play the slides"}
-          className={controlStyles}
-        >
-          {isPlaying && <Pause aria-hidden="true" className="size-4 fill-current" />}
-          {!isPlaying && <Play aria-hidden="true" className="size-4 fill-current" />}
         </button>
       </div>
     </div>
