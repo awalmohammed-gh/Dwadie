@@ -1,12 +1,9 @@
 import { sampleProducts, sampleStore } from "@/lib/sample-store";
 import type {
-  ProductFormErrors,
-  ProductFormValues,
   VendorProduct,
   VendorProductAvailability,
   VendorProductOptionGroup,
   VendorProductStatus,
-  VendorProductVariant,
 } from "@/lib/types";
 
 export const productStatusLabels: Record<VendorProductStatus, string> = {
@@ -42,160 +39,18 @@ export function buildProductPublicUrl(slug: string): string {
   return `${productStorePrefix}${clean}`;
 }
 
-/** Generates combination variants from option groups while keeping user-edited prices/availability. */
-export function syncVariantsWithOptionGroups(
-  optionGroups: VendorProductOptionGroup[],
-  basePrice: number,
-  existingVariants: VendorProductVariant[],
-): VendorProductVariant[] {
-  const activeGroups = optionGroups.filter(
-    (group) => group.name.trim() !== "" && group.values.length > 0,
-  );
-
-  if (activeGroups.length === 0) {
+/** Every combination of the options' values, e.g. "S / Red". */
+export function optionCombinations(optionGroups: VendorProductOptionGroup[]): string[] {
+  const groupsWithValues = optionGroups.filter(({ values }) => values.length > 0);
+  if (groupsWithValues.length === 0) {
     return [];
   }
 
   let combinations: string[][] = [[]];
-  for (const group of activeGroups) {
-    const next: string[][] = [];
-    for (const prefix of combinations) {
-      for (const val of group.values) {
-        next.push([...prefix, val]);
-      }
-    }
-    combinations = next;
+  for (const { values } of groupsWithValues) {
+    combinations = combinations.flatMap((parts) => values.map((value) => [...parts, value]));
   }
-
-  const fallbackPrice = Number.isFinite(basePrice) && basePrice > 0 ? basePrice : 0;
-
-  return combinations.map((parts) => {
-    const variantName = parts.join(" / ");
-    const id = `var-${slugifyProduct(variantName)}`;
-    const previous = existingVariants.find(
-      (item) => item.id === id || item.name === variantName,
-    );
-
-    return {
-      id,
-      name: variantName,
-      price: previous ? previous.price : fallbackPrice,
-      available: previous ? previous.available : true,
-      stock: previous?.stock,
-    };
-  });
-}
-
-/** Validates ProductFormValues before saving a draft or publishing (8.15 to 8.20, 8.32, 8.33). */
-export function validateProductForm(
-  values: ProductFormValues,
-  requirePublishFields = true,
-): ProductFormErrors {
-  const errors: ProductFormErrors = {};
-
-  if (values.name.trim().length < 2) {
-    errors.name = "Enter a product name of at least 2 characters.";
-  }
-
-  const cleanSlug = values.slug.trim();
-  if (cleanSlug === "") {
-    errors.slug = "Enter a product URL slug.";
-  } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) {
-    errors.slug = "Use only lowercase letters, numbers, and single hyphens.";
-  }
-
-  if (requirePublishFields && values.category.trim() === "") {
-    errors.category = "Select a category for this product.";
-  }
-
-  const rawPrice = values.price.trim();
-  const parsedPrice = Number(rawPrice);
-  if (rawPrice === "") {
-    if (requirePublishFields) {
-      errors.price = "Enter a valid price greater than 0.";
-    }
-  } else if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
-    errors.price = "Enter a valid price greater than 0.";
-  }
-
-  if (values.discountPrice.trim() !== "") {
-    const parsedDiscount = Number(values.discountPrice.trim());
-    if (Number.isNaN(parsedDiscount) || parsedDiscount <= 0) {
-      errors.discountPrice = "Enter a valid discount price greater than 0.";
-    } else if (
-      rawPrice !== "" &&
-      !Number.isNaN(parsedPrice) &&
-      parsedDiscount >= parsedPrice
-    ) {
-      errors.discountPrice =
-        "Discount price must be lower than the regular price.";
-    }
-  }
-
-  return errors;
-}
-
-export function createEmptyProductFormValues(): ProductFormValues {
-  return {
-    name: "",
-    slug: "",
-    description: "",
-    category: "",
-    price: "",
-    discountPrice: "",
-    status: "draft",
-    availability: "in_stock",
-    images: [],
-    optionGroups: [],
-    variants: [],
-  };
-}
-
-export function productToFormValues(product: VendorProduct): ProductFormValues {
-  return {
-    name: product.name,
-    slug: product.slug,
-    description: product.description,
-    category: product.category,
-    price: String(product.price),
-    discountPrice:
-      product.discountPrice !== undefined ? String(product.discountPrice) : "",
-    status: product.status,
-    availability: product.availability,
-    images: product.images,
-    optionGroups: product.optionGroups,
-    variants: product.variants,
-  };
-}
-
-/** What the form holds as a product, saved at `updatedAt`. Saving changes to a
-    product keeps what the form doesn't show, such as its stock. */
-export function productFromForm(
-  values: ProductFormValues,
-  id: string,
-  updatedAt: string,
-  previous?: VendorProduct,
-): VendorProduct {
-  const discountPrice = values.discountPrice.trim();
-
-  return {
-    id,
-    name: values.name.trim(),
-    slug: values.slug.trim(),
-    description: values.description.trim(),
-    category: values.category,
-    // A draft may not have a price yet.
-    price: Number(values.price.trim()),
-    discountPrice: discountPrice === "" ? undefined : Number(discountPrice),
-    status: values.status,
-    availability: values.availability,
-    stock: previous?.stock,
-    soldIn: previous?.soldIn ?? "everywhere",
-    images: values.images,
-    optionGroups: values.optionGroups,
-    variants: values.variants,
-    updatedAt,
-  };
+  return combinations.map((parts) => parts.join(" / "));
 }
 
 /** Sample vendor products for Ama's Fashion. */
@@ -207,6 +62,15 @@ export const sampleVendorProducts: VendorProduct[] = [
     description:
       "Tailored flared wrap dress crafted from 100% cotton Ghanaian wax-print Ankara fabric with adjustable waist tie and side pockets.",
     category: "Dresses",
+    kind: "Fashion",
+    type: "Dresses",
+    details: [
+      { name: "Material", value: "100% cotton Ankara wax print" },
+      { name: "Fit", value: "Regular" },
+      { name: "Who it's for", value: "Women" },
+      { name: "Care", value: "Hand wash in cold water" },
+    ],
+    sku: "AF-DRS-001",
     price: sampleProducts.ankaraDress.price,
     status: "published",
     availability: "in_stock",
@@ -237,6 +101,15 @@ export const sampleVendorProducts: VendorProduct[] = [
     description:
       "Structured short-sleeve woven Kente blouse in gold and ebony geometric motifs. Pairs effortlessly with high-waisted skirts or trousers.",
     category: "Tops & Blouses",
+    kind: "Fashion",
+    type: "Tops & Shirts",
+    details: [
+      { name: "Material", value: "Woven Kente cloth" },
+      { name: "Fit", value: "Regular" },
+      { name: "Who it's for", value: "Women" },
+      { name: "Care", value: "Dry clean only" },
+    ],
+    sku: "AF-TOP-001",
     price: sampleProducts.kenteTop.price,
     status: "published",
     availability: "in_stock",
@@ -264,6 +137,14 @@ export const sampleVendorProducts: VendorProduct[] = [
     description:
       "Hand-hammered brass statement earrings finished in warm 18k gold plating. Lightweight for all-day comfort.",
     category: "Jewellery & Accessories",
+    kind: "Fashion",
+    type: "Jewellery",
+    details: [
+      { name: "Material", value: "Brass with 18k gold plating" },
+      { name: "Who it's for", value: "Women" },
+      { name: "Care", value: "Keep dry and store in the pouch" },
+    ],
+    sku: "AF-JWL-001",
     price: sampleProducts.adinkraEarrings.price,
     discountPrice: 140,
     status: "published",
@@ -289,6 +170,15 @@ export const sampleVendorProducts: VendorProduct[] = [
     description:
       "Breathable forest-green linen tunic accented with a handwoven gold and burgundy Kente strip along the collar and placket.",
     category: "Men's Wear",
+    kind: "Fashion",
+    type: "Tops & Shirts",
+    details: [
+      { name: "Material", value: "Linen with a Kente strip" },
+      { name: "Fit", value: "Loose" },
+      { name: "Who it's for", value: "Men" },
+      { name: "Care", value: "Hand wash in cold water" },
+    ],
+    sku: "AF-MEN-001",
     price: sampleProducts.kenteTunic.price,
     status: "published",
     availability: "in_stock",
@@ -318,6 +208,13 @@ export const sampleVendorProducts: VendorProduct[] = [
     description:
       "Handcrafted structured handbag in authentic Bonwire Kente cloth with full-grain black leather handles and inner zip pocket.",
     category: "Bags & Footwear",
+    kind: "Fashion",
+    type: "Bags",
+    details: [
+      { name: "Material", value: "Bonwire Kente cloth and leather" },
+      { name: "Who it's for", value: "Women" },
+    ],
+    sku: "AF-BAG-001",
     price: 275,
     status: "draft",
     availability: "in_stock",
@@ -342,6 +239,13 @@ export const sampleVendorProducts: VendorProduct[] = [
     description:
       "Artisan-stitched tan leather flat sandals made in Kumasi with cushioned soles for everyday wear.",
     category: "Bags & Footwear",
+    kind: "Fashion",
+    type: "Shoes",
+    details: [
+      { name: "Material", value: "Tan leather" },
+      { name: "Who it's for", value: "Women and men" },
+    ],
+    sku: "AF-SHO-001",
     price: 195,
     status: "published",
     availability: "out_of_stock",

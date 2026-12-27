@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { PackageX } from "lucide-react";
-import { EditProductFormAssembly } from "@/components/products/EditProductFormAssembly";
+import { ProductForm } from "@/components/products/ProductForm";
 import { useVendorProducts } from "@/components/products/useVendorProducts";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { productFromForm } from "@/lib/products";
+import { productFromForm } from "@/lib/product-form";
 import type { ProductFormValues } from "@/lib/types";
 import { setVendorProducts } from "@/lib/vendor-products-store";
 
@@ -32,7 +32,7 @@ export function EditProductView({ productId }: { productId: string }) {
   }
 
   function save(values: ProductFormValues) {
-    const changed = productFromForm(values, productId, new Date().toISOString(), current);
+    const changed = productFromForm(values, productId, new Date().toISOString());
     setKnown(changed);
     setVendorProducts(products.map((product) => (product.id === productId ? changed : product)));
   }
@@ -57,11 +57,12 @@ export function EditProductView({ productId }: { productId: string }) {
   }
 
   return (
-    <EditProductFormAssembly
+    <ProductForm
       key={formNumber}
       product={known}
-      onUpdated={save}
-      onDeleted={deleteProduct}
+      otherProducts={() => products.filter(({ id }) => id !== productId)}
+      onSave={save}
+      onDelete={deleteProduct}
     />
   );
 }

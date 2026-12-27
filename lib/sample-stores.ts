@@ -1,5 +1,5 @@
 import { testWhatsAppNumber } from "@/lib/marketplace";
-import { syncVariantsWithOptionGroups } from "@/lib/products";
+import { optionCombinations, slugifyProduct } from "@/lib/products";
 import type {
   StorefrontStore,
   VendorCategory,
@@ -57,6 +57,7 @@ function sampleProduct(storeSlug: string, input: SampleProductInput): VendorProd
     url,
   }));
   const optionGroups = input.optionGroups ?? [];
+  const priceToPay = input.discountPrice ?? input.price;
 
   return {
     id: `prod-${storeSlug}-${input.slug}`,
@@ -71,7 +72,12 @@ function sampleProduct(storeSlug: string, input: SampleProductInput): VendorProd
     soldIn: "everywhere",
     images: [mainImage, ...moreImages],
     optionGroups,
-    variants: syncVariantsWithOptionGroups(optionGroups, input.discountPrice ?? input.price, []),
+    variants: optionCombinations(optionGroups).map((name) => ({
+      id: `var-${slugifyProduct(name)}`,
+      name,
+      price: priceToPay,
+      available: true,
+    })),
     updatedAt: "2026-12-18T09:00:00Z",
   };
 }

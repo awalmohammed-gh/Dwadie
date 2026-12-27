@@ -1,9 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { AddProductFormAssembly } from "@/components/products/AddProductFormAssembly";
+import { ProductForm } from "@/components/products/ProductForm";
+import { productFromForm } from "@/lib/product-form";
 import { freeName } from "@/lib/product-list";
-import { productFromForm } from "@/lib/products";
 import type { ProductFormValues } from "@/lib/types";
 import { readVendorProducts, setVendorProducts } from "@/lib/vendor-products-store";
 
@@ -36,7 +36,7 @@ export function NewProductView() {
 
     // Saved before, then changed and saved again: the same product.
     if (previous !== undefined) {
-      const changed = productFromForm(values, previous.id, updatedAt, previous);
+      const changed = productFromForm(values, previous.id, updatedAt);
       setVendorProducts(
         products.map((product) => (product.id === previous.id ? changed : product)),
       );
@@ -44,12 +44,18 @@ export function NewProductView() {
     }
 
     const id = freeName(
-      `prod-${values.slug.trim()}`,
+      `prod-${values.slug}`,
       products.map((product) => product.id),
     );
     savedId.current = id;
     setVendorProducts([productFromForm(values, id, updatedAt), ...products]);
   }
 
-  return <AddProductFormAssembly key={formNumber} onSaved={save} />;
+  return (
+    <ProductForm
+      key={formNumber}
+      otherProducts={() => readVendorProducts().filter(({ id }) => id !== savedId.current)}
+      onSave={save}
+    />
+  );
 }

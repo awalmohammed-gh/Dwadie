@@ -337,12 +337,22 @@ export type VendorProductVariant = {
   stock?: number;
 };
 
+/** One fact about a product, e.g. "Material" and "100% cotton" (18.2). */
+export type ProductDetail = { name: string; value: string };
+
 export type VendorProduct = {
   id: string;
   name: string;
   slug: string;
   description: string;
   category: string;
+  /** The kind of product (lib/product-kinds.ts) and its type, e.g. "Fashion"
+      and "Dresses". Left out for sample products that don't say. */
+  kind?: string;
+  type?: string;
+  details?: ProductDetail[];
+  /** The vendor's own product code. */
+  sku?: string;
   price: number;
   discountPrice?: number;
   status: VendorProductStatus;
@@ -358,27 +368,56 @@ export type VendorProduct = {
   updatedAt: string;
 };
 
+/** One option in the product form. Prices and counts are kept as typed. */
+export type ProductFormOption = {
+  id: string;
+  name: string;
+  /** Empty: the same price as the product. */
+  price: string;
+  available: boolean;
+  stock: string;
+};
+
 export type ProductFormValues = {
   name: string;
   slug: string;
   description: string;
   category: string;
+  kind: string;
+  /** Empty when the vendor didn't choose one. */
+  type: string;
+  details: ProductDetail[];
   price: string;
   discountPrice: string;
   status: VendorProductStatus;
+  /** Used while the vendor doesn't count stock. */
   availability: VendorProductAvailability;
+  countsStock: boolean;
+  stock: string;
+  sku: string;
+  soldIn: ProductPlace;
   images: VendorProductImage[];
   optionGroups: VendorProductOptionGroup[];
-  variants: VendorProductVariant[];
+  variants: ProductFormOption[];
 };
 
+export type ProductFormOptionErrors = { price?: string; stock?: string };
+
+/** What is wrong with the product form, by the name of the value. */
 export type ProductFormErrors = {
   name?: string;
   slug?: string;
-  description?: string;
+  /** A web address that is free, when the typed one is taken. */
+  freeSlug?: string;
   category?: string;
   price?: string;
   discountPrice?: string;
+  stock?: string;
+  sku?: string;
+  /** By the option group's id. */
+  optionGroups?: Record<string, string>;
+  /** By the option's id. */
+  variants?: Record<string, ProductFormOptionErrors>;
 };
 
 // ── Phase 9: Category Management Types ───────────────────────

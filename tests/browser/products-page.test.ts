@@ -103,7 +103,7 @@ test("a copy can be edited, and the list shows the changes", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Edit product" })).toBeVisible();
   await page.getByRole("textbox", { name: /^Product name/ }).fill("Ankara Gown");
   await page.getByRole("button", { name: "Save & publish" }).click();
-  await expect(page.getByText("Changes to “Ankara Gown” have been published.")).toBeVisible();
+  await expect(page.getByText("“Ankara Gown” is saved and marked as published in your product list.")).toBeVisible();
   await page.getByRole("link", { name: "Back to products" }).click();
   await expect(row(page, "Ankara Gown")).toContainText("Published");
   await expect(shownNames(page)).toHaveCount(8);

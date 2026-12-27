@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { AddProductFormAssembly } from "@/components/products/AddProductFormAssembly";
 import { DeleteProductDialog } from "@/components/products/DeleteProductDialog";
 import { DiscountPriceField } from "@/components/products/DiscountPriceField";
-import { EditProductFormAssembly } from "@/components/products/EditProductFormAssembly";
 import { MobileProductRow } from "@/components/products/MobileProductRow";
 import { ProductActionsMenu } from "@/components/products/ProductActionsMenu";
 import { ProductAvailabilityControl } from "@/components/products/ProductAvailabilityControl";
 import { ProductCategorySelector } from "@/components/products/ProductCategorySelector";
 import { ProductDescriptionField } from "@/components/products/ProductDescriptionField";
+import { ProductForm } from "@/components/products/ProductForm";
 import { ProductFormActions } from "@/components/products/ProductFormActions";
 import { ProductImageGalleryEditor } from "@/components/products/ProductImageGalleryEditor";
 import { ProductNameField } from "@/components/products/ProductNameField";
@@ -27,14 +26,16 @@ import { VariantRow } from "@/components/products/VariantRow";
 import { VariantValueInput } from "@/components/products/VariantValueInput";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { productToFormValues } from "@/lib/product-form";
 import {
   filterVendorProducts,
   noProductFilters,
   type ProductFilters,
   type ProductOrder,
 } from "@/lib/product-list";
-import { productToFormValues, sampleVendorProducts } from "@/lib/products";
+import { sampleVendorProducts } from "@/lib/products";
 import type {
+  ProductFormOption,
   ProductListActions,
   VendorProductAvailability,
   VendorProductImage,
@@ -66,8 +67,13 @@ export function ProductManagementPreviews() {
     useState<VendorProductStatus>("published");
   const [optionName, setOptionName] = useState("Size");
   const [optionValues, setOptionValues] = useState(["S", "M", "L"]);
-  const [variantPrice, setVariantPrice] = useState(248);
-  const [variantAvail, setVariantAvail] = useState(true);
+  const [option, setOption] = useState<ProductFormOption>({
+    id: "preview-var-m",
+    name: "Medium / Gold",
+    price: "",
+    available: true,
+    stock: "4",
+  });
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [activeAssembly, setActiveAssembly] = useState<"none" | "add" | "edit">(
     "none",
@@ -196,16 +202,14 @@ export function ProductManagementPreviews() {
             />
           </div>
 
-          <VariantRow
-            variant={{
-              id: "preview-var-m",
-              name: "Medium / Gold",
-              price: variantPrice,
-              available: variantAvail,
-            }}
-            onPriceChange={setVariantPrice}
-            onAvailabilityChange={setVariantAvail}
-          />
+          <ul>
+            <VariantRow
+              option={option}
+              productPrice="248"
+              countsStock
+              onChange={(changes) => setOption({ ...option, ...changes })}
+            />
+          </ul>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <ProductAvailabilityControl
@@ -252,11 +256,10 @@ export function ProductManagementPreviews() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-heading text-base font-bold text-foreground">
-              8.32 AddProductFormAssembly &amp; 8.33 EditProductFormAssembly
+              8.32, 8.33 and 18.2 ProductForm
             </h3>
             <p className="text-xs text-muted-foreground">
-              Preview either full assembly inline or open their dedicated
-              dashboard routes.
+              One form for adding and editing. Nothing is saved from here.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -281,13 +284,18 @@ export function ProductManagementPreviews() {
 
         {activeAssembly === "add" && (
           <div className="mt-6 rounded-xl bg-background p-4 sm:p-6">
-            <AddProductFormAssembly />
+            <ProductForm otherProducts={() => sampleVendorProducts} onSave={() => {}} />
           </div>
         )}
 
         {activeAssembly === "edit" && (
           <div className="mt-6 rounded-xl bg-background p-4 sm:p-6">
-            <EditProductFormAssembly product={firstProduct} />
+            <ProductForm
+              product={firstProduct}
+              otherProducts={() => sampleVendorProducts.slice(1)}
+              onSave={() => {}}
+              onDelete={() => {}}
+            />
           </div>
         )}
       </div>

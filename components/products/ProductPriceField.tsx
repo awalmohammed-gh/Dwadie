@@ -3,6 +3,7 @@ import {
   FieldGroup,
   fieldGroupInputStyles,
 } from "@/components/onboarding/FieldGroup";
+import { typedPrice } from "@/lib/product-form";
 
 // 8.19 ProductPriceField: 48px numeric input with GHS prefix.
 
@@ -44,15 +45,7 @@ export function ProductPriceField({
         inputMode="decimal"
         placeholder="0.00"
         value={value}
-        onChange={(event) => {
-          const cleaned = event.target.value.replace(/[^0-9.]/g, "");
-          const [whole, ...decimals] = cleaned.split(".");
-          const normalized =
-            decimals.length > 0
-              ? `${whole ?? ""}.${decimals.join("").slice(0, 2)}`
-              : (whole ?? "");
-          onChange(normalized);
-        }}
+        onChange={(event) => onChange(typedPrice(event.target.value))}
         aria-invalid={error ? true : undefined}
         aria-describedby={messageId}
         className={`${fieldGroupInputStyles} pl-3.5 tabular-nums`}

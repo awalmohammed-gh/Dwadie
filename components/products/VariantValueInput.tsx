@@ -3,7 +3,8 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
 
-// 8.27 VariantValueInput: Input with removable option-value chips.
+// 8.27 VariantValueInput: Input with removable option-value chips. Several
+// values can be typed or pasted at once, with commas between them (18.2).
 
 type VariantValueInputProps = {
   values: string[];
@@ -24,13 +25,16 @@ export function VariantValueInput({
   const [draft, setDraft] = useState("");
 
   function commitValue(raw: string) {
-    const cleaned = raw.trim().replace(/,+$/g, "").trim();
-    if (!cleaned) return;
-    const exists = values.some(
-      (existing) => existing.toLowerCase() === cleaned.toLowerCase(),
-    );
-    if (!exists) {
-      onChange([...values, cleaned]);
+    const nextValues = [...values];
+    for (const typed of raw.split(",")) {
+      const value = typed.trim();
+      const isNew = nextValues.every((other) => other.toLowerCase() !== value.toLowerCase());
+      if (value !== "" && isNew) {
+        nextValues.push(value);
+      }
+    }
+    if (nextValues.length > values.length) {
+      onChange(nextValues);
     }
     setDraft("");
   }

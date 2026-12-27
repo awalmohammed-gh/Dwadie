@@ -20,10 +20,10 @@ export function ProductDescriptionField({
       label="Description"
       name="productDescription"
       maxLength={1000}
-      placeholder="Share material, fit, dimensions, or care details…"
+      placeholder="What makes this product special?"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      helperText="Mention fabric, sizing, or handmade details to help customers buy with confidence."
+      helperText="Say what it is and why customers like it. Facts such as size or material go under Details."
       error={error}
       className={["[&_textarea]:min-h-40", className].filter(Boolean).join(" ")}
     />

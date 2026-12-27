@@ -123,9 +123,9 @@ test("every copy is a draft with its own name in web addresses", () => {
 test("the downloaded list is safe to open in a spreadsheet", () => {
   const tricky = { ...earrings, name: '=SUM(1), "gold"', updatedAt: "2026-12-24T23:59:00Z" };
   const [headings, row, ...others] = productsAsCsv([tricky]).split("\r\n");
-  expect(headings).toContain('"Product","Category","Price (GHS)"');
+  expect(headings).toContain('"Product","Product code (SKU)","Category","Price (GHS)"');
   expect(row).toBe(
-    `"'=SUM(1), ""gold""","${earrings.category}","160","140","4","Published","Shop and marketplace","24 Dec 2026"`,
+    `"'=SUM(1), ""gold""","AF-JWL-001","${earrings.category}","160","140","4","Published","Shop and marketplace","24 Dec 2026"`,
   );
   expect(others).toEqual([]);
   expect(updatedOnText("2026-01-02T00:00:00Z")).toBe("2 Jan 2026");

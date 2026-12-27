@@ -2,10 +2,9 @@ import Image from "next/image";
 import { MessageCircle, Package } from "lucide-react";
 import { ProductStatusBadge } from "@/components/products/ProductStatusBadge";
 import { formatCedis } from "@/lib/format-price";
-import {
-  buildProductPublicUrl,
-  productAvailabilityLabels,
-} from "@/lib/products";
+import { productFromForm } from "@/lib/product-form";
+import { productPlaceLabels, stockLevel, stockText } from "@/lib/product-list";
+import { buildProductPublicUrl } from "@/lib/products";
 import type { ProductFormValues } from "@/lib/types";
 
 // 8.30 ProductPreview: Read-only view of current mock product information.
@@ -40,7 +39,10 @@ export function ProductPreview({ values }: ProductPreviewProps) {
       ? parsedPrice
       : 0;
 
-  const inStock = values.availability === "in_stock";
+  // What would be saved, so the preview and the list say the same.
+  const product = productFromForm(values, "preview", "");
+  const inStock = stockLevel(product) !== "out";
+  const details = product.details ?? [];
 
   return (
     <section
@@ -110,7 +112,7 @@ export function ProductPreview({ values }: ProductPreviewProps) {
                 : "text-xs font-semibold text-muted-foreground"
             }
           >
-            {productAvailabilityLabels[values.availability]}
+            {stockText(product)}
           </span>
         </div>
 
@@ -121,14 +123,26 @@ export function ProductPreview({ values }: ProductPreviewProps) {
           </p>
         )}
 
-        {/* Variants summary */}
-        {values.variants.length > 0 && (
+        {/* Details (18.2) */}
+        {details.length > 0 && (
+          <dl className="mt-3 flex flex-col gap-1.5 border-t border-border/75 pt-3 text-xs">
+            {details.map(({ name, value }) => (
+              <div key={name} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
+                <dt className="wrap-anywhere text-muted-foreground">{name}</dt>
+                <dd className="line-clamp-2 wrap-anywhere text-foreground">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {/* Options summary */}
+        {product.variants.length > 0 && (
           <div className="mt-3 border-t border-border/75 pt-3">
             <p className="text-xs font-medium text-muted-foreground">
-              Options ({values.variants.length})
+              Options ({product.variants.length})
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {values.variants.map((variant) => (
+              {product.variants.map((variant) => (
                 <span
                   key={variant.id}
                   className={
@@ -159,6 +173,9 @@ export function ProductPreview({ values }: ProductPreviewProps) {
 
         <p className="mt-2.5 truncate text-xs text-muted-foreground">
           {buildProductPublicUrl(values.slug)}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Sold in: {productPlaceLabels[values.soldIn].toLowerCase()}
         </p>
       </div>
     </section>

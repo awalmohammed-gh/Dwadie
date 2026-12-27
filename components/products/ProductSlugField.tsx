@@ -5,12 +5,15 @@ import {
 } from "@/components/onboarding/FieldGroup";
 import { buildProductPublicUrl, productStorePrefix } from "@/lib/products";
 
-// 8.16 ProductSlugField: Editable slug and public product URL preview.
+// 8.16 ProductSlugField: Editable slug and public product URL preview. When
+// another product has the address, a free one can be taken instead (18.2).
 
 type ProductSlugFieldProps = {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  /** An address that is free, when the typed one is taken. */
+  freeSlug?: string;
   className?: string;
 };
 
@@ -18,6 +21,7 @@ export function ProductSlugField({
   value,
   onChange,
   error,
+  freeSlug,
   className,
 }: ProductSlugFieldProps) {
   const inputId = useId();
@@ -55,6 +59,16 @@ export function ProductSlugField({
           className={`${fieldGroupInputStyles} sm:pl-3`}
         />
       </FieldGroup>
+
+      {freeSlug !== undefined && (
+        <button
+          type="button"
+          onClick={() => onChange(freeSlug)}
+          className="mt-2 inline-flex min-h-11 items-center rounded-control border border-border bg-surface px-3.5 text-left text-sm font-semibold wrap-anywhere text-primary transition-colors hover:bg-muted"
+        >
+          Use {freeSlug} instead
+        </button>
+      )}
 
       <p id={previewId} className="mt-1.5 text-[0.8125rem] text-muted-foreground">
         Public product URL:{" "}

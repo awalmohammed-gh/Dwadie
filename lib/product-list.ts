@@ -125,8 +125,8 @@ export function filterVendorProducts(
   const words = query.trim().toLowerCase();
 
   return products.filter((product) => {
-    const fitsWords = [product.name, product.category, product.slug].some((text) =>
-      text.toLowerCase().includes(words),
+    const fitsWords = [product.name, product.category, product.slug, product.sku ?? ""].some(
+      (text) => text.toLowerCase().includes(words),
     );
     const fitsCategory = category === "all" || product.category === category;
     const fitsStatus = status === "all" || product.status === status;
@@ -155,7 +155,7 @@ export type ProductOrder =
   | "lowest-stock";
 
 /** What a shopper pays before choosing an option. */
-function priceToPay(product: VendorProduct): number {
+export function priceToPay(product: VendorProduct): number {
   return product.discountPrice ?? product.price;
 }
 
@@ -238,7 +238,8 @@ export function freeName(wanted: string, taken: string[]): string {
   return name;
 }
 
-/** A draft copy of a product, with its own name and address. */
+/** A draft copy of a product, with its own name and address. The product code
+    stays with the original: two products can't share one. */
 export function copyProduct(
   products: VendorProduct[],
   product: VendorProduct,
@@ -252,7 +253,15 @@ export function copyProduct(
     `prod-${slug}`,
     products.map((other) => other.id),
   );
-  return { ...product, id, slug, name: `Copy of ${product.name}`, status: "draft", updatedAt };
+  return {
+    ...product,
+    id,
+    slug,
+    name: `Copy of ${product.name}`,
+    sku: undefined,
+    status: "draft",
+    updatedAt,
+  };
 }
 
 // ── Dates ────────────────────────────────────────────────────
@@ -283,6 +292,7 @@ function csvValue(value: string | number): string {
 export function productsAsCsv(products: VendorProduct[]): string {
   const headings = [
     "Product",
+    "Product code (SKU)",
     "Category",
     "Price (GHS)",
     "Discount price (GHS)",
@@ -293,6 +303,7 @@ export function productsAsCsv(products: VendorProduct[]): string {
   ];
   const rows = products.map((product) => [
     product.name,
+    product.sku ?? "",
     product.category,
     product.price,
     product.discountPrice ?? "",
