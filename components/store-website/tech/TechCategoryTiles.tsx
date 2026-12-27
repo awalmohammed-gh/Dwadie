@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { StoreAllCategoriesTile } from "@/components/store-website/StoreAllCategoriesTile";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import type { StoreCategoryLink } from "@/lib/types";
 
@@ -11,9 +12,12 @@ import type { StoreCategoryLink } from "@/lib/types";
 
 type TechCategoryTilesProps = {
   categories: StoreCategoryLink[];
+  /** How many categories the shop has, when more than these: a last tile
+      leads to all of them (categoryTiles). */
+  allCount?: number;
+  /** The page with every category. */
+  allHref: string;
 };
-
-const mostTiles = 6;
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -40,13 +44,12 @@ const fadeStyles =
 const nameStyles =
   "font-heading text-base leading-5 font-bold wrap-break-word text-surface lg:text-[17px]";
 
-export function TechCategoryTiles({ categories }: TechCategoryTilesProps) {
+export function TechCategoryTiles({ categories, allCount, allHref }: TechCategoryTilesProps) {
+  const tileCount = categories.length + (allCount === undefined ? 0 : 1);
   // One category alone would only repeat the whole shop.
-  if (categories.length < 2) {
+  if (tileCount < 2) {
     return null;
   }
-
-  const shown = categories.slice(0, mostTiles);
 
   return (
     <section aria-labelledby="tech-categories-heading">
@@ -56,9 +59,9 @@ export function TechCategoryTiles({ categories }: TechCategoryTilesProps) {
         </h2>
         <ul
           role="list"
-          className={`grid grid-cols-2 gap-3 lg:gap-4 ${columnsByCount[shown.length]}`}
+          className={`grid grid-cols-2 gap-3 lg:gap-4 ${columnsByCount[tileCount]}`}
         >
-          {shown.map((category) => (
+          {categories.map((category) => (
             <li key={category.slug}>
               <Link href={category.href} className={tileStyles}>
                 {category.imageSrc !== undefined && (
@@ -75,6 +78,15 @@ export function TechCategoryTiles({ categories }: TechCategoryTilesProps) {
               </Link>
             </li>
           ))}
+          {allCount !== undefined && (
+            <li>
+              <StoreAllCategoriesTile
+                href={allHref}
+                count={allCount}
+                className="rounded-xl p-3.5 lg:p-4"
+              />
+            </li>
+          )}
         </ul>
       </StoreContainer>
     </section>

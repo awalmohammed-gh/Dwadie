@@ -3,6 +3,7 @@
 import { StoreFeaturedCategories } from "@/components/store-website/StoreFeaturedCategories";
 import { StoreFeaturedProducts } from "@/components/store-website/StoreFeaturedProducts";
 import { StoreOpening } from "@/components/store-website/StoreOpening";
+import { StoreKindSections } from "@/components/store-website/StoreKindSections";
 import { StoreHighlights } from "@/components/store-website/StoreHighlights";
 import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
@@ -19,6 +20,7 @@ import {
   FreshPromoCollections,
   type ResolvedFreshShelf,
 } from "@/components/store-website/fresh/FreshPromoCollections";
+import { freshWords } from "@/components/store-website/fresh/freshWords";
 import { TechCategoryTiles } from "@/components/store-website/tech/TechCategoryTiles";
 import { TechDeals } from "@/components/store-website/tech/TechDeals";
 import { TechHighlights } from "@/components/store-website/tech/TechHighlights";
@@ -40,8 +42,15 @@ import {
   storeHeroBanners,
 } from "@/lib/store-home";
 import {
+  cardsInTurns,
+  categoriesInTurns,
+  categoryTiles,
+  kindSections,
+} from "@/lib/store-kinds";
+import {
   destinationHref,
   storeAboutHref,
+  storeCollectionsHref,
   storeDealsHref,
   storeShopHref,
 } from "@/lib/store-website";
@@ -50,6 +59,7 @@ import type {
   StoreCategoryLink,
   StorefrontStore,
   StoreProductCard,
+  StoreTemplateId,
   StoreWebsite,
 } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -58,6 +68,9 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 // Tech, Boutique, Fresh, Beauty or Artisan. All five read the same website
 // content, products and categories, so a vendor can switch template without
 // losing anything.
+//
+// A store that sells several kinds of products also has a section for each of
+// them (StoreKindSections, 17.38).
 //
 // Client Component: it shows the vendor's edited website when this browser
 // has one (useStoreWebsite).
@@ -70,6 +83,15 @@ type StoreHomeViewProps = {
       of them the homepage features. */
   categories: StoreCategoryLink[];
   cards: StoreProductCard[];
+};
+
+// How many category tiles each template has room for.
+const mostCategoryTiles: Record<StoreTemplateId, number> = {
+  tech: 6,
+  boutique: 4,
+  fresh: 6,
+  beauty: 4,
+  artisan: 4,
 };
 
 export function StoreHomeView({
@@ -101,12 +123,24 @@ export function StoreHomeView({
   );
 
   // Only display categories and products actually owned and published by this vendor.
-  // With none chosen, the store's own lists are shown.
+  // With none chosen, the store's own lists are shown, with something of each
+  // kind it sells.
   const pinnedCategories = pickBySlug(categories, website.featuredCategorySlugs);
-  const categoriesToShow = pinnedCategories.length > 0 ? pinnedCategories : categories;
+  const categoriesToShow = pinnedCategories.length > 0 ? pinnedCategories : categoriesInTurns(store, categories);
+  const tiles = categoryTiles(
+    categoriesToShow,
+    categories,
+    mostCategoryTiles[website.templateId],
+  );
+  // The tiles' "View all": every category when some are left out, or else the
+  // shop.
+  const allCategoriesHref =
+    tiles.allCount === undefined ? shopHref : storeCollectionsHref(store);
 
   const pinnedCards = pickBySlug(cards, website.featuredProductSlugs);
-  const featuredCards = pinnedCards.length > 0 ? pinnedCards : cards.slice(0, 5);
+  const featuredCards =
+    pinnedCards.length > 0 ? pinnedCards : cardsInTurns(store, categories, cards).slice(0, 5);
+  const newArrivals = pickBySlug(cards, website.newArrivalSlugs ?? []);
 
   const showHighlights = visibility?.highlights !== false;
   // One category is the same as the whole shop, so it isn't shown (17.37).
@@ -119,6 +153,20 @@ export function StoreHomeView({
     promotionHref !== undefined;
   const showStory = visibility?.story !== false;
   const showWhatsAppHelp = visibility?.whatsappHelp !== false;
+
+  // Like the deals, these belong to the vendor's "featured products" switch.
+  const sectionsByKind = showFeaturedProducts
+    ? kindSections(store, categories, cards, [...newArrivals, ...featuredCards])
+    : [];
+  const departments = sectionsByKind.length > 0 && (
+    <StoreKindSections
+      sections={sectionsByKind}
+      storeSlug={store.slug}
+      templateId={website.templateId}
+      layoutStyle={layoutStyle}
+      whatsAppHref={whatsAppHref}
+    />
+  );
 
   // Every template opens with the design the vendor chose (17.36).
   const opening = (
@@ -138,8 +186,8 @@ export function StoreHomeView({
   // ── Template 1: Tech ─────────────────────────────────────────
   if (website.templateId === "tech") {
     // The vendor's newest products come first. When none are named, the
-    // products "Featured products" leaves out follow it instead.
-    const newArrivals = pickBySlug(cards, website.newArrivalSlugs ?? []);
+    // products "Featured products" leaves out follow it instead, unless each
+    // kind has a section of its own.
     const featuredGroup: TechProductGroup = {
       heading: "Featured products",
       headingId: "store-featured-heading",
@@ -149,7 +197,7 @@ export function StoreHomeView({
       { heading: "New arrivals", headingId: "store-new-heading", cards: newArrivals },
       featuredGroup,
     ];
-    if (newArrivals.length === 0) {
+    if (newArrivals.length === 0 && sectionsByKind.length === 0) {
       productGroups = [
         featuredGroup,
         {
@@ -168,7 +216,13 @@ export function StoreHomeView({
             <TechHighlights storeName={store.name} highlights={website.highlights} />
           )}
 
-          {showCategories && <TechCategoryTiles categories={categoriesToShow} />}
+          {showCategories && (
+            <TechCategoryTiles
+              categories={tiles.shown}
+              allCount={tiles.allCount}
+              allHref={allCategoriesHref}
+            />
+          )}
 
           {/* The deals belong to the vendor's "featured products" switch. */}
           {showFeaturedProducts && (
@@ -198,6 +252,8 @@ export function StoreHomeView({
               shopHref={shopHref}
             />
           )}
+
+          {departments}
 
           <TechStoreIntro
             storeName={store.name}
@@ -239,10 +295,13 @@ export function StoreHomeView({
 
         {showCategories && (
           <BoutiqueCollections
-            categories={categoriesToShow}
-            shopHref={shopHref}
+            categories={tiles.shown}
+            allCount={tiles.allCount}
+            allHref={allCategoriesHref}
           />
         )}
+
+        {departments}
 
         {showPromotion &&
           website.promotion !== undefined &&
@@ -267,6 +326,7 @@ export function StoreHomeView({
 
   // ── Template 3: Fresh ────────────────────────────────────────
   if (website.templateId === "fresh") {
+    const words = freshWords(categories);
     const resolvedShelves: ResolvedFreshShelf[] = (
       website.promotionalCollections ?? []
     ).map((shelf) => ({
@@ -288,13 +348,16 @@ export function StoreHomeView({
 
         {showCategories && (
           <FreshCategoryGrid
-            categories={categoriesToShow}
-            shopHref={shopHref}
+            categories={tiles.shown}
+            allCount={tiles.allCount}
+            allHref={allCategoriesHref}
+            allLabel={tiles.allCount === undefined ? words.shopAll : "All categories"}
           />
         )}
 
         {showFeaturedProducts && (
           <StoreFeaturedProducts
+            heading={words.featured}
             cards={featuredCards}
             storeSlug={store.slug}
             layoutStyle={layoutStyle}
@@ -313,7 +376,11 @@ export function StoreHomeView({
           />
         )}
 
+        {departments}
+
         <FreshBannerAndIntro
+          valuesHeading={words.values}
+          orderWords={words.order}
           storeName={store.name}
           promotion={website.promotion}
           promotionHref={promotionHref}
@@ -334,9 +401,12 @@ export function StoreHomeView({
       <BeautyHome
         store={store}
         website={website}
-        categories={categoriesToShow}
+        tiles={tiles}
+        allCategoriesHref={allCategoriesHref}
+        newArrivals={newArrivals}
         featuredCards={featuredCards}
         cards={cards}
+        departments={departments}
         whatsAppHref={whatsAppHref}
         opening={opening}
       />
@@ -357,8 +427,9 @@ export function StoreHomeView({
 
       {showCategories && (
         <StoreFeaturedCategories
-          categories={categoriesToShow}
-          shopHref={shopHref}
+          categories={tiles.shown}
+          allCount={tiles.allCount}
+          allHref={allCategoriesHref}
         />
       )}
 
@@ -372,6 +443,8 @@ export function StoreHomeView({
           whatsAppHref={whatsAppHref}
         />
       )}
+
+      {departments}
 
       {showPromotion &&
         website.promotion !== undefined &&

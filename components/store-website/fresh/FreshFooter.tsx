@@ -11,6 +11,7 @@ import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
+import { footerCategoryLinks } from "@/lib/store-kinds";
 import {
   dwadieMarketplaceLink,
   dwadieWebsiteCredit,
@@ -34,7 +35,7 @@ import type {
 // brand colour) footer matching the Fresh mockup:
 //   - Brand column with basket badge or vendor logo, store name, tagline
 //     and configured social accounts.
-//   - Shop column listing only the vendor's active grocery categories.
+//   - Shop column listing only the vendor's active categories.
 //   - Help column with delivery/pickup policy, FAQs and store policies.
 //   - Contact column with WhatsApp support link, email, address and hours.
 //   - Dedicated Dwadie attribution column / bottom row with a warm Orange
@@ -120,10 +121,7 @@ function FreshFooterWordmark({
 export function FreshFooter({ store, website, categories }: FreshFooterProps) {
   const shopLinks: StoreMenuLink[] = [
     { label: "All Products", href: storeShopHref(store) },
-    ...categories.slice(0, 6).map((category) => ({
-      label: category.name,
-      href: category.href,
-    })),
+    ...footerCategoryLinks(store, categories),
   ];
 
   const helpLinks: StoreMenuLink[] = [
@@ -146,7 +144,7 @@ export function FreshFooter({ store, website, categories }: FreshFooterProps) {
     <footer className={footerStyles}>
       <StoreContainer>
         <div className={columnsStyles}>
-          {/* Column 1: Grocery brand */}
+          {/* Column 1: The store */}
           <div>
             <Link href={storefrontHref(store)} className={brandLinkStyles}>
               {store.logoSrc !== undefined ? (
@@ -184,7 +182,7 @@ export function FreshFooter({ store, website, categories }: FreshFooterProps) {
             )}
           </div>
 
-          {/* Column 2: Grocery categories */}
+          {/* Column 2: Categories */}
           <div className={columnDividerStyles}>
             <h2 className={headingStyles}>Shop</h2>
             <ul role="list" className={linkListStyles}>

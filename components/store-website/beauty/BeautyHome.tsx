@@ -14,6 +14,7 @@ import {
 } from "@/components/store-website/beauty/beautyStyles";
 import { beautyWords } from "@/components/store-website/beauty/beautyWords";
 import { pickBySlug } from "@/lib/store-catalog";
+import type { CategoryTiles } from "@/lib/store-kinds";
 import { moreStoreProducts, storeDeals } from "@/lib/store-home";
 import {
   destinationHref,
@@ -23,7 +24,6 @@ import {
   storeShopHref,
 } from "@/lib/store-website";
 import type {
-  StoreCategoryLink,
   StorefrontStore,
   StoreProductCard,
   StoreWebsite,
@@ -31,7 +31,8 @@ import type {
 
 // The homepage of a Beauty store (17.35), in this order: the hero with the
 // highlights under it, the categories, the offers, the new arrivals, the
-// vendor's favourites, the promotion, the concerns, then the story and help.
+// vendor's favourites, the promotion, a section for each kind of product, the
+// concerns, then the story and help.
 //
 // Every part is left out when the vendor switched it off or it has nothing to
 // show. The space between the parts is the same throughout.
@@ -43,11 +44,16 @@ type BeautyHomeProps = {
   opening: ReactNode;
   store: StorefrontStore;
   website: StoreWebsite;
-  /** The categories and products chosen for the homepage. */
-  categories: StoreCategoryLink[];
+  /** The categories chosen for the homepage, and where "View all" leads. */
+  tiles: CategoryTiles;
+  allCategoriesHref: string;
+  /** The products chosen for the homepage. */
+  newArrivals: StoreProductCard[];
   featuredCards: StoreProductCard[];
   /** Every product the store shows. */
   cards: StoreProductCard[];
+  /** The sections of a store with several kinds of products, if it has them. */
+  departments: ReactNode;
   whatsAppHref?: string;
 };
 
@@ -58,9 +64,12 @@ const mostInRow = 4;
 export function BeautyHome({
   store,
   website,
-  categories,
+  tiles,
+  allCategoriesHref,
+  newArrivals,
   featuredCards,
   cards,
+  departments,
   whatsAppHref,
   opening,
 }: BeautyHomeProps) {
@@ -69,9 +78,10 @@ export function BeautyHome({
   const showProducts = visibility?.featuredProducts !== false;
 
   // The vendor's newest products come first. When none are named, the
-  // products their favourites leave out follow instead.
-  const newArrivals = pickBySlug(cards, website.newArrivalSlugs ?? []);
-  const moreCards = newArrivals.length === 0 ? moreStoreProducts(cards, featuredCards) : [];
+  // products their favourites leave out follow instead, unless each kind has a
+  // section of its own.
+  const showsMore = newArrivals.length === 0 && !departments;
+  const moreCards = showsMore ? moreStoreProducts(cards, featuredCards) : [];
 
   const concerns = (website.promotionalCollections ?? []).map(({ id, title, productSlugs }) => ({
     id,
@@ -114,7 +124,11 @@ export function BeautyHome({
 
       <div className={`${beautySectionsStyles} ${pageSpacing}`}>
         {visibility?.categories !== false && (
-          <BeautyCategoryTiles categories={categories} shopHref={storeShopHref(store)} />
+          <BeautyCategoryTiles
+            categories={tiles.shown}
+            allCount={tiles.allCount}
+            allHref={allCategoriesHref}
+          />
         )}
 
         {/* The offers belong to the vendor's "featured products" switch. */}
@@ -135,6 +149,8 @@ export function BeautyHome({
             actionHref={destinationHref(store, promotion.action.to)}
           />
         )}
+
+        {departments}
 
         {visibility?.promotionalCollections !== false && (
           <BeautyConcerns heading={words.concerns} concerns={concerns} />

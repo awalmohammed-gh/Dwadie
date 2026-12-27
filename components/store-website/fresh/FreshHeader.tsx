@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ChevronDown,
   Heart,
   ShoppingBasket,
   ShoppingCart,
@@ -12,13 +10,13 @@ import {
 import { useCart } from "@/components/cart/useCart";
 import { NavbarSearch } from "@/components/layout/NavbarSearch";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
+import { StoreCategoriesMenu } from "@/components/store-website/StoreCategoriesMenu";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
 import { useWishlist } from "@/components/store-website/useWishlist";
 import { Avatar } from "@/components/ui/Avatar";
 import {
   isCurrentLink,
-  storeCollectionsHref,
   storeMenuLinks,
   storeSearchHref,
   storeWishlistHref,
@@ -41,7 +39,7 @@ import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 
 type FreshHeaderProps = {
   store: StorefrontStore;
-  /** Active populated grocery categories belonging to this vendor. */
+  /** Active populated categories belonging to this vendor. */
   categories: StoreCategoryLink[];
   /** Short tagline shown under the store name on desktop when space permits. */
   tagline?: string;
@@ -87,20 +85,6 @@ const navItemStyles =
 
 const activeNavItemStyles =
   "bg-store-primary text-surface hover:bg-store-primary-hover hover:text-surface";
-
-// Categories dropdown panel.
-const dropdownStyles =
-  "absolute top-full left-0 z-50 mt-2 w-60 rounded-xl border border-border " +
-  "bg-surface p-2 shadow-[0_14px_32px_-12px_rgb(23_100_59/0.22)]";
-
-const dropdownItemStyles =
-  "flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 " +
-  "text-sm font-medium text-foreground transition-colors duration-150 " +
-  "hover:bg-store-band hover:text-store-primary";
-
-const dropdownCountStyles =
-  "rounded-full bg-store-band px-2 py-0.5 text-xs font-semibold " +
-  "text-store-primary tabular-nums";
 
 // Right-hand icons: search, wishlist and cart.
 const iconsClusterStyles = "flex shrink-0 items-center gap-0.5 sm:gap-1";
@@ -159,56 +143,10 @@ export function FreshHeader({
   const cart = useCart(store.slug);
   const wishlist = useWishlist(store.slug);
 
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
-  const panelId = useId();
-  const wrapperRef = useRef<HTMLLIElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
   const [homeLink, shopLink, ...otherLinks] = storeMenuLinks(store);
-  const categoriesCurrent = isCurrentLink(
-    store,
-    pathname,
-    storeCollectionsHref(store),
-  );
   const searchHref = storeSearchHref(store);
   const showAnnouncementBar =
     announcement !== undefined || whatsAppHref !== undefined;
-
-  useEffect(() => {
-    if (!categoriesOpen) {
-      return;
-    }
-
-    function handlePointerDown(event: PointerEvent) {
-      if (
-        wrapperRef.current !== null &&
-        !wrapperRef.current.contains(event.target as Node)
-      ) {
-        setCategoriesOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setCategoriesOpen(false);
-        buttonRef.current?.focus();
-      }
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [categoriesOpen]);
-
-  function handleBlur(event: FocusEvent<HTMLLIElement>) {
-    const nextFocused = event.relatedTarget as Node | null;
-    if (nextFocused === null || !event.currentTarget.contains(nextFocused)) {
-      setCategoriesOpen(false);
-    }
-  }
 
   function renderNavLink(link: { label: string; href: string }) {
     const isCurrent = isCurrentLink(store, pathname, link.href);
@@ -250,7 +188,7 @@ export function FreshHeader({
       <div className={navSurfaceStyles}>
         <StoreContainer>
           <div className={topRowStyles}>
-            {/* Left: Mobile drawer + grocery store logo and name */}
+            {/* Left: Mobile drawer + the store's logo and name */}
             <div className={brandGroupStyles}>
               <StorePhoneMenu store={store} categories={categories} />
 
@@ -286,69 +224,15 @@ export function FreshHeader({
                 {shopLink !== undefined && renderNavLink(shopLink)}
 
                 {categories.length > 0 && (
-                  <li
-                    ref={wrapperRef}
-                    className="relative"
-                    onBlur={handleBlur}
-                  >
-                    <button
-                      ref={buttonRef}
-                      type="button"
-                      aria-expanded={categoriesOpen}
-                      aria-controls={panelId}
-                      onClick={() => setCategoriesOpen(!categoriesOpen)}
-                      className={
-                        categoriesCurrent
-                          ? `${navItemStyles} ${activeNavItemStyles}`
-                          : navItemStyles
-                      }
-                    >
-                      Categories
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={
-                          categoriesOpen
-                            ? "size-4 rotate-180 transition-transform duration-150"
-                            : "size-4 transition-transform duration-150"
-                        }
-                      />
-                    </button>
-
-                    <div
-                      id={panelId}
-                      hidden={!categoriesOpen}
-                      className={dropdownStyles}
-                    >
-                      <ul role="list">
-                        {categories.map((category) => (
-                          <li key={category.slug}>
-                            <Link
-                              href={category.href}
-                              onClick={() => setCategoriesOpen(false)}
-                              className={dropdownItemStyles}
-                            >
-                              <span>{category.name}</span>
-                              <span className={dropdownCountStyles}>
-                                {category.productCount}
-                                <span className="sr-only"> items</span>
-                              </span>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {shopLink !== undefined && (
-                        <div className="mt-1.5 border-t border-border pt-1.5">
-                          <Link
-                            href={shopLink.href}
-                            onClick={() => setCategoriesOpen(false)}
-                            className={dropdownItemStyles}
-                          >
-                            All groceries
-                          </Link>
-                        </div>
-                      )}
-                    </div>
+                  <li>
+                    <StoreCategoriesMenu
+                      store={store}
+                      categories={categories}
+                      templateId="fresh"
+                      label="Categories"
+                      buttonStyles={navItemStyles}
+                      currentStyles={activeNavItemStyles}
+                    />
                   </li>
                 )}
 

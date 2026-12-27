@@ -87,7 +87,7 @@ export function BoutiqueHero({ hero, actionHref, secondaryActionHref }: Boutique
   }
 
   return (
-    <section aria-label="Featured fashion collection" className={sectionStyles}>
+    <section aria-label="Welcome" className={sectionStyles}>
       <div data-photo-beside className={`${spreadStyles} ${height}`}>
         {hero.image !== undefined && (
           <div data-hero-photo className={photoFrameStyles}>

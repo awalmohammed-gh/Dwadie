@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StoreAllCategoriesTile } from "@/components/store-website/StoreAllCategoriesTile";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { BeautySectionHeader } from "@/components/store-website/beauty/BeautySectionHeader";
 import {
@@ -16,10 +17,12 @@ import type { StoreCategoryLink } from "@/lib/types";
 
 type BeautyCategoryTilesProps = {
   categories: StoreCategoryLink[];
-  shopHref: string;
+  /** How many categories the shop has, when more than these: a last tile
+      leads to all of them (categoryTiles). */
+  allCount?: number;
+  /** The page with every category. */
+  allHref: string;
 };
-
-const mostTiles = 4;
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -43,13 +46,12 @@ const nameStyles =
   "inline-flex items-center gap-2 font-heading text-lg leading-6 font-semibold text-surface " +
   "lg:text-[1.375rem]";
 
-export function BeautyCategoryTiles({ categories, shopHref }: BeautyCategoryTilesProps) {
+export function BeautyCategoryTiles({ categories, allCount, allHref }: BeautyCategoryTilesProps) {
+  const tileCount = categories.length + (allCount === undefined ? 0 : 1);
   // One category alone would only repeat the whole shop.
-  if (categories.length < 2) {
+  if (tileCount < 2) {
     return null;
   }
-
-  const shown = categories.slice(0, mostTiles);
 
   return (
     <section aria-labelledby="beauty-categories-heading">
@@ -57,13 +59,13 @@ export function BeautyCategoryTiles({ categories, shopHref }: BeautyCategoryTile
         <BeautySectionHeader
           id="beauty-categories-heading"
           heading="Shop by category"
-          link={{ label: "View all", href: shopHref }}
+          link={{ label: "View all", href: allHref }}
         />
         <ul
           role="list"
-          className={`grid grid-cols-2 gap-3 lg:gap-5 ${columnsByCount[shown.length]} ${beautyContentSpacing}`}
+          className={`grid grid-cols-2 gap-3 lg:gap-5 ${columnsByCount[tileCount]} ${beautyContentSpacing}`}
         >
-          {shown.map((category) => (
+          {categories.map((category) => (
             <li key={category.slug}>
               <Link href={category.href} className={tileStyles}>
                 {category.imageSrc !== undefined && (
@@ -83,6 +85,15 @@ export function BeautyCategoryTiles({ categories, shopHref }: BeautyCategoryTile
               </Link>
             </li>
           ))}
+          {allCount !== undefined && (
+            <li>
+              <StoreAllCategoriesTile
+                href={allHref}
+                count={allCount}
+                className="rounded-xl p-4 lg:p-5"
+              />
+            </li>
+          )}
         </ul>
       </StoreContainer>
     </section>

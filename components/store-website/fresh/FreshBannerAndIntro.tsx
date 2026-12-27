@@ -21,6 +21,9 @@ import type { StorePromotion, StoreStory } from "@/lib/types";
 
 type FreshBannerAndIntroProps = {
   storeName: string;
+  /** Words that fit what the store sells (freshWords). */
+  valuesHeading: string;
+  orderWords: string;
   promotion?: StorePromotion;
   promotionHref?: string;
   story: StoreStory;
@@ -115,6 +118,8 @@ const whatsAppButtonStyles =
 
 export function FreshBannerAndIntro({
   storeName,
+  valuesHeading,
+  orderWords,
   promotion,
   promotionHref,
   story,
@@ -184,7 +189,7 @@ export function FreshBannerAndIntro({
               <div className={introThreeColStyles}>
                 <div>
                   <h2 className={introHeadingStyles}>
-                    Grocery Shopping Made Convenient
+                    {valuesHeading}
                   </h2>
                   <ul role="list" className={valuesListStyles}>
                     {story.values.slice(0, 4).map((value) => (
@@ -263,7 +268,7 @@ export function FreshBannerAndIntro({
 
       {canShowWhatsApp && whatsAppHref !== undefined && (
         <section
-          aria-label="WhatsApp grocery enquiries and ordering"
+          aria-label="Questions and orders on WhatsApp"
           className={whatsAppOuterStyles}
         >
           <StoreContainer>
@@ -279,8 +284,8 @@ export function FreshBannerAndIntro({
                     Need Help or Want to Order?
                   </h2>
                   <p className={whatsAppSubStyles}>
-                    Chat with us on WhatsApp for product enquiries and to place
-                    your grocery order.
+                    Chat with us on WhatsApp for product enquiries and to place{" "}
+                    {orderWords}.
                   </p>
                 </div>
               </div>

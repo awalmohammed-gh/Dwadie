@@ -3,6 +3,7 @@ import { ArrowRight, Clock, Mail, MapPin } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
 import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
+import { footerCategoryLinks } from "@/lib/store-kinds";
 import {
   dwadieMarketplaceLink,
   dwadieWebsiteCredit,
@@ -111,7 +112,7 @@ function FooterLinkColumn({ heading, links }: { heading: string; links: StoreMen
 export function StoreSiteFooter({ store, website, categories }: StoreSiteFooterProps) {
   const shopLinks: StoreMenuLink[] = [
     { label: "Shop all", href: storeShopHref(store) },
-    ...categories.map((category) => ({ label: category.name, href: category.href })),
+    ...footerCategoryLinks(store, categories),
   ];
 
   const helpLinks: StoreMenuLink[] = [

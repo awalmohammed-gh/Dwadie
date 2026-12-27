@@ -709,6 +709,9 @@ export type SearchableStoreProduct = {
 export type StoreCategoryLink = {
   name: string;
   slug: string;
+  /** The kind of product it holds, e.g. "Electronics" (17.38): the marketplace
+      category it is listed under, or else the store's own. */
+  kind: string;
   /** The category's page, e.g. "/amasfashion/collections/dresses". */
   href: string;
   /** Short category description written by the vendor in the dashboard. */
@@ -717,6 +720,19 @@ export type StoreCategoryLink = {
   productCount: number;
   /** The category's photo, or its first product's photo. */
   imageSrc?: string;
+};
+
+/** A kind of product a store sells, with its categories (17.38,
+    lib/store-kinds.ts). */
+export type StoreKind = {
+  /** e.g. "Home & Living". */
+  name: string;
+  /** e.g. "home-living". */
+  slug: string;
+  /** Its page, e.g. "/bolgaweavers/shop/home-living". */
+  href: string;
+  categories: StoreCategoryLink[];
+  productCount: number;
 };
 
 /** Every product a shopper saved on each store's website, by the store's

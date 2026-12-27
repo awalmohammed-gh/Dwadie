@@ -111,6 +111,17 @@ test("the shop's menu opens and leads to its pages", async ({ page }) => {
   await expect(page).toHaveURL("/amasfashion/about");
 });
 
+test("the menu of a shop with several kinds opens one kind at a time", async ({ page }) => {
+  await page.goto("/bolgaweavers");
+  await page.locator("header").getByRole("button", { name: /menu/i }).click();
+  const menu = page.getByRole("dialog");
+  const homeGoods = menu.getByRole("link", { name: "Home Goods" });
+  await expect(homeGoods).toBeHidden();
+  await menu.getByText("Home & Living", { exact: true }).click();
+  await homeGoods.click();
+  await expect(page).toHaveURL("/bolgaweavers/collections/home-goods");
+});
+
 test("a long cart total fits the screen", async ({ page }) => {
   await page.goto("/amasfashion/products/ankara-dress");
   await choose(page.getByRole("radio", { name: "M", exact: true }));

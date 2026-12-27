@@ -2,9 +2,11 @@ import type { MetadataRoute } from "next";
 import { siteAddress } from "@/lib/site-address";
 import { storeCategoryLinks, storeProductCards } from "@/lib/store-catalog";
 import { storeDeals } from "@/lib/store-home";
+import { severalKinds } from "@/lib/store-kinds";
 import {
   storeAboutHref,
   storeCollectionHref,
+  storeCollectionsHref,
   storeConcernHref,
   storeContactHref,
   storeDealsHref,
@@ -57,6 +59,17 @@ function storeConcernPages(store: StorefrontStore): string[] {
   return promotionalCollections.map(({ id }) => storeConcernHref(store, id));
 }
 
+/** The categories, the page with all of them, and the kinds of products in a
+    store with several (17.38). */
+function storeCategoryPages(store: StorefrontStore): string[] {
+  const categories = storeCategoryLinks(store);
+  return [
+    ...categories.map(({ slug }) => storeCollectionHref(store, slug)),
+    ...(categories.length > 1 ? [storeCollectionsHref(store)] : []),
+    ...severalKinds(store, categories).map(({ href }) => href),
+  ];
+}
+
 function storePages(store: StorefrontStore): string[] {
   return [
     storefrontHref(store),
@@ -66,7 +79,7 @@ function storePages(store: StorefrontStore): string[] {
     storeFaqHref(store),
     ...storeDealsPages(store),
     ...storeConcernPages(store),
-    ...storeCategoryLinks(store).map((category) => storeCollectionHref(store, category.slug)),
+    ...storeCategoryPages(store),
     ...storefrontProducts(store).map((product) => storefrontProductHref(store, product.slug)),
     ...websiteFor(store).policies.map((policy) => storePolicyHref(store, policy.key)),
   ];

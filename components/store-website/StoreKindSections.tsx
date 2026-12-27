@@ -1,0 +1,223 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { StoreAskPanel } from "@/components/store-website/StoreAskPanel";
+import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { TemplateProductCard } from "@/components/store-website/StoreProductGrid";
+import type { KindSection } from "@/lib/store-kinds";
+import type { StoreLayoutStyle, StoreTemplateId } from "@/lib/types";
+
+// The departments of a store that sells several kinds of products (17.38), on
+// its homepage: one block for each kind, like the departments of a large shop.
+//
+//   from 1024px  a panel on the left with the kind's name, its categories and
+//                "Shop all"; its products beside it
+//   smaller      the panel on top, with the products in a row to swipe
+//
+// Every template has the same blocks with its own colours, headings and
+// product cards (looks). lib/store-kinds.ts chooses what is in them.
+//
+// Server Component: the cards themselves run in the browser.
+
+type StoreKindSectionsProps = {
+  /** From kindSections. Nothing shows when it is empty. */
+  sections: KindSection[];
+  storeSlug: string;
+  templateId: StoreTemplateId;
+  layoutStyle: StoreLayoutStyle;
+  /** Opens a WhatsApp chat with the store, if its number can be used. */
+  whatsAppHref?: string;
+};
+
+const mostCategories = 6;
+
+// ── Styles ───────────────────────────────────────────────────
+
+const blockStyles =
+  "lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[17rem_minmax(0,1fr)]";
+
+const panelStyles = "flex flex-col gap-4 p-5 lg:p-7";
+const panelTopStyles = "flex items-baseline justify-between gap-4 lg:block";
+const headingStyles = "font-heading text-2xl leading-tight lg:text-[1.75rem]";
+
+const categoriesStyles = "flex flex-wrap gap-x-5 lg:flex-col lg:gap-0";
+const categoryStyles =
+  "inline-flex min-h-10 items-center text-[15px] leading-5 underline-offset-4 hover:underline";
+
+const descriptionStyles = "max-w-80 text-[15px] leading-6 opacity-90";
+
+const shopAllStyles =
+  "group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 text-[15px] font-semibold " +
+  "transition-colors duration-150";
+// "Shop all" is a plain link beside the name on small screens, and a button at
+// the bottom of the panel from 1024px.
+const shopAllOnTop = "underline-offset-4 hover:underline lg:hidden";
+const shopAllAtBottom = "mt-auto self-start px-5 max-lg:hidden";
+const arrowStyles =
+  "size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5";
+
+// Three or more products: a row to swipe below 1024px, reaching both edges of
+// the screen. relative keeps the cards' hidden words inside it.
+const swipeRowStyles =
+  "relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 " +
+  "[scrollbar-width:none] sm:-mx-5 sm:scroll-px-5 sm:gap-4 sm:px-5 " +
+  "lg:mx-0 lg:grid lg:gap-5 lg:overflow-visible lg:p-0";
+const swipeItemStyles =
+  "w-[56%] max-w-64 shrink-0 snap-start sm:w-[36%] md:w-[29%] lg:w-auto lg:max-w-none";
+const sideBySideStyles = "grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5";
+const itemStyles = "min-w-0";
+
+const threeColumns = "lg:grid-cols-3";
+// The fourth product shows from 1280px, where there is room.
+const fourColumns = "lg:grid-cols-3 xl:grid-cols-4";
+const fourthStyles = "lg:max-xl:hidden";
+
+const photoSizes = "(min-width: 1280px) 290px, (min-width: 1024px) 230px, (min-width: 640px) 36vw, 56vw";
+
+type KindLook = {
+  /** The space under the last block, in templates whose sections bring their
+      own. Tech and Beauty space their sections themselves. */
+  spacing?: string;
+  panel: string;
+  heading: string;
+  /** "Shop all" as a button. */
+  button: string;
+};
+
+const looks: Record<StoreTemplateId, KindLook> = {
+  tech: {
+    panel: "rounded-xl bg-store-primary text-surface [&_a:focus-visible]:outline-surface",
+    heading: "font-bold tracking-[-0.02em]",
+    button: "rounded-control bg-surface text-store-action hover:bg-store-band",
+  },
+  boutique: {
+    spacing: "pb-14 lg:pb-22",
+    panel: "rounded-sm bg-store-band text-foreground",
+    heading: "font-normal tracking-[-0.02em] lg:text-[2rem]",
+    button: "rounded-sm bg-store-action text-surface hover:bg-store-action-hover",
+  },
+  fresh: {
+    spacing: "pb-12 lg:pb-18",
+    panel: "rounded-2xl bg-store-band text-foreground",
+    heading: "font-extrabold tracking-tight text-store-primary",
+    button: "rounded-full bg-store-primary text-surface hover:bg-store-primary-hover",
+  },
+  beauty: {
+    panel: "rounded-xl bg-store-band text-store-primary",
+    heading: "font-semibold tracking-[-0.015em]",
+    button: "rounded-control bg-store-primary text-surface hover:bg-store-primary-hover",
+  },
+  artisan: {
+    spacing: "pb-16 lg:pb-24",
+    panel: "rounded-xl bg-store-primary text-surface [&_a:focus-visible]:outline-surface",
+    heading: "font-semibold",
+    button: "rounded-control bg-surface text-store-primary hover:bg-store-primary-soft",
+  },
+};
+
+export function StoreKindSections({ sections, ...shared }: StoreKindSectionsProps) {
+  if (sections.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className={`flex flex-col gap-10 lg:gap-12 ${looks[shared.templateId].spacing ?? ""}`}>
+      {sections.map((section) => (
+        <KindBlock key={section.slug} section={section} {...shared} />
+      ))}
+    </div>
+  );
+}
+
+type KindBlockProps = Omit<StoreKindSectionsProps, "sections"> & { section: KindSection };
+
+function KindBlock({
+  section,
+  storeSlug,
+  templateId,
+  layoutStyle,
+  whatsAppHref,
+}: KindBlockProps) {
+  const look = looks[templateId];
+  const headingId = `kind-${section.slug}`;
+  const { cards, categories } = section;
+  const onlyCategory = categories.length === 1 ? categories[0] : undefined;
+
+  const isSwiped = cards.length > 2;
+  const rowStyles = isSwiped ? swipeRowStyles : sideBySideStyles;
+  const cardStyles = isSwiped ? swipeItemStyles : itemStyles;
+
+  const shopAllWords = (
+    <>
+      Shop all
+      <span className="sr-only"> {section.name}</span>
+      <ArrowRight aria-hidden="true" className={arrowStyles} />
+    </>
+  );
+
+  return (
+    <section aria-labelledby={headingId}>
+      <StoreContainer>
+        <div className={blockStyles}>
+          <div className={`${panelStyles} ${look.panel}`}>
+            <div className={panelTopStyles}>
+              <h2 id={headingId} className={`${headingStyles} ${look.heading}`}>
+                {section.name}
+              </h2>
+              <Link href={section.href} className={`${shopAllStyles} ${shopAllOnTop}`}>
+                {shopAllWords}
+              </Link>
+            </div>
+
+            {/* One category is the same as "Shop all", so its words show
+                instead of a link. */}
+            {onlyCategory !== undefined ? (
+              <p className={descriptionStyles}>{onlyCategory.description ?? onlyCategory.name}</p>
+            ) : (
+              <ul role="list" className={categoriesStyles}>
+                {categories.slice(0, mostCategories).map((category) => (
+                  <li key={category.slug}>
+                    <Link href={category.href} className={categoryStyles}>
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <Link
+              href={section.href}
+              className={`${shopAllStyles} ${shopAllAtBottom} ${look.button}`}
+            >
+              {shopAllWords}
+            </Link>
+          </div>
+
+          <ul
+            role="list"
+            aria-labelledby={headingId}
+            className={`max-lg:mt-4 ${rowStyles} ${cards.length > 3 ? fourColumns : threeColumns}`}
+          >
+            {cards.map((card, index) => (
+              <li key={card.slug} className={`${cardStyles} ${index === 3 ? fourthStyles : ""}`}>
+                <TemplateProductCard
+                  card={card}
+                  storeSlug={storeSlug}
+                  templateId={templateId}
+                  layoutStyle={layoutStyle}
+                  imageSizes={photoSizes}
+                />
+              </li>
+            ))}
+
+            {/* An invitation to ask fills the row of one or two products. */}
+            {whatsAppHref !== undefined && !isSwiped && (
+              <li className={cards.length === 1 ? "lg:col-span-2" : "max-lg:hidden"}>
+                <StoreAskPanel whatsAppHref={whatsAppHref} />
+              </li>
+            )}
+          </ul>
+        </div>
+      </StoreContainer>
+    </section>
+  );
+}

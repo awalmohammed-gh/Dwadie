@@ -9,6 +9,7 @@ import {
   beautyOutlineOnDarkStyles,
 } from "@/components/store-website/beauty/beautyStyles";
 import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
+import { footerCategoryLinks } from "@/lib/store-kinds";
 import {
   dwadieMarketplaceLink,
   dwadieWebsiteCredit,
@@ -77,7 +78,7 @@ export function BeautyFooter({ store, website, categories, offersHref }: BeautyF
 
   const shopLinks: StoreMenuLink[] = [
     { label: "All products", href: storeShopHref(store) },
-    ...categories.map(({ name, href }) => ({ label: name, href })),
+    ...footerCategoryLinks(store, categories),
   ];
   if (offersHref !== undefined) {
     shopLinks.push({ label: "Offers", href: offersHref });

@@ -170,6 +170,7 @@ function toCategoryLink(
   return {
     name: category.name,
     slug: category.slug,
+    kind: category.marketplaceCategory ?? store.category,
     href: storeCollectionHref(store, category.slug),
     description: category.description.trim() !== "" ? category.description : undefined,
     productCount: products.length,
@@ -182,26 +183,6 @@ function toCategoryLink(
 export function storeCategoryLinks(store: StorefrontStore): StoreCategoryLink[] {
   return storefrontCategoryDetails(store).map((category) =>
     toCategoryLink(store, category),
-  );
-}
-
-/** A listed category with this slug, or undefined. */
-export function findStoreCategory(
-  store: StorefrontStore,
-  categorySlug: string,
-): VendorCategory | undefined {
-  return storefrontCategoryDetails(store).find(
-    (category) => category.slug === categorySlug,
-  );
-}
-
-/** Cards for the visible products in one category. */
-export function categoryProductCards(
-  store: StorefrontStore,
-  category: VendorCategory,
-): StoreProductCard[] {
-  return productsInCategory(store, category).map((product) =>
-    toStoreProductCard(store, product),
   );
 }
 

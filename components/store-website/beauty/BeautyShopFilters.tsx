@@ -4,7 +4,14 @@ import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
 import { PriceRangeFilter } from "@/components/marketplace/PriceRangeFilter";
 import { BeautyPriceSlider } from "@/components/store-website/beauty/BeautyPriceSlider";
 import { highestShopPrice, isOnOffer, type ShopChoices } from "@/lib/store-shop";
-import type { StoreCategoryLink, StoreProductCard } from "@/lib/types";
+import { severalKinds } from "@/lib/store-kinds";
+import { storeShopHref } from "@/lib/store-website";
+import type {
+  StoreCategoryLink,
+  StorefrontStore,
+  StoreKind,
+  StoreProductCard,
+} from "@/lib/types";
 
 // The filters of a Beauty shop (17.35): price, availability and offers, with
 // the categories above them on computers. The same filters are in the sheet
@@ -80,43 +87,66 @@ export function BeautyShopFilters({ cards, choices, onChange }: BeautyShopFilter
 }
 
 type BeautyShopCategoriesProps = {
+  store: StorefrontStore;
   categories: StoreCategoryLink[];
-  shopHref: string;
   /** How many products the whole shop has. */
   shopCount: number;
+  /** The kind being shown, in a store with several. */
+  currentKind?: StoreKind;
   /** The category being shown. Left out on the shop page. */
   currentSlug?: string;
 };
 
-/** Every category is a page of its own, so these are links. */
+type ShopLink = { name: string; href: string; productCount: number };
+
+/** Every category is a page of its own, so these are links. A store with
+    several kinds of products lists those, and the categories of the kind being
+    shown (17.38). */
 export function BeautyShopCategories({
+  store,
   categories,
-  shopHref,
   shopCount,
+  currentKind,
   currentSlug,
 }: BeautyShopCategoriesProps) {
-  const links = [
-    { slug: undefined, name: "All products", href: shopHref, productCount: shopCount },
-    ...categories,
-  ];
+  const kinds = severalKinds(store, categories);
+  const shopHref = storeShopHref(store);
+  const currentCategory = categories.find(({ slug }) => slug === currentSlug);
+  const currentHref = currentCategory?.href ?? currentKind?.href ?? shopHref;
+
+  function renderLink({ name, href, productCount }: ShopLink) {
+    return (
+      <Link
+        href={href}
+        aria-current={href === currentHref ? "page" : undefined}
+        className={categoryStyles}
+      >
+        <span aria-hidden="true" className={dotStyles} />
+        {name}
+        <span className={countStyles}>
+          {productCount}
+          <span className="sr-only"> products</span>
+        </span>
+      </Link>
+    );
+  }
 
   return (
     <FilterGroup title="Category">
       <ul role="list">
-        {links.map(({ slug, name, href, productCount }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={slug === currentSlug ? "page" : undefined}
-              className={categoryStyles}
-            >
-              <span aria-hidden="true" className={dotStyles} />
-              {name}
-              <span className={countStyles}>
-                {productCount}
-                <span className="sr-only"> products</span>
-              </span>
-            </Link>
+        <li>{renderLink({ name: "All products", href: shopHref, productCount: shopCount })}</li>
+        {kinds.length === 0 &&
+          categories.map((category) => <li key={category.slug}>{renderLink(category)}</li>)}
+        {kinds.map((kind) => (
+          <li key={kind.slug}>
+            {renderLink(kind)}
+            {kind.slug === currentKind?.slug && (
+              <ul role="list" aria-label={kind.name} className="pl-7">
+                {kind.categories.map((category) => (
+                  <li key={category.slug}>{renderLink(category)}</li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

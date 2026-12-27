@@ -7,6 +7,7 @@ import {
   techOutlineOnDarkStyles,
 } from "@/components/store-website/tech/techStyles";
 import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
+import { footerCategoryLinks } from "@/lib/store-kinds";
 import {
   dwadieMarketplaceLink,
   dwadieWebsiteCredit,
@@ -99,7 +100,7 @@ export function TechFooter({ store, website, categories, dealsHref }: TechFooter
 
   const shopLinks: StoreMenuLink[] = [
     { label: "All products", href: storeShopHref(store) },
-    ...categories.map(({ name, href }) => ({ label: name, href })),
+    ...footerCategoryLinks(store, categories),
   ];
   if (dealsHref !== undefined) {
     shopLinks.push({ label: "Deals", href: dealsHref });

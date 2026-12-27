@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, ShoppingBasket } from "lucide-react";
+import { StoreAllCategoriesTile } from "@/components/store-website/StoreAllCategoriesTile";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import type { StoreCategoryLink } from "@/lib/types";
 
@@ -18,7 +19,13 @@ import type { StoreCategoryLink } from "@/lib/types";
 
 type FreshCategoryGridProps = {
   categories: StoreCategoryLink[];
-  shopHref: string;
+  /** How many categories the shop has, when more than these: a last tile
+      leads to all of them (categoryTiles). */
+  allCount?: number;
+  /** The page with every category. */
+  allHref: string;
+  /** The link beside the heading (freshWords). */
+  allLabel: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -73,21 +80,19 @@ const labelBarBaseStyles =
 const orangeBarStyles = "bg-[#CE5F14]";
 const greenBarStyles = "bg-store-primary";
 
-const maxCategories = 8;
 
 export function FreshCategoryGrid({
   categories,
-  shopHref,
+  allCount,
+  allHref,
+  allLabel,
 }: FreshCategoryGridProps) {
   if (categories.length === 0) {
     return null;
   }
 
-  const shown = categories.slice(0, maxCategories);
-  const columnClasses =
-    shown.length >= 6
-      ? gridColumnsByCount[6]
-      : (gridColumnsByCount[shown.length] ?? "sm:grid-cols-3 lg:grid-cols-6");
+  const tileCount = categories.length + (allCount === undefined ? 0 : 1);
+  const columnClasses = gridColumnsByCount[tileCount];
 
   return (
     <section
@@ -99,8 +104,8 @@ export function FreshCategoryGrid({
           <h2 id="fresh-categories-heading" className={headingStyles}>
             Shop by Category
           </h2>
-          <Link href={shopHref} className={exploreLinkStyles}>
-            <span>Explore Our Groceries</span>
+          <Link href={allHref} className={exploreLinkStyles}>
+            <span>{allLabel}</span>
             <ChevronRight
               aria-hidden="true"
               className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
@@ -109,7 +114,7 @@ export function FreshCategoryGrid({
         </div>
 
         <ul role="list" className={`${listStyles} ${columnClasses}`}>
-          {shown.map((category, index) => {
+          {categories.map((category, index) => {
             const barTone =
               index % 2 === 0 ? orangeBarStyles : greenBarStyles;
 
@@ -139,6 +144,15 @@ export function FreshCategoryGrid({
               </li>
             );
           })}
+          {allCount !== undefined && (
+            <li className={itemWrapStyles}>
+              <StoreAllCategoriesTile
+                href={allHref}
+                count={allCount}
+                className="rounded-xl p-4"
+              />
+            </li>
+          )}
         </ul>
       </StoreContainer>
     </section>

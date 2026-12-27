@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StoreAllCategoriesTile } from "@/components/store-website/StoreAllCategoriesTile";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StoreSectionHeader } from "@/components/store-website/StoreSectionHeader";
 import {
@@ -25,8 +26,11 @@ import type { StoreCategoryLink } from "@/lib/types";
 
 type StoreFeaturedCategoriesProps = {
   categories: StoreCategoryLink[];
-  /** The shop's address, for "View all". */
-  shopHref: string;
+  /** How many categories the shop has, when more than these: a last tile
+      leads to all of them (categoryTiles). */
+  allCount?: number;
+  /** The page with every category. */
+  allHref: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -43,7 +47,6 @@ const columnsByCount: Record<number, string> = {
 };
 
 // The most tiles shown.
-const largestCount = 4;
 
 // Each tile: a 3 to 2 photo with 12px corners, the whole tile one link.
 // The deeper cream shows while the photo loads or when there is none.
@@ -73,17 +76,21 @@ const labelStyles =
 const arrowStyles =
   "size-5 shrink-0 transition-transform duration-150 group-hover:translate-x-1";
 
-export function StoreFeaturedCategories({ categories, shopHref }: StoreFeaturedCategoriesProps) {
+export function StoreFeaturedCategories({
+  categories,
+  allCount,
+  allHref,
+}: StoreFeaturedCategoriesProps) {
   if (categories.length === 0) {
     return null;
   }
 
-  const shown = categories.slice(0, largestCount);
-  const gridClasses = `${gridStyles} ${columnsByCount[shown.length] ?? ""} ${sectionContentSpacing}`;
+  const tileCount = categories.length + (allCount === undefined ? 0 : 1);
+  const gridClasses = `${gridStyles} ${columnsByCount[tileCount] ?? ""} ${sectionContentSpacing}`;
 
   // A single tile would be very tall at full width: 3 to 1 from 640px.
   let tileClasses = tileStyles;
-  if (shown.length === 1) {
+  if (tileCount === 1) {
     tileClasses = `${tileStyles} sm:aspect-[3/1]`;
   }
 
@@ -93,11 +100,11 @@ export function StoreFeaturedCategories({ categories, shopHref }: StoreFeaturedC
         <StoreSectionHeader
           id="store-categories-heading"
           title="Explore our collections"
-          link={{ label: "View all", href: shopHref }}
+          link={{ label: "View all", href: allHref }}
         />
 
         <ul role="list" className={gridClasses}>
-          {shown.map((category) => (
+          {categories.map((category) => (
             <li key={category.slug}>
               <Link href={category.href} className={tileClasses}>
                 {category.imageSrc !== undefined && (
@@ -117,6 +124,15 @@ export function StoreFeaturedCategories({ categories, shopHref }: StoreFeaturedC
               </Link>
             </li>
           ))}
+          {allCount !== undefined && (
+            <li>
+              <StoreAllCategoriesTile
+                href={allHref}
+                count={allCount}
+                className="min-h-32 rounded-xl p-5"
+              />
+            </li>
+          )}
         </ul>
       </StoreContainer>
     </section>

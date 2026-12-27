@@ -22,6 +22,8 @@ import type {
 // Server Component: individual cards run in the browser.
 
 type StoreFeaturedProductsProps = {
+  /** "Featured products" when left out. */
+  heading?: string;
   cards: StoreProductCard[];
   storeSlug: string;
   layoutStyle: StoreLayoutStyle;
@@ -37,6 +39,7 @@ const headerRowStyles =
   "flex flex-wrap items-baseline justify-between gap-4";
 
 export function StoreFeaturedProducts({
+  heading = "Featured products",
   cards,
   storeSlug,
   layoutStyle,
@@ -62,7 +65,7 @@ export function StoreFeaturedProducts({
               id="store-featured-heading"
               className="font-heading text-2xl leading-tight font-extrabold tracking-tight text-foreground lg:text-[30px]"
             >
-              Fresh Picks for Your Home
+              {heading}
             </h2>
             <Link
               href={shopHref}
@@ -101,7 +104,7 @@ export function StoreFeaturedProducts({
         {templateId === "artisan" && (
           <StoreSectionHeader
             id="store-featured-heading"
-            title="Featured products"
+            title={heading}
             link={{ label: "Shop all", href: shopHref }}
           />
         )}

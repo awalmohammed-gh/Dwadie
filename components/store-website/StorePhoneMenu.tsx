@@ -2,13 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { MobileSidebarDrawer } from "@/components/dashboard/MobileSidebarDrawer";
-import { isCurrentLink, storeFaqHref, storeMenuLinks } from "@/lib/store-website";
-import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
+import { mostInPlainMenu, severalKinds } from "@/lib/store-kinds";
+import {
+  isCurrentLink,
+  storeCollectionsHref,
+  storeFaqHref,
+  storeMenuLinks,
+} from "@/lib/store-website";
+import type { StoreCategoryLink, StorefrontStore, StoreKind } from "@/lib/types";
 
 // A store website's menu below 1024px (16.10): the header's menu button
 // opens a white drawer from the left with the same links as the main
-// navigation (16.8), the categories listed in full, and the FAQ.
+// navigation (16.8), the categories and the FAQ.
+//
+// A store with several kinds of products has a row for each kind that opens
+// its categories, and a long list ends with "All categories" (17.38).
 //
 // It reuses the approved MobileSidebarDrawer (7.7): the browser's own
 // dialog, so Esc, the overlay and the close button all close it, focus
@@ -47,6 +57,14 @@ const linkStyles =
 // The current page: the store's colour, bold, on its pale tint.
 const currentLinkStyles = "bg-store-primary-soft font-semibold text-store-primary";
 
+// A kind's row looks like a link and opens the categories under it. The
+// browser's own arrow is hidden for the chevron, which turns over.
+const kindRowStyles =
+  `${linkStyles} cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden`;
+const kindChevronStyles =
+  "size-5 text-muted-foreground transition-transform duration-150 group-open:rotate-180";
+const kindCategoriesStyles = "mb-2 ml-2 border-l border-border pl-2";
+
 export function StorePhoneMenu({
   store,
   categories,
@@ -54,6 +72,12 @@ export function StorePhoneMenu({
   dealsLabel = "Deals",
 }: StorePhoneMenuProps) {
   const pathname = usePathname();
+  const kinds = severalKinds(store, categories);
+  const isLongList = categories.length > mostInPlainMenu;
+  const allCategories = {
+    label: `All categories (${categories.length})`,
+    href: storeCollectionsHref(store),
+  };
 
   const mainLinks = [
     ...storeMenuLinks(store),
@@ -65,7 +89,11 @@ export function StorePhoneMenu({
 
   // A link and its marking when it is the current page.
   function renderLink(link: { label: string; href: string }) {
-    const isCurrent = isCurrentLink(store, pathname, link.href);
+    // "All categories" is marked on its own page, not on each category's.
+    const isCurrent =
+      link.href === allCategories.href
+        ? pathname === link.href
+        : isCurrentLink(store, pathname, link.href);
     let classes = linkStyles;
     if (isCurrent) {
       classes = `${linkStyles} ${currentLinkStyles}`;
@@ -83,6 +111,28 @@ export function StorePhoneMenu({
     );
   }
 
+  // A kind of product, open when the page being shown is in it.
+  function renderKind(kind: StoreKind) {
+    const links = [
+      { label: `All ${kind.name}`, href: kind.href },
+      ...kind.categories.map(({ name, href }) => ({ label: name, href })),
+    ];
+    const holdsThisPage = links.some(({ href }) => href === pathname);
+    return (
+      <li key={kind.slug}>
+        <details open={holdsThisPage} className="group">
+          <summary className={kindRowStyles}>
+            {kind.name}
+            <ChevronDown aria-hidden="true" className={kindChevronStyles} />
+          </summary>
+          <ul role="list" className={kindCategoriesStyles}>
+            {links.map(renderLink)}
+          </ul>
+        </details>
+      </li>
+    );
+  }
+
   return (
     <MobileSidebarDrawer label={`${store.name} menu`}>
       <p className={nameStyles}>{store.name}</p>
@@ -94,9 +144,12 @@ export function StorePhoneMenu({
           <>
             <h2 className={groupHeadingStyles}>Collections</h2>
             <ul role="list">
-              {categories.map((category) =>
-                renderLink({ label: category.name, href: category.href }),
-              )}
+              {kinds.map(renderKind)}
+              {kinds.length === 0 &&
+                categories
+                  .slice(0, mostInPlainMenu)
+                  .map(({ name, href }) => renderLink({ label: name, href }))}
+              {(kinds.length > 0 || isLongList) && renderLink(allCategories)}
             </ul>
           </>
         )}

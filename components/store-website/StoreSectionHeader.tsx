@@ -15,7 +15,13 @@ type StoreSectionHeaderProps = {
   /** A short grey line under the heading. Optional. */
   description?: string;
   /** A link to more, e.g. { label: "Shop all", href: "/amasfashion/shop" }. */
-  link?: { label: string; href: string };
+  link?: {
+    label: string;
+    href: string;
+    /** What it leads to, for screen readers, when several links on the page
+        have the same words, e.g. "Electronics" after "Shop all". */
+    about?: string;
+  };
 };
 
 // Heading left, link right, lined up at the bottom; the link drops under
@@ -43,6 +49,7 @@ export function StoreSectionHeader({ id, title, description, link }: StoreSectio
       {link !== undefined && (
         <Link href={link.href} className={linkStyles}>
           {link.label}
+          {link.about !== undefined && <span className="sr-only"> {link.about}</span>}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       )}

@@ -25,6 +25,7 @@ import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Pagination } from "@/components/ui/Pagination";
 import { storeDeals } from "@/lib/store-home";
+import { kindOfCategory, severalKinds } from "@/lib/store-kinds";
 import {
   activeFilterCount,
   chosenShopCards,
@@ -35,16 +36,19 @@ import {
   type ShopChoices,
 } from "@/lib/store-shop";
 import { destinationHref, storeDealsHref, storeShopHref } from "@/lib/store-website";
-import { storefrontHref, storeGreetingMessage } from "@/lib/storefront";
+import { storeGreetingMessage } from "@/lib/storefront";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type {
   StoreCategoryLink,
   StorefrontStore,
+  StoreKind,
+  StoreMenuLink,
   StoreProductCard,
   StoreWebsite,
 } from "@/lib/types";
 
-// The shop of a Beauty store, and each of its categories (17.35): the filters
+// The shop of a Beauty store, and each of its categories and kinds of products
+// (17.35, 17.38): the filters
 // in a column on the left, and the products on the right, eight to a page.
 //
 // The shop's first page also has banners: the offers and the promotion above
@@ -59,13 +63,15 @@ type BeautyShopProps = {
   store: StorefrontStore;
   /** The website as it was built; the vendor's saved one replaces it. */
   website: StoreWebsite;
-  /** The products of this page: the whole shop, or one category. */
+  /** The products of this page: the whole shop, one kind or one category. */
   cards: StoreProductCard[];
   categories: StoreCategoryLink[];
   /** How many products the whole shop has. */
   shopCount: number;
-  /** The category being shown. Left out on the shop page. */
-  category?: { name: string; slug: string; description?: string };
+  /** The kind or the category being shown. Left out on the shop page. */
+  kind?: StoreKind;
+  category?: StoreCategoryLink;
+  breadcrumbItems: StoreMenuLink[];
 };
 
 // A shop with fewer products than this fits on one screen: no filters.
@@ -129,7 +135,9 @@ function BeautyShopPage({
   cards,
   categories,
   shopCount,
+  kind,
   category,
+  breadcrumbItems,
   choices,
   onChoose,
 }: BeautyShopProps & { choices: ShopChoices; onChoose: (choices: ShopChoices) => void }) {
@@ -137,7 +145,9 @@ function BeautyShopPage({
   const [filtersAreOpen, setFiltersAreOpen] = useState(false);
 
   const shopHref = storeShopHref(store);
-  const pageHref = categories.find(({ slug }) => slug === category?.slug)?.href ?? shopHref;
+  const pageHref = category?.href ?? kind?.href ?? shopHref;
+  const pageName = category?.name ?? kind?.name;
+  const currentKind = kind ?? kindOfCategory(severalKinds(store, categories), category?.slug);
 
   const chosen = chosenShopCards(cards, choices);
   const shown = shopPage(chosen, choices.page);
@@ -145,7 +155,7 @@ function BeautyShopPage({
   const hasFilters = shopCount >= fewestToFilter;
 
   // The banners belong to the shop as it opens.
-  const isFirstPage = category === undefined && shown.page === 1;
+  const isFirstPage = pageName === undefined && shown.page === 1;
   const isUntouched = filterCount === 0 && choices.sort === "recommended";
   const bannerCategory = categories.find(
     ({ slug, imageSrc }) => slug === website.featuredCategorySlugs[0] && imageSrc !== undefined,
@@ -166,21 +176,14 @@ function BeautyShopPage({
   }
 
   const countText = `${chosen.length} ${chosen.length === 1 ? "product" : "products"}`;
-  const title = category?.name ?? "Shop all products";
+  const title = pageName ?? "Shop all products";
   const filters = <BeautyShopFilters cards={cards} choices={choices} onChange={change} />;
 
   return (
     <StoreContainer className="pb-16">
       <Breadcrumbs
-        items={
-          category === undefined
-            ? [{ label: "Home", href: storefrontHref(store) }]
-            : [
-                { label: "Home", href: storefrontHref(store) },
-                { label: "Shop", href: shopHref },
-              ]
-        }
-        current={category?.name ?? "Shop"}
+        items={breadcrumbItems}
+        current={pageName ?? "Shop"}
         className="py-5 lg:py-6"
       />
       <h1 className={`${beautyPageHeadingStyles} text-store-primary!`}>{title}</h1>
@@ -221,9 +224,10 @@ function BeautyShopPage({
               </div>
               <div className="border-t border-store-primary/15">
                 <BeautyShopCategories
+                  store={store}
                   categories={categories}
-                  shopHref={shopHref}
                   shopCount={shopCount}
+                  currentKind={currentKind}
                   currentSlug={category?.slug}
                 />
                 <div className="border-t border-store-primary/15">{filters}</div>
@@ -236,8 +240,9 @@ function BeautyShopPage({
         <div className="min-w-0">
           <div className={hasFilters ? "xl:hidden" : undefined}>
             <StoreCategoryLinks
+              store={store}
               categories={categories}
-              shopHref={shopHref}
+              currentKind={currentKind}
               currentSlug={category?.slug}
               className="mb-5"
             />
@@ -277,7 +282,7 @@ function BeautyShopPage({
               </button>
             </div>
           ) : (
-            <ul role="list" aria-label={category?.name ?? `${store.name} products`} className={gridStyles}>
+            <ul role="list" aria-label={pageName ?? `${store.name} products`} className={gridStyles}>
               {shown.cards.slice(0, productsBeforeBanner).map((card) => (
                 <ShopItem key={card.slug} card={card} storeSlug={store.slug} />
               ))}

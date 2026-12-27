@@ -117,21 +117,33 @@ const photoSizes =
 
 const oneRowVisibility = ["", "", "", "md:max-lg:hidden", "hidden xl:block"];
 
-function renderTemplateCard(
-  templateId: StoreTemplateId,
-  card: CardData,
-  storeSlug: string,
-  layoutStyle: StoreLayoutStyle,
-  wide: boolean,
-  freshAndArtisanSizes: string,
-) {
+type TemplateProductCardProps = {
+  card: CardData;
+  storeSlug: string;
+  templateId: StoreTemplateId;
+  layoutStyle: StoreLayoutStyle;
+  /** How wide the photo is shown, for the browser to pick a file size. */
+  imageSizes: string;
+  /** One or two Tech cards alone in a row (17.33). */
+  wide?: boolean;
+};
+
+/** A product in the design of the store's template. */
+export function TemplateProductCard({
+  card,
+  storeSlug,
+  templateId,
+  layoutStyle,
+  imageSizes,
+  wide = false,
+}: TemplateProductCardProps) {
   switch (templateId) {
     case "tech":
       return (
         <TechProductCard
           card={card}
           storeSlug={storeSlug}
-          imageSizes={wide ? wideTechPhotoSizes : techPhotoSizes}
+          imageSizes={imageSizes}
           wide={wide}
         />
       );
@@ -140,7 +152,7 @@ function renderTemplateCard(
         <BoutiqueProductCard
           card={card}
           storeSlug={storeSlug}
-          imageSizes={boutiquePhotoSizes}
+          imageSizes={imageSizes}
         />
       );
     case "fresh":
@@ -148,7 +160,7 @@ function renderTemplateCard(
         <FreshProductCard
           card={card}
           storeSlug={storeSlug}
-          imageSizes={freshAndArtisanSizes}
+          imageSizes={imageSizes}
         />
       );
     case "beauty":
@@ -156,7 +168,7 @@ function renderTemplateCard(
         <BeautyProductCard
           card={card}
           storeSlug={storeSlug}
-          imageSizes={beautyPhotoSizes}
+          imageSizes={imageSizes}
         />
       );
     case "artisan":
@@ -165,7 +177,7 @@ function renderTemplateCard(
           card={card}
           storeSlug={storeSlug}
           layoutStyle={layoutStyle}
-          imageSizes={freshAndArtisanSizes}
+          imageSizes={imageSizes}
         />
       );
   }
@@ -196,9 +208,11 @@ export function StoreProductGrid({
 
   const hasFewCards = askHref !== undefined && cards.length <= mostFewCards;
   let columns = hasFewCards ? fewCardsStyles : gridStyles;
+  let cardPhotoSizes = hasFewCards ? fewPhotoSizes : photoSizes;
   let mostInOneRow = oneRowVisibility.length;
   if (templateId === "boutique") {
     columns = boutiqueGridStyles;
+    cardPhotoSizes = boutiquePhotoSizes;
     if (oneRow) {
       columns = boutiqueRowStyles;
       mostInOneRow = 4;
@@ -207,16 +221,17 @@ export function StoreProductGrid({
 
   if (templateId === "beauty") {
     columns = beautyGridStyles;
+    cardPhotoSizes = beautyPhotoSizes;
   }
 
+  const wideCards = oneRow && cards.length <= mostWideCards;
   if (templateId === "tech") {
     columns = oneRow ? techRowStyles(cards.length) : techGridStyles;
+    cardPhotoSizes = wideCards ? wideTechPhotoSizes : techPhotoSizes;
   }
 
   const gridClasses = [columns, className].filter(Boolean).join(" ");
   const shownCards = oneRow ? cards.slice(0, mostInOneRow) : cards;
-  const wideCards = oneRow && cards.length <= mostWideCards;
-  const cardPhotoSizes = hasFewCards ? fewPhotoSizes : photoSizes;
   const askPlace = askPlaces[cards.length];
 
   return (
@@ -226,14 +241,14 @@ export function StoreProductGrid({
           key={card.slug}
           className={oneRow ? oneRowVisibility[index] : undefined}
         >
-          {renderTemplateCard(
-            templateId,
-            card,
-            storeSlug,
-            layoutStyle,
-            wideCards,
-            cardPhotoSizes,
-          )}
+          <TemplateProductCard
+            card={card}
+            storeSlug={storeSlug}
+            templateId={templateId}
+            layoutStyle={layoutStyle}
+            imageSizes={cardPhotoSizes}
+            wide={wideCards}
+          />
         </li>
       ))}
       {askHref !== undefined && askPlace !== undefined && (

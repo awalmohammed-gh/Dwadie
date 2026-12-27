@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StoreAllCategoriesTile } from "@/components/store-website/StoreAllCategoriesTile";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import {
   boutiqueHeaderRow,
@@ -19,9 +20,12 @@ import type { StoreCategoryLink } from "@/lib/types";
 // Server Component: no client state.
 
 type BoutiqueCollectionsProps = {
-  /** The collections to show. The first four are used. */
   categories: StoreCategoryLink[];
-  shopHref: string;
+  /** How many categories the shop has, when more than these: a last tile
+      leads to all of them (categoryTiles). */
+  allCount?: number;
+  /** The page with every category. */
+  allHref: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -49,7 +53,6 @@ const placesByCount: Record<number, string[]> = {
     "lg:col-span-3",
   ],
 };
-const mostCollections = 4;
 
 // One row of photos is taller than two rows are each.
 const oneRowHeight = "lg:auto-rows-[27.5rem]";
@@ -70,16 +73,20 @@ const nameStyles =
 const arrowStyles =
   "size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5";
 
-export function BoutiqueCollections({ categories, shopHref }: BoutiqueCollectionsProps) {
+export function BoutiqueCollections({
+  categories,
+  allCount,
+  allHref,
+}: BoutiqueCollectionsProps) {
   if (categories.length === 0) {
     return null;
   }
 
-  const shown = categories.slice(0, mostCollections);
-  const places = placesByCount[shown.length] ?? [];
+  const tileCount = categories.length + (allCount === undefined ? 0 : 1);
+  const places = placesByCount[tileCount] ?? [];
 
   let rowHeight = twoRowsHeight;
-  if (shown.length < 3) {
+  if (tileCount < 3) {
     rowHeight = oneRowHeight;
   }
 
@@ -90,14 +97,14 @@ export function BoutiqueCollections({ categories, shopHref }: BoutiqueCollection
           <h2 id="boutique-collections-heading" className={boutiqueHeadingStyles}>
             Collections
           </h2>
-          <Link href={shopHref} className={boutiqueTextLinkStyles}>
+          <Link href={allHref} className={boutiqueTextLinkStyles}>
             See all
             <span className="sr-only"> collections</span>
           </Link>
         </div>
 
         <ul role="list" className={`${listStyles} ${rowHeight}`}>
-          {shown.map((category, index) => (
+          {categories.map((category, index) => (
             <li key={category.slug} className={`${itemStyles} ${places[index]}`}>
               <Link href={category.href} className={tileStyles}>
                 {category.imageSrc !== undefined && (
@@ -116,6 +123,15 @@ export function BoutiqueCollections({ categories, shopHref }: BoutiqueCollection
               </Link>
             </li>
           ))}
+          {allCount !== undefined && (
+            <li className={`${itemStyles} ${places[tileCount - 1]}`}>
+              <StoreAllCategoriesTile
+                href={allHref}
+                count={allCount}
+                className="rounded-sm p-5 lg:p-6"
+              />
+            </li>
+          )}
         </ul>
       </StoreContainer>
     </section>

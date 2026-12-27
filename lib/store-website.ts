@@ -352,7 +352,7 @@ export const bolgaWeaversWebsite: StoreWebsite = {
   // Each category is active and has products, and each product is
   // published (see the StoreWebsite type). Five products fill the
   // homepage's one row on the widest screens (16.56).
-  featuredCategorySlugs: ["baskets-fans", "home-goods", "bags"],
+  featuredCategorySlugs: ["baskets-fans", "home-goods", "bags-cloth"],
   featuredProductSlugs: [
     "woven-basket",
     "kente-handbag",
@@ -1511,23 +1511,34 @@ export function storeMenuLinks(store: StorefrontStore): StoreMenuLink[] {
 }
 
 /** Whether a menu link is the page being shown, so it can be marked.
-    Home only on the homepage itself; any other link also on the pages
-    under it, e.g. Shop stays marked on /amasfashion/shop?sort=... */
+    Home and Shop only on their own page; any other link also on the pages
+    under it. (A kind of product, under Shop, is marked with the
+    categories.) */
 export function isCurrentLink(
   store: StorefrontStore,
   pathname: string,
   href: string,
 ): boolean {
-  if (href === storefrontHref(store)) {
+  if (href === storefrontHref(store) || href === storeShopHref(store)) {
     return pathname === href;
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The address part that all category pages share, so "Collections" can
-    be marked on any of them. */
+/** The page with every category (17.38), e.g. "/amasfashion/collections".
+    Each category's page is under it, so "Collections" can be marked on any of
+    them. */
 export function storeCollectionsHref(store: StorefrontStore): string {
   return `${storefrontHref(store)}/collections`;
+}
+
+/** Whether a page shows a category, a kind of product or all of them (17.38),
+    so the menu's "Collections" can be marked. */
+export function isCategoryPage(store: StorefrontStore, pathname: string): boolean {
+  return (
+    isCurrentLink(store, pathname, storeCollectionsHref(store)) ||
+    pathname.startsWith(`${storeShopHref(store)}/`)
+  );
 }
 
 // ── The Dwadie credit ────────────────────────────────────────
