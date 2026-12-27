@@ -64,13 +64,20 @@ test("items from two shops are one list, with one checkout, kept after a reload"
   await page.getByRole("link", { name: "Checkout" }).click();
 
   await expect(page).toHaveURL("/checkout");
-  const order = page.getByRole("region", { name: "Order summary" });
-  await expect(order.getByText("Sold by Ama's Fashion")).toBeVisible();
-  await expect(order.getByText("Sold by Abena's Naturals")).toBeVisible();
+  // At checkout there is one box per vendor, each with its own total (17.47).
+  const orders = page.getByRole("region", { name: "Your orders" });
+  const firstOrder = orders.getByRole("listitem").filter({ hasText: "Order 1 of 2" });
+  await expect(firstOrder).toContainText("Sold by Ama's Fashion");
+  await expect(firstOrder).toContainText("Adinkra Earrings");
+  await expect(firstOrder).toContainText("Items totalGH₵140.00");
+  await expect(orders.getByRole("listitem").filter({ hasText: "Order 2 of 2" })).toContainText(
+    "Sold by Abena's Naturals",
+  );
+  await expect(page.getByText("Arranged with each vendor on WhatsApp")).toBeVisible();
   await page.getByRole("radio", { name: /^Self pickup/ }).check();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
   await page.getByRole("textbox", { name: "WhatsApp number" }).fill("024 123 4567");
-  const message = await sendCheckout(page);
+  const message = await sendCheckout(page, "Confirm order");
   expect(message).toContain("From Ama's Fashion\n• 1 x Adinkra Earrings");
   expect(message).toContain("From Abena's Naturals\n• 1 x Shea Oil");
   expect(message).toContain("Self pickup");
@@ -115,12 +122,17 @@ test("Buy now: the checkout asks for what is missing, then writes the order", as
   await page.goto("/marketplace/amasfashion/ankara-dress");
   await choose(page.getByRole("radio", { name: "M", exact: true }));
   await page.getByRole("link", { name: "Buy now" }).click();
-  await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
-  const summary = page.getByRole("region", { name: "Order summary" });
-  await expect(summary.getByText("Size M")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Place your order", level: 1 })).toBeVisible();
+  const order = page.getByRole("region", { name: "Your order" });
+  await expect(order.getByText("Size M")).toBeVisible();
+  await expect(order.getByText("Order 1 of 1")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Change this item" })).toHaveAttribute(
+    "href",
+    "/marketplace/amasfashion/ankara-dress",
+  );
 
   // Nothing opens until the details are there. The keyboard goes to the first gap.
-  await page.getByRole("button", { name: "Send order via WhatsApp" }).click();
+  await page.getByRole("button", { name: "Confirm order" }).click();
   await expect(page.getByRole("textbox", { name: "Full name" })).toBeFocused();
   await expect(page.getByText("Enter your full name.")).toBeVisible();
   await expect(page.getByText("Choose your region.")).toBeVisible();
@@ -132,12 +144,22 @@ test("Buy now: the checkout asks for what is missing, then writes the order", as
   await page.getByRole("textbox", { name: "City / town" }).fill("Accra");
   await page.getByRole("textbox", { name: "Area or street address" }).fill("Spintex");
 
-  const message = await sendCheckout(page);
+  // "Continue" folds the details to a few lines, and "Change" opens them.
+  const details = page.getByRole("region", { name: "Delivery details" });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(details.getByRole("heading", { name: "Delivery details" })).toBeFocused();
+  await expect(details.getByRole("textbox")).toHaveCount(0);
+  await expect(details.getByText("+233 54 123 4567")).toBeVisible();
+  await expect(details.getByText("Spintex, Accra, Greater Accra")).toBeVisible();
+  await page.getByRole("button", { name: "Change delivery details" }).click();
+  await expect(page.getByRole("textbox", { name: "City / town" })).toHaveValue("Accra");
+
+  const message = await sendCheckout(page, "Confirm order");
   expect(message).toContain("• 1 x Ankara Dress (M): GH₵248.00");
   expect(message).toContain("Name: Kwame Mensah\nWhatsApp: +233 54 123 4567");
   expect(message).toContain("Doorstep delivery to:\nSpintex, Accra, Greater Accra");
-  await expect(summary.getByRole("link", { name: "Open WhatsApp" })).toBeVisible();
-  await expect(summary.getByRole("button", { name: "Clear cart" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open WhatsApp" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Clear cart" })).toHaveCount(0);
 
   // Buying one thing leaves the bag alone.
   await page.goto("/cart");
@@ -167,10 +189,10 @@ test("the cart page leads to the checkout, and back", async ({ page }) => {
   await page.getByRole("banner").getByRole("link", { name: "Cart, 1 item" }).click();
   await page.getByRole("link", { name: "Checkout" }).click();
   await expect(page).toHaveURL("/checkout");
-  await expect(page.getByRole("region", { name: "Order summary" }).getByText("Adinkra Earrings")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your order" }).getByText("Adinkra Earrings")).toBeVisible();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
 
-  await page.getByRole("link", { name: "Back to cart" }).click();
+  await page.getByRole("link", { name: "Modify cart" }).click();
   await expect(page).toHaveURL("/cart");
   await page.getByRole("button", { name: "Clear cart" }).click();
   // An old address of one shop's checkout leads to the one for everything.
@@ -186,19 +208,19 @@ test("after sending: a changed order is not shown as sent, and the cart can be c
   await page.getByRole("radio", { name: /^Self pickup/ }).check();
   await page.getByRole("textbox", { name: "Full name" }).fill("Kofi");
   await page.getByRole("textbox", { name: "WhatsApp number" }).fill("024 123 4567");
-  await sendCheckout(page);
+  await sendCheckout(page, "Confirm order");
   const sentNote = page.getByText("Your order is written out in WhatsApp.");
   await expect(sentNote).toBeVisible();
 
   // One more of the same item: this order has not been sent.
-  await page.getByRole("link", { name: "Back to cart" }).click();
+  await page.getByRole("link", { name: "Modify cart" }).click();
   await page.getByRole("region", { name: "Cart items" }).getByRole("button", { name: "Increase quantity" }).click();
   await page.getByRole("link", { name: "Checkout" }).click();
-  await expect(page.getByRole("region", { name: "Order summary" }).getByText("Qty: 2")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Full name" })).toHaveValue("Kofi");
+  await expect(page.getByRole("region", { name: "Your order" }).getByText("Qty: 2")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Delivery details" }).getByText("Kofi")).toBeVisible();
   await expect(sentNote).toHaveCount(0);
 
-  expect(await sendCheckout(page)).toContain("2 x Adinkra Earrings");
+  expect(await sendCheckout(page, "Confirm order")).toContain("2 x Adinkra Earrings");
   await expect(sentNote).toBeVisible();
   await page.getByRole("button", { name: "Clear cart" }).click();
   await expect(page.getByText("Your cart is empty")).toBeVisible();
@@ -259,7 +281,7 @@ test("choosing a place on the homepage, and going back to all of Ghana", async (
   await expect(page.getByRole("heading", { name: "Shops in Kumasi", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ama's Fashion" })).toHaveCount(0);
   await page.getByRole("button", { name: "Show all of Ghana" }).click();
-  await expect(page.getByRole("heading", { name: /^Ghana's Premier Marketplace/, level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dwadie, Ghana's marketplace for local sellers", level: 1 })).toBeVisible();
 });
 
 test("shopping by town, by category and by price from the homepage", async ({ page }) => {

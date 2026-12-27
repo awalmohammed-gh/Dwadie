@@ -29,7 +29,7 @@ import { MarketplaceDeals } from "./MarketplaceDeals";
 import { MarketplaceDirectBanner } from "./MarketplaceDirectBanner";
 import { MarketplaceFooter } from "./MarketplaceFooter";
 import { MarketplaceHeader } from "./MarketplaceHeader";
-import { MarketplaceHeroBanner } from "./MarketplaceHeroBanner";
+import { MarketplaceHeroSlides } from "./MarketplaceHeroSlides";
 import { MarketplaceLowPrices } from "./MarketplaceLowPrices";
 import { MarketplacePromoBanners } from "./MarketplacePromoBanners";
 import { MarketplaceSectionHeader } from "./MarketplaceSectionHeader";
@@ -113,7 +113,9 @@ export function MarketplaceClient({
   let content = (
     <PageContainer className={pageStyles}>
       <div className="space-y-5 lg:space-y-9">
-        <MarketplaceHeroBanner techDiscount={techDiscount} />
+        {/* The page's own title. The banner's titles change. */}
+        <h1 className="sr-only">Dwadie, Ghana&apos;s marketplace for local sellers</h1>
+        <MarketplaceHeroSlides techDiscount={techDiscount} />
         <MarketplaceTrustStrip />
       </div>
 

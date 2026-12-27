@@ -65,11 +65,15 @@ export async function whatsAppMessage(page: Page, linkName: RegExp): Promise<str
 }
 
 /** Presses the checkout's send button and reads the message in the WhatsApp
-    tab it opens. A blank page stands in for WhatsApp. */
-export async function sendCheckout(page: Page): Promise<string> {
+    tab it opens. A blank page stands in for WhatsApp. The stores' own
+    checkouts and the marketplace's name the button differently. */
+export async function sendCheckout(
+  page: Page,
+  buttonName = "Send order via WhatsApp",
+): Promise<string> {
   await page.context().route("https://wa.me/**", (route) => route.fulfill({ body: "" }));
   const newTab = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Send order via WhatsApp" }).click();
+  await page.getByRole("button", { name: buttonName }).click();
   const whatsApp = await newTab;
   await whatsApp.waitForURL("https://wa.me/**");
   const message = new URL(whatsApp.url()).searchParams.get("text") ?? "";

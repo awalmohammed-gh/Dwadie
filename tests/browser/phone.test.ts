@@ -155,6 +155,20 @@ test("a Fresh store's checkout keeps the total and the button in view", async ({
   expect(widerThanScreen).toBeLessThanOrEqual(0);
 });
 
+test("the marketplace's checkout keeps the total and the button in view", async ({ page }) => {
+  await page.goto("/checkout/hoodhub?product=classic-low-sneakers&option=White/Burgundy / 42&quantity=1");
+  const confirmButton = page.getByRole("button", { name: "Confirm order" });
+  await expect(confirmButton).toBeInViewport({ ratio: 1 });
+
+  // It shows what is missing, and stays there at the end of the page.
+  await confirmButton.click();
+  await expect(page.getByRole("textbox", { name: "Full name" })).toBeFocused();
+  const goBack = page.getByRole("link", { name: "Go back and continue shopping" });
+  await goBack.scrollIntoViewIfNeeded();
+  await expect(goBack).toBeInViewport({ ratio: 1 });
+  await expect(confirmButton).toBeInViewport({ ratio: 1 });
+});
+
 test("a Tech store's checkout shows the total, and the order when it is tapped", async ({ page }) => {
   await page.goto("/kojosgadgets/checkout?product=wireless-earbuds&quantity=2");
   const orderBar = page.getByRole("button", { name: /^Your order, 2 items/ });
@@ -227,7 +241,7 @@ test("the bar at the bottom of a product page leads to the checkout", async ({ p
   await expect(bar.getByRole("button", { name: "Added" })).toBeVisible();
   await bar.getByRole("link", { name: "Buy now" }).click();
   await expect(page).toHaveURL(/\/checkout\/hoodhub\?product=classic-low-sneakers/);
-  await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Place your order", level: 1 })).toBeVisible();
 });
 
 test("the cart fills a phone's screen, with its buttons in reach", async ({ page }) => {

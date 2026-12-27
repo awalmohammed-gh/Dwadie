@@ -1,31 +1,22 @@
-import Image from "next/image";
-import { ImageOff, MessageCircle, ShieldCheck, Store } from "lucide-react";
+import Link from "next/link";
 import { WhatsAppIcon } from "@/app/_components/WhatsAppIcon";
-import { cartSubtotal, itemTotal, orderLines } from "@/lib/cart";
-import {
-  productKey,
-  shortOptionText,
-  type DeliveryMethod,
-  type OptionsByProduct,
-} from "@/lib/checkout";
+import { cartSubtotal, countItems, orderLines } from "@/lib/cart";
+import type { DeliveryMethod } from "@/lib/checkout";
 import { formatCedis } from "@/lib/format-price";
-import { storeGreetingMessage } from "@/lib/storefront";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import type { CartItem, ShopOrder } from "@/lib/types";
+import type { ShopOrder } from "@/lib/types";
 
-// "Order summary" at checkout (17.26): what is being ordered, what it costs
-// and the button that sends it.
+// "Order summary" at the marketplace's checkout (17.26, redesigned in 17.47):
+// what the order costs, and the button that sends it.
 //
-//   one shop        its name is above the items, and it can be contacted
-//   several shops   one list of items, each with its seller's name (17.28)
+//   from 1024px     one card beside the details, which stays in view
+//   smaller screens a card after the details, and a bar with the total and
+//                   the button that stays at the bottom of the screen
 //
 // The button submits the form around it. The checkout checks the details and
 // opens WhatsApp.
 
 type CheckoutSummaryProps = {
   orders: ShopOrder[];
-  /** What the products' options are called. */
-  productOptions: OptionsByProduct;
   deliveryMethod: DeliveryMethod;
   /** False when the shop has no usable WhatsApp number. */
   canBeSent: boolean;
@@ -34,187 +25,133 @@ type CheckoutSummaryProps = {
   /** Empties the cart, offered after sending so the same order isn't sent
       twice. Left out for "Buy now". */
   onClearCart?: () => void;
-  className?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-const panelStyles = "rounded-2xl border border-border bg-surface p-5 sm:p-7";
-const sectionStyles = "border-t border-border py-5";
+// Below 1024px the wrapper is not a box of its own (contents), so that the bar
+// belongs to the whole form and can stay in view all the way down it.
+const wrapperStyles =
+  "max-lg:contents lg:sticky lg:top-6 lg:row-span-2 lg:rounded-lg lg:bg-surface lg:shadow-sm";
 
+const costsStyles = "max-lg:rounded-lg max-lg:bg-surface max-lg:shadow-sm";
+const titleStyles =
+  "flex min-h-13 items-center border-b border-border px-4 font-heading text-[1.0625rem] font-extrabold " +
+  "tracking-tight sm:px-6 lg:px-5 lg:text-lg";
 // A label on the left, an amount on the right.
 const rowStyles = "flex items-baseline justify-between gap-4";
 
+// The bar comes last, and reaches both edges of the screen, past the page's own
+// margins.
+const sendStyles =
+  "max-lg:sticky max-lg:order-2 max-lg:bottom-0 max-lg:z-10 max-lg:-mx-4 max-lg:border-t max-lg:border-border " +
+  "max-lg:bg-surface max-lg:px-4 max-lg:py-3 sm:max-lg:-mx-6 sm:max-lg:px-6 " +
+  "lg:border-t lg:border-border lg:p-5";
 const sendButtonStyles =
-  "inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl px-4 " +
-  "bg-forest text-base font-bold text-surface transition-colors hover:bg-primary-hover sm:text-lg " +
-  "max-[359px]:gap-2 max-[359px]:px-2 max-[359px]:text-sm";
-const contactStyles =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl px-4 " +
-  "border-[1.5px] border-forest text-[15px] font-bold text-forest transition-colors hover:bg-primary-soft";
+  "inline-flex min-h-13 items-center justify-center gap-2.5 rounded-lg bg-forest px-5 " +
+  "text-base font-bold whitespace-nowrap text-surface transition-colors hover:bg-primary-hover " +
+  "sm:max-lg:min-w-72 lg:w-full";
 
-const noNumberStyles = "rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-strong";
-const sentStyles = "mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm leading-relaxed text-forest";
-const clearCartStyles =
-  "mt-2 inline-flex min-h-11 items-center justify-center rounded-lg px-4 " +
-  "border border-forest bg-surface font-bold transition-colors hover:bg-primary-soft";
+const noNumberStyles = "rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-strong";
+const sentStyles = "mb-3 rounded-lg bg-primary-soft px-4 py-3 text-sm leading-relaxed text-forest";
+const textLinkStyles = "font-bold underline underline-offset-4";
 
 export function CheckoutSummary({
   orders,
-  productOptions,
   deliveryMethod,
   canBeSent,
   sentHref,
   onClearCart,
-  className = "",
 }: CheckoutSummaryProps) {
-  const lines = orderLines(orders);
-  const total = formatCedis(cartSubtotal(lines.map(({ item }) => item)));
-  const deliveryFee = deliveryMethod === "delivery" ? "Confirmed by seller" : "None for pickup";
-
+  const items = orderLines(orders).map(({ item }) => item);
+  const total = formatCedis(cartSubtotal(items));
+  const isDelivery = deliveryMethod === "delivery";
   const onlyShop = orders.length === 1 ? orders[0]?.shop : undefined;
-  const contactHref =
-    onlyShop && buildWhatsAppUrl(onlyShop.whatsAppNumber, storeGreetingMessage(onlyShop));
 
   return (
-    <section aria-labelledby="summary-title" className={`${panelStyles} ${className}`}>
-      <h2 id="summary-title" className="font-heading text-2xl font-extrabold tracking-tight">
-        Order summary
-      </h2>
-
-      {onlyShop !== undefined && (
-        <div className="mt-4 flex items-center gap-3 border-t border-border py-3.5">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[#eaf8dc] text-forest">
-            <Store aria-hidden="true" className="size-6" />
-          </span>
-          <h3 className="font-heading text-lg font-extrabold">{onlyShop.name}</h3>
-        </div>
-      )}
-
-      <ul role="list" className={`${sectionStyles} space-y-5 ${onlyShop === undefined ? "mt-4" : ""}`}>
-        {lines.map(({ shop, item }) => (
-          <SummaryItem
-            key={productKey(shop.slug, item.id)}
-            item={item}
-            optionText={shortOptionText(
-              productOptions[productKey(shop.slug, item.productSlug)],
-              item.variantName,
-            )}
-            sellerName={onlyShop === undefined ? shop.name : undefined}
-            isOnlyItem={lines.length === 1}
-          />
-        ))}
-      </ul>
-
-      <dl className={`${sectionStyles} space-y-3 text-[15px]`}>
-        <div className={rowStyles}>
-          <dt>Subtotal</dt>
-          <dd>{total}</dd>
-        </div>
-        <div className={rowStyles}>
-          <dt>Delivery fee</dt>
-          <dd className="text-muted-foreground">{deliveryFee}</dd>
-        </div>
-      </dl>
-
-      <p className={`${sectionStyles} ${rowStyles} font-heading text-xl font-extrabold`}>
-        <span>Items total</span>
-        <span className="whitespace-nowrap">{total}</span>
-      </p>
-
-      {!canBeSent && (
-        <p className={noNumberStyles}>
-          {onlyShop?.name ?? "Dwadie"} hasn&apos;t added a WhatsApp number yet, so this order can&apos;t be sent.
-        </p>
-      )}
-
-      {canBeSent && (
-        <>
-          <button type="submit" className={sendButtonStyles}>
-            <WhatsAppIcon className="size-7 shrink-0" /> Send order via WhatsApp
-          </button>
-
-          {/* role="status" stays on the page even when empty, so screen
-              readers read the words when they appear. */}
-          <div role="status">
-            {sentHref !== undefined && (
-              <div className={sentStyles}>
-                <p>
-                  <strong>Your order is written out in WhatsApp.</strong> Press send there, and{" "}
-                  {onlyShop === undefined ? "you" : onlyShop.name} will{" "}
-                  {onlyShop === undefined ? "get a reply" : "reply"} to confirm it. Nothing opened?{" "}
-                  <a href={sentHref} target="_blank" rel="noreferrer" className="font-bold underline underline-offset-4">
-                    Open WhatsApp
-                  </a>
-                </p>
-                {onClearCart !== undefined && (
-                  <>
-                    <p className="mt-3 border-t border-forest/15 pt-3">
-                      Sent it? Clear your cart, so you don&apos;t order the same things twice.
-                    </p>
-                    <button type="button" onClick={onClearCart} className={clearCartStyles}>Clear cart</button>
-                  </>
-                )}
-              </div>
-            )}
+    <div className={wrapperStyles}>
+      <section aria-labelledby="summary-title" className={costsStyles}>
+        <h2 id="summary-title" className={titleStyles}>Order summary</h2>
+        <dl className="space-y-3 px-4 py-5 text-[15px] sm:px-6 lg:px-5">
+          <div className={rowStyles}>
+            <dt>Items total ({countItems(items)})</dt>
+            <dd className="font-semibold whitespace-nowrap">{total}</dd>
           </div>
+          <div className={rowStyles}>
+            <dt>Delivery fee</dt>
+            <dd className="text-right text-muted-foreground">
+              {isDelivery ? "Agreed on WhatsApp" : "None for pickup"}
+            </dd>
+          </div>
+          <div className={`${rowStyles} border-t border-border pt-4`}>
+            <dt className="font-bold">
+              Total
+              {isDelivery && (
+                <span className="block text-sm font-normal text-muted-foreground">before delivery</span>
+              )}
+            </dt>
+            <dd className="font-heading text-xl font-extrabold whitespace-nowrap">{total}</dd>
+          </div>
+        </dl>
+      </section>
 
-          <p className="mt-3.5 mb-5 text-sm leading-relaxed text-muted-foreground">
-            Your order opens in WhatsApp. Confirm payment and delivery with{" "}
-            {onlyShop === undefined ? "each seller" : "the seller"}.
+      <div className={sendStyles}>
+        {!canBeSent && (
+          <p className={noNumberStyles}>
+            {onlyShop?.name ?? "Dwadie"} hasn&apos;t added a WhatsApp number yet, so this order can&apos;t be sent.
           </p>
+        )}
 
-          <div className="border-t border-border pt-5">
-            {onlyShop !== undefined && (
-              <a href={contactHref} target="_blank" rel="noreferrer" className={`mb-4 ${contactStyles}`}>
-                <MessageCircle aria-hidden="true" className="size-5.5 shrink-0" /> Contact {onlyShop.name}
-              </a>
-            )}
-            <p className="flex items-start justify-center gap-2 text-[13px] leading-5 text-muted-foreground">
-              <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-forest" />
-              Payment is arranged directly with {onlyShop?.name ?? "each seller"} on WhatsApp.
+        {canBeSent && (
+          <>
+            {/* role="status" stays on the page even when empty, so screen
+                readers read the words when they appear. */}
+            <div role="status">
+              {sentHref !== undefined && (
+                <div className={sentStyles}>
+                  <p>
+                    <strong>Your order is written out in WhatsApp.</strong> Press send there, and{" "}
+                    {onlyShop === undefined ? "you will get a reply" : `${onlyShop.name} will reply`} to
+                    confirm it. Nothing opened?{" "}
+                    <a href={sentHref} target="_blank" rel="noreferrer" className={textLinkStyles}>
+                      Open WhatsApp
+                    </a>
+                  </p>
+                  {onClearCart !== undefined && (
+                    <p className="mt-1.5">
+                      Already sent it?{" "}
+                      <button type="button" onClick={onClearCart} className={textLinkStyles}>
+                        Clear cart
+                      </button>
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-[13px] leading-4 text-muted-foreground lg:hidden">
+                Total
+                <span className="block font-heading text-lg leading-6 font-extrabold whitespace-nowrap text-foreground">
+                  {total}
+                </span>
+              </p>
+              <button type="submit" className={sendButtonStyles}>
+                <WhatsAppIcon className="size-5.5 shrink-0" /> Confirm order
+              </button>
+            </div>
+
+            <p className="mt-2 text-center text-xs leading-5 text-muted-foreground lg:mt-3 lg:text-[13px]">
+              <span className="max-lg:hidden">Your order opens in WhatsApp for you to send. </span>
+              By confirming, you accept the{" "}
+              <Link href="/terms" className="font-semibold text-forest underline underline-offset-2">
+                Terms of Use
+              </Link>
+              .
             </p>
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-
-type SummaryItemProps = {
-  item: CartItem;
-  optionText: string;
-  /** Shown when the order is from several shops. */
-  sellerName: string | undefined;
-  /** One product alone gets a large photo; several get small ones. */
-  isOnlyItem: boolean;
-};
-
-function SummaryItem({ item, optionText, sellerName, isOnlyItem }: SummaryItemProps) {
-  const photoSize = isOnlyItem ? "size-24 sm:size-36" : "size-18";
-
-  return (
-    <li className="flex gap-4">
-      <div className={`relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-muted ${photoSize}`}>
-        {item.imageSrc !== undefined && (
-          <Image src={item.imageSrc} alt="" fill sizes="144px" loading={isOnlyItem ? "eager" : "lazy"} className="object-cover" />
-        )}
-        {item.imageSrc === undefined && (
-          <ImageOff aria-hidden="true" className="size-6 text-muted-foreground" />
+          </>
         )}
       </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="font-heading leading-snug font-extrabold">{item.productName}</p>
-        {optionText !== "" && <p className="mt-1 text-sm text-muted-foreground">{optionText}</p>}
-        {sellerName !== undefined && (
-          <p className="mt-1 text-sm text-muted-foreground">Sold by {sellerName}</p>
-        )}
-        <p className={`mt-1.5 flex-wrap text-[15px] ${rowStyles} gap-y-0.5`}>
-          <span className="text-muted-foreground">Qty: {item.quantity}</span>
-          <span className="font-extrabold whitespace-nowrap">{formatCedis(itemTotal(item))}</span>
-        </p>
-      </div>
-    </li>
+    </div>
   );
 }

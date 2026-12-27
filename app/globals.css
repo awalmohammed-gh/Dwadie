@@ -130,6 +130,24 @@
        phone  → the drawn phones and the floating order card: smaller, darker (22%) */
   --shadow-mockup: 0 20px 50px -15px color-mix(in srgb, var(--color-primary) 16%, transparent);
   --shadow-phone: 0 16px 36px -12px color-mix(in srgb, var(--color-foreground) 22%, transparent);
+
+  /* The homepage banner's slides (17.48): one comes in while the last one
+     leaves. --slide-direction, set on the banner, is 1 when the new slide comes
+     from the right and -1 when it comes from the left. */
+  --animate-slide-in: slide-in 600ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  --animate-slide-out: slide-out 600ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+
+  @keyframes slide-in {
+    from {
+      translate: calc(var(--slide-direction) * 100%) 0;
+    }
+  }
+
+  @keyframes slide-out {
+    to {
+      translate: calc(var(--slide-direction) * -100%) 0;
+    }
+  }
 }
 
 /*

@@ -54,7 +54,7 @@ const radioStyles =
 
 export function DeliveryMethodPicker({ value, onChange }: DeliveryMethodPickerProps) {
   return (
-    <div role="radiogroup" aria-labelledby="delivery-method-title" className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+    <div role="radiogroup" aria-label="Delivery or pickup" className="grid gap-3 sm:grid-cols-2 sm:gap-4">
       {deliveryChoices.map(({ method, name, explanation, Icon }) => (
         <label key={method} className={choiceStyles}>
           <input

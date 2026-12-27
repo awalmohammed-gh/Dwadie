@@ -1,64 +1,57 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, LockKeyhole } from "lucide-react";
+import { Headset } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { copyrightYear } from "@/lib/footer";
 
-// What is around the checkout (17.26): a quiet header and a one-line footer,
-// with no search or menus, so nothing pulls the shopper away from the order.
+// What is around the marketplace's checkout (17.26, redesigned in 17.47 to the
+// owner's reference): the logo, the page's title and a way to get help. No
+// search or menus, so nothing pulls the shopper away from the order.
 //
 // Server Component: no state.
 
-type CheckoutFrameProps = {
-  /** Where the shopper came from, on the left of the header. */
-  back: { label: string; href: string };
-  children: ReactNode;
-};
-
 // ── Styles ───────────────────────────────────────────────────
 
-// Warm off-white, as on the owner's design. The cards on it are white.
-const pageStyles = "flex min-h-full flex-1 flex-col bg-[#fcf9f5]";
+// A pale green-grey, so the white cards stand out without borders.
+const pageStyles = "flex min-h-full flex-1 flex-col bg-muted";
 
-const headerRow = "flex min-h-16 items-center gap-3 text-sm sm:gap-5 lg:min-h-18 lg:text-[15px]";
-const dividerStyles = "h-6 w-px bg-input/50";
-const headerLink =
-  "inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-foreground " +
-  "hover:text-forest hover:underline hover:underline-offset-4";
+// The title stays in the middle whatever is on each side of it.
+const headerRow = "grid min-h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 lg:min-h-20";
+const titleStyles =
+  "font-heading text-base font-extrabold tracking-tight min-[390px]:text-lg lg:text-[1.625rem]";
+
+const helpLinkStyles =
+  "inline-flex min-h-11 min-w-11 items-center justify-end gap-2.5 justify-self-end rounded-sm " +
+  "text-sm leading-5 text-muted-foreground";
 
 const footerRow =
   "flex flex-col-reverse items-center gap-x-6 gap-y-1 py-4 text-sm text-muted-foreground " +
   "sm:flex-row sm:justify-between";
 const footerLink = "inline-flex min-h-8 items-center rounded-sm text-foreground hover:underline";
 
-export function CheckoutFrame({ back, children }: CheckoutFrameProps) {
+export function CheckoutFrame({ children }: { children: ReactNode }) {
   return (
     <div className={pageStyles}>
-      <header className="border-b border-border">
+      <header className="bg-surface shadow-sm">
         <PageContainer className={headerRow}>
-          <Logo />
-          <span aria-hidden="true" className={dividerStyles} />
-          <Link href={back.href} className={headerLink}>
-            <ArrowLeft aria-hidden="true" className="size-4.5 shrink-0 text-forest" />
-            {back.label}
-          </Link>
-
-          <div className="ml-auto hidden items-center gap-5 md:flex">
-            <Link href="/help" className={headerLink}>Need help?</Link>
-            <span aria-hidden="true" className={dividerStyles} />
-            <span className="inline-flex items-center gap-2 font-medium">
-              <LockKeyhole aria-hidden="true" className="size-4.5 text-forest" /> Secure checkout
+          <Logo className="justify-self-start" />
+          <h1 className={titleStyles}>Place your order</h1>
+          <Link href="/contact" className={helpLinkStyles}>
+            <Headset aria-hidden="true" className="size-6 shrink-0 text-forest" />
+            <span className="max-sm:sr-only">
+              Need help?{" "}
+              <span className="block font-bold text-forest hover:underline">Contact us</span>
             </span>
-          </div>
+          </Link>
         </PageContainer>
       </header>
 
       <main className="flex-1">
-        <PageContainer className="pt-6 pb-10 lg:pt-8 lg:pb-12">{children}</PageContainer>
+        <PageContainer className="pt-4 lg:pt-6 lg:pb-14">{children}</PageContainer>
       </main>
 
-      <footer className="border-t border-border">
+      <footer className="border-t border-border bg-surface">
         <PageContainer className={footerRow}>
           <p>
             © {copyrightYear} <strong className="text-foreground">dwadie.</strong> All rights reserved.

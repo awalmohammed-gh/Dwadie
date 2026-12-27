@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { CheckoutFrame } from "@/components/checkout/CheckoutFrame";
-import { CheckoutHeading } from "@/components/checkout/CheckoutHeading";
 import { optionsByProduct, type OptionsByProduct } from "@/lib/checkout";
 import { cartPageHref } from "@/lib/marketplace";
 import { cartShops, publishedProducts, sampleStorefronts } from "@/lib/storefront";
@@ -30,9 +29,12 @@ function everyShopsOptions(): OptionsByProduct {
 
 export default function CheckoutPage() {
   return (
-    <CheckoutFrame back={{ label: "Back to cart", href: cartPageHref }}>
-      <CheckoutHeading />
-      <CheckoutForm shops={cartShops()} productOptions={everyShopsOptions()} />
+    <CheckoutFrame>
+      <CheckoutForm
+        shops={cartShops()}
+        productOptions={everyShopsOptions()}
+        changeOrder={{ label: "Modify cart", href: cartPageHref }}
+      />
     </CheckoutFrame>
   );
 }

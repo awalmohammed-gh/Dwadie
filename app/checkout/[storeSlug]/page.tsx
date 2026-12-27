@@ -4,12 +4,11 @@ import { Suspense } from "react";
 import { PackageX } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { CheckoutFrame } from "@/components/checkout/CheckoutFrame";
-import { CheckoutHeading } from "@/components/checkout/CheckoutHeading";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
 import { buyNowItem, optionsByProduct } from "@/lib/checkout";
-import { cartPageHref, checkoutPageHref } from "@/lib/marketplace";
+import { checkoutPageHref } from "@/lib/marketplace";
 import {
   cartShop,
   findStorefront,
@@ -41,8 +40,7 @@ export default function BuyNowPage({ params, searchParams }: BuyNowPageProps) {
   return (
     <Suspense
       fallback={
-        <CheckoutFrame back={{ label: "Back to cart", href: cartPageHref }}>
-          <CheckoutHeading />
+        <CheckoutFrame>
           <div className="flex justify-center py-24">
             <Spinner label="Loading your order" />
           </div>
@@ -93,13 +91,13 @@ function BuyNowCheckout({ store, productSlug, optionName, quantity }: BuyNowChec
   const item = buyNowItem(product, optionName, quantity);
 
   return (
-    <CheckoutFrame back={{ label: "Back to product", href: productHref }}>
-      <CheckoutHeading />
+    <CheckoutFrame>
       {item !== undefined && (
         <CheckoutForm
           shops={[cartShop(store)]}
           productOptions={optionsByProduct(store.slug, [product])}
           buyNow={item}
+          changeOrder={{ label: "Change this item", href: productHref }}
         />
       )}
       {item === undefined && (
