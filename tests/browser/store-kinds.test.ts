@@ -67,9 +67,14 @@ test("a kind's page shows only its products, and leads to its categories", async
 test("a Beauty shop filters inside one kind", async ({ page }) => {
   await openInDesign(page, "beauty", "/bolgaweavers/shop/home-living");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Home & Living");
+
+  // The shop's own design shows first, then the saved one replaces it. Only
+  // Beauty's count is a status, so once it shows, Beauty's sorting is there.
+  const count = page.getByRole("status").filter({ hasText: "4 products" });
+  await expect(count).toBeVisible();
   await page.getByRole("combobox", { name: /sort/i }).selectOption("price-low-high");
   await expect(page).toHaveURL(/\/shop\/home-living\?sort=/);
-  await expect(page.getByRole("status").filter({ hasText: "4 products" })).toBeVisible();
+  await expect(count).toBeVisible();
 });
 
 test("the all categories page groups them by kind", async ({ page }) => {
