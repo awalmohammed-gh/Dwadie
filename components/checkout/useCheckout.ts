@@ -15,8 +15,8 @@ import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 // What a checkout does, without how it looks (17.26, 17.28): the shopper's
 // details, the checks on them, and the order's WhatsApp link. The marketplace's
 // checkout (CheckoutForm) and the stores' own (BeautyCheckout, 17.35,
-// FragranceCheckout, FreshCheckout, 17.45, TechCheckout, 17.46, and
-// BoutiqueCheckout, 17.54) share it.
+// FragranceCheckout, FreshCheckout, 17.45, TechCheckout, 17.46,
+// BoutiqueCheckout, 17.54, and ArtisanCheckout, 17.55) share it.
 //
 // Opening WhatsApp doesn't place the order or empty the bag (CA5): the order
 // exists once the shop replies. What the shopper types is never saved (CT6).
@@ -40,8 +40,7 @@ type CheckoutInput = {
   asksAddressFirst?: boolean;
 };
 
-/** What a store's own checkout is given (17.35): BeautyCheckout,
-    BoutiqueCheckout, FragranceCheckout, FreshCheckout and TechCheckout. */
+/** What a store's own checkout is given (17.35), in every design. */
 export type StoreCheckoutProps = {
   shop: CartShop;
   /** What the products' options are called. */

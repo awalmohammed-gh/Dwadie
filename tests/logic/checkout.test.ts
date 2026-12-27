@@ -172,6 +172,34 @@ test("a fashion store is asked about sizes only when something comes in sizes", 
   expect(buildCheckoutMessage([dressOrder], { ...asked, toConfirm: [] })).not.toContain("UK 12");
 });
 
+test("a gift needs the other person's name, and only a gift says who it is for", () => {
+  const basket = buyNowItem(sampleProduct("bolgaweavers", "woven-basket"), "", 1)!;
+  const orders = [{ shop: sampleShop("bolgaweavers"), items: [basket] }];
+  const gift: CheckoutValues = {
+    ...complete,
+    isGift: true,
+    giftFor: " Adwoa ",
+    giftPhone: "024 123 4567",
+    giftMessage: "Happy new home!",
+    hidePrice: true,
+  };
+
+  expect(hasErrors(checkCheckout(gift))).toBe(false);
+  expect(checkCheckout({ ...gift, giftFor: " " }).giftFor).toBeDefined();
+  expect(checkCheckout({ ...gift, giftPhone: "024 12" }).giftPhone).toBeDefined();
+  expect(checkCheckout({ ...gift, giftPhone: "" }).giftPhone).toBeUndefined();
+
+  expect(buildCheckoutMessage(orders, gift)).toContain(
+    "This is a gift for Adwoa.\nTheir phone: 024 123 4567\nGift message: Happy new home!\n" +
+      "Please leave the price out of the parcel.\n\nDoorstep delivery to:",
+  );
+
+  // Answers left over from a gift are neither checked nor sent.
+  const notAGift: CheckoutValues = { ...gift, isGift: false, giftPhone: "024 12" };
+  expect(hasErrors(checkCheckout(notAGift))).toBe(false);
+  expect(buildCheckoutMessage(orders, notAGift)).toBe(buildCheckoutMessage(orders, complete));
+});
+
 test("an order from several shops is one message, with one total", () => {
   const dress = buyNowItem(sampleProduct("amasfashion", "ankara-dress"), "M", 1);
   const pair = buyNowItem(sneakers, "White/Burgundy / 42", 2);

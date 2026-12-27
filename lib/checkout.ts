@@ -187,7 +187,18 @@ export type CheckoutValues = {
   usualSize: string;
   /** Anything else for the store. Only some checkouts ask. */
   notes: string;
+  // A gift for someone else. Only Artisan asks (17.55). The other gift answers
+  // are not checked or sent unless isGift is true.
+  isGift: boolean;
+  giftFor: string;
+  giftPhone: string;
+  giftMessage: string;
+  /** Asks the shop to leave the price out of the parcel. */
+  hidePrice: boolean;
 };
+
+/** The longest gift message, so it fits a small card. */
+export const longestGiftMessage = 200;
 
 export const emptyCheckout: CheckoutValues = {
   fullName: "",
@@ -204,6 +215,11 @@ export const emptyCheckout: CheckoutValues = {
   device: "",
   usualSize: "",
   notes: "",
+  isGift: false,
+  giftFor: "",
+  giftPhone: "",
+  giftMessage: "",
+  hidePrice: false,
 };
 
 // ── Checks ───────────────────────────────────────────────────
@@ -236,8 +252,28 @@ function checkFilledIn(value: string, message: string): string | undefined {
   return value.trim() === "" ? message : undefined;
 }
 
+/** The other person's number. Any country's, so only its length is checked. */
+function checkGiftPhone(phone: string): string | undefined {
+  const digitCount = phone.replace(/\D/g, "").length;
+  if (phone.trim() === "" || (digitCount >= 9 && digitCount <= 15)) {
+    return undefined;
+  }
+  return "Enter the full phone number, or leave this empty.";
+}
+
+function checkGift({ isGift, giftFor, giftPhone }: CheckoutValues): CheckoutErrors {
+  if (!isGift) {
+    return {};
+  }
+  return {
+    giftFor: checkFilledIn(giftFor, "Enter the name of the person it is for."),
+    giftPhone: checkGiftPhone(giftPhone),
+  };
+}
+
 export function checkCheckout(values: CheckoutValues): CheckoutErrors {
   const contactErrors: CheckoutErrors = {
+    ...checkGift(values),
     fullName: checkFilledIn(values.fullName, "Enter your full name."),
     whatsAppNumber: checkWhatsAppNumber(values.dialCode, values.whatsAppNumber),
   };
@@ -311,6 +347,26 @@ function confirmLines({ toConfirm, device, usualSize }: CheckoutValues): string[
   return [opening, ...questions];
 }
 
+/** Who a gift is for and what to do with it, as lines of the message. They are
+    requests: each shop decides how it wraps and what it writes. */
+function giftLines(values: CheckoutValues): string[] {
+  if (!values.isGift) {
+    return [];
+  }
+
+  const lines = [`This is a gift for ${values.giftFor.trim()}.`];
+  if (values.giftPhone.trim() !== "") {
+    lines.push(`Their phone: ${values.giftPhone.trim()}`);
+  }
+  if (values.giftMessage.trim() !== "") {
+    lines.push(`Gift message: ${values.giftMessage.trim()}`);
+  }
+  if (values.hidePrice) {
+    lines.push("Please leave the price out of the parcel.");
+  }
+  return lines;
+}
+
 /** The whole order, for a filled-in checkout:
 
       Hello Hood Hub! I'd like to order from your store on Dwadie:
@@ -374,6 +430,7 @@ export function buildCheckoutMessage(
     totalLabel: "Items total",
     details: [
       contactLines,
+      giftLines(values),
       deliveryLines(values, hasSeveralShops),
       confirmLines(values),
       extraLines,

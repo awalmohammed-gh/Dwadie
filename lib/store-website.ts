@@ -411,8 +411,8 @@ export const bolgaWeaversWebsite: StoreWebsite = {
     {
       question: "How do I place an order?",
       answer:
-        "Add the pieces you like to your cart and choose Order on " +
-        "WhatsApp. Your order opens as a message to us, and we reply to " +
+        "Add the pieces you like to your cart, go to the checkout, and send " +
+        "the order on WhatsApp. It opens as a message to us, and we reply to " +
         "confirm the price, delivery and payment.",
     },
     {
@@ -1425,8 +1425,7 @@ export function storeDealsHref(store: StorefrontStore): string {
   return `${storefrontHref(store)}/deals`;
 }
 
-/** The store's own checkout (17.35). The Beauty, Fragrance, Fresh and Tech designs
-    link to it. */
+/** The store's own checkout (17.35). Every design links to it. */
 export function storeCheckoutHref(store: { slug: string }): string {
   return `/${store.slug}/checkout`;
 }

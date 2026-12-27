@@ -23,22 +23,6 @@ test("choose a size, add it and take it to the checkout", async ({ page }) => {
   await expect(order).toContainText("GH₵744.00");
 });
 
-test("a store without a checkout of its own sends the order from its cart", async ({ page }) => {
-  await page.goto("/bolgaweavers/products/woven-basket");
-  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await page.goto("/bolgaweavers/cart");
-  await page.getByRole("textbox", { name: "Your name (optional)" }).fill("Kofi");
-  await page.getByRole("textbox", { name: "Delivery area (optional)" }).fill("East Legon & Osu");
-
-  expect(await whatsAppMessage(page, /^Send order on WhatsApp/)).toBe(
-    "Hello Bolga Weavers! I'd like to order from your store on Dwadie:\n\n" +
-      "• 1 x Woven Basket: GH₵185.00\n\n" +
-      "Total: GH₵185.00\n\n" +
-      "Name: Kofi\nDelivery area: East Legon & Osu\n\n" +
-      "Please confirm the items are available, and how I can pay and receive them.",
-  );
-});
-
 test("a product page answers questions and leads to more from the shop", async ({ page }) => {
   await page.goto("/amasfashion/products/ankara-dress");
   await expect(page.getByText("Where we deliver")).toBeVisible();

@@ -3,7 +3,6 @@
 import { CartPageAssembly } from "@/components/cart/CartPageAssembly";
 import { BeautyBag } from "@/components/store-website/beauty/BeautyBag";
 import { useStoreTemplate } from "@/components/store-website/useStoreTemplate";
-import { storeCheckoutHref } from "@/lib/store-website";
 import type {
   StorefrontStore,
   StoreProductCard,
@@ -13,8 +12,8 @@ import type {
 } from "@/lib/types";
 
 // A store's cart page in the store's design: Beauty and Fragrance have a
-// shopping bag that leads to the store's checkout (17.35), the other designs
-// share CartPageAssembly. In all but Artisan it leads to a checkout too (17.41).
+// shopping bag (17.35), the other designs share CartPageAssembly. Both lead to
+// the store's own checkout (17.41).
 //
 // Client Component: the vendor may have saved another design in this browser.
 
@@ -48,12 +47,5 @@ export function StoreCartView({
       />
     );
   }
-  const hasOwnCheckout = templateId !== "artisan";
-  return (
-    <CartPageAssembly
-      store={store}
-      products={products}
-      checkoutHref={hasOwnCheckout ? storeCheckoutHref(store) : undefined}
-    />
-  );
+  return <CartPageAssembly store={store} products={products} />;
 }
