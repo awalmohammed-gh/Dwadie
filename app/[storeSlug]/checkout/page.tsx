@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import type { StoreCheckoutProps } from "@/components/checkout/useCheckout";
 import { BeautyCheckout } from "@/components/store-website/beauty/BeautyCheckout";
+import { BoutiqueCheckout } from "@/components/store-website/boutique/BoutiqueCheckout";
 import { FragranceCheckout } from "@/components/store-website/fragrance/FragranceCheckout";
 import { FreshCheckout } from "@/components/store-website/fresh/FreshCheckout";
 import { StoreDesignSwitch } from "@/components/store-website/StoreDesignSwitch";
@@ -28,9 +29,8 @@ import type { StorefrontStore } from "@/lib/types";
 //   /abenasnaturals/checkout?product=...          "Buy now": only this product
 //                           &option=...&quantity=...
 //
-// Only the Beauty, Fragrance, Fresh and Tech designs link to it, each with a
-// checkout of its own. The other designs send the order from their cart page, and the
-// marketplace has /checkout.
+// Every design but Artisan links to it, each with a checkout of its own.
+// Artisan sends the order from its cart page, and the marketplace has /checkout.
 
 type StoreCheckoutPageProps = PageProps<"/[storeSlug]/checkout">;
 
@@ -113,6 +113,7 @@ function CheckoutInDesign({ store, ...checkout }: StoreCheckoutProps & { store: 
       storeSlug={store.slug}
       builtTemplateId={websiteFor(store).templateId}
       beauty={<BeautyCheckout {...checkout} />}
+      boutique={<BoutiqueCheckout {...checkout} />}
       fragrance={<FragranceCheckout {...checkout} />}
       fresh={<FreshCheckout {...checkout} />}
       tech={<TechCheckout {...checkout} />}

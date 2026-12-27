@@ -131,22 +131,38 @@ export type DeliveryMethod = "delivery" | "pickup";
 /** What the shop does when something ordered has run out (17.41). */
 export type RunsOutChoice = "ask" | "swap" | "leaveOut";
 
-/** What a shopper can ask the shop to confirm, in the words both read. Only
-    Tech asks (17.46). */
+/** What a shopper can ask the shop before paying, in the words both read. Only
+    Tech (17.46) and Boutique (17.54) offer these. */
 export const confirmWords = {
   warranty: "Warranty and returns",
   inTheBox: "What comes in the box",
   fitsDevice: "It works with my device",
   returns: "How returns work",
   included: "What is included",
+  mySize: "Which size suits me best",
+  photos: "More photos of the items",
+  exchanges: "How exchanges work",
 };
 
 export type ConfirmChoice = keyof typeof confirmWords;
 
-/** The questions to offer: about warranties, boxes and devices only when
+/** The questions Tech offers: about warranties, boxes and devices only when
     something electronic is ordered. */
 export function confirmChoicesFor(hasElectronics: boolean): ConfirmChoice[] {
   return hasElectronics ? ["warranty", "inTheBox", "fitsDevice"] : ["returns", "included"];
+}
+
+/** The questions Boutique offers: about sizes only when something ordered
+    comes in sizes. */
+export function fashionChoicesFor(hasSizes: boolean): ConfirmChoice[] {
+  return hasSizes ? ["mySize", "photos", "exchanges"] : ["photos", "exchanges"];
+}
+
+/** Whether anything in the order comes in sizes, e.g. "Size" or "EU Shoe Size". */
+export function orderHasSizes({ shop, items }: ShopOrder, options: OptionsByProduct): boolean {
+  return items.some(({ productSlug }) =>
+    options[productKey(shop.slug, productSlug)]?.optionGroups.some(({ name }) => /\bsize\b/i.test(name)),
+  );
 }
 
 export type CheckoutValues = {
@@ -163,10 +179,12 @@ export type CheckoutValues = {
   landmark: string;
   /** Empty where the checkout doesn't ask: only Fresh does. */
   ifRunsOut: RunsOutChoice | "";
-  /** Empty where the checkout doesn't ask: only Tech does. */
+  /** Empty where the checkout doesn't ask: only Tech and Boutique do. */
   toConfirm: ConfirmChoice[];
   /** The shopper's own device, for "It works with my device". */
   device: string;
+  /** The size the shopper usually wears, for "Which size suits me best". */
+  usualSize: string;
   /** Anything else for the store. Only some checkouts ask. */
   notes: string;
 };
@@ -184,6 +202,7 @@ export const emptyCheckout: CheckoutValues = {
   ifRunsOut: "",
   toConfirm: [],
   device: "",
+  usualSize: "",
   notes: "",
 };
 
@@ -270,16 +289,26 @@ const runsOutWords: Record<RunsOutChoice, string> = {
   leaveOut: "please leave it out",
 };
 
-/** What the shop is asked to confirm, as lines of the message. */
-function confirmLines({ toConfirm, device }: CheckoutValues): string[] {
+/** What the shop is asked before paying, as lines of the message. */
+function confirmLines({ toConfirm, device, usualSize }: CheckoutValues): string[] {
   if (toConfirm.length === 0) {
     return [];
   }
+
   const questions = toConfirm.map((choice) => {
-    const isAboutDevice = choice === "fitsDevice" && device.trim() !== "";
-    return `• ${confirmWords[choice]}${isAboutDevice ? `: ${device.trim()}` : ""}`;
+    if (choice === "fitsDevice" && device.trim() !== "") {
+      return `• ${confirmWords.fitsDevice}: ${device.trim()}`;
+    }
+    if (choice === "mySize" && usualSize.trim() !== "") {
+      return `• ${confirmWords.mySize}: I usually wear ${usualSize.trim()}`;
+    }
+    return `• ${confirmWords[choice]}`;
   });
-  return ["Please also confirm:", ...questions];
+
+  // Boutique's are things to help with, not to confirm.
+  const isFashion = toConfirm.some((choice) => fashionChoicesFor(true).includes(choice));
+  const opening = isFashion ? "Before I pay, please help me with:" : "Please also confirm:";
+  return [opening, ...questions];
 }
 
 /** The whole order, for a filled-in checkout:

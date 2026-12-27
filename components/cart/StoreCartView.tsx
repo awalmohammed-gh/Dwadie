@@ -14,7 +14,7 @@ import type {
 
 // A store's cart page in the store's design: Beauty and Fragrance have a
 // shopping bag that leads to the store's checkout (17.35), the other designs
-// share CartPageAssembly. In Fresh and Tech it leads to a checkout too (17.41).
+// share CartPageAssembly. In all but Artisan it leads to a checkout too (17.41).
 //
 // Client Component: the vendor may have saved another design in this browser.
 
@@ -48,7 +48,7 @@ export function StoreCartView({
       />
     );
   }
-  const hasOwnCheckout = templateId === "fresh" || templateId === "tech";
+  const hasOwnCheckout = templateId !== "artisan";
   return (
     <CartPageAssembly
       store={store}

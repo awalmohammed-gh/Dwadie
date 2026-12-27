@@ -7,9 +7,11 @@ import {
   checkoutOrderUrl,
   confirmChoicesFor,
   emptyCheckout,
+  fashionChoicesFor,
   formatGpsAddress,
   hasErrors,
   optionsByProduct,
+  orderHasSizes,
   shortOptionText,
   storeBuyNowHref,
   type CheckoutValues,
@@ -147,6 +149,27 @@ test("the shop is asked to confirm only what was ticked", () => {
   // Only electronics come with questions about warranties and devices.
   expect(confirmChoicesFor(true)).toContain("fitsDevice");
   expect(confirmChoicesFor(false)).toEqual(["returns", "included"]);
+});
+
+test("a fashion store is asked about sizes only when something comes in sizes", () => {
+  const shop = sampleShop("amasfashion");
+  const dress = sampleProduct("amasfashion", "ankara-dress");
+  const earrings = sampleProduct("amasfashion", "adinkra-earrings");
+  const options = optionsByProduct("amasfashion", [dress, earrings]);
+  const dressOrder = { shop, items: [buyNowItem(dress, "M", 1)!] };
+
+  expect(orderHasSizes(dressOrder, options)).toBe(true);
+  expect(orderHasSizes({ shop, items: [buyNowItem(earrings, "", 1)!] }, options)).toBe(false);
+  expect(fashionChoicesFor(true)).toContain("mySize");
+  expect(fashionChoicesFor(false)).toEqual(["photos", "exchanges"]);
+
+  // The usual size is sent only with its question.
+  const asked: CheckoutValues = { ...complete, toConfirm: ["mySize", "photos"], usualSize: " UK 12 " };
+  expect(buildCheckoutMessage([dressOrder], asked)).toContain(
+    "Before I pay, please help me with:\n" +
+      "• Which size suits me best: I usually wear UK 12\n• More photos of the items\n",
+  );
+  expect(buildCheckoutMessage([dressOrder], { ...asked, toConfirm: [] })).not.toContain("UK 12");
 });
 
 test("an order from several shops is one message, with one total", () => {

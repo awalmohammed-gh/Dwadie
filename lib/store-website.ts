@@ -165,8 +165,8 @@ export const amasFashionWebsite: StoreWebsite = {
     {
       question: "How do I place an order?",
       answer:
-        "Add the pieces you like to your cart and choose Order on " +
-        "WhatsApp. Your order opens as a message to us, and we reply to " +
+        "Add the pieces you like to your cart, go to the checkout, and send " +
+        "the order on WhatsApp. It opens as a message to us, and we reply to " +
         "confirm the price, delivery and payment.",
     },
     {

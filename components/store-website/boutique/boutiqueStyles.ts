@@ -1,5 +1,5 @@
-// Class lists the Boutique homepage sections share (17.32), so their
-// headings, links and spacing stay the same.
+// Class lists the Boutique template's parts share (17.32), so their headings,
+// links, buttons, fields and spacing stay the same.
 
 /** 56px above and below a section on phones, 88px from 1024px. */
 export const boutiqueSectionSpacing = "py-14 lg:py-22";
@@ -17,3 +17,33 @@ export const boutiqueTextLinkStyles =
   "inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-store-action " +
   "underline underline-offset-[6px] transition-colors duration-150 " +
   "hover:text-store-action-hover hover:decoration-2";
+
+/** The main button, in the store's colour. */
+export const boutiqueButtonStyles =
+  "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm bg-store-action px-7 " +
+  "text-[15px] font-semibold whitespace-nowrap text-surface transition-colors duration-150 " +
+  "hover:bg-store-action-hover";
+
+/** The boxes to fill in, each on a thin line in place of a box (17.54). It is
+    set once, on the form, and restyles the shared fields (data-field):
+      at rest     a thin warm grey line
+      mouse over  a dark line
+      in use      a thicker line in the store's colour
+      a mistake   a red line
+    The phone number's country code starts at the line's edge too. Boxes the
+    keyboard moves to stop above the bar at the bottom of a phone. The last
+    line keeps the browser's blue off the boxes it fills in itself. */
+export const boutiqueFieldStyles =
+  "[--color-input:#857a70] [&_label]:mb-0 " +
+  "[&_[data-field]]:rounded-none [&_[data-field]]:border-0 [&_[data-field]]:border-b " +
+  "[&_[data-field]]:bg-transparent [&_[data-field]]:transition-[border-color,box-shadow] " +
+  "[&_:is(input,select,textarea)[data-field]]:px-0 [&_select[data-field]+svg]:right-0 " +
+  "[&_textarea]:block [&_textarea]:min-h-12 " +
+  "[&_div[data-field]>div]:pl-0 " +
+  "[&_[data-field]:hover:not(:focus-within,.border-error)]:border-foreground " +
+  "[&_[data-field]:focus-within]:border-store-action [&_[data-field]:focus-within]:outline-hidden " +
+  "[&_[data-field]:focus-within]:shadow-[0_1px_0_0_var(--color-store-action)] " +
+  "[&_[data-field].border-error:focus-within]:border-error " +
+  "[&_[data-field].border-error:focus-within]:shadow-[0_1px_0_0_var(--color-error)] " +
+  "max-lg:[&_:is(input,select,textarea,button)]:scroll-mb-32 " +
+  "[&_input:autofill]:[transition:background-color_0s_99999s]";

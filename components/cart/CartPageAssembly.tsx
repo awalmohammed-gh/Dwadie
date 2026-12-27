@@ -42,9 +42,9 @@ import type { CheckoutDetails, StorefrontStore, VendorProduct } from "@/lib/type
 // come from the store website's frame (app/[storeSlug]/layout.tsx), and the
 // page sets the width. "Home" in the breadcrumbs is the store's homepage.
 //
-// A store whose design has a checkout of its own (Fresh and Tech, 17.41) passes its
-// address: the summary then has a "Checkout" button in place of the details
-// and the WhatsApp button.
+// A store whose design has a checkout of its own (17.41) passes its address:
+// the summary then has a "Checkout" button in place of the details and the
+// WhatsApp button.
 //
 // Only this store's items are here (CA1). The WhatsApp link is rebuilt as
 // the shopper types, so it always carries the latest cart and details.

@@ -2,7 +2,7 @@ import { choose, expect, sendCheckout, test, whatsAppMessage } from "./site-test
 
 // A shopper's way through the site, up to the WhatsApp message.
 
-test("choose a size, add it and send the order on WhatsApp", async ({ page }) => {
+test("choose a size, add it and take it to the checkout", async ({ page }) => {
   await page.goto("/amasfashion/products/ankara-dress");
   await expect(page.getByRole("radio", { name: /^XL/ })).toBeDisabled();
   await choose(page.getByRole("radio", { name: "M", exact: true }));
@@ -16,13 +16,24 @@ test("choose a size, add it and send the order on WhatsApp", async ({ page }) =>
     .getByRole("group", { name: "Quantity of Ankara Dress (M)" })
     .getByRole("button", { name: "Increase quantity" })
     .click();
+  await page.getByRole("link", { name: "Checkout", exact: true }).click();
+  await expect(page).toHaveURL("/amasfashion/checkout");
+  const order = page.getByRole("region", { name: "Your order" });
+  await expect(order).toContainText("Size M • Qty: 3");
+  await expect(order).toContainText("GH₵744.00");
+});
+
+test("a store without a checkout of its own sends the order from its cart", async ({ page }) => {
+  await page.goto("/bolgaweavers/products/woven-basket");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await page.goto("/bolgaweavers/cart");
   await page.getByRole("textbox", { name: "Your name (optional)" }).fill("Kofi");
   await page.getByRole("textbox", { name: "Delivery area (optional)" }).fill("East Legon & Osu");
 
   expect(await whatsAppMessage(page, /^Send order on WhatsApp/)).toBe(
-    "Hello Ama's Fashion! I'd like to order from your store on Dwadie:\n\n" +
-      "• 3 x Ankara Dress (M): GH₵744.00\n\n" +
-      "Total: GH₵744.00\n\n" +
+    "Hello Bolga Weavers! I'd like to order from your store on Dwadie:\n\n" +
+      "• 1 x Woven Basket: GH₵185.00\n\n" +
+      "Total: GH₵185.00\n\n" +
       "Name: Kofi\nDelivery area: East Legon & Osu\n\n" +
       "Please confirm the items are available, and how I can pay and receive them.",
   );
@@ -263,7 +274,7 @@ test("removing items and clearing the cart", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Your cart", level: 1 })).toBeFocused();
 
   await page.getByRole("button", { name: "Clear cart" }).click();
-  await expect(page.getByRole("link", { name: /^Send order on WhatsApp/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Checkout", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
 });
 

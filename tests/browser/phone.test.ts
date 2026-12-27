@@ -37,6 +37,7 @@ const pages = [
   "/amasfashion/products/ankara-dress",
   "/amasfashion/about",
   "/amasfashion/cart",
+  "/amasfashion/checkout?product=ankara-dress&option=M&quantity=1",
   "/kojosgadgets",
   "/kojosgadgets/shop",
   "/kojosgadgets/products/wireless-earbuds",
@@ -159,6 +160,19 @@ test("a Fresh store's checkout keeps the total and the button in view", async ({
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(widerThanScreen).toBeLessThanOrEqual(0);
+});
+
+test("a Boutique store's checkout keeps the total and the button in view", async ({ page }) => {
+  await page.goto("/amasfashion/checkout?product=ankara-dress&option=M&quantity=1");
+  await expect(page.getByRole("region", { name: "Your order" })).toContainText("Ankara Dress");
+
+  // From the first box to the last one.
+  const sendButton = page.getByRole("button", { name: "Send order via WhatsApp" });
+  for (const box of ["Full name", /A note for the shop/]) {
+    await page.getByRole("textbox", { name: box }).focus();
+    await expect(sendButton).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("GH₵248.00").last()).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("the marketplace's checkout keeps the total and the button in view", async ({ page }) => {
