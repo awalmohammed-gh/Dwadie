@@ -6,8 +6,10 @@ import { BeautyCheckout } from "@/components/store-website/beauty/BeautyCheckout
 import { FragranceCheckout } from "@/components/store-website/fragrance/FragranceCheckout";
 import { FreshCheckout } from "@/components/store-website/fresh/FreshCheckout";
 import { StoreDesignSwitch } from "@/components/store-website/StoreDesignSwitch";
+import { TechCheckout } from "@/components/store-website/tech/TechCheckout";
 import { Spinner } from "@/components/ui/Spinner";
 import { buyNowItem, optionsByProduct } from "@/lib/checkout";
+import { productSlugsOfKind } from "@/lib/store-catalog";
 import { websiteFor } from "@/lib/store-website";
 import {
   cartShop,
@@ -26,8 +28,8 @@ import type { StorefrontStore } from "@/lib/types";
 //   /abenasnaturals/checkout?product=...          "Buy now": only this product
 //                           &option=...&quantity=...
 //
-// Only the Beauty, Fragrance and Fresh designs link to it, each with a checkout
-// of its own. The other designs send the order from their cart page, and the
+// Only the Beauty, Fragrance, Fresh and Tech designs link to it, each with a
+// checkout of its own. The other designs send the order from their cart page, and the
 // marketplace has /checkout.
 
 type StoreCheckoutPageProps = PageProps<"/[storeSlug]/checkout">;
@@ -64,6 +66,7 @@ async function StoreCheckout({ params, searchParams }: StoreCheckoutPageProps) {
   }
 
   const productOptions = optionsByProduct(store.slug, storefrontProducts(store));
+  const electronics = productSlugsOfKind(store, "Electronics");
   const { product: productSlug, option, quantity } = await searchParams;
 
   if (typeof productSlug !== "string") {
@@ -72,6 +75,7 @@ async function StoreCheckout({ params, searchParams }: StoreCheckoutPageProps) {
         store={store}
         shop={cartShop(store)}
         productOptions={productOptions}
+        electronics={electronics}
         back={{ label: "Back to shopping bag", href: storefrontCartHref(store) }}
       />
     );
@@ -95,6 +99,7 @@ async function StoreCheckout({ params, searchParams }: StoreCheckoutPageProps) {
       store={store}
       shop={cartShop(store)}
       productOptions={productOptions}
+      electronics={electronics}
       buyNow={item}
       back={{ label: "Back to product", href: productHref }}
     />
@@ -110,6 +115,7 @@ function CheckoutInDesign({ store, ...checkout }: StoreCheckoutProps & { store: 
       beauty={<BeautyCheckout {...checkout} />}
       fragrance={<FragranceCheckout {...checkout} />}
       fresh={<FreshCheckout {...checkout} />}
+      tech={<TechCheckout {...checkout} />}
     >
       <BeautyCheckout {...checkout} />
     </StoreDesignSwitch>

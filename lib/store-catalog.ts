@@ -203,6 +203,16 @@ export function categoryOfProduct(
   );
 }
 
+/** The store's products of one kind, such as "Electronics", by slug. */
+export function productSlugsOfKind(store: StorefrontStore, kind: string): string[] {
+  return storefrontProducts(store)
+    .filter((product) => {
+      const category = categoryOfProduct(store, product);
+      return (category?.marketplaceCategory ?? store.category) === kind;
+    })
+    .map(({ slug }) => slug);
+}
+
 // ── Search ───────────────────────────────────────────────────
 
 /** The words a search looks in: a product's name, category, description and

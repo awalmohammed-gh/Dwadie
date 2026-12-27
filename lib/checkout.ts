@@ -131,6 +131,24 @@ export type DeliveryMethod = "delivery" | "pickup";
 /** What the shop does when something ordered has run out (17.41). */
 export type RunsOutChoice = "ask" | "swap" | "leaveOut";
 
+/** What a shopper can ask the shop to confirm, in the words both read. Only
+    Tech asks (17.46). */
+export const confirmWords = {
+  warranty: "Warranty and returns",
+  inTheBox: "What comes in the box",
+  fitsDevice: "It works with my device",
+  returns: "How returns work",
+  included: "What is included",
+};
+
+export type ConfirmChoice = keyof typeof confirmWords;
+
+/** The questions to offer: about warranties, boxes and devices only when
+    something electronic is ordered. */
+export function confirmChoicesFor(hasElectronics: boolean): ConfirmChoice[] {
+  return hasElectronics ? ["warranty", "inTheBox", "fitsDevice"] : ["returns", "included"];
+}
+
 export type CheckoutValues = {
   fullName: string;
   /** The country code, e.g. "+233". */
@@ -145,6 +163,10 @@ export type CheckoutValues = {
   landmark: string;
   /** Empty where the checkout doesn't ask: only Fresh does. */
   ifRunsOut: RunsOutChoice | "";
+  /** Empty where the checkout doesn't ask: only Tech does. */
+  toConfirm: ConfirmChoice[];
+  /** The shopper's own device, for "It works with my device". */
+  device: string;
   /** Anything else for the store. Only some checkouts ask. */
   notes: string;
 };
@@ -160,6 +182,8 @@ export const emptyCheckout: CheckoutValues = {
   gpsAddress: "",
   landmark: "",
   ifRunsOut: "",
+  toConfirm: [],
+  device: "",
   notes: "",
 };
 
@@ -246,6 +270,18 @@ const runsOutWords: Record<RunsOutChoice, string> = {
   leaveOut: "please leave it out",
 };
 
+/** What the shop is asked to confirm, as lines of the message. */
+function confirmLines({ toConfirm, device }: CheckoutValues): string[] {
+  if (toConfirm.length === 0) {
+    return [];
+  }
+  const questions = toConfirm.map((choice) => {
+    const isAboutDevice = choice === "fitsDevice" && device.trim() !== "";
+    return `• ${confirmWords[choice]}${isAboutDevice ? `: ${device.trim()}` : ""}`;
+  });
+  return ["Please also confirm:", ...questions];
+}
+
 /** The whole order, for a filled-in checkout:
 
       Hello Hood Hub! I'd like to order from your store on Dwadie:
@@ -307,7 +343,12 @@ export function buildCheckoutMessage(
     greeting,
     itemGroups,
     totalLabel: "Items total",
-    details: [contactLines, deliveryLines(values, hasSeveralShops), extraLines],
+    details: [
+      contactLines,
+      deliveryLines(values, hasSeveralShops),
+      confirmLines(values),
+      extraLines,
+    ],
     closing,
   });
 }

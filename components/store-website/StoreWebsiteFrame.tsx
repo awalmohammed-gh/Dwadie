@@ -17,6 +17,7 @@ import { FragranceHeader } from "@/components/store-website/fragrance/FragranceH
 import { FreshCheckoutHeader } from "@/components/store-website/fresh/FreshCheckoutHeader";
 import { FreshFooter } from "@/components/store-website/fresh/FreshFooter";
 import { FreshHeader } from "@/components/store-website/fresh/FreshHeader";
+import { TechCheckoutHeader } from "@/components/store-website/tech/TechCheckoutHeader";
 import { TechFooter } from "@/components/store-website/tech/TechFooter";
 import { TechHeader } from "@/components/store-website/tech/TechHeader";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
@@ -35,7 +36,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 //
 // Each template (Tech, Boutique, Fresh, Beauty, Fragrance) has its own header
 // and footer. Artisan uses StoreAnnouncementBar, StoreSiteHeader and
-// StoreSiteFooter. The checkouts of Beauty (17.35), Fragrance and Fresh (17.41)
+// StoreSiteFooter. The checkouts of Beauty (17.35), Fragrance, Fresh and Tech
 // have a shorter header and the same footer as their other pages.
 //
 // Client Component: it shows the vendor's edited website when this browser
@@ -87,7 +88,11 @@ export function StoreWebsiteFrame({
       brandColours={website.brandColours}
       headingFontClassName={headingFontClassName}
     >
-      {website.templateId === "tech" && (
+      {website.templateId === "tech" && isCheckout && (
+        <TechCheckoutHeader store={shownStore} whatsAppHref={whatsAppHref} />
+      )}
+
+      {website.templateId === "tech" && !isCheckout && (
         <TechHeader
           store={shownStore}
           categories={categories}

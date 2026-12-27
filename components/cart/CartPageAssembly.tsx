@@ -42,7 +42,7 @@ import type { CheckoutDetails, StorefrontStore, VendorProduct } from "@/lib/type
 // come from the store website's frame (app/[storeSlug]/layout.tsx), and the
 // page sets the width. "Home" in the breadcrumbs is the store's homepage.
 //
-// A store whose design has a checkout of its own (Fresh, 17.41) passes its
+// A store whose design has a checkout of its own (Fresh and Tech, 17.41) passes its
 // address: the summary then has a "Checkout" button in place of the details
 // and the WhatsApp button.
 //
@@ -94,8 +94,8 @@ const disclaimerSpacing = "mt-3";
 
 // "Checkout", in the store's colour, and the words under it.
 const checkoutLinkStyles =
-  "inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-store-primary px-5 text-base " +
-  "font-bold text-surface transition-colors duration-150 hover:bg-store-primary-hover";
+  "inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-store-action px-5 text-base " +
+  "font-bold text-surface transition-colors duration-150 hover:bg-store-action-hover";
 const checkoutNote = "mt-3 text-sm leading-5.5 text-muted-foreground";
 
 // Under the items: "Continue shopping" and "Clear cart", side by side.

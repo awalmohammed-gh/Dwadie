@@ -15,7 +15,7 @@ import type { CartItem, CartShop, ShopOrder } from "@/lib/types";
 // What a checkout does, without how it looks (17.26, 17.28): the shopper's
 // details, the checks on them, and the order's WhatsApp link. The marketplace's
 // checkout (CheckoutForm) and the stores' own (BeautyCheckout, 17.35,
-// FragranceCheckout and FreshCheckout, 17.41) share it.
+// FragranceCheckout, FreshCheckout, 17.45, and TechCheckout, 17.46) share it.
 //
 // Opening WhatsApp doesn't place the order or empty the bag (CA5): the order
 // exists once the shop replies. What the shopper types is never saved (CT6).
@@ -40,18 +40,24 @@ type CheckoutInput = {
 };
 
 /** What a store's own checkout is given (17.35): BeautyCheckout,
-    FragranceCheckout and FreshCheckout. */
+    FragranceCheckout, FreshCheckout and TechCheckout. */
 export type StoreCheckoutProps = {
   shop: CartShop;
   /** What the products' options are called. */
   productOptions: OptionsByProduct;
+  /** Which of the store's products are electronics, by slug. Only Tech asks
+      questions about them. */
+  electronics: string[];
   /** "Buy now": order only this. Left out, the store's bag is ordered. */
   buyNow?: CartItem;
   /** Where the shopper came from: the bag, or the product. */
   back: { label: string; href: string };
 };
 
-export type ChangeCheckoutValue = (field: keyof CheckoutValues, value: string) => void;
+export type ChangeCheckoutValue = <Field extends keyof CheckoutValues>(
+  field: Field,
+  value: CheckoutValues[Field],
+) => void;
 
 export type Checkout = {
   /** False until the saved bag has been read. */

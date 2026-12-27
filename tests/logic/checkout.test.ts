@@ -5,6 +5,7 @@ import {
   buyNowItem,
   checkCheckout,
   checkoutOrderUrl,
+  confirmChoicesFor,
   emptyCheckout,
   formatGpsAddress,
   hasErrors,
@@ -129,6 +130,23 @@ test("what to do if an item runs out is in the message only when it was asked", 
   expect(swap).toContain(
     "If an item runs out: please swap it for something similar.\nNotes: Call first",
   );
+});
+
+test("the shop is asked to confirm only what was ticked", () => {
+  const orders = [
+    { shop: sampleShop("hoodhub"), items: [buyNowItem(sneakers, "White/Burgundy / 42", 1)!] },
+  ];
+  expect(buildCheckoutMessage(orders, complete)).not.toContain("also confirm");
+
+  const asked: CheckoutValues = { ...complete, toConfirm: ["warranty", "fitsDevice"], device: " iPhone 13 " };
+  expect(buildCheckoutMessage(orders, asked)).toContain(
+    "Please also confirm:\n• Warranty and returns\n• It works with my device: iPhone 13\n",
+  );
+  expect(buildCheckoutMessage(orders, { ...asked, device: "" })).toContain("• It works with my device\n");
+
+  // Only electronics come with questions about warranties and devices.
+  expect(confirmChoicesFor(true)).toContain("fitsDevice");
+  expect(confirmChoicesFor(false)).toEqual(["returns", "included"]);
 });
 
 test("an order from several shops is one message, with one total", () => {

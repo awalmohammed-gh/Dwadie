@@ -701,7 +701,7 @@ export const kojosGadgetsWebsite: StoreWebsite = {
     {
       question: "How do I order from Kojo's Gadgets?",
       answer:
-        "Add the items you want to your cart and select Order on WhatsApp. " +
+        "Add the items you want to your cart, go to the checkout, and send the order on WhatsApp. " +
         "We confirm availability, delivery details and Mobile Money or cash payment directly with you.",
     },
     {
@@ -1313,7 +1313,7 @@ export function defaultStoreWebsite(store: StorefrontStore): StoreWebsite {
       {
         question: "How do I place an order?",
         answer:
-          "Add what you like to your cart and choose Order on WhatsApp. " +
+          "Add what you like to your cart, then send your order on WhatsApp. " +
           "Your order opens as a message to the store, which replies to " +
           "confirm the price, delivery and payment.",
       },
@@ -1425,8 +1425,8 @@ export function storeDealsHref(store: StorefrontStore): string {
   return `${storefrontHref(store)}/deals`;
 }
 
-/** The store's own checkout (17.35). The Beauty, Fragrance and Fresh designs link
-    to it. */
+/** The store's own checkout (17.35). The Beauty, Fragrance, Fresh and Tech designs
+    link to it. */
 export function storeCheckoutHref(store: { slug: string }): string {
   return `/${store.slug}/checkout`;
 }

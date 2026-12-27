@@ -155,6 +155,22 @@ test("a Fresh store's checkout keeps the total and the button in view", async ({
   expect(widerThanScreen).toBeLessThanOrEqual(0);
 });
 
+test("a Tech store's checkout shows the total, and the order when it is tapped", async ({ page }) => {
+  await page.goto("/kojosgadgets/checkout?product=wireless-earbuds&quantity=2");
+  const orderBar = page.getByRole("button", { name: /^Your order, 2 items/ });
+  await expect(orderBar).toBeInViewport({ ratio: 1 });
+  await expect(orderBar).toContainText("GH₵700.00");
+  const order = page.getByRole("region", { name: "Your order" });
+  await expect(order.getByText("Wireless Earbuds")).toBeHidden();
+  await orderBar.click();
+  await expect(order.getByText("Wireless Earbuds")).toBeVisible();
+
+  const widerThanScreen = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(widerThanScreen).toBeLessThanOrEqual(0);
+});
+
 test("the marketplace's filters open from the bottom and count what they show", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Filters", exact: true }).click();
