@@ -16,7 +16,7 @@ import type { StoreProductCard } from "@/lib/types";
 // What a shop page does, without how it looks: it reads the filters, the order
 // and the page from the address (lib/store-shop.ts), finds the products that
 // fit, and writes the address again when the shopper changes something.
-// BeautyShop, FragranceShop and BoutiqueShop share it.
+// BeautyShop, FragranceShop, BoutiqueShop and TechShop share it.
 //
 // Client Component: it reads and changes the address.
 
@@ -24,7 +24,7 @@ export type StoreShopState = {
   choices: ShopChoices;
   /** Changes some choices and goes back to the first page. */
   change: (changed: Partial<ShopChoices>) => void;
-  /** Every product again, in the order chosen before. */
+  /** Every product again, in the order and view chosen before. */
   clearFilters: () => void;
   /** The products that fit, and the page of them being shown. */
   chosen: StoreProductCard[];
@@ -86,7 +86,7 @@ function shopState(
   return {
     choices,
     change,
-    clearFilters: () => change({ ...everyProduct, sort: choices.sort }),
+    clearFilters: () => change({ ...everyProduct, sort: choices.sort, view: choices.view }),
     chosen,
     shown: shopPage(chosen, choices.page, perPage),
     filterCount: activeFilterCount(choices),

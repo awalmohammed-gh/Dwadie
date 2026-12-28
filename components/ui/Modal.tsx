@@ -36,8 +36,9 @@ type ModalProps = {
   footer?: ReactNode;
   /** Set false for forms, so a stray click doesn't lose typing (MO6). Defaults to true. */
   closeOnOverlayClick?: boolean;
-  /** Maximum panel width: "440" (default, 440px) or "480" (480px for form
-      dialogs such as 9.10). Not used by placement "side". */
+  /** Maximum panel width: "440" (default, 440px), "480" (480px for form
+      dialogs such as 9.10) or "960" (for products side by side, 17.58). Not
+      used by placement "side". */
   maxWidth?: ModalWidth;
   /** "centre" (default): a box in the middle of the screen. "side": as tall as
       the screen and sliding in from the right, with the marketplace's larger
@@ -46,7 +47,7 @@ type ModalProps = {
   placement?: "centre" | "side" | "bottom";
 };
 
-type ModalWidth = "440" | "480";
+type ModalWidth = "440" | "480" | "960";
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -70,6 +71,7 @@ const bottomBox = "mx-auto mt-auto mb-0 w-full max-w-none rounded-t-2xl sm:max-w
 const dialogMaxWidths: Record<ModalWidth, string> = {
   "440": "max-w-110",
   "480": "max-w-120",
+  "960": "max-w-240",
 };
 
 // Dark overlay: #17221E at 50% (MO2).

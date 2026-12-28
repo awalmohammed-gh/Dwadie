@@ -89,22 +89,24 @@ function extractColourOptions(product: VendorProduct): string[] | undefined {
   return colourGroup.values;
 }
 
-/** The sizes a shopper can buy, when the product has sizes: those in at
-    least one available option. */
-function extractSizeOptions(product: VendorProduct): string[] | undefined {
-  const sizePlace = product.optionGroups.findIndex((group) =>
-    ["size", "sizes", "bottle size"].includes(group.name.trim().toLowerCase()),
-  );
-  const sizeGroup = product.optionGroups[sizePlace];
-  if (sizeGroup === undefined) {
-    return undefined;
-  }
+type CardOption = NonNullable<StoreProductCard["options"]>[number];
 
-  // An option is named after its values in the groups' order: "White / 42".
-  const sizesToBuy = product.variants
-    .filter((variant) => variant.available)
-    .map((variant) => variant.name.split(" / ")[sizePlace]);
-  return sizeGroup.values.filter((size) => sizesToBuy.includes(size));
+/** What a shopper chooses, such as the size, with the values that can be
+    bought: those in at least one available option. */
+function optionsToBuy(product: VendorProduct): CardOption[] {
+  const available = product.variants.filter((variant) => variant.available);
+  return product.optionGroups.map(({ name, values }, place) => {
+    // An option is named after its values in the groups' order: "White / 42".
+    const toBuy = available.map((variant) => variant.name.split(" / ")[place]);
+    return { name, values: values.filter((value) => toBuy.includes(value)) };
+  });
+}
+
+/** The sizes a shopper can buy, when the product has sizes. */
+function sizesIn(options: CardOption[]): string[] | undefined {
+  return options.find(({ name }) =>
+    ["size", "sizes", "bottle size"].includes(name.trim().toLowerCase()),
+  )?.values;
 }
 
 // ── Product cards ────────────────────────────────────────────
@@ -116,6 +118,7 @@ export function toStoreProductCard(
   product: VendorProduct,
 ): StoreProductCard {
   const price = productPrice(product, undefined);
+  const options = optionsToBuy(product);
   return {
     slug: product.slug,
     name: product.name,
@@ -132,7 +135,8 @@ export function toStoreProductCard(
     unitLabel: productUnit(product),
     colourOptions: extractColourOptions(product),
     colours: productColours(product),
-    sizeOptions: extractSizeOptions(product),
+    sizeOptions: sizesIn(options),
+    options,
   };
 }
 

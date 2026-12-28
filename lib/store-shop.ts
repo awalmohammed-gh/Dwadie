@@ -1,10 +1,16 @@
 import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { scentFamilyOf } from "@/lib/fragrance";
+import { formatCedis } from "@/lib/format-price";
+import {
+  detailFilters,
+  hasChosenDetails,
+  type DetailChoices,
+} from "@/lib/store-details";
 import { sortStoreProductCards } from "@/lib/store-listing";
 import type { PriceRange, ProductSort, StoreProductCard } from "@/lib/types";
 
-// The shop page of a Beauty (17.35), Fragrance or Boutique (17.57) store: what a
-// shopper has chosen there, kept in the page's address so that Back, a refresh
+// The shop page of a Beauty (17.35), Fragrance, Boutique (17.57) or Tech (17.58)
+// store: what a shopper has chosen there, kept in the page's address so that Back, a refresh
 // and a shared link all show the same products:
 //
 //   /abenasnaturals/shop?min=50&max=100&stock=1&offers=1&sort=price-low-high&page=2
@@ -18,10 +24,14 @@ export type ShopChoices = {
   sizes: string[];
   /** e.g. ["Burgundy"]. Empty shows every colour. */
   colours: string[];
+  /** The vendor's answers in the product form, e.g. { storage: ["256 GB"] }. */
+  details: DetailChoices;
   price: PriceRange;
   inStockOnly: boolean;
   offersOnly: boolean;
   sort: ProductSort;
+  /** Cards beside each other, or one product to a line (Tech). */
+  view: "grid" | "list";
   /** Counts from 1. */
   page: number;
 };
@@ -30,10 +40,12 @@ export const everyProduct: ShopChoices = {
   scents: [],
   sizes: [],
   colours: [],
+  details: {},
   price: {},
   inStockOnly: false,
   offersOnly: false,
   sort: "recommended",
+  view: "grid",
   page: 1,
 };
 
@@ -63,6 +75,17 @@ function readList(text: string | null): string[] {
   return (text ?? "").split(",").filter((choice) => choice !== "");
 }
 
+function readDetails(address: URLSearchParams): DetailChoices {
+  const details: DetailChoices = {};
+  for (const { key } of detailFilters) {
+    const chosen = readList(address.get(key));
+    if (chosen.length > 0) {
+      details[key] = chosen;
+    }
+  }
+  return details;
+}
+
 /** The choices an address asks for. Anything that makes no sense is left out. */
 export function readShopChoices(address: URLSearchParams): ShopChoices {
   const page = Number(address.get("page"));
@@ -70,10 +93,12 @@ export function readShopChoices(address: URLSearchParams): ShopChoices {
     scents: readList(address.get("scent")),
     sizes: readList(address.get("size")),
     colours: readList(address.get("colour")),
+    details: readDetails(address),
     price: { min: readAmount(address.get("min")), max: readAmount(address.get("max")) },
     inStockOnly: address.get("stock") === "1",
     offersOnly: address.get("offers") === "1",
     sort: sorts.find((sort) => sort === address.get("sort")) ?? "recommended",
+    view: address.get("view") === "list" ? "list" : "grid",
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
 }
@@ -90,6 +115,12 @@ export function shopChoicesHref(pageHref: string, choices: ShopChoices): string 
   if (choices.colours.length > 0) {
     address.set("colour", choices.colours.join(","));
   }
+  for (const { key } of detailFilters) {
+    const chosen = choices.details[key] ?? [];
+    if (chosen.length > 0) {
+      address.set(key, chosen.join(","));
+    }
+  }
   if (choices.price.min !== undefined) {
     address.set("min", String(choices.price.min));
   }
@@ -105,6 +136,9 @@ export function shopChoicesHref(pageHref: string, choices: ShopChoices): string 
   if (choices.sort !== "recommended") {
     address.set("sort", choices.sort);
   }
+  if (choices.view === "list") {
+    address.set("view", "list");
+  }
   if (choices.page > 1) {
     address.set("page", String(choices.page));
   }
@@ -119,18 +153,71 @@ export function isOnOffer(card: StoreProductCard): boolean {
   return discountPercentage(card.originalPrice, card.price) >= 1;
 }
 
-/** How many filters are on. The order and the page are not filters. */
-export function activeFilterCount({
-  scents,
-  sizes,
-  colours,
-  price,
-  inStockOnly,
-  offersOnly,
-}: ShopChoices): number {
-  const hasPrice = price.min !== undefined || price.max !== undefined;
-  const listed = scents.length + sizes.length + colours.length;
-  return listed + [hasPrice, inStockOnly, offersOnly].filter(Boolean).length;
+/** "GH₵100 to GH₵500", "From GH₵100" or "Up to GH₵500". Undefined without a
+    limit. */
+export function priceRangeText({ min, max }: PriceRange): string | undefined {
+  if (min !== undefined && max !== undefined) {
+    return `${formatCedis(min)} to ${formatCedis(max)}`;
+  }
+  if (min !== undefined) {
+    return `From ${formatCedis(min)}`;
+  }
+  return max === undefined ? undefined : `Up to ${formatCedis(max)}`;
+}
+
+export type ActiveFilter = {
+  /** What is chosen, e.g. "256 GB". */
+  label: string;
+  /** What to change to take it away. */
+  without: Partial<ShopChoices>;
+};
+
+/** Every filter that is on, one by one. The order, the view and the page are
+    not filters. */
+export function activeFilters(choices: ShopChoices): ActiveFilter[] {
+  const { scents, sizes, colours, details, price, inStockOnly, offersOnly } = choices;
+  const without = (list: string[], choice: string) => changedList(list, choice, false);
+
+  const filters: ActiveFilter[] = [
+    ...scents.map((scent) => ({ label: scent, without: { scents: without(scents, scent) } })),
+    ...sizes.map((size) => ({
+      label: `Size ${size}`,
+      without: { sizes: without(sizes, size) },
+    })),
+    ...colours.map((colour) => ({
+      label: colour,
+      without: { colours: without(colours, colour) },
+    })),
+    ...detailFilters.flatMap(({ key, label }) => {
+      const chosen = details[key] ?? [];
+      return chosen.map((choice) => ({
+        label: `${label}: ${choice}`,
+        without: { details: { ...details, [key]: without(chosen, choice) } },
+      }));
+    }),
+  ];
+
+  const priceText = priceRangeText(price);
+  if (priceText !== undefined) {
+    filters.push({ label: priceText, without: { price: {} } });
+  }
+  if (inStockOnly) {
+    filters.push({ label: "In stock", without: { inStockOnly: false } });
+  }
+  if (offersOnly) {
+    filters.push({ label: "On sale", without: { offersOnly: false } });
+  }
+  return filters;
+}
+
+export function activeFilterCount(choices: ShopChoices): number {
+  return activeFilters(choices).length;
+}
+
+/** A filter's list with one choice added or taken away. */
+export function changedList(list: string[], choice: string, isChosen: boolean): string[] {
+  const others = list.filter((other) => other !== choice);
+  return isChosen ? [...others, choice] : others;
 }
 
 const letterSizes = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
@@ -170,7 +257,7 @@ function hasChosen(chosen: string[], offered: string[] = []): boolean {
 /** The products that fit the filters, in the chosen order. */
 export function chosenShopCards(
   cards: StoreProductCard[],
-  { scents, sizes, colours, price, inStockOnly, offersOnly, sort }: ShopChoices,
+  { scents, sizes, colours, details, price, inStockOnly, offersOnly, sort }: ShopChoices,
 ): StoreProductCard[] {
   const fitting = cards.filter((card) => {
     const isInScents = scents.length === 0 || scents.includes(scentFamilyOf(card) ?? "");
@@ -178,7 +265,9 @@ export function chosenShopCards(
     const isInStock = !inStockOnly || !card.outOfStock;
     const isInOffers = !offersOnly || isOnOffer(card);
     const comesInThem =
-      hasChosen(sizes, card.sizeOptions) && hasChosen(colours, card.colours);
+      hasChosen(sizes, card.sizeOptions) &&
+      hasChosen(colours, card.colours) &&
+      hasChosenDetails(card, details);
     return isInScents && comesInThem && isInPrice && isInStock && isInOffers;
   });
   return sortStoreProductCards(fitting, sort);
@@ -197,6 +286,15 @@ export function shopPage(cards: StoreProductCard[], page: number, perPage = prod
     first: start + 1,
     last: Math.min(start + perPage, cards.length),
   };
+}
+
+/** "Showing 5 products", or "Showing 1 to 12 of 18 products" with more pages. */
+export function shownProductsText(
+  count: number,
+  { pageCount, first, last }: ReturnType<typeof shopPage>,
+): string {
+  const products = `${count} ${count === 1 ? "product" : "products"}`;
+  return pageCount > 1 ? `Showing ${first} to ${last} of ${products}` : `Showing ${products}`;
 }
 
 /** The end of the price slider: the highest price, rounded up to 50. */

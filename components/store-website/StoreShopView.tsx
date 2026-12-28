@@ -7,6 +7,7 @@ import { StoreDesignSwitch } from "@/components/store-website/StoreDesignSwitch"
 import { StorePageTitle } from "@/components/store-website/StorePageTitle";
 import { StoreProductListing } from "@/components/store-website/StoreProductListing";
 import { sectionSpacing } from "@/components/store-website/storeWebsiteStyles";
+import { TechShop } from "@/components/store-website/tech/TechShop";
 import { layoutStyleFor } from "@/lib/store-business-types";
 import { storeCategoryLinks, storeProductCards } from "@/lib/store-catalog";
 import { cardsOfKind, kindOfCategory, severalKinds } from "@/lib/store-kinds";
@@ -25,8 +26,9 @@ import type {
 // links and list, so they are one view.
 //
 // A Beauty store has its own, with filters, banners and pages (17.35), and so
-// has a Fragrance store, with a filter for scents, and a Boutique store, with
-// filters for sizes and colours (17.57).
+// has a Fragrance store, with a filter for scents, a Boutique store, with
+// filters for sizes and colours (17.57), and a Tech store, where products can be
+// compared (17.58).
 //
 // Server Component: it reads the store's products.
 
@@ -95,6 +97,17 @@ export function StoreShopView({ store, kind, category }: StoreShopViewProps) {
       }
       beauty={<BeautyShop {...shop} />}
       fragrance={<FragranceShop {...shop} />}
+      tech={
+        <TechShop
+          store={store}
+          cards={cards}
+          categories={categories}
+          shopCount={shop.shopCount}
+          kind={kind}
+          category={category}
+          breadcrumbItems={breadcrumbItems}
+        />
+      }
     >
       <StorePageTitle
         title={title}

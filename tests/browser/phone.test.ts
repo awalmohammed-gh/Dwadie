@@ -45,6 +45,7 @@ const pages = [
   "/kofissnacks/products/gari-5kg",
   "/kojosgadgets",
   "/kojosgadgets/shop",
+  "/kojosgadgets/collections/computers?view=list",
   "/kojosgadgets/products/wireless-earbuds",
   "/abenasnaturals",
   "/abenasnaturals/shop",
@@ -233,6 +234,38 @@ test("the marketplace's filters open from the bottom and count what they show", 
   await filters.getByRole("button", { name: "Show 1 product" }).click();
   await expect(filters).toBeHidden();
   await expect(page.getByRole("list", { name: "All products" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("a Tech shop's filters open from the bottom", async ({ page }) => {
+  await page.goto("/kojosgadgets/shop");
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await sheet.getByRole("checkbox", { name: "256 GB" }).check();
+  await sheet.getByRole("checkbox", { name: "New", exact: true }).check();
+  await sheet.getByRole("button", { name: "Show 1 product" }).click();
+  await expect(sheet).toBeHidden();
+  const products = page.getByRole("list", { name: "Kojo's Gadgets products" });
+  await expect(products.getByRole("article")).toHaveCount(1);
+  await page.getByRole("button", { name: "Remove Storage: 256 GB" }).click();
+  await expect(products.getByRole("article")).not.toHaveCount(1);
+});
+
+test("a Tech shop compares two products at a time, and slides to the third", async ({ page }) => {
+  await page.goto("/kojosgadgets/shop");
+  for (const name of ["Laptop (14-inch)", "Laptop (15.6-inch)", "Smartwatch"]) {
+    await page.getByRole("checkbox", { name: `Compare ${name}` }).check();
+  }
+  const bar = page.getByRole("region", { name: "Compare products" });
+  await bar.getByRole("button", { name: "Compare", exact: true }).tap();
+  const compared = page.getByRole("dialog", { name: "Compare products" });
+  const names = compared.getByRole("columnheader").getByRole("link");
+  await expect(names.nth(0)).toBeInViewport({ ratio: 1 });
+  await expect(names.nth(1)).toBeInViewport({ ratio: 1 });
+  await expect(names.nth(2)).not.toBeInViewport({ ratio: 1 });
+  await names.nth(2).scrollIntoViewIfNeeded();
+  await expect(names.nth(2)).toBeInViewport({ ratio: 1 });
+  // The names of the details stay beside the products.
+  await expect(compared.getByRole("rowheader", { name: "Price" })).toBeInViewport({ ratio: 1 });
 });
 
 test("the shop's menu opens and leads to its pages", async ({ page }) => {

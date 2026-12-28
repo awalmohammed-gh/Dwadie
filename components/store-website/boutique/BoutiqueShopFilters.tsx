@@ -5,6 +5,7 @@ import { PriceRangeFilter } from "@/components/marketplace/PriceRangeFilter";
 import { StorePriceSlider } from "@/components/store-website/StorePriceSlider";
 import { dotColourFor } from "@/lib/colour-names";
 import {
+  changedList,
   highestShopPrice,
   isOnOffer,
   shopColours,
@@ -70,12 +71,6 @@ function sizeLayout(sizes: string[]): string | undefined {
   }
   const areShort = sizes.every((size) => size.length <= longestShortSize);
   return areShort ? shortSizeColumns : longSizeColumns;
-}
-
-/** The list with one choice added or taken away. */
-function changedList(list: string[], choice: string, isChosen: boolean): string[] {
-  const others = list.filter((other) => other !== choice);
-  return isChosen ? [...others, choice] : others;
 }
 
 export function BoutiqueShopFilters({ cards, choices, onChange }: BoutiqueShopFiltersProps) {

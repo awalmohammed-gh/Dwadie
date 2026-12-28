@@ -807,6 +807,9 @@ export type StoreProductCard = {
   /** The sizes that can be bought, when the product has sizes (used by
       Boutique). */
   sizeOptions?: string[];
+  /** What a shopper chooses on the product's page, e.g. "Storage", with the
+      values that can be bought (used by Tech). */
+  options?: { name: string; values: string[] }[];
 };
 
 /** A product card with the words the store's search looks in (16.24). */

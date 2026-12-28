@@ -1,14 +1,10 @@
-"use client";
-
-import { useState } from "react";
-import Image from "next/image";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ImageOff } from "lucide-react";
-import { useCart } from "@/components/cart/useCart";
-import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
 import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { ProductPrice } from "@/components/marketplace/ProductPrice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
+import { TechBuyButton } from "@/components/store-website/tech/TechBuyButton";
+import { TechProductPhoto } from "@/components/store-website/tech/TechProductPhoto";
 import type { StoreProductCard as CardData } from "@/lib/types";
 
 // A product on a Tech store (17.33): a bordered card in the shop's
@@ -20,8 +16,7 @@ import type { StoreProductCard as CardData } from "@/lib/types";
 //
 // "In stock" is not repeated on every product. Only "Out of stock" shows.
 //
-// Client Component: it uses the store's cart and wishlist, and swaps a photo
-// that fails to load for an icon.
+// No state of its own: the photo, the heart and the button run in the browser.
 
 type TechProductCardProps = {
   card: CardData;
@@ -31,6 +26,8 @@ type TechProductCardProps = {
   /** From 640px, the photo beside the words instead of above them: for a
       shop with only one or two products. */
   wide?: boolean;
+  /** Under the button, e.g. the shop's "Compare" box (17.58). */
+  children?: ReactNode;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -44,11 +41,8 @@ const wideCardStyles = "sm:flex-row";
 const photoFrameStyles = "relative aspect-square w-full overflow-hidden bg-store-band";
 const widePhotoStyles = "sm:w-2/5 sm:shrink-0 sm:self-start";
 const photoStyles =
-  "object-cover transition-transform duration-300 group-hover:scale-[1.03] " +
+  "transition-transform duration-300 group-hover:scale-[1.03] " +
   "motion-reduce:transition-none motion-reduce:group-hover:scale-100";
-const noPhotoStyles =
-  "absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs " +
-  "font-medium text-muted-foreground";
 
 const discountStyles =
   "absolute top-2.5 left-2.5 rounded-[5px] bg-store-action px-2 py-1 text-xs leading-4 " +
@@ -73,30 +67,15 @@ const buyingStyles = "mt-auto pt-3";
 const wideBuyingStyles = "sm:mt-2 sm:max-w-72";
 const outOfStockStyles = "text-[13px] leading-5 font-semibold text-error";
 
-const chooseStyles =
-  "relative z-10 mt-2.5 inline-flex h-10 w-full items-center justify-center rounded-control " +
-  "border border-foreground/30 px-3 text-sm font-semibold whitespace-nowrap text-foreground " +
-  "transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-[3px] " +
-  "hover:border-store-action hover:bg-store-action hover:text-surface";
-
 export function TechProductCard({
   card,
   storeSlug,
   imageSizes,
   wide = false,
+  children,
 }: TechProductCardProps) {
-  const cart = useCart(storeSlug);
-  // The photo that couldn't load, so an icon shows instead.
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-
-  const showPhoto = card.imageSrc !== undefined && card.imageSrc !== failedSrc;
   const discount = discountPercentage(card.originalPrice, card.price);
   const specifications = card.specs ?? [];
-
-  let chooseWords = "Choose options";
-  if (card.sizeOptions !== undefined && card.sizeOptions.length > 0) {
-    chooseWords = "Choose a size";
-  }
 
   /** The class list, with its wide version added on a wide card. */
   function forWidth(styles: string, wideStyles: string): string {
@@ -106,21 +85,7 @@ export function TechProductCard({
   return (
     <article className={forWidth(cardStyles, wideCardStyles)}>
       <div className={forWidth(photoFrameStyles, widePhotoStyles)}>
-        {showPhoto ? (
-          <Image
-            src={card.imageSrc ?? ""}
-            alt=""
-            fill
-            sizes={imageSizes}
-            onError={() => setFailedSrc(card.imageSrc ?? null)}
-            className={photoStyles}
-          />
-        ) : (
-          <div aria-hidden="true" className={noPhotoStyles}>
-            <ImageOff className="size-7" />
-            <span>No photo</span>
-          </div>
-        )}
+        <TechProductPhoto card={card} imageSizes={imageSizes} className={photoStyles} />
 
         {/* Seen only: the price below already says "was" to screen readers. */}
         {discount >= 1 && (
@@ -163,23 +128,8 @@ export function TechProductCard({
           />
           {card.outOfStock && <p className={outOfStockStyles}>Out of stock</p>}
 
-          {card.hasOptions && !card.outOfStock ? (
-            <Link
-              href={card.href}
-              aria-label={`${chooseWords}, ${card.name}`}
-              className={chooseStyles}
-            >
-              {chooseWords}
-            </Link>
-          ) : (
-            <AddToCartButton
-              productName={card.name}
-              onAdd={() => cart.addItem(card.cartItem)}
-              disabled={card.outOfStock}
-              look="outline"
-              className="z-10 mt-2.5"
-            />
-          )}
+          <TechBuyButton card={card} storeSlug={storeSlug} className="mt-2.5" />
+          {children}
         </div>
       </div>
     </article>

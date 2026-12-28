@@ -348,6 +348,11 @@ export type ShopperDetails = {
   long: ProductDetail[];
 };
 
+/** Whether an answer reads as text, rather than fitting beside its name. */
+export function isLongAnswer({ name, value }: ProductDetail): boolean {
+  return longAnswerNames.has(name) || value.length > longestShortAnswer;
+}
+
 /** The vendor's answers as shoppers see them. Unanswered questions are left
     out, and so is anything the shopper chooses on the page, such as the
     bottle size. */
@@ -359,11 +364,9 @@ export function shopperDetails(
     ({ name, value }) =>
       name.trim() !== "" && value.trim() !== "" && !optionNames.includes(name),
   );
-  const isLong = ({ name, value }: ProductDetail) =>
-    longAnswerNames.has(name) || value.length > longestShortAnswer;
 
   return {
-    short: answers.filter((answer) => !isLong(answer)),
-    long: answers.filter(isLong),
+    short: answers.filter((answer) => !isLongAnswer(answer)),
+    long: answers.filter(isLongAnswer),
   };
 }

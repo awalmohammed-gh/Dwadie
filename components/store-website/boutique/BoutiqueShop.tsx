@@ -19,7 +19,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { kindOfCategory, severalKinds } from "@/lib/store-kinds";
-import { shopChoicesHref } from "@/lib/store-shop";
+import { shopChoicesHref, shownProductsText } from "@/lib/store-shop";
 import { storeShopHref } from "@/lib/store-website";
 import type {
   StoreCategoryLink,
@@ -193,7 +193,7 @@ function BoutiqueShopPage({
           {cards.length > 0 && (
             <div className={toolbarStyles}>
               <p role="status" className={countStyles}>
-                {countText(chosen.length, shown)}
+                {shownProductsText(chosen.length, shown)}
               </p>
               {hasFilters && (
                 <MobileFilterButton
@@ -275,12 +275,6 @@ function BoutiqueShopPage({
       </MobileFilterSheet>
     </StoreContainer>
   );
-}
-
-/** "Showing 5 products", or "Showing 1 to 12 of 18 products" with more pages. */
-function countText(count: number, { pageCount, first, last }: StoreShopState["shown"]): string {
-  const products = `${count} ${count === 1 ? "product" : "products"}`;
-  return pageCount > 1 ? `Showing ${first} to ${last} of ${products}` : `Showing ${products}`;
 }
 
 type PhotoSizeSwitchProps = {
