@@ -12,6 +12,7 @@ import { PasswordField } from "@/components/auth/PasswordField";
 import { checkCurrentPassword, checkEmail, hasNoErrors } from "@/lib/auth-validation";
 import { focusFirstFieldWithError } from "@/lib/form-focus";
 import { signIn } from "@/lib/mock-auth";
+import { sampleStore } from "@/lib/sample-store";
 
 // The sign in form (5.11): "Welcome back", email, password with "Forgot
 // password?", and "Sign in". Built only from the approved Phase 5 parts.
@@ -22,7 +23,7 @@ import { signIn } from "@/lib/mock-auth";
 // Client Component (LF5): it keeps what is typed and whether it is sending.
 
 // Where a business owner goes after signing in (LF3): their dashboard.
-const afterSignInPath = "/dashboard";
+const afterSignInPath = sampleStore.dashboardPath;
 
 export function LoginForm() {
   const router = useRouter();

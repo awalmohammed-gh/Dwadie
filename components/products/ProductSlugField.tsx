@@ -1,9 +1,12 @@
+"use client";
+
 import { useId } from "react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import {
   FieldGroup,
   fieldGroupInputStyles,
 } from "@/components/onboarding/FieldGroup";
-import { buildProductPublicUrl, productStorePrefix } from "@/lib/products";
+import { productAddress, productAddressStart } from "@/lib/products";
 
 // 8.16 ProductSlugField: Editable slug and public product URL preview. When
 // another product has the address, a free one can be taken instead (18.2).
@@ -24,6 +27,7 @@ export function ProductSlugField({
   freeSlug,
   className,
 }: ProductSlugFieldProps) {
+  const { storeLink } = useVendorDashboard();
   const inputId = useId();
   const messageId = `${inputId}-message`;
   const previewId = `${inputId}-preview`;
@@ -41,7 +45,7 @@ export function ProductSlugField({
           aria-hidden="true"
           className="hidden shrink-0 items-center border-r border-border bg-muted px-3 text-sm text-muted-foreground sm:flex"
         >
-          {productStorePrefix}
+          {productAddressStart(storeLink)}
         </span>
         <input
           id={inputId}
@@ -51,7 +55,7 @@ export function ProductSlugField({
           autoCorrect="off"
           spellCheck={false}
           maxLength={64}
-          placeholder="ankara-wrap-dress"
+          placeholder="your-product"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={error ? true : undefined}
@@ -73,7 +77,7 @@ export function ProductSlugField({
       <p id={previewId} className="mt-1.5 text-[0.8125rem] text-muted-foreground">
         Public product URL:{" "}
         <span className="break-words font-semibold text-foreground">
-          https://{buildProductPublicUrl(value)}
+          https://{productAddress(storeLink, value)}
         </span>
       </p>
     </div>

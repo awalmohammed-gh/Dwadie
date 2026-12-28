@@ -1,12 +1,11 @@
 "use client";
 
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { BusinessContactEditor } from "@/components/settings/BusinessContactEditor";
 import { BusinessProfileEditor } from "@/components/settings/BusinessProfileEditor";
 import { SaveSettingsActions } from "@/components/settings/SaveSettingsActions";
 import { useSettingsForm } from "@/components/settings/useSettingsForm";
-import { storeLink } from "@/lib/onboarding";
-import { sampleStoreSlug } from "@/lib/sample-store";
-import { checkBusinessSettings, initialBusinessSettings } from "@/lib/settings";
+import { checkBusinessSettings } from "@/lib/settings";
 
 // The Business tab (ST1): the business profile (12.5) and the contact and
 // location details (12.13), with Cancel and Save at the end (12.16, ST9).
@@ -17,8 +16,9 @@ import { checkBusinessSettings, initialBusinessSettings } from "@/lib/settings";
 const formStyles = "flex flex-col gap-6";
 
 export function BusinessSettingsForm() {
+  const { settings, storeLink } = useVendorDashboard();
   const form = useSettingsForm({
-    initialValues: initialBusinessSettings,
+    initialValues: settings.business,
     checkValues: checkBusinessSettings,
   });
 
@@ -32,7 +32,7 @@ export function BusinessSettingsForm() {
           form.updateValue("category", category);
           form.updateValue("sells", sells);
         }}
-        storeLink={storeLink(sampleStoreSlug)}
+        storeLink={storeLink}
       />
       <BusinessContactEditor
         values={form.values}

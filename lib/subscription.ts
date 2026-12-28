@@ -1,13 +1,10 @@
-import { sampleSubscription } from "@/lib/dashboard";
 import { formatCedis } from "@/lib/format-price";
 import { planFeatureLines, planLimitText, plans, planWithId } from "@/lib/pricing";
 import type { PlanId } from "@/lib/types";
-import { sampleVendorCategories } from "@/lib/vendor-categories";
 
 // Everything the Subscription page (Phase 13) knows apart from how it
 // looks: the plans (from lib/pricing.ts) with their prices for each billing
-// period, the vendor's current plan, their usage, their past payments, and
-// the helpers that turn these into words. Plain values and functions, no React.
+// period, what a subscription and a payment are, and the helpers that turn these into words. Plain values and functions, no React.
 //
 // MOCK DATA (SUB2): like the landing page's pricing (3.24), the prices,
 // the yearly offer, the dates and the payment references are invented.
@@ -106,7 +103,7 @@ export function productLimitText(plan: SubscriptionPlan): string {
 
 // ── The vendor's subscription ────────────────────────────────
 
-export type SubscriptionStatus = "Active";
+export type SubscriptionStatus = "Active" | "Expired";
 
 export type CurrentSubscription = {
   planId: PlanId;
@@ -114,29 +111,12 @@ export type CurrentSubscription = {
   status: SubscriptionStatus;
   /** When this plan started, as YYYY-MM-DD. */
   startedOn: string;
-  /** When it renews (or ends, if not renewed), as YYYY-MM-DD. */
-  renewsOn: string;
-};
-
-/** Ama's Fashion is on Growth, paid monthly, as the overview's
-    Subscription card shows (7.23): same plan, status and renewal date. */
-export const initialSubscription: CurrentSubscription = {
-  planId: "growth",
-  period: "monthly",
-  status: "Active",
-  startedOn: "2026-09-12",
-  renewsOn: sampleSubscription.renewsOn,
+  /** When it renews, or ended if it wasn't renewed, as YYYY-MM-DD. null for
+      the free plan, which simply carries on. */
+  renewsOn: string | null;
 };
 
 // ── Usage ────────────────────────────────────────────────────
-
-/** How much of the store the plan covers right now. The product count is
-    the overview's (7.23); categories are the vendor's sample categories
-    (Phase 9), which no plan limits. */
-export const sampleUsage = {
-  products: sampleSubscription.productsUsed,
-  categories: sampleVendorCategories.length,
-};
 
 /** Whether the store has more products than a plan allows, so it can't
     move to that plan until some are archived. */
@@ -150,6 +130,8 @@ export function hasTooManyProducts(plan: SubscriptionPlan, productsUsed: number)
 export type PlanChange =
   /** This plan and period are the current ones: nothing to do. */
   | "current"
+  /** The current plan again, after it ran out (18.5). */
+  | "renew"
   /** The same plan, billed the other way. */
   | "switchPeriod"
   /** A plan later in the list. */
@@ -163,6 +145,9 @@ export function planChange(
   period: BillingPeriod,
 ): PlanChange {
   if (planId === current.planId) {
+    if (current.status === "Expired" && period === current.period) {
+      return "renew";
+    }
     // The free plan has no billing period, so it is the same plan either way.
     if (period === current.period || isFreePlan(findPlan(planId))) {
       return "current";
@@ -182,6 +167,9 @@ export function planChange(
 export function planActionLabel(change: PlanChange, plan: SubscriptionPlan, period: BillingPeriod): string {
   if (change === "current") {
     return "Your current plan";
+  }
+  if (change === "renew") {
+    return `Renew ${plan.name}`;
   }
   if (change === "switchPeriod") {
     return `Switch to ${billingPeriodLabel(period).toLowerCase()} billing`;

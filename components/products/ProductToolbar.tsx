@@ -1,8 +1,10 @@
+"use client";
+
 import { RotateCcw } from "lucide-react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { ProductListSelect } from "@/components/products/ProductListSelect";
 import { ProductSearchInput } from "@/components/products/ProductSearchInput";
 import type { ProductFilters, ProductOrder } from "@/lib/product-list";
-import { vendorStoreCategories } from "@/lib/vendor-categories";
 
 // Finding and sorting products (8.6, rebuilt in 18.1): the search, the
 // category, the stock and the order. The status has its own row above
@@ -16,11 +18,6 @@ type ProductToolbarProps = {
   /** Clears the search and filters. Left out when none is on. */
   onReset?: () => void;
 };
-
-const categoryOptions = [
-  { value: "all", label: "All categories" },
-  ...vendorStoreCategories.map((name) => ({ value: name, label: name })),
-];
 
 const stockOptions: { value: ProductFilters["stock"]; label: string }[] = [
   { value: "all", label: "Any stock" },
@@ -60,6 +57,12 @@ export function ProductToolbar({
   onOrderChange,
   onReset,
 }: ProductToolbarProps) {
+  const { categories } = useVendorDashboard();
+  const categoryOptions = [
+    { value: "all", label: "All categories" },
+    ...categories.map(({ name }) => ({ value: name, label: name })),
+  ];
+
   return (
     <div className={panelStyles}>
       <div className={rowStyles}>

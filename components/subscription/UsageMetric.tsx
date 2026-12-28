@@ -50,9 +50,7 @@ export function UsageMetric({ label, used, limit, unit, className }: UsageMetric
       {limit === null ? (
         <div className={labelRow}>
           <span className={labelStyles}>{label}</span>
-          <span className={numbersStyles}>
-            {used} {unit}
-          </span>
+          <span className={numbersStyles}>{used}</span>
         </div>
       ) : (
         <UsageProgressBar label={label} used={used} limit={limit} unit={unit} />

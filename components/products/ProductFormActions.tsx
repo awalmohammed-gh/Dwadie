@@ -4,8 +4,8 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 // 8.29 ProductFormActions: Cancel, Save draft and Publish actions.
 
 type ProductFormActionsProps = {
-  cancelHref?: string;
-  onCancel?: () => void;
+  /** The page Cancel goes to. */
+  cancelHref: string;
   onSaveDraft: () => void;
   onPublish: () => void;
   /** The first button's words. "Save changes" on an archived product's
@@ -16,8 +16,7 @@ type ProductFormActionsProps = {
 };
 
 export function ProductFormActions({
-  cancelHref = "/dashboard/products",
-  onCancel,
+  cancelHref,
   onSaveDraft,
   onPublish,
   saveLabel = "Save draft",
@@ -27,24 +26,9 @@ export function ProductFormActions({
   return (
     <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        {onCancel ? (
-          <Button
-            variant="ghost"
-            onClick={onCancel}
-            disabled={disabled}
-            className="w-full sm:w-auto"
-          >
-            Cancel
-          </Button>
-        ) : (
-          <ButtonLink
-            href={cancelHref}
-            variant="ghost"
-            className="w-full sm:w-auto"
-          >
-            Cancel
-          </ButtonLink>
-        )}
+        <ButtonLink href={cancelHref} variant="ghost" className="w-full sm:w-auto">
+          Cancel
+        </ButtonLink>
       </div>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">

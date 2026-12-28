@@ -4,14 +4,15 @@ import { useId, useState } from "react";
 import { ChartLine, Table2 } from "lucide-react";
 import { AnalyticsTrendPlot } from "@/components/analytics/AnalyticsTrendPlot";
 import { AnalyticsTrendTable } from "@/components/analytics/AnalyticsTrendTable";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import {
   analyticsMetrics,
-  analyticsPoints,
   findMetric,
   rangeLabel,
   type AnalyticsMetricKey,
 } from "@/lib/analytics";
 import type { DateRangeKey } from "@/lib/dashboard";
+import { analyticsPoints } from "@/lib/shop-figures";
 
 // One figure over time (14.6): a white card with the figure's name as its
 // heading, a switch to choose which figure to show (storefront views,
@@ -76,9 +77,10 @@ export function AnalyticsTrendChart({
   const headingId = useId();
   const switchName = useId();
   const [showTable, setShowTable] = useState(false);
+  const { figures: shopFigures } = useVendorDashboard();
 
   const metric = findMetric(metricKey);
-  const points = analyticsPoints[range];
+  const points = analyticsPoints(shopFigures, range);
 
   // e.g. "Storefront views, last 30 days": the drawing's and table's name.
   const description = `${metric.label}, ${rangeLabel(range).toLowerCase()}`;

@@ -1,3 +1,4 @@
+import { sampleStore } from "@/lib/sample-store";
 import { storeTemplateList } from "@/lib/store-templates";
 import {
   isObject,
@@ -32,6 +33,10 @@ export type NewStore = {
 
 /** The new store's empty website. */
 export const newStoreWebsiteHref = "/onboarding/website";
+
+// TEMPORARY until the backend keeps stores: the dashboard's other pages are
+// the example shop's.
+const dashboardPath = sampleStore.dashboardPath;
 
 /** The vendor's first look at the dashboard. */
 export const newStoreDashboardHref = "/dashboard/welcome";
@@ -68,7 +73,7 @@ export function storeTasks(progress: StoreProgress): StoreTask[] {
       reason: "Your shop opens to customers as soon as it is published.",
       done: progress.productCount > 0,
       actionLabel: "Add a product",
-      href: "/dashboard/products/new",
+      href: `${dashboardPath}/products/new`,
     },
     {
       id: "logo",
@@ -76,7 +81,7 @@ export function storeTasks(progress: StoreProgress): StoreTask[] {
       reason: "It shows beside your name on your website and on Dwadie.",
       done: progress.logoSrc !== undefined,
       actionLabel: "Add logo",
-      href: "/dashboard/settings/branding",
+      href: `${dashboardPath}/settings/branding`,
     },
     {
       id: "cover",
@@ -84,7 +89,7 @@ export function storeTasks(progress: StoreProgress): StoreTask[] {
       reason: "One wide photo of your shop or your work, for the top of your website.",
       done: progress.coverSrc !== undefined,
       actionLabel: "Add photo",
-      href: "/dashboard/settings/branding",
+      href: `${dashboardPath}/settings/branding`,
     },
     {
       id: "story",
@@ -92,7 +97,7 @@ export function storeTasks(progress: StoreProgress): StoreTask[] {
       reason: "Say who you are and how your business started.",
       done: progress.hasStory,
       actionLabel: "Write story",
-      href: "/dashboard/website/story",
+      href: `${dashboardPath}/website/story`,
     },
     {
       id: "delivery",
@@ -100,7 +105,7 @@ export function storeTasks(progress: StoreProgress): StoreTask[] {
       reason: "Say where you deliver, what it costs and how customers pay.",
       done: progress.hasDeliveryDetails,
       actionLabel: "Add details",
-      href: "/dashboard/website/policies",
+      href: `${dashboardPath}/website/policies`,
     },
     {
       id: "share",

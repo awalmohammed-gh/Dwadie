@@ -1,5 +1,6 @@
 import { formatCount } from "@/lib/dashboard";
-import type { AnalyticsMetricKey, AnalyticsPoint } from "@/lib/analytics";
+import type { AnalyticsMetricKey } from "@/lib/analytics";
+import type { AnalyticsPoint } from "@/lib/shop-figures";
 
 // The trend chart's figures as a table (part of 14.6): every day (or
 // week) and its number, for anyone who can't or would rather not read the

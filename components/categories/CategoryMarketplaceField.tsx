@@ -1,5 +1,7 @@
+"use client";
+
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { Select } from "@/components/ui/Select";
-import { sampleBusiness } from "@/lib/dashboard";
 import { marketplaceCategories } from "@/lib/marketplace";
 
 // Where a store category's products are listed on the marketplace (17.36). A
@@ -12,7 +14,8 @@ type CategoryMarketplaceFieldProps = {
 };
 
 export function CategoryMarketplaceField({ value, onChange }: CategoryMarketplaceFieldProps) {
-  const storeCategory = sampleBusiness.category;
+  const { categoryKinds } = useVendorDashboard();
+  const storeCategory = categoryKinds.mainKind;
   const others = marketplaceCategories.filter(
     (category) => category !== "All" && category !== storeCategory,
   );

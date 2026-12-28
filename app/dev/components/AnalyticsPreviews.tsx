@@ -17,11 +17,12 @@ import { StoreViewsMetric } from "@/components/analytics/StoreViewsMetric";
 import { TrafficSourceItem } from "@/components/analytics/TrafficSourceItem";
 import { TrafficSourcesPanel } from "@/components/analytics/TrafficSourcesPanel";
 import { WhatsAppClicksMetric } from "@/components/analytics/WhatsAppClicksMetric";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import {
-  metricTotal,
   popularProducts,
   rangeLabel,
+  rangeTotal,
   trafficSources,
   type AnalyticsMetricKey,
   type PopularProduct,
@@ -80,6 +81,7 @@ export function AnalyticsPreviews() {
   const [range, setRange] = useState<DateRangeKey>("30d");
   const [metricKey, setMetricKey] = useState<AnalyticsMetricKey>("storeViews");
   const periodLabel = rangeLabel(range);
+  const { figures, business } = useVendorDashboard();
 
   return (
     <>
@@ -107,9 +109,9 @@ export function AnalyticsPreviews() {
         description="The approved statistic card, one per figure, with the total for the chosen period."
       >
         <dl className={metricsGrid}>
-          <StoreViewsMetric value={metricTotal(range, "storeViews")} note={periodLabel} />
-          <ProductViewsMetric value={metricTotal(range, "productViews")} note={periodLabel} />
-          <WhatsAppClicksMetric value={metricTotal(range, "whatsappClicks")} note={periodLabel} />
+          <StoreViewsMetric value={rangeTotal(figures, range, "storeViews")} note={periodLabel} />
+          <ProductViewsMetric value={rangeTotal(figures, range, "productViews")} note={periodLabel} />
+          <WhatsAppClicksMetric value={rangeTotal(figures, range, "whatsappClicks")} note={periodLabel} />
         </dl>
       </PreviewSection>
 
@@ -130,7 +132,7 @@ export function AnalyticsPreviews() {
         <div className={`${dashboardBackground} overflow-x-auto`}>
           <table className="w-full min-w-90 rounded-xl bg-surface text-left">
             <tbody>
-              {popularProducts(range).slice(0, 1).map((product) => (
+              {popularProducts(figures, range).slice(0, 1).map((product) => (
                 <PopularProductRow key={product.id} product={product} />
               ))}
               <PopularProductRow product={longNameProduct} />
@@ -144,7 +146,7 @@ export function AnalyticsPreviews() {
         description="The most viewed products in the period, with right-aligned numbers."
       >
         <div className={dashboardBackground}>
-          <PopularProductsTable products={popularProducts(range)} periodLabel={periodLabel} />
+          <PopularProductsTable products={popularProducts(figures, range)} periodLabel={periodLabel} />
         </div>
       </PreviewSection>
 
@@ -173,7 +175,7 @@ export function AnalyticsPreviews() {
         description="Every source Dwadie can recognise, in a fixed order, adding up to 100%."
       >
         <div className={`${dashboardBackground} max-w-xl`}>
-          <TrafficSourcesPanel sources={trafficSources(range)} periodLabel={periodLabel} />
+          <TrafficSourcesPanel sources={trafficSources(figures, range)} periodLabel={periodLabel} />
         </div>
       </PreviewSection>
 
@@ -188,7 +190,7 @@ export function AnalyticsPreviews() {
         title="14.12 AnalyticsAssembly"
         description="The real page puts all of these together, under one date range."
       >
-        <ButtonLink href="/dashboard/analytics" variant="outline" className="mt-6">
+        <ButtonLink href={`${business.dashboardPath}/analytics`} variant="outline" className="mt-6">
           Open the Analytics page
         </ButtonLink>
       </PreviewSection>

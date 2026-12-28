@@ -1,8 +1,11 @@
+"use client";
+
 import { useId, type ReactNode } from "react";
 import Image from "next/image";
 import { CalendarDays } from "lucide-react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { WeekdayBars } from "@/components/dashboard/WeekdayBars";
-import { bestSellingProduct, busiestDay, clicksByWeekday } from "@/lib/dashboard";
+import { bestSellingProduct, busiestDay, clicksByWeekday } from "@/lib/shop-figures";
 
 // "Your best day and product" on the overview (18.8): the day of the week and
 // the product that bring the most WhatsApp clicks, beside a bar for each day.
@@ -10,8 +13,10 @@ import { bestSellingProduct, busiestDay, clicksByWeekday } from "@/lib/dashboard
 // Clicks, not sales: Dwadie sees a customer open WhatsApp with their order,
 // but the sale itself is agreed there. The card says so.
 //
-// Server Component: no state. It always covers the last 30 days, like the
-// figure cards and the product list.
+// It always covers the last 30 days, like the figure cards and the product
+// list.
+//
+// Client Component: the open shop's figures reach it through React context.
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -29,9 +34,10 @@ const pictureStyles =
 
 export function BestDayAndProductCard() {
   const headingId = useId();
-  const days = clicksByWeekday();
+  const { figures } = useVendorDashboard();
+  const days = clicksByWeekday(figures.days);
   const day = busiestDay(days);
-  const product = bestSellingProduct();
+  const product = bestSellingProduct(figures.topProducts);
 
   return (
     <section aria-labelledby={headingId} className={cardStyles}>
@@ -47,23 +53,31 @@ export function BestDayAndProductCard() {
           <Answer
             question="Busiest day"
             answer={day.name}
-            detail={`About ${Math.round(day.average)} clicks every ${day.name}`}
+            detail={`About ${clicksText(Math.round(day.average))} every ${day.name}`}
             picture={<CalendarDays aria-hidden="true" className="size-5.5" />}
           />
-          <Answer
-            question="Best product"
-            answer={product.name}
-            detail={`${product.whatsappClicks} clicks, most on ${product.bestDay}s`}
-            picture={
-              <Image src={product.imageSrc} alt="" fill sizes="48px" className="object-cover" />
-            }
-          />
+          {product !== undefined && (
+            <Answer
+              question="Best product"
+              answer={product.name}
+              detail={`${clicksText(product.figures["30d"].clicks)}, most on ${product.bestDay}s`}
+              picture={
+                product.imageSrc !== undefined && (
+                  <Image src={product.imageSrc} alt="" fill sizes="48px" className="object-cover" />
+                )
+              }
+            />
+          )}
         </dl>
 
         <WeekdayBars days={days} busiest={day} />
       </div>
     </section>
   );
+}
+
+function clicksText(count: number): string {
+  return count === 1 ? "1 click" : `${count} clicks`;
 }
 
 type AnswerProps = {

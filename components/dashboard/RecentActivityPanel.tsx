@@ -1,13 +1,19 @@
+"use client";
+
 import { useId } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ActivityItem } from "@/components/dashboard/ActivityItem";
 import { activityIcons } from "@/components/dashboard/activityIcons";
-import { sampleActivity } from "@/lib/dashboard";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
 
 // "Recent activity" on the overview (7.25): a white card listing the latest
 // things that happened in the store, newest first, with a "View all" link.
-// Server Component: no state.
+//
+// Client Component: the open shop's activity reaches it through React context.
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -31,6 +37,8 @@ export function RecentActivityPanel() {
   // A unique id, so the heading can name the section even if the card
   // appears twice on one page (as on the components page).
   const headingId = useId();
+  const { business } = useVendorDashboard();
+  const dashboardHref = useDashboardHref();
 
   return (
     <section aria-labelledby={headingId} className={cardStyles}>
@@ -39,14 +47,14 @@ export function RecentActivityPanel() {
           Recent activity
         </h2>
 
-        <Link href="/dashboard/analytics" className={viewAllLinkStyles}>
+        <Link href={dashboardHref("/analytics")} className={viewAllLinkStyles}>
           View all
           <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>
       </div>
 
       <ul className={listStyles}>
-        {sampleActivity.map((activity) => (
+        {business.activity.map((activity) => (
           <li key={activity.id}>
             <ActivityItem
               icon={activityIcons[activity.kind]}

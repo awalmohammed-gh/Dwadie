@@ -1,12 +1,15 @@
-import { Select } from "@/components/ui/Select";
-import { vendorStoreCategories } from "@/lib/vendor-categories";
+"use client";
 
-// 8.18 ProductCategorySelector: Approved select using business-specific categories.
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { Select } from "@/components/ui/Select";
+
+// 8.18 ProductCategorySelector: Approved select using the open shop's own
+// categories. Hidden ones too, so a product can wait in one that customers
+// don't see yet.
 
 type ProductCategorySelectorProps = {
   value: string;
   onChange: (category: string) => void;
-  categories?: readonly string[];
   error?: string;
   className?: string;
 };
@@ -14,10 +17,11 @@ type ProductCategorySelectorProps = {
 export function ProductCategorySelector({
   value,
   onChange,
-  categories = vendorStoreCategories,
   error,
   className,
 }: ProductCategorySelectorProps) {
+  const { categories } = useVendorDashboard();
+
   return (
     <Select
       label="Category"
@@ -30,9 +34,9 @@ export function ProductCategorySelector({
       error={error}
       className={className}
     >
-      {categories.map((category) => (
-        <option key={category} value={category}>
-          {category}
+      {categories.map(({ id, name }) => (
+        <option key={id} value={name}>
+          {name}
         </option>
       ))}
     </Select>

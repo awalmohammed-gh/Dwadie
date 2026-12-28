@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartNoAxesColumn } from "lucide-react";
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { DashboardFrame } from "@/components/dashboard/DashboardLayout";
 import { DashboardPageTitle } from "@/components/dashboard/DashboardPageTitle";
 import { NewStoreLinkCard } from "@/components/dashboard/NewStoreLinkCard";
 import { StoreTaskList } from "@/components/dashboard/StoreTaskList";
@@ -9,8 +9,14 @@ import { NoNewStore } from "@/components/onboarding/NoNewStore";
 import { markLinkShared, useNewStore } from "@/components/onboarding/useNewStore";
 import { useCopyStoreLink } from "@/components/dashboard/useCopyStoreLink";
 import type { DashboardBusiness } from "@/lib/dashboard";
-import { newStoreTasks, newStoreWebsiteHref, type NewStore } from "@/lib/new-store";
+import {
+  newStoreDashboardHref,
+  newStoreTasks,
+  newStoreWebsiteHref,
+  type NewStore,
+} from "@/lib/new-store";
 import { storeLink } from "@/lib/onboarding";
+import { sampleStore } from "@/lib/sample-store";
 
 // The first look at the dashboard (17.37): what to do before customers can
 // shop, instead of charts with nothing in them.
@@ -43,8 +49,10 @@ function toBusiness({ store }: NewStore): DashboardBusiness {
     // Setup doesn't ask for the owner's own name.
     ownerName: store.name,
     unreadNotifications: 0,
-    hasActivity: false,
-    homeHref: "/dashboard/welcome",
+    activity: [],
+    // The other pages are still the example shop's (see the note below).
+    dashboardPath: sampleStore.dashboardPath,
+    homeHref: newStoreDashboardHref,
   };
 }
 
@@ -79,7 +87,7 @@ function FirstDay({ newStore }: { newStore: NewStore }) {
   }
 
   return (
-    <DashboardLayout currentPage="overview" business={toBusiness(newStore)}>
+    <DashboardFrame currentPage="overview" business={toBusiness(newStore)}>
       <div className={pageStack}>
         <DashboardPageTitle
           title={`Welcome, ${store.name}`}
@@ -122,6 +130,6 @@ function FirstDay({ newStore }: { newStore: NewStore }) {
           {announcement}
         </span>
       </div>
-    </DashboardLayout>
+    </DashboardFrame>
   );
 }

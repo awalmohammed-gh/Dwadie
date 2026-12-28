@@ -15,7 +15,7 @@ test("signing in with the sample account, and with a wrong password", async ({ p
 
   await page.locator("input[type=password]").fill("Password123");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL("/dashboard/amasfashion");
 });
 
 test("a new store can't use an address that is taken", async ({ page }) => {
@@ -28,7 +28,7 @@ test("a new store can't use an address that is taken", async ({ page }) => {
   }
 });
 
-for (const address of ["/start-selling", "/dashboard/subscription", "/admin/plans"]) {
+for (const address of ["/start-selling", "/dashboard/amasfashion/subscription", "/admin/plans"]) {
   test(`${address} shows the Growth plan's price`, async ({ page }) => {
     await page.goto(address);
     await expect(page.getByRole("main").getByText(growthPrice).first()).toBeVisible();
@@ -36,7 +36,7 @@ for (const address of ["/start-selling", "/dashboard/subscription", "/admin/plan
 }
 
 test("upgrading the plan", async ({ page }) => {
-  await page.goto("/dashboard/subscription");
+  await page.goto("/dashboard/amasfashion/subscription");
   await page.getByRole("button", { name: "Upgrade to Business" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /upgrade|confirm/i }).click();
   await expect(page.getByRole("heading", { name: "Business plan" })).toBeVisible();

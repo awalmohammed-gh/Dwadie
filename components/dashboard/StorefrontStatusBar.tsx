@@ -10,7 +10,7 @@
 import { ExternalLink, Link2 } from "lucide-react";
 import { CopyLinkLabel } from "@/components/dashboard/CopyLinkLabel";
 import { useCopyStoreLink } from "@/components/dashboard/useCopyStoreLink";
-import { sampleBusiness } from "@/lib/dashboard";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -52,7 +52,8 @@ const viewStoreStyles =
   "text-xs font-semibold text-surface transition-colors hover:bg-primary-hover";
 
 export function StorefrontStatusBar() {
-  const { copyState, announcement, copyStoreLink } = useCopyStoreLink();
+  const { business, storeLink } = useVendorDashboard();
+  const { copyState, announcement, copyStoreLink } = useCopyStoreLink(business.storeUrl);
 
   return (
     <div className={barStyles}>
@@ -67,7 +68,7 @@ export function StorefrontStatusBar() {
 
         <div className={addressGroup}>
           <Link2 aria-hidden="true" className={linkIconStyles} />
-          <span className={addressTextStyles}>{sampleBusiness.storeDisplayLink}</span>
+          <span className={addressTextStyles}>{storeLink}</span>
         </div>
       </div>
 
@@ -87,7 +88,7 @@ export function StorefrontStatusBar() {
 
         {/* noopener: the store tab can't reach back into the dashboard tab. */}
         <a
-          href={sampleBusiness.storeUrl}
+          href={business.storeUrl}
           target="_blank"
           rel="noopener noreferrer"
           className={viewStoreStyles}

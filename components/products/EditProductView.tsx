@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { PackageX } from "lucide-react";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import { ProductForm } from "@/components/products/ProductForm";
 import { useVendorProducts } from "@/components/products/useVendorProducts";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { productFromForm } from "@/lib/product-form";
 import type { ProductFormValues } from "@/lib/types";
-import { setVendorProducts } from "@/lib/vendor-products-store";
 
 // The dashboard's "Edit product" page (18.1): finds the product in the
 // vendor's list, which may have copies and new products the server doesn't
@@ -17,7 +17,8 @@ import { setVendorProducts } from "@/lib/vendor-products-store";
 // Client Component: the list lives in the browser until the backend exists.
 
 export function EditProductView({ productId }: { productId: string }) {
-  const products = useVendorProducts();
+  const dashboardHref = useDashboardHref();
+  const { products, setProducts } = useVendorProducts();
   const current = products.find(({ id }) => id === productId);
 
   // The product as this form last knew it. Another page can change it while
@@ -34,12 +35,12 @@ export function EditProductView({ productId }: { productId: string }) {
   function save(values: ProductFormValues) {
     const changed = productFromForm(values, productId, new Date().toISOString());
     setKnown(changed);
-    setVendorProducts(products.map((product) => (product.id === productId ? changed : product)));
+    setProducts(products.map((product) => (product.id === productId ? changed : product)));
   }
 
   function deleteProduct() {
     setIsDeletedHere(true);
-    setVendorProducts(products.filter(({ id }) => id !== productId));
+    setProducts(products.filter(({ id }) => id !== productId));
   }
 
   if (known === undefined || (current === undefined && !isDeletedHere)) {
@@ -49,7 +50,7 @@ export function EditProductView({ productId }: { productId: string }) {
           icon={<PackageX />}
           title="This product isn't here"
           description="It may have been deleted, or the link may be wrong."
-          action={<ButtonLink href="/dashboard/products">See your products</ButtonLink>}
+          action={<ButtonLink href={dashboardHref("/products")}>See your products</ButtonLink>}
           className="px-4 py-14"
         />
       </div>

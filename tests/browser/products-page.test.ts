@@ -24,7 +24,7 @@ async function chooseInMenu(page: Page, name: string, item: string) {
 }
 
 test("tabs, search, filters and order narrow the list down", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   await expect(shownNames(page)).toHaveCount(7);
 
   await page.getByRole("button", { name: /^Published/ }).click();
@@ -42,7 +42,7 @@ test("tabs, search, filters and order narrow the list down", async ({ page }) =>
 });
 
 test("several products are published, unpublished and deleted together", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   const chosen = page.getByRole("group", { name: "Chosen products" });
 
   await page.getByRole("checkbox", { name: "Select every product shown" }).check();
@@ -81,7 +81,7 @@ test("several products are published, unpublished and deleted together", async (
 });
 
 test("only the products that are showing are changed", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   await page.getByRole("checkbox", { name: "Select Kente Top" }).check();
   await page.getByRole("checkbox", { name: "Select Ankara Dress" }).check();
   await page.getByRole("searchbox").fill("dress");
@@ -94,7 +94,7 @@ test("only the products that are showing are changed", async ({ page }) => {
 });
 
 test("a copy can be edited, and the list shows the changes", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   await chooseInMenu(page, "Ankara Dress", "Make a copy");
   await expect(shownNames(page).first()).toHaveText("Copy of Ankara Dress");
   await expect(row(page, "Copy of Ankara Dress")).toContainText("Draft");
@@ -112,7 +112,7 @@ test("a copy can be edited, and the list shows the changes", async ({ page }) =>
 });
 
 test("the edit page follows changes made in the list", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   await shownNames(page).getByText("Kente Top").click();
   await expect(page.getByRole("heading", { name: "Edit product" })).toBeVisible();
   await page.getByRole("link", { name: "Back to products" }).click();
@@ -126,7 +126,7 @@ test("the edit page follows changes made in the list", async ({ page }) => {
 });
 
 test("a new product goes to the top of the list, once", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   await page.getByRole("link", { name: "Add product" }).click();
   const nameField = page.getByRole("textbox", { name: /^Product name/ });
   await nameField.fill("Beaded Bracelet");
@@ -152,7 +152,7 @@ test("a new product goes to the top of the list, once", async ({ page }) => {
 });
 
 test("the list downloads as a file, all of it or what is chosen", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   const wholeList = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download list" }).click();
   const file = await wholeList;
@@ -169,7 +169,7 @@ test("the list downloads as a file, all of it or what is chosen", async ({ page 
 });
 
 test("a long list is shown 25 products at a time", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   await expect(page.getByRole("navigation", { name: "Product pages" })).toBeHidden();
   for (let copies = 1; copies <= 20; copies += 1) {
     await chooseInMenu(page, "Ankara Dress", "Make a copy");

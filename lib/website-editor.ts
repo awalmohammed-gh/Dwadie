@@ -31,17 +31,33 @@ export type WebsiteTabKey = "homepage" | "story" | "contact" | "questions" | "po
 type WebsiteTab = {
   key: WebsiteTabKey;
   label: string;
-  href: string;
+  /** What follows the shop's dashboard address. */
+  path: string;
+  /** The page it edits: what follows the shop's website address. */
+  publicPath: string;
 };
 
 /** The editor's tabs, in order, each with its own address. */
 export const websiteTabs: WebsiteTab[] = [
-  { key: "homepage", label: "Homepage", href: "/dashboard/website" },
-  { key: "story", label: "Our story", href: "/dashboard/website/story" },
-  { key: "contact", label: "Contact", href: "/dashboard/website/contact" },
-  { key: "questions", label: "Questions", href: "/dashboard/website/questions" },
-  { key: "policies", label: "Policies", href: "/dashboard/website/policies" },
+  { key: "homepage", label: "Homepage", path: "/website", publicPath: "" },
+  { key: "story", label: "Our story", path: "/website/story", publicPath: "/about" },
+  { key: "contact", label: "Contact", path: "/website/contact", publicPath: "/contact" },
+  { key: "questions", label: "Questions", path: "/website/questions", publicPath: "/faq" },
+  {
+    key: "policies",
+    label: "Policies",
+    path: "/website/policies",
+    publicPath: "/policies/delivery",
+  },
 ];
+
+export function findWebsiteTab(key: WebsiteTabKey): WebsiteTab {
+  const tab = websiteTabs.find((one) => one.key === key);
+  if (tab === undefined) {
+    throw new Error(`There is no website editor tab "${key}"`);
+  }
+  return tab;
+}
 
 // ── Limits ───────────────────────────────────────────────────
 // How much each part of a website can hold, from its design.

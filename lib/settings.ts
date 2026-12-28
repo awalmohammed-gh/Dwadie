@@ -1,24 +1,21 @@
 import { checkEmail, checkFullName, checkPhone } from "@/lib/auth-validation";
-import { sampleBusiness } from "@/lib/dashboard";
 import {
   checkBusinessName,
   checkCity,
   checkRegion,
   checkWhatsAppNumber,
-  ghanaDialCode,
   type UploadedImage,
 } from "@/lib/onboarding";
-import { amasFashion } from "@/lib/storefront";
 import { checkSells } from "@/lib/product-kinds";
 import type { SocialPlatform, StoreHeroStyle, StoreTemplateId } from "@/lib/types";
 
 // Everything the dashboard settings (Phase 12) know apart from how they
-// look: the tabs, the starting values, the accent colours and the checks.
+// look: the tabs, the values, the accent colours and the checks.
 // Plain values and functions, no React.
 //
 // Nothing is saved anywhere yet (ST5): "Save changes" keeps the new values
-// while the tab is open, and a reload starts again from these sample
-// values, which are Ama's Fashion's (ST8).
+// while the tab is open, and a reload starts again from the shop's sample
+// values (lib/vendor-dashboards.ts).
 
 // ── Tabs (ST1) ───────────────────────────────────────────────
 
@@ -27,19 +24,17 @@ export type SettingsTabKey = "business" | "branding" | "social" | "account";
 export type SettingsTab = {
   key: SettingsTabKey;
   label: string;
-  href: string;
+  /** What follows the shop's dashboard address. */
+  path: string;
 };
 
 /** The four tabs, in order, each with its own address (ST1). */
 export const settingsTabs: SettingsTab[] = [
-  { key: "business", label: "Business", href: "/dashboard/settings" },
-  { key: "branding", label: "Branding", href: "/dashboard/settings/branding" },
-  { key: "social", label: "Social links", href: "/dashboard/settings/social" },
-  { key: "account", label: "Account", href: "/dashboard/settings/account" },
+  { key: "business", label: "Business", path: "/settings" },
+  { key: "branding", label: "Branding", path: "/settings/branding" },
+  { key: "social", label: "Social links", path: "/settings/social" },
+  { key: "account", label: "Account", path: "/settings/account" },
 ];
-
-/** The Branding tab's address. The website editor links to it (17.10). */
-export const brandingSettingsHref = "/dashboard/settings/branding";
 
 // ── Values ───────────────────────────────────────────────────
 
@@ -82,36 +77,6 @@ export type AccountSettingsValues = {
   fullName: string;
   email: string;
   phone: string;
-};
-
-/** Ama's Fashion's details (ST8). The WhatsApp and phone numbers are
-    invented examples in the format the fields expect, so the owner's test
-    number is never printed on a page. */
-export const initialBusinessSettings: BusinessSettingsValues = {
-  businessName: amasFashion.name,
-  category: amasFashion.category,
-  sells: [amasFashion.category],
-  description: amasFashion.description,
-  dialCode: ghanaDialCode,
-  whatsappNumber: "24 123 4567",
-  callNumber: "",
-  region: "Greater Accra",
-  city: "Accra",
-};
-
-/** No social accounts: only real, official accounts belong there (3.30). */
-export const initialSocialSettings: SocialSettingsValues = {
-  whatsapp: "",
-  instagram: "",
-  facebook: "",
-  tiktok: "",
-};
-
-/** The vendor. example.com addresses never reach a real inbox. */
-export const initialAccountSettings: AccountSettingsValues = {
-  fullName: sampleBusiness.ownerName,
-  email: "ama@example.com",
-  phone: "024 123 4567",
 };
 
 /** Whether two sets of values are the same, so Save and Cancel can stay

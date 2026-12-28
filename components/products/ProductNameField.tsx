@@ -21,7 +21,7 @@ export function ProductNameField({
       name="productName"
       required
       maxLength={120}
-      placeholder="e.g. Tailored Ankara Wrap Dress"
+      placeholder="What is it called?"
       value={value}
       onChange={(event) => onChange(event.target.value)}
       helperText="Use a clear, descriptive title shoppers will search for."

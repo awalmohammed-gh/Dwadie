@@ -1,10 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import { MessageCircle, Package } from "lucide-react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { ProductStatusBadge } from "@/components/products/ProductStatusBadge";
 import { formatCedis } from "@/lib/format-price";
 import { productFromForm } from "@/lib/product-form";
 import { productPlaceLabels, stockLevel, stockText } from "@/lib/product-list";
-import { buildProductPublicUrl } from "@/lib/products";
+import { productAddress } from "@/lib/products";
 import type { ProductFormValues } from "@/lib/types";
 
 // 8.30 ProductPreview: Read-only view of current mock product information.
@@ -14,6 +17,7 @@ type ProductPreviewProps = {
 };
 
 export function ProductPreview({ values }: ProductPreviewProps) {
+  const { storeLink } = useVendorDashboard();
   const primaryImage =
     values.images.find((img) => img.isPrimary) ?? values.images[0];
   const isLocalUrl =
@@ -172,7 +176,7 @@ export function ProductPreview({ values }: ProductPreviewProps) {
         </div>
 
         <p className="mt-2.5 truncate text-xs text-muted-foreground">
-          {buildProductPublicUrl(values.slug)}
+          {productAddress(storeLink, values.slug)}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           Sold in: {productPlaceLabels[values.soldIn].toLowerCase()}

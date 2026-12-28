@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { AddCategoryDialog } from "@/components/categories/AddCategoryDialog";
 import { CategoryActions } from "@/components/categories/CategoryActions";
 import { CategoryDescription } from "@/components/categories/CategoryDescription";
@@ -22,6 +23,7 @@ import type {
 } from "@/lib/types";
 
 export function CategoryManagementPreviews() {
+  const { business } = useVendorDashboard();
   const [categories, setCategories] = useState<VendorCategory[]>(
     sampleVendorCategories,
   );
@@ -89,8 +91,8 @@ export function CategoryManagementPreviews() {
           </p>
         </div>
 
-        <ButtonLink href="/dashboard/categories" variant="outline">
-          Open /dashboard/categories
+        <ButtonLink href={`${business.dashboardPath}/categories`} variant="outline">
+          Open the Categories page
         </ButtonLink>
       </div>
 

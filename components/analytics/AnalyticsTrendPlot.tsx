@@ -13,7 +13,8 @@
 // a convenience only: every figure is also in the table view.
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { analyticsGreen, type AnalyticsMetricKey, type AnalyticsPoint } from "@/lib/analytics";
+import { analyticsGreen, type AnalyticsMetricKey } from "@/lib/analytics";
+import type { AnalyticsPoint } from "@/lib/shop-figures";
 import { formatCount } from "@/lib/dashboard";
 
 type AnalyticsTrendPlotProps = {

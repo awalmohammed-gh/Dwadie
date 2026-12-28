@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { useVendorProducts } from "@/components/products/useVendorProducts";
 import { HeroStylePicker } from "@/components/onboarding/HeroStylePicker";
 import { WebsiteTemplateSelector } from "@/components/onboarding/WebsiteTemplateSelector";
 import { AccentColorSelector } from "@/components/settings/AccentColorSelector";
@@ -12,10 +14,9 @@ import { StorePreview } from "@/components/settings/StorePreview";
 import { useSettingsForm } from "@/components/settings/useSettingsForm";
 import { SavedWebsite } from "@/components/website-editor/SavedWebsite";
 import { websiteNotSavedMessage } from "@/components/website-editor/useWebsiteForm";
-import {
-  initialBusinessSettings,
-  type BrandingSettingsValues,
-} from "@/lib/settings";
+import { formatCedis } from "@/lib/format-price";
+import { mainPhoto, priceToPay } from "@/lib/product-list";
+import type { BrandingSettingsValues } from "@/lib/settings";
 import {
   checkDetailColour,
   checkMainColour,
@@ -128,6 +129,9 @@ type BrandingFieldsProps = {
 };
 
 function BrandingFields({ website, pictures }: BrandingFieldsProps) {
+  const { business, settings } = useVendorDashboard();
+  const businessSettings = settings.business;
+
   // The picture box whose last file the browser could not open.
   const [unreadablePicture, setUnreadablePicture] = useState<PictureField>();
 
@@ -163,7 +167,7 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
       if (newPictures.cover !== pictures.cover) {
         followingChanges = coverChanges(
           website,
-          initialBusinessSettings.businessName,
+          businessSettings.businessName,
           pictures.cover,
           newPictures.cover,
         );
@@ -230,10 +234,19 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
   }
 
   const { templateId, heroStyle, logo, cover, mainColor, detailColor } = form.values;
-  const storeDetails = `${initialBusinessSettings.category} · ${initialBusinessSettings.city}`;
-  const recommendedTemplateId = recommendedTemplateForCategory(
-    initialBusinessSettings.category,
-  );
+  // The drawings use the shop's own products. A shop without photos yet has
+  // sample ones of what it sells.
+  const { products } = useVendorProducts();
+  const onSale = products.filter(({ status }) => status === "published");
+  const ownPhotos = onSale.flatMap((product) => mainPhoto(product) ?? []);
+  const previewProducts = onSale.map((product) => ({
+    name: product.name,
+    price: formatCedis(priceToPay(product)),
+    imageSrc: mainPhoto(product),
+  }));
+
+  const storeDetails = `${business.category} · ${businessSettings.city}`;
+  const recommendedTemplateId = recommendedTemplateForCategory(business.category);
 
   return (
     <form noValidate onSubmit={form.save}>
@@ -259,11 +272,15 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
               recommended={recommendedHeroStyles(
                 templateId,
                 website.businessType,
-                initialBusinessSettings.sells.length,
+                businessSettings.sells.length,
               )}
               templateId={templateId}
               coverSrc={website.hero.image?.src ?? sampleCovers[templateId]}
-              productPhotos={samplePhotosFor(initialBusinessSettings, templateId, 3)}
+              productPhotos={
+                ownPhotos.length > 0
+                  ? ownPhotos.slice(0, 3)
+                  : samplePhotosFor(businessSettings, templateId, 3)
+              }
               name="settings-hero-style"
               onChange={(style) => form.updateValue("heroStyle", style)}
             />
@@ -318,8 +335,9 @@ function BrandingFields({ website, pictures }: BrandingFieldsProps) {
 
         <div className={previewColumnStyles}>
           <StorePreview
-            storeName={initialBusinessSettings.businessName}
+            storeName={businessSettings.businessName}
             storeDetails={storeDetails}
+            products={previewProducts}
             logoSrc={logo?.previewUrl}
             coverSrc={cover?.previewUrl}
             accentColor={mainColor}

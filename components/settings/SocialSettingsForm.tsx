@@ -1,11 +1,11 @@
 "use client";
 
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { SaveSettingsActions } from "@/components/settings/SaveSettingsActions";
 import { SocialLinksEditor } from "@/components/settings/SocialLinksEditor";
 import { useSettingsForm } from "@/components/settings/useSettingsForm";
 import {
   checkSocialSettings,
-  initialSocialSettings,
   socialPlatformOrder,
   tidySocialUrl,
   type SocialSettingsValues,
@@ -30,8 +30,9 @@ function tidySocialSettings(values: SocialSettingsValues): SocialSettingsValues 
 }
 
 export function SocialSettingsForm() {
+  const { settings } = useVendorDashboard();
   const form = useSettingsForm({
-    initialValues: initialSocialSettings,
+    initialValues: settings.social,
     checkValues: checkSocialSettings,
     tidyValues: tidySocialSettings,
   });

@@ -58,7 +58,7 @@ export function ProductStockFields({ values, errors, onChange }: ProductStockFie
           autoCorrect="off"
           spellCheck={false}
           maxLength={40}
-          placeholder="e.g. AF-DRS-002"
+          placeholder="e.g. ITEM-002"
           value={values.sku}
           onChange={(event) => onChange({ sku: event.target.value })}
           helperText="Your own code for finding it. Customers don't see it."

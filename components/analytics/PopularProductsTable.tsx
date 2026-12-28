@@ -1,7 +1,10 @@
+"use client";
+
 import { useId } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PopularProductRow } from "@/components/analytics/PopularProductRow";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import type { PopularProduct } from "@/lib/analytics";
 
 // The most viewed products in the chosen period (14.8): a white card with
@@ -13,7 +16,7 @@ import type { PopularProduct } from "@/lib/analytics";
 // On a narrow phone the table scrolls sideways inside the card rather
 // than squashing the names.
 //
-// Server Component: no state.
+// Client Component: the open shop's address reaches it through React context.
 
 type PopularProductsTableProps = {
   products: PopularProduct[];
@@ -48,6 +51,7 @@ const numberHeadStyles = `${headCellStyles} pl-4 text-right`;
 
 export function PopularProductsTable({ products, periodLabel, className }: PopularProductsTableProps) {
   const headingId = useId();
+  const dashboardHref = useDashboardHref();
   const cardClasses = [cardStyles, className].filter(Boolean).join(" ");
 
   return (
@@ -59,7 +63,7 @@ export function PopularProductsTable({ products, periodLabel, className }: Popul
           </h2>
           <p className={descriptionStyles}>Most viewed, {periodLabel.toLowerCase()}.</p>
         </div>
-        <Link href="/dashboard/products" className={linkStyles}>
+        <Link href={dashboardHref("/products")} className={linkStyles}>
           All products
           <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>

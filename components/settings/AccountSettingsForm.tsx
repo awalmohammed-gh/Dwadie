@@ -1,10 +1,11 @@
 "use client";
 
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { AccountProfileEditor } from "@/components/settings/AccountProfileEditor";
 import { ChangePasswordForm } from "@/components/settings/ChangePasswordForm";
 import { SaveSettingsActions } from "@/components/settings/SaveSettingsActions";
 import { useSettingsForm } from "@/components/settings/useSettingsForm";
-import { checkAccountSettings, initialAccountSettings } from "@/lib/settings";
+import { checkAccountSettings } from "@/lib/settings";
 
 // The Account tab (ST1): the owner's personal information (12.14) with
 // Cancel and Save (12.16), then the password change (12.15) as a separate
@@ -18,8 +19,9 @@ const tabStyles = "flex flex-col gap-8";
 const formStyles = "flex flex-col gap-6";
 
 export function AccountSettingsForm() {
+  const { settings } = useVendorDashboard();
   const form = useSettingsForm({
-    initialValues: initialAccountSettings,
+    initialValues: settings.account,
     checkValues: checkAccountSettings,
   });
 

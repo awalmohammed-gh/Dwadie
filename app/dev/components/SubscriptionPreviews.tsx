@@ -19,13 +19,13 @@ import { SubscriptionDateItem } from "@/components/subscription/SubscriptionDate
 import { SubscriptionUsagePanel } from "@/components/subscription/SubscriptionUsagePanel";
 import { UpgradeDialog } from "@/components/subscription/UpgradeDialog";
 import { UsageMetric } from "@/components/subscription/UsageMetric";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { useLiveProductCount } from "@/components/products/useVendorProducts";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import {
   findPlan,
-  initialSubscription,
   sampleBillingHistory,
-  sampleUsage,
   type BillingPeriod,
   type BillingRecord,
   type CurrentSubscription,
@@ -107,6 +107,8 @@ type DialogCase = {
 };
 
 export function SubscriptionPreviews() {
+  const { business, subscription, categories } = useVendorDashboard();
+  const productsUsed = useLiveProductCount();
   // 13.6: the switch on its own; 13.8 and 13.9 follow it.
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
 
@@ -181,7 +183,7 @@ export function SubscriptionPreviews() {
       >
         <div className={`${dashboardBackground} grid gap-6 lg:grid-cols-2`}>
           <CurrentPlanCard
-            subscription={initialSubscription}
+            subscription={subscription}
             changePlanHref="#plans-preview"
             statusMessage=""
           />
@@ -224,13 +226,13 @@ export function SubscriptionPreviews() {
         <div className={`${dashboardBackground} grid gap-6 lg:grid-cols-2`}>
           <SubscriptionUsagePanel
             planId="growth"
-            productsUsed={sampleUsage.products}
-            categoriesUsed={sampleUsage.categories}
+            productsUsed={productsUsed}
+            categoriesUsed={categories.length}
           />
           <SubscriptionUsagePanel
             planId="business"
-            productsUsed={sampleUsage.products}
-            categoriesUsed={sampleUsage.categories}
+            productsUsed={productsUsed}
+            categoriesUsed={categories.length}
           />
         </div>
       </PreviewSection>
@@ -288,7 +290,7 @@ export function SubscriptionPreviews() {
       >
         <div id="plans-preview" className={dashboardBackground}>
           <PlanComparisonGrid
-            subscription={initialSubscription}
+            subscription={subscription}
             period={period}
             onChoose={(planId) => setLastChoice(`${findPlan(planId).name} (${period})`)}
           />
@@ -316,7 +318,7 @@ export function SubscriptionPreviews() {
           change={dialogChange}
           startsOn={previewStartsOn}
           renewsOn={previewRenewsOn[dialogCase.period]}
-          productsUsed={sampleUsage.products}
+          productsUsed={productsUsed}
           confirmedReference={confirmedReference}
           onConfirm={confirmPreview}
         />
@@ -353,7 +355,7 @@ export function SubscriptionPreviews() {
         title="The Subscription page"
         description="The real page: change plan there, and the plan, usage and billing history update until the page is reloaded."
       >
-        <ButtonLink href="/dashboard/subscription" variant="outline" className="mt-6">
+        <ButtonLink href={`${business.dashboardPath}/subscription`} variant="outline" className="mt-6">
           Open the Subscription page
         </ButtonLink>
       </PreviewSection>

@@ -211,6 +211,14 @@ const siteSlugs = [
   "start-selling",
   "terms",
   "verify-email",
+  // Pages of every dashboard. A store with one of these names would lose its
+  // own dashboard's address, e.g. /dashboard/welcome (18.5).
+  "analytics",
+  "products",
+  "settings",
+  "subscription",
+  "website",
+  "welcome",
   // Kept free for later, or used by files the site serves.
   "account",
   "api",

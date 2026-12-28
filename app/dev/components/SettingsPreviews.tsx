@@ -12,6 +12,7 @@ import { AccentColorSelector } from "@/components/settings/AccentColorSelector";
 import { AccountProfileEditor } from "@/components/settings/AccountProfileEditor";
 import { BusinessContactEditor } from "@/components/settings/BusinessContactEditor";
 import { BusinessProfileEditor } from "@/components/settings/BusinessProfileEditor";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { ChangePasswordForm } from "@/components/settings/ChangePasswordForm";
 import { ColorSwatch } from "@/components/settings/ColorSwatch";
 import { CoverEditor } from "@/components/settings/CoverEditor";
@@ -33,9 +34,6 @@ import {
   checkAccountSettings,
   checkBusinessSettings,
   checkSocialSettings,
-  initialAccountSettings,
-  initialBusinessSettings,
-  initialSocialSettings,
   settingsTabs,
   type AccountSettingsValues,
   type BusinessSettingsTextField,
@@ -96,9 +94,8 @@ const sampleLogo: UploadedImage = {
   previewUrl: "/images/landing/product-gold-earrings.jpg",
 };
 
-// The business values with mistakes, for the "messages" cases.
-const businessWithMistakes: BusinessSettingsValues = {
-  ...initialBusinessSettings,
+// Mistakes for the "messages" cases, put over the shop's own values.
+const businessMistakes: Partial<BusinessSettingsValues> = {
   businessName: "",
   whatsappNumber: "24 12",
   callNumber: "123",
@@ -106,8 +103,7 @@ const businessWithMistakes: BusinessSettingsValues = {
 };
 
 // Social links with mistakes: a link to the wrong site and a bare site.
-const socialWithMistakes: SocialSettingsValues = {
-  ...initialSocialSettings,
+const socialMistakes: Partial<SocialSettingsValues> = {
   instagram: "https://example.com/amasfashion",
   facebook: "facebook.com",
 };
@@ -147,6 +143,7 @@ function MessagesToggle({ shown, onToggle }: { shown: boolean; onToggle: () => v
 }
 
 export function SettingsPreviews() {
+  const { business: dashboard, settings } = useVendorDashboard();
   const swatchGroup = useId();
 
   // 12.8 and 12.9: a swatch row and the full picker.
@@ -166,15 +163,21 @@ export function SettingsPreviews() {
   const [cover, setCover] = useState<UploadedImage | null>(otherCover);
 
   // 12.5 and 12.13: the business values, with or without messages.
-  const [business, setBusiness] = useState<BusinessSettingsValues>(businessWithMistakes);
+  const [business, setBusiness] = useState<BusinessSettingsValues>({
+    ...settings.business,
+    ...businessMistakes,
+  });
   const [showBusinessMessages, setShowBusinessMessages] = useState(true);
 
   // 12.12: the social links, with or without messages.
-  const [social, setSocial] = useState<SocialSettingsValues>(socialWithMistakes);
+  const [social, setSocial] = useState<SocialSettingsValues>({
+    ...settings.social,
+    ...socialMistakes,
+  });
   const [showSocialMessages, setShowSocialMessages] = useState(true);
 
   // 12.14: the account values, with or without messages.
-  const [account, setAccount] = useState<AccountSettingsValues>(initialAccountSettings);
+  const [account, setAccount] = useState<AccountSettingsValues>(settings.account);
   const [showAccountMessages, setShowAccountMessages] = useState(false);
 
   let businessErrors: Record<string, string | undefined> = {};
@@ -488,7 +491,7 @@ export function SettingsPreviews() {
       >
         <div className={tabLinksRow}>
           {settingsTabs.map((tab) => (
-            <ButtonLink key={tab.key} href={tab.href} variant="outline">
+            <ButtonLink key={tab.key} href={`${dashboard.dashboardPath}${tab.path}`} variant="outline">
               Open {tab.label}
             </ButtonLink>
           ))}

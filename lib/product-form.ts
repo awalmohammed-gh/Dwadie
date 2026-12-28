@@ -7,6 +7,7 @@ import {
   kindWithOwnDetails,
   questionsFor,
   typeOfCategory,
+  type CategoryKinds,
   type DetailField,
 } from "@/lib/product-details";
 import { freeName, priceToPay } from "@/lib/product-list";
@@ -37,13 +38,13 @@ export function typedCount(text: string): string {
 
 // ── Starting the form ────────────────────────────────────────
 
-export function createEmptyProductFormValues(): ProductFormValues {
+export function createEmptyProductFormValues(shop: CategoryKinds): ProductFormValues {
   return {
     name: "",
     slug: "",
     description: "",
     category: "",
-    kind: kindOfCategory(""),
+    kind: kindOfCategory(shop, ""),
     type: "",
     details: [],
     price: "",
@@ -60,7 +61,10 @@ export function createEmptyProductFormValues(): ProductFormValues {
   };
 }
 
-export function productToFormValues(product: VendorProduct): ProductFormValues {
+export function productToFormValues(
+  shop: CategoryKinds,
+  product: VendorProduct,
+): ProductFormValues {
   const counts = [product, ...product.variants].map(({ stock }) => stock);
 
   return {
@@ -68,7 +72,7 @@ export function productToFormValues(product: VendorProduct): ProductFormValues {
     slug: product.slug,
     description: product.description,
     category: product.category,
-    kind: product.kind ?? kindOfCategory(product.category),
+    kind: product.kind ?? kindOfCategory(shop, product.category),
     type: product.type ?? "",
     details: product.details ?? [],
     // A draft without a price has 0.
@@ -98,16 +102,21 @@ export function productToFormValues(product: VendorProduct): ProductFormValues {
 /** Chooses a store category, and the kind and type that go with it unless
     the vendor chose others. */
 export function chooseCategory(
+  shop: CategoryKinds,
   values: ProductFormValues,
   category: string,
 ): Pick<ProductFormValues, "category" | "kind" | "type"> {
   const keptSuggestion =
-    values.kind === kindOfCategory(values.category) &&
-    (values.type === "" || values.type === typeOfCategory(values.category));
+    values.kind === kindOfCategory(shop, values.category) &&
+    (values.type === "" || values.type === typeOfCategory(shop, values.category));
   if (!keptSuggestion) {
     return { category, kind: values.kind, type: values.type };
   }
-  return { category, kind: kindOfCategory(category), type: typeOfCategory(category) };
+  return {
+    category,
+    kind: kindOfCategory(shop, category),
+    type: typeOfCategory(shop, category),
+  };
 }
 
 /** Changes the option groups. Every combination that is still there keeps

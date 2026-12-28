@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Bell } from "lucide-react";
 import { NotificationList } from "@/components/dashboard/NotificationList";
+import type { Activity } from "@/lib/dashboard";
 
 // The bell in the dashboard header (7.10), with a red dot when something
 // hasn't been read. Pressing it opens a small panel with the latest
@@ -15,10 +16,12 @@ import { NotificationList } from "@/components/dashboard/NotificationList";
 // lasts until the page is reloaded; the backend will keep it for good.
 
 type NotificationButtonProps = {
+  /** Whose notifications they are. */
+  storeSlug: string;
   /** How many notifications haven't been read. 0 hides the dot. */
   unreadCount: number;
-  /** False shows that nothing has happened yet, instead of the list. */
-  hasActivity?: boolean;
+  /** Newest first. Empty shows that nothing has happened yet. */
+  activity: Activity[];
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -48,18 +51,23 @@ const panelStyles =
 
 const panelTitleStyles = "font-heading text-sm font-bold text-foreground";
 
-// Read on this visit. Kept outside the component because every dashboard
-// page draws its own header, and the dot shouldn't come back on each one.
-let readOnThisVisit = false;
+// The stores whose notifications were read on this visit. Kept outside the
+// component because every dashboard page draws its own header, and the dot
+// shouldn't come back on each one.
+const readOnThisVisit = new Set<string>();
 
-export function NotificationButton({ unreadCount, hasActivity = true }: NotificationButtonProps) {
+export function NotificationButton({
+  storeSlug,
+  unreadCount,
+  activity,
+}: NotificationButtonProps) {
   const panelId = useId();
   const titleId = `${panelId}-title`;
-  const [isRead, setIsRead] = useState(readOnThisVisit);
+  const [isRead, setIsRead] = useState(() => readOnThisVisit.has(storeSlug));
   const hasUnread = unreadCount > 0 && !isRead;
 
   function markAsRead() {
-    readOnThisVisit = true;
+    readOnThisVisit.add(storeSlug);
     setIsRead(true);
   }
 
@@ -98,8 +106,8 @@ export function NotificationButton({ unreadCount, hasActivity = true }: Notifica
         <h2 id={titleId} className={panelTitleStyles}>
           Notifications
         </h2>
-        {hasActivity ? (
-          <NotificationList />
+        {activity.length > 0 ? (
+          <NotificationList activity={activity} />
         ) : (
           <p className="pt-2 pb-3 text-[13.5px] text-muted-foreground">Nothing new yet.</p>
         )}

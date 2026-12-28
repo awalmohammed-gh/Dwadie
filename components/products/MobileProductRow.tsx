@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import { ProductActionsMenu } from "@/components/products/ProductActionsMenu";
 import { ProductPriceLabel } from "@/components/products/ProductPriceLabel";
 import { ProductSelectBox } from "@/components/products/ProductSelectBox";
@@ -23,6 +26,7 @@ const nameStyles =
   "line-clamp-2 rounded-xs text-[15px] leading-5 font-semibold text-foreground hover:underline";
 
 export function MobileProductRow({ product, isSelected, actions }: MobileProductRowProps) {
+  const dashboardHref = useDashboardHref();
   let lastLine = `Updated ${updatedOnText(product.updatedAt)}`;
   if (product.soldIn !== "everywhere") {
     lastLine = `${productPlaceLabels[product.soldIn]}, updated ${updatedOnText(product.updatedAt)}`;
@@ -40,7 +44,7 @@ export function MobileProductRow({ product, isSelected, actions }: MobileProduct
       <div className="ml-2 min-w-0 flex-1">
         <div className="flex items-start justify-between gap-1">
           <div className="min-w-0 pt-0.5">
-            <Link href={`/dashboard/products/${product.id}/edit`} className={nameStyles}>
+            <Link href={dashboardHref(`/products/${product.id}/edit`)} className={nameStyles}>
               {product.name}
             </Link>
             <p className="mt-0.5 truncate text-[13px] text-muted-foreground">

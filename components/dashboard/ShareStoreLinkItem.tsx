@@ -8,6 +8,7 @@ import {
   rowStyles,
 } from "@/components/dashboard/quickActionStyles";
 import { useCopyStoreLink } from "@/components/dashboard/useCopyStoreLink";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 
 // The quick action "Share store link": looks like the other shortcuts, but
 // copies the store's link, ready to paste into a chat or a post, instead of
@@ -20,7 +21,8 @@ type ShareStoreLinkItemProps = {
 };
 
 export function ShareStoreLinkItem({ label }: ShareStoreLinkItemProps) {
-  const { copyState, announcement, copyStoreLink } = useCopyStoreLink();
+  const { business } = useVendorDashboard();
+  const { copyState, announcement, copyStoreLink } = useCopyStoreLink(business.storeUrl);
 
   let words = label;
   let resultIcon = <Copy aria-hidden="true" className={arrowStyles} />;

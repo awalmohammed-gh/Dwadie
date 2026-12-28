@@ -93,7 +93,12 @@ export function CurrentPlanCard({
       <dl className={datesStyles}>
         <SubscriptionDateItem label="Started on" date={subscription.startedOn} />
         {/* A free plan doesn't renew: it simply carries on. */}
-        {!isFree && <SubscriptionDateItem label="Renews on" date={subscription.renewsOn} />}
+        {!isFree && subscription.renewsOn !== null && (
+          <SubscriptionDateItem
+            label={subscription.status === "Expired" ? "Ended on" : "Renews on"}
+            date={subscription.renewsOn}
+          />
+        )}
       </dl>
 
       <div className={actionsStyles}>

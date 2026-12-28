@@ -5,7 +5,6 @@ import {
   marketplaceCategories,
   moreBusinesses,
 } from "@/lib/marketplace";
-import { sampleTopProducts } from "@/lib/dashboard";
 import { formatCedis } from "@/lib/format-price";
 import { sampleStoreSlug } from "@/lib/sample-store";
 import { storeCollectionHref, townOf } from "@/lib/store-website";
@@ -202,16 +201,14 @@ function homeProductsFor(references: ProductReference[]): HomeProduct[] {
   return products;
 }
 
-/** "Trending products" on the homepage: the sample store's most viewed
-    products (from the dashboard's sample figures) first, then the list
-    above. Each product shows once, and each store at most twice. */
+/** "Trending products" on the homepage: the sample store's first four
+    products, its most viewed (lib/vendor-dashboards.ts), then the list above. Each product shows once, and each store at most twice. */
 export function trendingHomeProducts(): HomeProduct[] {
   const demoStore = findStorefront(sampleStoreSlug);
   const demoProducts = demoStore ? storeMarketplaceProducts(demoStore) : [];
-  const viewed = sampleTopProducts.flatMap(({ name }) => {
-    const match = demoProducts.find((product) => product.name === name);
-    return match ? [{ storeSlug: sampleStoreSlug, productSlug: match.slug }] : [];
-  });
+  const viewed = demoProducts
+    .slice(0, 4)
+    .map(({ slug }) => ({ storeSlug: sampleStoreSlug, productSlug: slug }));
 
   const trending: HomeProduct[] = [];
   for (const product of homeProductsFor([...viewed, ...trendingProductReferences])) {

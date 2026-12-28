@@ -1,17 +1,22 @@
+"use client";
+
 import type { ReactElement } from "react";
 import { Eye, MessageCircle, Package, Store } from "lucide-react";
 import { StatisticsCard } from "@/components/dashboard/StatisticsCard";
-import { sampleStatistics, type StatisticKey } from "@/lib/dashboard";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { useLiveProductCount } from "@/components/products/useVendorProducts";
+import { rangeTotal } from "@/lib/analytics";
 
 // The row of key figure cards at the top of the overview (7.16).
-// Server Component: no state.
+//
+// Client Component: the open shop's figures reach it through React context.
 
-// One icon per figure (SM1).
-const statisticIcons: Record<StatisticKey, ReactElement> = {
-  products: <Package />,
-  productViews: <Eye />,
-  storeViews: <Store />,
-  whatsappClicks: <MessageCircle />,
+type Statistic = {
+  label: string;
+  value: number;
+  icon: ReactElement;
+  /** Small grey line under the label, e.g. the period it covers. */
+  note?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -25,16 +30,38 @@ const gridStyles =
   "grid grid-cols-1 gap-4 min-[22rem]:grid-cols-2 lg:grid-cols-4";
 
 export function StatisticsGrid() {
+  const { figures } = useVendorDashboard();
+  const liveProductCount = useLiveProductCount();
+
+  // The four figures (SM1). "Live products" has no note: it is a count right
+  // now, not a total over a period.
+  const last30Days = "Last 30 days";
+  const statistics: Statistic[] = [
+    { label: "Live products", value: liveProductCount, icon: <Package /> },
+    {
+      label: "Product views",
+      value: rangeTotal(figures, "30d", "productViews"),
+      icon: <Eye />,
+      note: last30Days,
+    },
+    {
+      label: "Store visits",
+      value: rangeTotal(figures, "30d", "storeViews"),
+      icon: <Store />,
+      note: last30Days,
+    },
+    {
+      label: "WhatsApp clicks",
+      value: rangeTotal(figures, "30d", "whatsappClicks"),
+      icon: <MessageCircle />,
+      note: last30Days,
+    },
+  ];
+
   return (
     <dl className={gridStyles}>
-      {sampleStatistics.map((statistic) => (
-        <StatisticsCard
-          key={statistic.key}
-          label={statistic.label}
-          value={statistic.value}
-          icon={statisticIcons[statistic.key]}
-          note={statistic.note}
-        />
+      {statistics.map((statistic) => (
+        <StatisticsCard key={statistic.label} {...statistic} />
       ))}
     </dl>
   );

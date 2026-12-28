@@ -42,8 +42,7 @@ export function CurrentPlanHeading({
         <h2 id={headingId} className={nameStyles}>
           {planName} plan
         </h2>
-        {/* Green for Active: the only status there is for now (SUB4). */}
-        <Badge variant="success">{status}</Badge>
+        <Badge variant={status === "Active" ? "success" : "error"}>{status}</Badge>
       </div>
     </div>
   );

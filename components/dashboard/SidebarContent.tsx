@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 import {
   ChartNoAxesColumn,
   CreditCard,
@@ -11,10 +11,11 @@ import {
 import { SidebarFooter } from "@/components/dashboard/SidebarFooter";
 import { SidebarNavigationGroup } from "@/components/dashboard/SidebarNavigationGroup";
 import { SidebarNavigationItem } from "@/components/dashboard/SidebarNavigationItem";
+import { ShopMenu } from "@/components/dashboard/ShopMenu";
 import { StoreIdentity } from "@/components/dashboard/StoreIdentity";
 import {
   dashboardPageGroups,
-  sampleBusiness,
+  dashboardPageLabels,
   type DashboardBusiness,
   type DashboardPageKey,
 } from "@/lib/dashboard";
@@ -29,8 +30,7 @@ import {
 type SidebarContentProps = {
   /** The page being shown. Its link is highlighted. */
   currentPage: DashboardPageKey;
-  /** The sample business unless given (17.37). */
-  business?: DashboardBusiness;
+  business: DashboardBusiness;
 };
 
 // One icon per page (SN1).
@@ -50,20 +50,28 @@ const pageIcons: Record<DashboardPageKey, ReactElement> = {
 const columnStyles = "flex min-h-full flex-col";
 
 // 68px tall, the same height as the header beside it, so their bottom lines
-// meet in one straight line. In the drawer, room on the right for its close
-// button.
+// meet in one straight line. The store on the left and the shop menu's button
+// on the right. In the drawer, room on the right for its close button.
 const storeBar =
-  "flex h-17 shrink-0 items-center border-b border-border/70 pr-15 pl-5 lg:pr-4";
+  "flex h-17 shrink-0 items-center justify-between gap-1 border-b border-border/70 " +
+  "pr-15 pl-5 lg:pr-2.5";
 
 // 14px from the sidebar's sides, 20px above the pages, 24px below them, and
 // 20px between groups if there is ever more than one.
 const navigationStyles = "flex flex-col gap-5 px-3.5 pt-5 pb-6";
 
-export function SidebarContent({ currentPage, business = sampleBusiness }: SidebarContentProps) {
+export function SidebarContent({ currentPage, business }: SidebarContentProps) {
   return (
     <div className={columnStyles}>
       <div className={storeBar}>
         <StoreIdentity business={business} showCategory />
+        {business.sampleShops !== undefined && (
+          // Next.js knows the address of a product it didn't build ahead only
+          // once the page is opened. The button waits for it.
+          <Suspense fallback={<span className="size-10 shrink-0" />}>
+            <ShopMenu shops={business.sampleShops} currentSlug={business.storeSlug} />
+          </Suspense>
+        )}
       </div>
 
       <nav aria-label="Dashboard" className={navigationStyles}>
@@ -75,8 +83,8 @@ export function SidebarContent({ currentPage, business = sampleBusiness }: Sideb
             {group.pages.map((page) => (
               <li key={page.key}>
                 <SidebarNavigationItem
-                  label={page.label}
-                  href={page.href}
+                  label={dashboardPageLabels[page.key]}
+                  href={`${business.dashboardPath}${page.path}`}
                   icon={pageIcons[page.key]}
                   selected={page.key === currentPage}
                 />
@@ -86,7 +94,7 @@ export function SidebarContent({ currentPage, business = sampleBusiness }: Sideb
         ))}
       </nav>
 
-      <SidebarFooter />
+      <SidebarFooter accountHref={`${business.dashboardPath}/settings/account`} />
     </div>
   );
 }

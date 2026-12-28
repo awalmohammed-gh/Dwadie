@@ -4,9 +4,12 @@ import { useId } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useStorePictures } from "@/components/store-website/useStorePictures";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
+import { useLiveProductCount } from "@/components/products/useVendorProducts";
 import { storefrontChecklist } from "@/lib/dashboard";
-import { sampleStoreSlug } from "@/lib/sample-store";
-import type { StorePictures } from "@/lib/types";
 
 // "Storefront checklist" on the overview: the steps that make a store look
 // finished (logo, cover, WhatsApp, products), each with a tick or an empty
@@ -19,11 +22,6 @@ import type { StorePictures } from "@/lib/types";
 // "Done:" or "Not done:" before each step instead, e.g. "Done: Add a store
 // logo", from text that is read out but not shown. The same way, each link
 // says what it's about, e.g. "Update store logo" (actionContext).
-
-type StorefrontChecklistCardProps = {
-  /** The logo and cover the page was built with. */
-  builtPictures: StorePictures;
-};
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -64,8 +62,11 @@ const noteStyles = "mt-0.5 text-xs text-muted-foreground";
 const actionLinkStyles =
   "shrink-0 rounded-xs text-xs font-semibold text-primary underline-offset-4 hover:underline";
 
-export function StorefrontChecklistCard({ builtPictures }: StorefrontChecklistCardProps) {
-  const pictures = useStorePictures(sampleStoreSlug, builtPictures);
+export function StorefrontChecklistCard() {
+  const { business, pictures: builtPictures } = useVendorDashboard();
+  const liveProductCount = useLiveProductCount();
+  const dashboardHref = useDashboardHref();
+  const pictures = useStorePictures(business.storeSlug, builtPictures);
 
   // A unique id, so the heading can name the section.
   const headingId = useId();
@@ -80,7 +81,7 @@ export function StorefrontChecklistCard({ builtPictures }: StorefrontChecklistCa
       </p>
 
       <ul className={listStyles}>
-        {storefrontChecklist(pictures).map((item) => {
+        {storefrontChecklist(pictures, liveProductCount).map((item) => {
           // Read out before the label, so the step's state comes first.
           let stateForScreenReaders = "Not done: ";
           if (item.completed) {
@@ -108,7 +109,7 @@ export function StorefrontChecklistCard({ builtPictures }: StorefrontChecklistCa
                 </div>
               </div>
 
-              <Link href={item.actionHref} className={actionLinkStyles}>
+              <Link href={dashboardHref(item.actionPath)} className={actionLinkStyles}>
                 {item.actionLabel}
                 {/* Heard, not shown: "Update" becomes "Update store logo".
                     The visible word stays first, so voice control users can

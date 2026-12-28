@@ -12,7 +12,7 @@ const startingPages = [
   "/sign-in",
   "/sign-up",
   "/onboarding",
-  "/dashboard",
+  "/dashboard/amasfashion",
   "/admin",
   "/cart",
   "/help",

@@ -1,13 +1,20 @@
+"use client";
+
 import { useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { formatCount, sampleTopProducts } from "@/lib/dashboard";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
+import { formatCount } from "@/lib/dashboard";
 
 // "Top performing products" on the overview: a small table of the most
 // viewed products, with the day each sells most (18.8), their views, WhatsApp
 // clicks and availability, and a "View all" link to the products page.
-// Server Component: no state.
+//
+// Client Component: the open shop's figures reach it through React context.
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -64,6 +71,8 @@ const outOfStockColours = "bg-muted text-muted-foreground";
 export function TopPerformingProductsPanel() {
   // A unique id, so the heading can name the section.
   const headingId = useId();
+  const { figures } = useVendorDashboard();
+  const dashboardHref = useDashboardHref();
 
   return (
     <section aria-labelledby={headingId} className={cardStyles}>
@@ -72,7 +81,7 @@ export function TopPerformingProductsPanel() {
           Top performing products
         </h2>
 
-        <Link href="/dashboard/products" className={viewAllLinkStyles}>
+        <Link href={dashboardHref("/products")} className={viewAllLinkStyles}>
           View all
           <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>
@@ -97,9 +106,12 @@ export function TopPerformingProductsPanel() {
             </tr>
           </thead>
           <tbody className={bodyStyles}>
-            {sampleTopProducts.map((product) => {
+            {figures.topProducts.map((product) => {
+              const { views, clicks } = product.figures["30d"];
+              let availability = "In stock";
               let availabilityColours = inStockColours;
-              if (product.availability === "Out of stock") {
+              if (!product.isInStock) {
+                availability = "Out of stock";
                 availabilityColours = outOfStockColours;
               }
 
@@ -109,13 +121,15 @@ export function TopPerformingProductsPanel() {
                     <div className={productCellContent}>
                       {/* alt="": the name is printed right next to the photo. */}
                       <div className={thumbnailStyles}>
-                        <Image
-                          src={product.imageSrc}
-                          alt=""
-                          fill
-                          sizes="44px"
-                          className="object-cover"
-                        />
+                        {product.imageSrc !== undefined && (
+                          <Image
+                            src={product.imageSrc}
+                            alt=""
+                            fill
+                            sizes="44px"
+                            className="object-cover"
+                          />
+                        )}
                       </div>
                       <span>
                         <span className={productNameStyles}>{product.name}</span>
@@ -123,13 +137,11 @@ export function TopPerformingProductsPanel() {
                       </span>
                     </div>
                   </td>
-                  <td className={numberCellStyles}>{formatCount(product.views)}</td>
-                  <td className={numberCellStyles}>
-                    {formatCount(product.whatsappClicks)}
-                  </td>
+                  <td className={numberCellStyles}>{formatCount(views)}</td>
+                  <td className={numberCellStyles}>{formatCount(clicks)}</td>
                   <td className={lastCellStyles}>
                     <span className={`${availabilityPillShape} ${availabilityColours}`}>
-                      {product.availability}
+                      {availability}
                     </span>
                   </td>
                 </tr>

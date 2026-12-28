@@ -1,18 +1,24 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DesktopSidebar } from "@/components/dashboard/DesktopSidebar";
 import { MobileSidebarDrawer } from "@/components/dashboard/MobileSidebarDrawer";
 import { SidebarContent } from "@/components/dashboard/SidebarContent";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import {
   dashboardPageLabels,
-  sampleBusiness,
   type DashboardBusiness,
   type DashboardPageKey,
 } from "@/lib/dashboard";
 
 // The frame around every dashboard page (7.13): the sidebar, the header and
 // a light grey-green area for the page's own content.
-// Server Component: no state.
+//
+//   DashboardLayout  the open shop's dashboard (VendorDashboardProvider)
+//   DashboardFrame   any business, for a newly set up store (17.37)
+//
+// Client Component: the open shop reaches it through React context.
 //
 // Each dashboard page wraps itself in this and says which page it is, so the
 // sidebar can highlight it and the header can name it (DL1). That's simpler
@@ -25,10 +31,13 @@ import {
 type DashboardLayoutProps = {
   /** The page being shown. Its sidebar link is highlighted. */
   currentPage: DashboardPageKey;
-  /** The business shown in the frame. The sample one unless given (17.37). */
-  business?: DashboardBusiness;
   /** The page's content. */
   children: ReactNode;
+};
+
+type DashboardFrameProps = DashboardLayoutProps & {
+  /** The business shown in the frame. */
+  business: DashboardBusiness;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -49,11 +58,12 @@ const contentArea = "flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7";
 // don't stretch too far.
 const contentWidth = "mx-auto w-full max-w-7xl";
 
-export function DashboardLayout({
-  currentPage,
-  business = sampleBusiness,
-  children,
-}: DashboardLayoutProps) {
+export function DashboardLayout(props: DashboardLayoutProps) {
+  const { business } = useVendorDashboard();
+  return <DashboardFrame business={business} {...props} />;
+}
+
+export function DashboardFrame({ currentPage, business, children }: DashboardFrameProps) {
   const mobileNavigation = (
     <MobileSidebarDrawer>
       <SidebarContent currentPage={currentPage} business={business} />

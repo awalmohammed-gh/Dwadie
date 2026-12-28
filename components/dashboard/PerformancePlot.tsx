@@ -18,11 +18,8 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import {
-  formatCount,
-  performanceSeries,
-  type PerformancePoint,
-} from "@/lib/dashboard";
+import { formatCount, performanceSeries } from "@/lib/dashboard";
+import type { PerformancePoint } from "@/lib/shop-figures";
 
 type PerformancePlotProps = {
   points: PerformancePoint[];

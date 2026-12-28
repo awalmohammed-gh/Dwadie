@@ -1,15 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { sampleManagedPlans } from "@/lib/admin";
-import { sampleSubscription } from "@/lib/dashboard";
 import { formatCedis } from "@/lib/format-price";
 import { plans, samplePricingPlans } from "@/lib/pricing";
 import {
   addBillingPeriod,
   findPlan,
   hasTooManyProducts,
-  initialSubscription,
   planChange,
   subscriptionPlans,
+  type CurrentSubscription,
 } from "@/lib/subscription";
 
 // Dwadie's plans. Prices are checked against lib/pricing.ts rather than
@@ -25,7 +24,6 @@ test("every page shows the same plans", () => {
   expect(sampleManagedPlans.map(({ id, price, productLimit }) => [id, price, productLimit])).toEqual(
     plans.map((plan) => [plan.id, plan.monthlyPrice, plan.productLimit]),
   );
-  expect(sampleSubscription.planName).toBe(findPlan(initialSubscription.planId).name);
 });
 
 test("each plan costs more and includes everything in the one before", () => {
@@ -51,11 +49,19 @@ test("a plan's limit is allowed, one product more is not", () => {
 });
 
 test("moving between plans is called what it is", () => {
-  const onGrowth = { ...initialSubscription, planId: "growth", period: "monthly" } as const;
+  const onGrowth: CurrentSubscription = {
+    planId: "growth",
+    period: "monthly",
+    status: "Active",
+    startedOn: "2026-09-12",
+    renewsOn: "2027-01-12",
+  };
   expect(planChange(onGrowth, "growth", "monthly")).toBe("current");
   expect(planChange(onGrowth, "growth", "yearly")).toBe("switchPeriod");
   expect(planChange(onGrowth, "business", "monthly")).toBe("upgrade");
   expect(planChange(onGrowth, "starter", "monthly")).toBe("downgrade");
+  // A plan that ran out can be taken again.
+  expect(planChange({ ...onGrowth, status: "Expired" }, "growth", "monthly")).toBe("renew");
 });
 
 test("the next payment falls on a real date", () => {

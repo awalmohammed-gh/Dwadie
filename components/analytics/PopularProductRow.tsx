@@ -38,7 +38,9 @@ export function PopularProductRow({ product }: PopularProductRowProps) {
         <div className={productContentStyles}>
           <span className={thumbnailStyles}>
             {/* Decorative: the name beside it says what it is. */}
-            <Image src={product.imageSrc} alt="" fill sizes="40px" className="object-cover" />
+            {product.imageSrc !== undefined && (
+              <Image src={product.imageSrc} alt="" fill sizes="40px" className="object-cover" />
+            )}
           </span>
           <span className={nameStyles}>{product.name}</span>
         </div>

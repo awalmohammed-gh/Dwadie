@@ -3,7 +3,7 @@ import { expect, test } from "./site-test";
 // Adding and editing a product in the dashboard (18.2).
 
 test("the form asks for what fits the product and saves it", async ({ page }) => {
-  await page.goto("/dashboard/products/new");
+  await page.goto("/dashboard/amasfashion/products/new");
   await page.getByRole("textbox", { name: /^Product name/ }).fill("Osu Oud");
   await page.getByRole("combobox", { name: /^Category/ }).selectOption("Dresses");
   await expect(page.getByRole("combobox", { name: "Type" })).toHaveValue("Dresses");
@@ -49,7 +49,7 @@ test("the form asks for what fits the product and saves it", async ({ page }) =>
 });
 
 test("a taken web address and product code are refused", async ({ page }) => {
-  await page.goto("/dashboard/products/new");
+  await page.goto("/dashboard/amasfashion/products/new");
   await page.getByRole("textbox", { name: /^Product name/ }).fill("Kente Top");
   await page.getByRole("textbox", { name: /^Product code/ }).fill("af-top-001");
   await page.getByRole("button", { name: "Save draft" }).click();
@@ -67,7 +67,7 @@ test("a taken web address and product code are refused", async ({ page }) => {
 });
 
 test("with Other, the vendor writes the details", async ({ page }) => {
-  await page.goto("/dashboard/products/new");
+  await page.goto("/dashboard/amasfashion/products/new");
   await page.getByRole("combobox", { name: "Kind of product" }).selectOption("Other");
   await expect(page.getByRole("combobox", { name: "Type" })).toBeHidden();
   await page.getByRole("button", { name: "Add a detail" }).click();

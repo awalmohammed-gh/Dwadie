@@ -107,11 +107,21 @@ export function storefrontCartHref(store: StorefrontStore): string {
 
 // ── Products and categories ──────────────────────────────────
 
+/** Everything in the store's product list, for its own dashboard (18.5):
+    drafts and archived products too. */
+export function allProducts(store: StorefrontStore): VendorProduct[] {
+  return productsByStore[store.slug] ?? [];
+}
+
+/** Every category of the store, hidden ones too, for its own dashboard. */
+export function allCategories(store: StorefrontStore): VendorCategory[] {
+  return categoriesByStore[store.slug] ?? [];
+}
+
 /** The store's published products (SV1). Drafts and archived products stay
     in the dashboard. */
 export function publishedProducts(store: StorefrontStore): VendorProduct[] {
-  const products = productsByStore[store.slug] ?? [];
-  return products.filter((product) => product.status === "published");
+  return allProducts(store).filter((product) => product.status === "published");
 }
 
 /** The products on the store's own website. The vendor can keep a product

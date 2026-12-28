@@ -10,10 +10,11 @@ import { ProductViewsMetric } from "@/components/analytics/ProductViewsMetric";
 import { StoreViewsMetric } from "@/components/analytics/StoreViewsMetric";
 import { TrafficSourcesPanel } from "@/components/analytics/TrafficSourcesPanel";
 import { WhatsAppClicksMetric } from "@/components/analytics/WhatsAppClicksMetric";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import {
-  metricTotal,
   popularProducts,
   rangeLabel,
+  rangeTotal,
   trafficSources,
   type AnalyticsMetricKey,
 } from "@/lib/analytics";
@@ -50,6 +51,8 @@ const detailsGridStyles =
   "mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start";
 
 export function AnalyticsAssembly() {
+  const { figures } = useVendorDashboard();
+
   // Last 30 days at first, as on the overview.
   const [range, setRange] = useState<DateRangeKey>("30d");
   const [metricKey, setMetricKey] = useState<AnalyticsMetricKey>("storeViews");
@@ -63,9 +66,9 @@ export function AnalyticsAssembly() {
       </AnalyticsHeading>
 
       <dl className={metricsGridStyles}>
-        <StoreViewsMetric value={metricTotal(range, "storeViews")} note={periodLabel} />
-        <ProductViewsMetric value={metricTotal(range, "productViews")} note={periodLabel} />
-        <WhatsAppClicksMetric value={metricTotal(range, "whatsappClicks")} note={periodLabel} />
+        <StoreViewsMetric value={rangeTotal(figures, range, "storeViews")} note={periodLabel} />
+        <ProductViewsMetric value={rangeTotal(figures, range, "productViews")} note={periodLabel} />
+        <WhatsAppClicksMetric value={rangeTotal(figures, range, "whatsappClicks")} note={periodLabel} />
       </dl>
 
       <AnalyticsTrendChart
@@ -76,8 +79,8 @@ export function AnalyticsAssembly() {
       />
 
       <div className={detailsGridStyles}>
-        <PopularProductsTable products={popularProducts(range)} periodLabel={periodLabel} />
-        <TrafficSourcesPanel sources={trafficSources(range)} periodLabel={periodLabel} />
+        <PopularProductsTable products={popularProducts(figures, range)} periodLabel={periodLabel} />
+        <TrafficSourcesPanel sources={trafficSources(figures, range)} periodLabel={periodLabel} />
       </div>
 
       <AnalyticsDisclaimer className={blockSpacing} />

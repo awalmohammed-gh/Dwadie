@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { sampleBusiness } from "@/lib/dashboard";
 
 // Copies the vendor's store link, for the status bar's "Copy link" and the
 // quick action "Share store link".
@@ -28,7 +27,7 @@ const announcements: Record<CopyState, string> = {
 };
 
 /** `storeUrl` is the store's address on this site, e.g. "/amasfashion". */
-export function useCopyStoreLink(storeUrl = sampleBusiness.storeUrl) {
+export function useCopyStoreLink(storeUrl: string) {
   const [copyState, setCopyState] = useState<CopyState>("ready");
   const timerRef = useRef<number | null>(null);
 

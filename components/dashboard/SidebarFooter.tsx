@@ -1,7 +1,6 @@
 import { CircleHelp, UserRound } from "lucide-react";
 import { PoweredByDwadie } from "@/components/dashboard/PoweredByDwadie";
 import { SidebarNavigationItem } from "@/components/dashboard/SidebarNavigationItem";
-import { dashboardAccountLinks } from "@/lib/dashboard";
 
 // The bottom of the dashboard sidebar (7.5): Help and Account, then
 // "Powered by Dwadie" under a line (18.6).
@@ -22,21 +21,26 @@ const listStyles = "flex flex-col gap-1";
 // Its words line up with the links' icons above.
 const poweredByStyles = "mt-3 border-t border-border/70 px-3 pt-1";
 
-export function SidebarFooter() {
+type SidebarFooterProps = {
+  /** The page "Account" opens. */
+  accountHref: string;
+};
+
+export function SidebarFooter({ accountHref }: SidebarFooterProps) {
   return (
     <div className={footerStyles}>
       <ul aria-label="Help and account" className={listStyles}>
         <li>
           <SidebarNavigationItem
             label="Help"
-            href={dashboardAccountLinks.help}
+            href="/help"
             icon={<CircleHelp />}
           />
         </li>
         <li>
           <SidebarNavigationItem
             label="Account"
-            href={dashboardAccountLinks.account}
+            href={accountHref}
             icon={<UserRound />}
           />
         </li>

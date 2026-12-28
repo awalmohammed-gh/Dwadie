@@ -1,4 +1,5 @@
-import { formatCount, performanceSeries, type PerformancePoint } from "@/lib/dashboard";
+import { formatCount, performanceSeries } from "@/lib/dashboard";
+import type { PerformancePoint } from "@/lib/shop-figures";
 
 // The chart's figures as a table (part of 7.19), for anyone who prefers
 // numbers, can't see the bars, or is using a screen reader (CH4).

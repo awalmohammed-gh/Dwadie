@@ -43,7 +43,8 @@ import { StatisticsGrid } from "@/components/dashboard/StatisticsGrid";
 import { SubscriptionStatusCard } from "@/components/dashboard/SubscriptionStatusCard";
 import { UsageProgressBar } from "@/components/dashboard/UsageProgressBar";
 import { ViewStorefrontButton } from "@/components/dashboard/ViewStorefrontButton";
-import { performanceSeries, sampleBusiness } from "@/lib/dashboard";
+import { VendorDashboardProvider } from "@/components/dashboard/VendorDashboardProvider";
+import { performanceSeries } from "@/lib/dashboard";
 import { CompletionPanel } from "@/components/onboarding/CompletionPanel";
 import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
 import { OnboardingHeader } from "@/components/onboarding/OnboardingHeader";
@@ -163,7 +164,8 @@ import { sampleFaqs } from "@/lib/faqs";
 import { legalLinks } from "@/lib/footer";
 import { samplePricingPlans } from "@/lib/pricing";
 import { sampleMarketplaceProducts } from "@/lib/sample-marketplace";
-import { sampleProducts, sampleStore } from "@/lib/sample-store";
+import { sampleProducts, sampleStore, sampleStoreSlug } from "@/lib/sample-store";
+import { findVendorDashboard } from "@/lib/vendor-dashboards";
 import { sampleSuggestionSource } from "@/lib/search-suggestions";
 import type {
   AvatarSize,
@@ -505,9 +507,17 @@ export default function ComponentPreviewPage() {
     notFound();
   }
 
+  // The dashboard's parts show the example shop's.
+  const dashboard = findVendorDashboard(sampleStoreSlug);
+  if (dashboard === undefined) {
+    notFound();
+  }
+  const { business } = dashboard;
+
   // <main> is here rather than in the root layout, so pages can keep their
   // header and footer outside it (3.33).
   return (
+    <VendorDashboardProvider dashboard={dashboard}>
     <main className="flex flex-1 flex-col">
     <PageContainer className="py-12">
       <h1 className="text-3xl font-bold text-foreground">Component preview</h1>
@@ -2566,10 +2576,10 @@ export default function ComponentPreviewPage() {
       >
         <div className={sidebarPreview}>
           <div className="space-y-3 p-4">
-            <StoreIdentity business={sampleBusiness} showCategory />
+            <StoreIdentity business={business} showCategory />
             <StoreIdentity
               business={{
-                ...sampleBusiness,
+                ...business,
                 name: "Auntie Efua's Kitchen and Catering Services",
                 category: "Food & Drinks",
                 storeSlug: "preview-store",
@@ -2588,10 +2598,10 @@ export default function ComponentPreviewPage() {
         <div className={sidebarPreview}>
           <ul className="flex flex-col gap-1 p-4">
             <li>
-              <SidebarNavigationItem label="Overview" href="/dashboard" icon={<House />} selected />
+              <SidebarNavigationItem label="Overview" href={business.dashboardPath} icon={<House />} selected />
             </li>
             <li>
-              <SidebarNavigationItem label="Products" href="/dashboard/products" icon={<Package />} />
+              <SidebarNavigationItem label="Products" href={`${business.dashboardPath}/products`} icon={<Package />} />
             </li>
           </ul>
         </div>
@@ -2606,15 +2616,15 @@ export default function ComponentPreviewPage() {
           <div className="flex flex-col gap-6 p-4">
             <SidebarNavigationGroup>
               <li>
-                <SidebarNavigationItem label="Overview" href="/dashboard" icon={<House />} selected />
+                <SidebarNavigationItem label="Overview" href={business.dashboardPath} icon={<House />} selected />
               </li>
               <li>
-                <SidebarNavigationItem label="Products" href="/dashboard/products" icon={<Package />} />
+                <SidebarNavigationItem label="Products" href={`${business.dashboardPath}/products`} icon={<Package />} />
               </li>
             </SidebarNavigationGroup>
             <SidebarNavigationGroup label="Store">
               <li>
-                <SidebarNavigationItem label="Storefront" href="/dashboard/settings/branding" icon={<Store />} />
+                <SidebarNavigationItem label="Storefront" href={`${business.dashboardPath}/settings/branding`} icon={<Store />} />
               </li>
             </SidebarNavigationGroup>
           </div>
@@ -2627,7 +2637,7 @@ export default function ComponentPreviewPage() {
         description="Help, Account and Log out under a thin grey line. Log out goes to the sign-in page until real accounts exist."
       >
         <div className={sidebarPreview}>
-          <SidebarFooter />
+          <SidebarFooter accountHref={`${business.dashboardPath}/settings/account`} />
         </div>
       </PreviewSection>
 
@@ -2637,9 +2647,9 @@ export default function ComponentPreviewPage() {
         description="248px wide, white, with a grey line on its right, fixed to the left of the screen from 1024px. Shown here as a box; open the dashboard to see it in place."
       >
         <div className={sidebarPreview}>
-          <SidebarContent currentPage="overview" />
+          <SidebarContent currentPage="overview" business={business} />
         </div>
-        <ButtonLink href="/dashboard" variant="outline" className="mt-4">
+        <ButtonLink href={business.dashboardPath} variant="outline" className="mt-4">
           Open the dashboard
         </ButtonLink>
       </PreviewSection>
@@ -2651,7 +2661,7 @@ export default function ComponentPreviewPage() {
       >
         <div className="mt-6">
           <MobileSidebarDrawer>
-            <SidebarContent currentPage="overview" />
+            <SidebarContent currentPage="overview" business={business} />
           </MobileSidebarDrawer>
         </div>
       </PreviewSection>
@@ -2678,7 +2688,7 @@ export default function ComponentPreviewPage() {
         description="40px outlined link with an external-link icon that opens the store in a new tab. Below 640px only the icon shows."
       >
         <div className="mt-6">
-          <ViewStorefrontButton href={sampleBusiness.storeUrl} />
+          <ViewStorefrontButton href={business.storeUrl} />
         </div>
       </PreviewSection>
 
@@ -2688,8 +2698,8 @@ export default function ComponentPreviewPage() {
         description="44px touch area with a 22px bell. A red dot shows when something is unread, and the number is in the button's name. Shown with and without unread notifications."
       >
         <div className="mt-6 flex gap-4">
-          <NotificationButton unreadCount={3} />
-          <NotificationButton unreadCount={0} />
+          <NotificationButton storeSlug="preview-1" unreadCount={3} activity={business.activity} />
+          <NotificationButton storeSlug="preview-2" unreadCount={0} activity={[]} />
         </div>
       </PreviewSection>
 
@@ -2699,7 +2709,7 @@ export default function ComponentPreviewPage() {
         description="The vendor's picture in a round 44px button. It opens a white menu: Account settings, Subscription, Help, then Log out."
       >
         <div className="mt-6">
-          <ProfileDropdown name={sampleBusiness.ownerName} />
+          <ProfileDropdown name={business.ownerName} dashboardPath={business.dashboardPath} />
         </div>
       </PreviewSection>
 
@@ -2712,10 +2722,10 @@ export default function ComponentPreviewPage() {
           <DashboardHeader
             mobileNavigation={
               <MobileSidebarDrawer>
-                <SidebarContent currentPage="overview" />
+                <SidebarContent currentPage="overview" business={business} />
               </MobileSidebarDrawer>
             }
-            business={sampleBusiness}
+            business={business}
           />
         </div>
       </PreviewSection>
@@ -2725,7 +2735,7 @@ export default function ComponentPreviewPage() {
         title="Dashboard layout"
         description="The 248px sidebar, the header and the cream content area. It fills the whole screen, so it is shown on its own page."
       >
-        <ButtonLink href="/dashboard" variant="outline" className="mt-6">
+        <ButtonLink href={business.dashboardPath} variant="outline" className="mt-6">
           Open the dashboard
         </ButtonLink>
       </PreviewSection>
@@ -2799,7 +2809,7 @@ export default function ComponentPreviewPage() {
         description="A 44px soft-green icon tile, a short label and an arrow. The whole row is one link."
       >
         <div className="mt-6 max-w-sm">
-          <QuickActionItem label="Add a product" href="/dashboard/products/new" icon={<Plus />} />
+          <QuickActionItem label="Add a product" href={`${business.dashboardPath}/products/new`} icon={<Plus />} />
         </div>
       </PreviewSection>
 
@@ -2868,7 +2878,7 @@ export default function ComponentPreviewPage() {
         title="Dashboard overview"
         description="The Overview page: the title, the four figures, the chart beside the quick actions, and the recent activity beside the subscription. It needs the whole screen, so it is shown on its own page."
       >
-        <ButtonLink href="/dashboard" variant="outline" className="mt-6">
+        <ButtonLink href={business.dashboardPath} variant="outline" className="mt-6">
           Open the dashboard overview
         </ButtonLink>
       </PreviewSection>
@@ -2883,5 +2893,6 @@ export default function ComponentPreviewPage() {
       <AdminPreviews />
     </PageContainer>
     </main>
+    </VendorDashboardProvider>
   );
 }

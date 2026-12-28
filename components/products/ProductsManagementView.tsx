@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
 import { DeleteProductDialog } from "@/components/products/DeleteProductDialog";
 import { ProductListNotice, type ProductNotice } from "@/components/products/ProductListNotice";
 import { ProductListPages } from "@/components/products/ProductListPages";
@@ -23,9 +27,7 @@ import {
   type ProductFilters,
   type ProductOrder,
 } from "@/lib/product-list";
-import { sampleStoreSlug } from "@/lib/sample-store";
 import type { ProductListActions, VendorProduct } from "@/lib/types";
-import { setVendorProducts } from "@/lib/vendor-products-store";
 
 // The dashboard's Products page (Phase 8, rebuilt in 18.1): the vendor finds,
 // sorts, publishes, copies, downloads and deletes products, one at a time or
@@ -61,7 +63,9 @@ function notReadyText(notReady: VendorProduct[]): string {
 }
 
 export function ProductsManagementView() {
-  const products = useVendorProducts();
+  const { business } = useVendorDashboard();
+  const dashboardHref = useDashboardHref();
+  const { products, setProducts } = useVendorProducts();
   const [filters, setFilters] = useState<ProductFilters>(noProductFilters);
   const [order, setOrder] = useState<ProductOrder>("newest");
   const [page, setPage] = useState(1);
@@ -138,7 +142,7 @@ export function ProductsManagementView() {
       status,
       rightNow(),
     );
-    setVendorProducts(nextProducts);
+    setProducts(nextProducts);
 
     const result = status === "published" ? "published" : "unpublished";
     const messages: string[] = [];
@@ -157,15 +161,18 @@ export function ProductsManagementView() {
 
   function copy(product: VendorProduct) {
     const newProduct = copyProduct(products, product, rightNow());
-    setVendorProducts([newProduct, ...products]);
+    setProducts([newProduct, ...products]);
     setNotice({
       text: `“${product.name}” is copied. The copy is a draft.`,
-      link: { label: "Edit the copy", href: `/dashboard/products/${newProduct.id}/edit` },
+      link: {
+        label: "Edit the copy",
+        href: dashboardHref(`/products/${newProduct.id}/edit`),
+      },
     });
   }
 
   function deleteChosen() {
-    setVendorProducts(products.filter(({ id }) => !idsToDelete.includes(id)));
+    setProducts(products.filter(({ id }) => !idsToDelete.includes(id)));
     clearSelection();
     setNotice({ text: `${subjectOf(productsToDelete)} deleted.` });
   }
@@ -173,7 +180,7 @@ export function ProductsManagementView() {
   function download(chosen: VendorProduct[]) {
     const today = rightNow().slice(0, 10);
     downloadTextFile(
-      `${sampleStoreSlug}-products-${today}.csv`,
+      `${business.storeSlug}-products-${today}.csv`,
       productsAsCsv(chosen),
       "text/csv;charset=utf-8",
     );

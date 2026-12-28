@@ -18,6 +18,10 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
 import { publicProductHref } from "@/lib/product-list";
 import type { ProductListActions, VendorProduct } from "@/lib/types";
 
@@ -51,7 +55,9 @@ export function ProductActionsMenu({
   const focusOnOpen = useRef<"first" | "last">("first");
   const [isOpen, setIsOpen] = useState(false);
 
-  const publicHref = publicProductHref(product);
+  const { business, products: builtProducts } = useVendorDashboard();
+  const dashboardHref = useDashboardHref();
+  const publicHref = publicProductHref(business.storeSlug, builtProducts, product);
   const isPublished = product.status === "published";
 
   function getMenuItems(): HTMLElement[] {
@@ -176,7 +182,7 @@ export function ProductActionsMenu({
         className={`min-w-45 rounded-xl border border-border bg-surface p-1 text-foreground opacity-0 shadow-[0_8px_24px_rgb(23_34_30/0.12)] transition-[opacity,display,overlay] duration-100 transition-discrete open:opacity-100 starting:open:opacity-0 ${panelPlacement}`}
       >
         <Link
-          href={`/dashboard/products/${product.id}/edit`}
+          href={dashboardHref(`/products/${product.id}/edit`)}
           role="menuitem"
           tabIndex={-1}
           onClick={closeMenu}

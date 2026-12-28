@@ -65,7 +65,7 @@ export function DashboardHeader({
       </div>
 
       <nav aria-label="Breadcrumb" className={breadcrumbStyles}>
-        <Link href="/dashboard" className={breadcrumbLinkStyles}>
+        <Link href={business.dashboardPath} className={breadcrumbLinkStyles}>
           Dashboard
         </Link>
         {/* The slash is decoration: screen readers hear the two names only. */}
@@ -80,10 +80,11 @@ export function DashboardHeader({
       <div className={rightGroup}>
         <ViewStorefrontButton href={business.storeUrl} />
         <NotificationButton
+          storeSlug={business.storeSlug}
           unreadCount={business.unreadNotifications}
-          hasActivity={business.hasActivity}
+          activity={business.activity}
         />
-        <ProfileDropdown name={business.ownerName} />
+        <ProfileDropdown name={business.ownerName} dashboardPath={business.dashboardPath} />
       </div>
     </header>
   );

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import { ProductActionsMenu } from "@/components/products/ProductActionsMenu";
 import { ProductPriceLabel } from "@/components/products/ProductPriceLabel";
 import { ProductSelectBox } from "@/components/products/ProductSelectBox";
@@ -33,6 +36,7 @@ const nameStyles =
   "hover:text-primary hover:underline";
 
 export function ProductTableRow({ product, isSelected, actions }: ProductTableRowProps) {
+  const dashboardHref = useDashboardHref();
   return (
     <tr className={`${rowBase} ${isSelected ? selectedRow : otherRow}`}>
       <td className="pl-2 align-middle">
@@ -47,7 +51,7 @@ export function ProductTableRow({ product, isSelected, actions }: ProductTableRo
         <div className="flex items-center gap-3">
           <ProductTableThumbnail src={mainPhoto(product)} alt="" />
           <div className="min-w-0">
-            <Link href={`/dashboard/products/${product.id}/edit`} className={nameStyles}>
+            <Link href={dashboardHref(`/products/${product.id}/edit`)} className={nameStyles}>
               {product.name}
             </Link>
             <p className="mt-0.5 truncate text-[13px] text-muted-foreground">

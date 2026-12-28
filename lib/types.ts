@@ -459,6 +459,9 @@ export type VendorCategory = {
   marketplaceCategory?: string;
 };
 
+/** A shop in the dashboard's shop menu (18.5). */
+export type SampleShop = Pick<StorefrontStore, "slug" | "name" | "category" | "logoSrc">;
+
 export type CategoryFormValues = {
   name: string;
   slug: string;

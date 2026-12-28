@@ -78,7 +78,7 @@ test("a vendor who sells several things sets up a store", async ({ page }) => {
   await expect(page.getByText("0 of 6 done")).toBeVisible();
   await expect(page.getByRole("link", { name: "Add a product" })).toHaveAttribute(
     "href",
-    "/dashboard/products/new",
+    "/dashboard/amasfashion/products/new",
   );
 });
 
@@ -129,7 +129,7 @@ test("a browser without a new store is told so", async ({ page }) => {
 });
 
 test("a vendor changes how the homepage opens", async ({ page }) => {
-  await openEditor(page, "/dashboard/settings/branding");
+  await openEditor(page, "/dashboard/amasfashion/settings/branding");
   await choose(page.getByRole("radio", { name: /^Product showcase/ }));
   await saveChanges(page);
 
@@ -139,7 +139,7 @@ test("a vendor changes how the homepage opens", async ({ page }) => {
 });
 
 test("a store category can be listed elsewhere on the marketplace", async ({ page }) => {
-  await page.goto("/dashboard/categories");
+  await page.goto("/dashboard/amasfashion/categories");
   await page.getByRole("button", { name: /add category/i }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel(/category name/i).fill("Hair Care");

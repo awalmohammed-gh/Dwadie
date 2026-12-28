@@ -21,7 +21,7 @@ export function CategoryNameField({
       name="categoryName"
       required
       maxLength={80}
-      placeholder="e.g. Dresses or Men's Wear"
+      placeholder="e.g. New arrivals"
       value={value}
       onChange={(event) => onChange(event.target.value)}
       helperText="Shown in your storefront navigation and filters."

@@ -1,4 +1,4 @@
-import { sampleProducts, sampleStore } from "@/lib/sample-store";
+import { sampleProducts } from "@/lib/sample-store";
 import type {
   VendorProduct,
   VendorProductAvailability,
@@ -20,7 +20,11 @@ export const productAvailabilityLabels: Record<
   out_of_stock: "Out of stock",
 };
 
-export const productStorePrefix = `${sampleStore.link}/products/`;
+/** What a store's product addresses start with, e.g.
+    "dwadie.co/amasfashion/products/". */
+export function productAddressStart(storeLink: string): string {
+  return `${storeLink}/products/`;
+}
 
 /** Turns a product name or typed slug into lowercase letters, numbers, and single hyphens. */
 export function slugifyProduct(input: string): string {
@@ -33,10 +37,9 @@ export function slugifyProduct(input: string): string {
     .slice(0, 64);
 }
 
-/** Builds the public URL preview shown beneath ProductSlugField (8.16). */
-export function buildProductPublicUrl(slug: string): string {
-  const clean = slugifyProduct(slug) || "your-product";
-  return `${productStorePrefix}${clean}`;
+/** The product's page as shown under its address field (8.16). */
+export function productAddress(storeLink: string, slug: string): string {
+  return `${productAddressStart(storeLink)}${slugifyProduct(slug) || "your-product"}`;
 }
 
 /** Every combination of the options' values, e.g. "S / Red". */

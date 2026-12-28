@@ -58,16 +58,16 @@ const pages = [
   "/scentatelier/checkout?product=rose-elixir&quantity=1",
   "/scentatelier/order",
   "/kojosgadgets/order",
-  "/dashboard",
-  "/dashboard/products",
-  "/dashboard/products/new",
-  "/dashboard/categories",
-  "/dashboard/analytics",
-  "/dashboard/subscription",
-  "/dashboard/website",
-  "/dashboard/website/policies",
-  "/dashboard/settings",
-  "/dashboard/settings/branding",
+  "/dashboard/amasfashion",
+  "/dashboard/amasfashion/products",
+  "/dashboard/amasfashion/products/new",
+  "/dashboard/amasfashion/categories",
+  "/dashboard/amasfashion/analytics",
+  "/dashboard/amasfashion/subscription",
+  "/dashboard/amasfashion/website",
+  "/dashboard/amasfashion/website/policies",
+  "/dashboard/amasfashion/settings",
+  "/dashboard/amasfashion/settings/branding",
   "/admin",
   "/admin/businesses",
   "/admin/subscriptions",
@@ -119,7 +119,7 @@ for (const slug of oneOfEachDesign) {
 }
 
 test("the shop's whole name shows beside its logo", async ({ context, page }) => {
-  await openEditor(page, "/dashboard/settings/branding");
+  await openEditor(page, "/dashboard/amasfashion/settings/branding");
   await page.locator("input[name=logo]").setInputFiles(samplePictures.logo);
   await expect(page.getByText("New logo not saved yet.")).toBeVisible();
   await saveChanges(page);
@@ -553,7 +553,7 @@ test("how buying works is one row to swipe on phones", async ({ page }) => {
 });
 
 test("the product list is a list on phones, with its actions in reach", async ({ page }) => {
-  await page.goto("/dashboard/products");
+  await page.goto("/dashboard/amasfashion/products");
   const list = page.getByRole("list", { name: "Your products" });
   await expect(list.getByRole("listitem")).toHaveCount(7);
   await expect(page.getByRole("table")).toBeHidden();
@@ -567,7 +567,7 @@ test("the product list is a list on phones, with its actions in reach", async ({
 });
 
 test("the dashboard shows the vendor's store, and Dwadie's name in small", async ({ page }) => {
-  for (const address of ["/dashboard", "/dashboard/website", "/dashboard/settings"]) {
+  for (const address of ["/dashboard/amasfashion", "/dashboard/amasfashion/website", "/dashboard/amasfashion/settings"]) {
     await page.goto(address);
     const header = page.getByRole("banner");
     await expect(header.getByRole("link", { name: "Ama's Fashion dashboard" })).toBeInViewport();

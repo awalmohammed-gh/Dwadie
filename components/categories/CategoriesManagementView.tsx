@@ -1,21 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { AddCategoryDialog } from "@/components/categories/AddCategoryDialog";
 import { CategoryPageHeader } from "@/components/categories/CategoryPageHeader";
 import { CategoryTable } from "@/components/categories/CategoryTable";
 import { DeleteCategoryDialog } from "@/components/categories/DeleteCategoryDialog";
 import { EditCategoryDialog } from "@/components/categories/EditCategoryDialog";
-import { categoryChangesFrom, sampleVendorCategories } from "@/lib/vendor-categories";
+import { categoryChangesFrom } from "@/lib/vendor-categories";
 import type { CategoryFormValues, VendorCategory } from "@/lib/types";
 
-type CategoriesManagementViewProps = {
-  initialCategories?: VendorCategory[];
-};
-
-export function CategoriesManagementView({
-  initialCategories = sampleVendorCategories,
-}: CategoriesManagementViewProps) {
+export function CategoriesManagementView() {
+  const { categories: initialCategories } = useVendorDashboard();
   const [categories, setCategories] =
     useState<VendorCategory[]>(initialCategories);
   const [addOpen, setAddOpen] = useState(false);

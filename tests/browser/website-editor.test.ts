@@ -15,7 +15,7 @@ test("homepage changes show in an open store tab and stay after a reload", async
 }) => {
   const store = await context.newPage();
   await store.goto("/amasfashion");
-  await openEditor(page, "/dashboard/website");
+  await openEditor(page, "/dashboard/amasfashion/website");
 
   await page.locator("[name=announcement]").fill("");
   await page.locator("[name=heading]").fill("Harmattan sale");
@@ -47,7 +47,7 @@ test("reasons to buy show on a Boutique store, and removing them all hides the s
   const strip = store.getByRole("region", { name: "Why shop with Ama's Fashion" });
   await expect(strip.getByRole("listitem")).toHaveCount(4);
 
-  await openEditor(page, "/dashboard/website");
+  await openEditor(page, "/dashboard/amasfashion/website");
   await page.locator('[name="highlights.0.title"]').fill("Free gift wrapping");
   await saveChanges(page);
   await expect(strip.getByText("Free gift wrapping")).toBeVisible();
@@ -62,7 +62,7 @@ test("reasons to buy show on a Boutique store, and removing them all hides the s
 });
 
 test("a new picture needs a description before it can be saved", async ({ context, page }) => {
-  await openEditor(page, "/dashboard/website");
+  await openEditor(page, "/dashboard/amasfashion/website");
   await page.locator("input[name=picture]").setInputFiles(samplePictures.cover);
   const description = page.locator("[name=pictureDescription]");
   await expect(description).toHaveValue("");
@@ -87,22 +87,22 @@ test("the other tabs show on their pages and keep each other's changes", async (
 }) => {
   const store = await context.newPage();
 
-  await openEditor(page, "/dashboard/website/story");
+  await openEditor(page, "/dashboard/amasfashion/website/story");
   await page.locator("[name=story]").fill("One.\n\nTwo.");
   await page.locator("[name=foundedYear]").fill("2015");
   await saveChanges(page);
 
-  await openEditor(page, "/dashboard/website/contact");
+  await openEditor(page, "/dashboard/amasfashion/website/contact");
   await page.locator("[name=address]").fill("Community 1, Tema");
   await saveChanges(page);
 
-  await openEditor(page, "/dashboard/website/questions");
+  await openEditor(page, "/dashboard/amasfashion/website/questions");
   await page.getByRole("button", { name: "Add a question" }).click();
   await page.locator('[name$=".question"]').last().fill("Do you wrap gifts?");
   await page.locator('[name$=".answer"]').last().fill("Yes, free of charge.");
   await saveChanges(page);
 
-  await openEditor(page, "/dashboard/website/policies");
+  await openEditor(page, "/dashboard/amasfashion/website/policies");
   await page.locator('[name="returns.0.text"]').fill("Seven days to change your mind.");
   await saveChanges(page);
 
@@ -118,24 +118,24 @@ test("the other tabs show on their pages and keep each other's changes", async (
 });
 
 test("leaving with unsaved changes asks first, and Cancel puts them back", async ({ page }) => {
-  await openEditor(page, "/dashboard/website");
+  await openEditor(page, "/dashboard/amasfashion/website");
   const heading = page.locator("[name=heading]");
   const before = await heading.inputValue();
   await heading.fill("Not saved");
 
   page.once("dialog", (dialog) => dialog.dismiss());
   await page.getByRole("link", { name: "Policies", exact: true }).click();
-  await expect(page).toHaveURL("/dashboard/website");
+  await expect(page).toHaveURL("/dashboard/amasfashion/website");
   await expect(heading).toHaveValue("Not saved");
 
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(heading).toHaveValue(before);
   await page.getByRole("link", { name: "Policies", exact: true }).click();
-  await expect(page).toHaveURL("/dashboard/website/policies");
+  await expect(page).toHaveURL("/dashboard/amasfashion/website/policies");
 });
 
 test("when the browser can't save, it says so and keeps what was typed", async ({ page }) => {
-  await openEditor(page, "/dashboard/website");
+  await openEditor(page, "/dashboard/amasfashion/website");
   await page.evaluate(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException("Full", "QuotaExceededError");

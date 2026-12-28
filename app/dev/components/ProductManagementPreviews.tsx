@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { DeleteProductDialog } from "@/components/products/DeleteProductDialog";
 import { DiscountPriceField } from "@/components/products/DiscountPriceField";
 import { MobileProductRow } from "@/components/products/MobileProductRow";
@@ -43,6 +44,7 @@ import type {
 } from "@/lib/types";
 
 export function ProductManagementPreviews() {
+  const { business, categoryKinds } = useVendorDashboard();
   const firstProduct = sampleVendorProducts[0]!;
 
   // Toolbar + table preview state (8.1 - 8.14)
@@ -223,7 +225,7 @@ export function ProductManagementPreviews() {
           </div>
 
           <ProductFormActions
-            onCancel={() => {}}
+            cancelHref={`${business.dashboardPath}/products`}
             onSaveDraft={() => setPubControl("draft")}
             onPublish={() => setPubControl("published")}
           />
@@ -232,7 +234,7 @@ export function ProductManagementPreviews() {
         <div className="flex flex-col gap-4 lg:col-span-4">
           <ProductPreview
             values={{
-              ...productToFormValues(firstProduct),
+              ...productToFormValues(categoryKinds, firstProduct),
               name,
               slug,
               description,

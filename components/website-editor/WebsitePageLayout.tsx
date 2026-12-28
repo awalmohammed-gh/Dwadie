@@ -1,23 +1,28 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { LoadingForm } from "@/components/dashboard/LoadingForm";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
 import { SettingsHeader } from "@/components/settings/SettingsHeader";
 import { SettingsTab } from "@/components/settings/SettingsTab";
-import { brandingSettingsHref } from "@/lib/settings";
-import { websiteTabs, type WebsiteTabKey } from "@/lib/website-editor";
+import { findWebsiteTab, websiteTabs, type WebsiteTabKey } from "@/lib/website-editor";
 
 // The frame of every website editor tab (17.10): the dashboard around it
 // with "Storefront" marked, the heading, links to the logo and colours and
 // to the page being edited, the tabs, then the tab's own form.
 //
-// Server Component: no state.
+// Client Component: the open shop's address reaches it through React context.
 
 type WebsitePageLayoutProps = {
   /** The tab whose page this is. */
   currentTab: WebsiteTabKey;
-  /** The page of the store's website this tab edits. */
-  pageHref: string;
+  /** The tab's form. It may still be loading. */
   children: ReactNode;
 };
 
@@ -40,11 +45,12 @@ const tabListStyles = "flex gap-1";
 
 const contentStyles = "mt-6";
 
-export function WebsitePageLayout({
-  currentTab,
-  pageHref,
-  children,
-}: WebsitePageLayoutProps) {
+export function WebsitePageLayout({ currentTab, children }: WebsitePageLayoutProps) {
+  const { business } = useVendorDashboard();
+  const dashboardHref = useDashboardHref();
+  // The page of the shop's website this tab edits.
+  const pageHref = `/${business.storeSlug}${findWebsiteTab(currentTab).publicPath}`;
+
   return (
     <DashboardLayout currentPage="storefront">
       <SettingsHeader
@@ -58,7 +64,7 @@ export function WebsitePageLayout({
           <ExternalLink aria-hidden="true" className="size-3.5" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
-        <Link href={brandingSettingsHref} className={linkStyles}>
+        <Link href={dashboardHref("/settings/branding")} className={linkStyles}>
           Logo and colours
         </Link>
       </div>
@@ -68,13 +74,15 @@ export function WebsitePageLayout({
         <ul role="list" className={tabListStyles}>
           {websiteTabs.map((tab) => (
             <li key={tab.key}>
-              <SettingsTab label={tab.label} href={tab.href} current={tab.key === currentTab} />
+              <SettingsTab label={tab.label} href={dashboardHref(tab.path)} current={tab.key === currentTab} />
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className={contentStyles}>{children}</div>
+      <div className={contentStyles}>
+        <Suspense fallback={<LoadingForm />}>{children}</Suspense>
+      </div>
     </DashboardLayout>
   );
 }

@@ -1,12 +1,12 @@
+"use client";
+
 import { useId } from "react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import {
   FieldGroup,
   fieldGroupInputStyles,
 } from "@/components/onboarding/FieldGroup";
-import {
-  buildCategoryPublicUrl,
-  categoryStorePrefix,
-} from "@/lib/vendor-categories";
+import { categoryAddress, categoryAddressStart } from "@/lib/vendor-categories";
 
 // 9.3 CategorySlugField: 48px input with URL-friendly preview.
 
@@ -23,6 +23,7 @@ export function CategorySlugField({
   error,
   className,
 }: CategorySlugFieldProps) {
+  const { storeLink } = useVendorDashboard();
   const inputId = useId();
   const messageId = `${inputId}-message`;
   const previewId = `${inputId}-preview`;
@@ -40,7 +41,7 @@ export function CategorySlugField({
           aria-hidden="true"
           className="hidden shrink-0 items-center border-r border-border bg-muted px-3 text-sm text-muted-foreground sm:flex"
         >
-          {categoryStorePrefix}
+          {categoryAddressStart(storeLink)}
         </span>
         <input
           id={inputId}
@@ -50,7 +51,7 @@ export function CategorySlugField({
           autoCorrect="off"
           spellCheck={false}
           maxLength={56}
-          placeholder="dresses"
+          placeholder="new-arrivals"
           value={value}
           onChange={(event) =>
             onChange(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))
@@ -64,7 +65,7 @@ export function CategorySlugField({
       <p id={previewId} className="mt-1.5 text-[0.8125rem] text-muted-foreground">
         Public URL:{" "}
         <span className="break-words font-semibold text-foreground">
-          https://{buildCategoryPublicUrl(value)}
+          https://{categoryAddress(storeLink, value)}
         </span>
       </p>
     </div>

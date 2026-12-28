@@ -116,8 +116,10 @@ test("every copy is a draft with its own name in web addresses", () => {
   expect(freeName("a", ["a", "a-2"])).toBe("a-3");
 
   // No page is built for a copy, so the list doesn't link to one.
-  expect(publicProductHref({ ...first, status: "published" })).toBeUndefined();
-  expect(publicProductHref(dress)).toBe("/amasfashion/products/ankara-dress");
+  const pageOf = (product: VendorProduct) =>
+    publicProductHref("amasfashion", sampleVendorProducts, product);
+  expect(pageOf({ ...first, status: "published" })).toBeUndefined();
+  expect(pageOf(dress)).toBe("/amasfashion/products/ankara-dress");
 });
 
 test("the downloaded list is safe to open in a spreadsheet", () => {

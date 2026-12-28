@@ -2,7 +2,6 @@ import type { ComponentProps } from "react";
 import { CircleHelp, CreditCard, LogOut, UserRound } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { dashboardAccountLinks } from "@/lib/dashboard";
 
 // The vendor's picture in the dashboard header (7.11). It opens a white menu
 // of account links.
@@ -18,6 +17,8 @@ import { dashboardAccountLinks } from "@/lib/dashboard";
 type ProfileDropdownProps = {
   /** The vendor's name, e.g. "Ama Mensah". Used for the initials and the button's name. */
   name: string;
+  /** What the shop's dashboard links start with. */
+  dashboardPath: string;
   /** Photo address. Leave out to show initials. */
   photoSrc?: string;
 };
@@ -28,33 +29,25 @@ type MenuRows = ComponentProps<typeof Dropdown>["items"];
 // The menu (DH7). "Log out" goes to the sign-in page until real accounts
 // exist (DA2), so it's a link like the others. It is the only way to log out
 // now that the sidebar footer no longer has it.
-const profileRows: MenuRows = [
-  {
-    kind: "link",
-    label: "Account settings",
-    href: dashboardAccountLinks.account,
-    icon: <UserRound />,
-  },
-  {
-    kind: "link",
-    label: "Subscription",
-    href: dashboardAccountLinks.subscription,
-    icon: <CreditCard />,
-  },
-  {
-    kind: "link",
-    label: "Help",
-    href: dashboardAccountLinks.help,
-    icon: <CircleHelp />,
-  },
-  { kind: "separator" },
-  {
-    kind: "link",
-    label: "Log out",
-    href: dashboardAccountLinks.logOut,
-    icon: <LogOut />,
-  },
-];
+function profileRows(dashboardPath: string): MenuRows {
+  return [
+    {
+      kind: "link",
+      label: "Account settings",
+      href: `${dashboardPath}/settings/account`,
+      icon: <UserRound />,
+    },
+    {
+      kind: "link",
+      label: "Subscription",
+      href: `${dashboardPath}/subscription`,
+      icon: <CreditCard />,
+    },
+    { kind: "link", label: "Help", href: "/help", icon: <CircleHelp /> },
+    { kind: "separator" },
+    { kind: "link", label: "Log out", href: "/sign-in", icon: <LogOut /> },
+  ];
+}
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -76,7 +69,7 @@ function getInitials(name: string): string {
   return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }
 
-export function ProfileDropdown({ name, photoSrc }: ProfileDropdownProps) {
+export function ProfileDropdown({ name, dashboardPath, photoSrc }: ProfileDropdownProps) {
   // Both pictures are decorative: the button's name already says who it is.
   const picture = photoSrc ? (
     <Avatar name={name} src={photoSrc} size="md" decorative />
@@ -92,7 +85,7 @@ export function ProfileDropdown({ name, photoSrc }: ProfileDropdownProps) {
     <Dropdown
       label={`Account, ${name}`}
       triggerContent={picture}
-      items={profileRows}
+      items={profileRows(dashboardPath)}
       align="end"
     />
   );

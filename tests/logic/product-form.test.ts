@@ -14,6 +14,7 @@ import {
 import { productKinds } from "@/lib/product-kinds";
 import { copyProduct, filterVendorProducts, noProductFilters } from "@/lib/product-list";
 import { sampleVendorProducts } from "@/lib/products";
+import { sampleVendorCategories } from "@/lib/vendor-categories";
 import { productPrice } from "@/lib/storefront";
 import type { ProductFormValues, VendorProduct } from "@/lib/types";
 
@@ -21,10 +22,13 @@ import type { ProductFormValues, VendorProduct } from "@/lib/types";
 
 const now = "2026-12-27T10:00:00Z";
 
+/** What the example shop sells. */
+const shop = { mainKind: "Fashion", categories: sampleVendorCategories };
+
 /** A form that is ready to publish, with some values changed. */
 function form(changes: Partial<ProductFormValues> = {}): ProductFormValues {
   return {
-    ...createEmptyProductFormValues(),
+    ...createEmptyProductFormValues(shop),
     name: "Beaded Bracelet",
     slug: "beaded-bracelet",
     category: "Dresses",
@@ -72,18 +76,18 @@ test("the questions fit the type", () => {
 });
 
 test("the category chooses the kind and type until the vendor does", () => {
-  expect(kindOfCategory("Dresses")).toBe("Fashion");
-  expect(typeOfCategory("Dresses")).toBe("Dresses");
-  expect(typeOfCategory("Kente Collection")).toBe("");
+  expect(kindOfCategory(shop, "Dresses")).toBe("Fashion");
+  expect(typeOfCategory(shop, "Dresses")).toBe("Dresses");
+  expect(typeOfCategory(shop, "Kente Collection")).toBe("");
 
-  const empty = createEmptyProductFormValues();
-  expect(chooseCategory(empty, "Dresses")).toEqual({
+  const empty = createEmptyProductFormValues(shop);
+  expect(chooseCategory(shop, empty, "Dresses")).toEqual({
     category: "Dresses",
     kind: "Fashion",
     type: "Dresses",
   });
   const perfume = { ...empty, kind: "Beauty", type: "Perfume" };
-  expect(chooseCategory(perfume, "Dresses")).toMatchObject({ kind: "Beauty", type: "Perfume" });
+  expect(chooseCategory(shop, perfume, "Dresses")).toMatchObject({ kind: "Beauty", type: "Perfume" });
 });
 
 test("only the details that are asked for are saved", () => {
@@ -202,7 +206,7 @@ test("an option without its own price follows the product, discount included", (
   expect(product.variants.map(({ price }) => price)).toEqual([80, 80]);
   expect(productPrice(product, product.variants[0])).toEqual({ current: 80, original: 100 });
   // Opened again, the price is still empty.
-  expect(productToFormValues(product).variants.map(({ price }) => price)).toEqual(["", ""]);
+  expect(productToFormValues(shop, product).variants.map(({ price }) => price)).toEqual(["", ""]);
 });
 
 test("counted stock decides whether a product is in stock", () => {
@@ -231,7 +235,7 @@ test("counted stock decides whether a product is in stock", () => {
 
 test("opening and saving a sample product changes nothing but the date", () => {
   for (const product of sampleVendorProducts) {
-    const saved = productFromForm(productToFormValues(product), product.id, product.updatedAt);
+    const saved = productFromForm(productToFormValues(shop, product), product.id, product.updatedAt);
     const { kind = "Fashion", details = [] } = product;
     expect(saved, product.name).toEqual({ ...product, kind, details });
   }

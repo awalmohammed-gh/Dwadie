@@ -1,12 +1,20 @@
+"use client";
+
 import { useId } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { UsageProgressBar } from "@/components/dashboard/UsageProgressBar";
-import { dashboardAccountLinks, sampleSubscription } from "@/lib/dashboard";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
+import { useLiveProductCount } from "@/components/products/useVendorProducts";
+import { findPlan, formatLongDate } from "@/lib/subscription";
 
 // "Subscription" on the overview (7.23): the vendor's plan, whether it's
 // active, when it renews, and how many products it still allows.
-// Server Component: no state.
+//
+// Client Component: the open shop's plan reaches it through React context.
 //
 // Built on the approved UsageProgressBar (7.22). The status pill is drawn
 // here, not with the approved Badge, so it can use this design's lime green.
@@ -24,8 +32,9 @@ const planNameStyles = "font-heading text-[1.05rem] font-bold text-foreground";
 
 // "Active": dark green text (#235C14) on a light lime pill (#DAF0C0).
 const statusPillStyles =
-  "inline-flex items-center rounded-full bg-[#daf0c0] px-2.5 py-0.5 " +
-  "text-xs font-semibold text-[#235c14]";
+  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold";
+const activeColours = "bg-[#daf0c0] text-[#235c14]";
+const endedColours = "bg-error-soft text-error-hover";
 
 // 12px grey renewal date.
 const renewalStyles = "mt-1 text-xs text-muted-foreground";
@@ -43,7 +52,12 @@ export function SubscriptionStatusCard() {
   // appears twice on one page (as on the components page).
   const headingId = useId();
 
-  const plan = sampleSubscription;
+  const { subscription } = useVendorDashboard();
+  const productsUsed = useLiveProductCount();
+  const dashboardHref = useDashboardHref();
+  const plan = findPlan(subscription.planId);
+  const { status, renewsOn } = subscription;
+  const hasEnded = status === "Expired";
 
   return (
     <section aria-labelledby={headingId} className={cardStyles}>
@@ -52,30 +66,40 @@ export function SubscriptionStatusCard() {
       </h2>
 
       <div className={planRow}>
-        <p className={planNameStyles}>{plan.planName} plan</p>
-        <span className={statusPillStyles}>{plan.status}</span>
+        <p className={planNameStyles}>{plan.name} plan</p>
+        <span className={`${statusPillStyles} ${hasEnded ? endedColours : activeColours}`}>
+          {status}
+        </span>
       </div>
 
+      {/* The free plan has no date: it simply carries on. */}
       <p className={renewalStyles}>
-        Renews on <time dateTime={plan.renewsOn}>{plan.renewsOnLabel}</time>
+        {renewsOn === null ? (
+          "Free, with no end date"
+        ) : (
+          <>
+            {hasEnded ? "Ended on" : "Renews on"}{" "}
+            <time dateTime={renewsOn}>{formatLongDate(renewsOn)}</time>
+          </>
+        )}
       </p>
 
       <div className={usageSpacing}>
         {plan.productLimit !== null && (
           <UsageProgressBar
             label="Products"
-            used={plan.productsUsed}
+            used={productsUsed}
             limit={plan.productLimit}
             unit="products"
           />
         )}
         {/* No bar without a limit: there is nothing to fill. */}
         {plan.productLimit === null && (
-          <p className={renewalStyles}>{plan.productsUsed} products, no limit</p>
+          <p className={renewalStyles}>{productsUsed} {productsUsed === 1 ? "product" : "products"}, no limit</p>
         )}
       </div>
 
-      <Link href={dashboardAccountLinks.subscription} className={manageLinkStyles}>
+      <Link href={dashboardHref("/subscription")} className={manageLinkStyles}>
         Manage subscription
         <ArrowRight aria-hidden="true" className="size-3.5" />
       </Link>

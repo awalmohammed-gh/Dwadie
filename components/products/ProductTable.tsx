@@ -1,4 +1,7 @@
+"use client";
+
 import { Package, SearchX } from "lucide-react";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import { MobileProductRow } from "@/components/products/MobileProductRow";
 import { ProductTableHeader } from "@/components/products/ProductTableHeader";
 import { ProductTableRow } from "@/components/products/ProductTableRow";
@@ -28,6 +31,7 @@ export function ProductTable({
   actions,
   onReset,
 }: ProductTableProps) {
+  const dashboardHref = useDashboardHref();
   if (products.length === 0 && onReset !== undefined) {
     return (
       <EmptyState
@@ -50,7 +54,7 @@ export function ProductTable({
         icon={<Package />}
         title="No products yet"
         description="Add your first product, so customers can find it and order on WhatsApp."
-        action={<ButtonLink href="/dashboard/products/new">Add a product</ButtonLink>}
+        action={<ButtonLink href={dashboardHref("/products/new")}>Add a product</ButtonLink>}
         className="px-4 py-14"
       />
     );

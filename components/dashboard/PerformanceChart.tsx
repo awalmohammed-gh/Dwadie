@@ -21,13 +21,9 @@ import { ChartLegend } from "@/components/dashboard/ChartLegend";
 import { DateRangeSelector } from "@/components/dashboard/DateRangeSelector";
 import { PerformancePlot } from "@/components/dashboard/PerformancePlot";
 import { PerformanceTable } from "@/components/dashboard/PerformanceTable";
-import {
-  dateRangeOptions,
-  performanceBarPeriods,
-  performanceSeries,
-  samplePerformance,
-  type DateRangeKey,
-} from "@/lib/dashboard";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { dateRangeOptions, performanceSeries, type DateRangeKey } from "@/lib/dashboard";
+import { performanceBarPeriods, performancePoints } from "@/lib/shop-figures";
 
 type PerformanceChartProps = {
   /** The chosen period, when the parent owns it. Leave out to let the chart
@@ -68,6 +64,7 @@ const switchButtonStyles =
 
 export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
   const headingId = useId();
+  const { figures: shopFigures } = useVendorDashboard();
 
   // Used only when the parent doesn't pass value. Last 30 days at first,
   // matching the statistics cards.
@@ -87,7 +84,7 @@ export function PerformanceChart({ value, onChange }: PerformanceChartProps) {
     }
   }
 
-  const points = samplePerformance[range];
+  const points = performancePoints(shopFigures, range);
 
   // e.g. "Product views and store visits, last 30 days". Read to screen
   // readers as the chart's name, and as the table's caption.

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { useLiveProductCount } from "@/components/products/useVendorProducts";
 import { SettingsHeader } from "@/components/settings/SettingsHeader";
 import { BillingHistoryTable } from "@/components/subscription/BillingHistoryTable";
 import { BillingPeriodToggle } from "@/components/subscription/BillingPeriodToggle";
@@ -12,13 +14,10 @@ import {
   addBillingPeriod,
   billingDescription,
   findPlan,
-  initialSubscription,
   isFreePlan,
   nextBillingReference,
   planChange,
   planPrice,
-  sampleBillingHistory,
-  sampleUsage,
   todayIsoDate,
   type BillingPeriod,
   type BillingRecord,
@@ -70,11 +69,13 @@ const historySpacing = "mt-10";
 const plansSectionId = "plans";
 
 export function SubscriptionPageAssembly() {
+  const dashboard = useVendorDashboard();
+  const productsUsed = useLiveProductCount();
   const plansHeadingId = useId();
 
-  const [subscription, setSubscription] = useState<CurrentSubscription>(initialSubscription);
-  const [history, setHistory] = useState<BillingRecord[]>(sampleBillingHistory);
-  const [shownPeriod, setShownPeriod] = useState<BillingPeriod>(initialSubscription.period);
+  const [subscription, setSubscription] = useState<CurrentSubscription>(dashboard.subscription);
+  const [history, setHistory] = useState<BillingRecord[]>(dashboard.payments);
+  const [shownPeriod, setShownPeriod] = useState<BillingPeriod>(dashboard.subscription.period);
   const [statusMessage, setStatusMessage] = useState("");
 
   // The dialog: the plan being confirmed (kept after closing, so the
@@ -119,7 +120,7 @@ export function SubscriptionPageAssembly() {
       period: choice.period,
       status: "Active",
       startedOn: choice.startsOn,
-      renewsOn: choice.renewsOn,
+      renewsOn: isFreePlan(plan) ? null : choice.renewsOn,
     });
 
     // A paid plan adds a payment to the history; the free plan doesn't.
@@ -160,8 +161,8 @@ export function SubscriptionPageAssembly() {
         />
         <SubscriptionUsagePanel
           planId={subscription.planId}
-          productsUsed={sampleUsage.products}
-          categoriesUsed={sampleUsage.categories}
+          productsUsed={productsUsed}
+          categoriesUsed={dashboard.categories.length}
         />
       </div>
 
@@ -201,7 +202,7 @@ export function SubscriptionPageAssembly() {
           change={planChange(subscription, choice.planId, choice.period)}
           startsOn={choice.startsOn}
           renewsOn={choice.renewsOn}
-          productsUsed={sampleUsage.products}
+          productsUsed={productsUsed}
           confirmedReference={confirmedReference}
           onConfirm={confirmChoice}
         />

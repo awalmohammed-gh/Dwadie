@@ -3,8 +3,7 @@
 // products. Every change gives a new list, so the page only shows it.
 
 import { lowStockLimit } from "@/lib/product-stock";
-import { sampleStoreSlug } from "@/lib/sample-store";
-import { productStatusLabels, sampleVendorProducts } from "@/lib/products";
+import { productStatusLabels } from "@/lib/products";
 import type {
   ProductPlace,
   ProductStockLevel,
@@ -78,19 +77,24 @@ export const productPlaceLabels: Record<ProductPlace, string> = {
 
 /** The page shoppers see, or undefined when there is none.
 
-    TEMPORARY until the backend: the pages are built from the sample
-    products, so a product added, copied or published here has no page yet. */
-export function publicProductHref(product: VendorProduct): string | undefined {
-  const hasPage = sampleVendorProducts.some(
+    TEMPORARY until the backend: the pages are built from the shop's sample
+    products (`builtProducts`), so a product added, copied or published here
+    has no page yet. */
+export function publicProductHref(
+  storeSlug: string,
+  builtProducts: VendorProduct[],
+  product: VendorProduct,
+): string | undefined {
+  const hasPage = builtProducts.some(
     ({ slug, status }) => slug === product.slug && status === "published",
   );
   if (!hasPage || product.status !== "published") {
     return undefined;
   }
   if (product.soldIn === "marketplace") {
-    return `/marketplace/${sampleStoreSlug}/${product.slug}`;
+    return `/marketplace/${storeSlug}/${product.slug}`;
   }
-  return `/${sampleStoreSlug}/products/${product.slug}`;
+  return `/${storeSlug}/products/${product.slug}`;
 }
 
 /** The address of the product's main photo, if it has one. */

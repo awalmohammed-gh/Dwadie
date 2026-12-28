@@ -4,7 +4,7 @@ import { expect, test } from "./site-test";
 // and product (18.8).
 
 test("the bars' figures show when pointed at, and as a table", async ({ page }) => {
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/amasfashion");
   const card = page.getByRole("region", { name: "Storefront performance" });
   const chart = card.getByRole("img", { name: "Product views and store visits, last 30 days" });
   // The last pair of bars.
@@ -21,7 +21,7 @@ test("the bars' figures show when pointed at, and as a table", async ({ page }) 
 });
 
 test("the overview says which day and product do best", async ({ page }) => {
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/amasfashion");
   const card = page.getByRole("region", { name: "Your best day and product" });
   await expect(card.getByText("About 10 clicks every Saturday")).toBeVisible();
   await expect(card.getByText("42 clicks, most on Saturdays")).toBeVisible();

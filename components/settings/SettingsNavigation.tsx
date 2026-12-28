@@ -1,3 +1,6 @@
+"use client";
+
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import { SettingsTab } from "@/components/settings/SettingsTab";
 import { settingsTabs, type SettingsTabKey } from "@/lib/settings";
 
@@ -5,7 +8,8 @@ import { settingsTabs, type SettingsTabKey } from "@/lib/settings";
 // Account (ST1), over a light line across the page. On a narrow phone the
 // row scrolls sideways instead of wrapping onto two lines.
 //
-// Server Component: no state. Each page says which tab is open.
+// Client Component: the open shop's address reaches it through React context.
+// Each page says which tab is open.
 
 type SettingsNavigationProps = {
   /** The tab whose page is open. */
@@ -24,6 +28,8 @@ const barStyles = "overflow-x-auto border-b border-border";
 const listStyles = "flex gap-1";
 
 export function SettingsNavigation({ current, className }: SettingsNavigationProps) {
+  const dashboardHref = useDashboardHref();
+
   let barClasses = barStyles;
   if (className !== undefined) {
     barClasses = `${barStyles} ${className}`;
@@ -34,7 +40,7 @@ export function SettingsNavigation({ current, className }: SettingsNavigationPro
       <ul role="list" className={listStyles}>
         {settingsTabs.map((tab) => (
           <li key={tab.key}>
-            <SettingsTab label={tab.label} href={tab.href} current={tab.key === current} />
+            <SettingsTab label={tab.label} href={dashboardHref(tab.path)} current={tab.key === current} />
           </li>
         ))}
       </ul>

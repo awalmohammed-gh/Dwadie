@@ -28,8 +28,11 @@ import { StorefrontStatusBar } from "@/components/dashboard/StorefrontStatusBar"
 import { SubscriptionStatusCard } from "@/components/dashboard/SubscriptionStatusCard";
 import { TopPerformingProductsPanel } from "@/components/dashboard/TopPerformingProductsPanel";
 import { useTimeOfDayGreeting } from "@/components/dashboard/useTimeOfDayGreeting";
-import { sampleBusiness, type DateRangeKey } from "@/lib/dashboard";
-import type { StorePictures } from "@/lib/types";
+import {
+  useDashboardHref,
+  useVendorDashboard,
+} from "@/components/dashboard/VendorDashboardProvider";
+import type { DateRangeKey } from "@/lib/dashboard";
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -56,12 +59,10 @@ const columnsGrid = "grid grid-cols-1 items-start gap-5 lg:grid-cols-12";
 const wideColumn = "flex flex-col gap-5 lg:col-span-8";
 const narrowColumn = "flex flex-col gap-5 lg:col-span-4";
 
-type DashboardOverviewProps = {
-  /** The store's logo and cover the page was built with (17.18). */
-  builtPictures: StorePictures;
-};
+export function DashboardOverview() {
+  const { ownerFirstName } = useVendorDashboard();
+  const dashboardHref = useDashboardHref();
 
-export function DashboardOverview({ builtPictures }: DashboardOverviewProps) {
   // Last 30 days at first, matching the statistics cards.
   const [range, setRange] = useState<DateRangeKey>("30d");
 
@@ -74,14 +75,14 @@ export function DashboardOverview({ builtPictures }: DashboardOverviewProps) {
       {/* Row 1: greeting, period picker and "Add product" */}
       <div className={greetingRow}>
         <DashboardPageTitle
-          title={`${greeting}, ${sampleBusiness.ownerFirstName}`}
+          title={`${greeting}, ${ownerFirstName}`}
           description="Here's how your storefront is performing."
         />
 
         <div className={greetingControls}>
           <DateRangeSelector value={range} onChange={setRange} />
 
-          <Link href="/dashboard/products/new" className={addProductStyles}>
+          <Link href={dashboardHref("/products/new")} className={addProductStyles}>
             <Plus aria-hidden="true" className="size-4" />
             Add product
           </Link>
@@ -106,7 +107,7 @@ export function DashboardOverview({ builtPictures }: DashboardOverviewProps) {
         <div className={narrowColumn}>
           <QuickActionsPanel />
           <SubscriptionStatusCard />
-          <StorefrontChecklistCard builtPictures={builtPictures} />
+          <StorefrontChecklistCard />
         </div>
       </div>
     </div>

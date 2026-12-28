@@ -1,5 +1,4 @@
-import { sampleVendorCategories } from "@/lib/vendor-categories";
-import type { ProductDetail, VendorProduct } from "@/lib/types";
+import type { ProductDetail, VendorCategory, VendorProduct } from "@/lib/types";
 
 // What the product form asks about each kind of product (18.2): a dress has
 // a material and a fit, a phone has a brand and a warranty.
@@ -276,18 +275,22 @@ export function questionsFor(kind: string, type: string): Questions {
 
 // ── From the store category ──────────────────────────────────
 
-/** What the sample store sells most. The backend will know each vendor's. */
-const mainKind = "Fashion";
+/** What a shop sells: enough to know the kind of each of its categories. */
+export type CategoryKinds = {
+  /** What it sells most, e.g. "Fashion". */
+  mainKind: string;
+  categories: Pick<VendorCategory, "name" | "marketplaceCategory">[];
+};
 
 /** The kind of product a store category holds. */
-export function kindOfCategory(category: string): string {
-  const storeCategory = sampleVendorCategories.find(({ name }) => name === category);
-  return storeCategory?.marketplaceCategory ?? mainKind;
+export function kindOfCategory(shop: CategoryKinds, category: string): string {
+  const storeCategory = shop.categories.find(({ name }) => name === category);
+  return storeCategory?.marketplaceCategory ?? shop.mainKind;
 }
 
 /** The type with the same name as the store category, or "". */
-export function typeOfCategory(category: string): string {
-  const types = typesOfKind(kindOfCategory(category));
+export function typeOfCategory(shop: CategoryKinds, category: string): string {
+  const types = typesOfKind(kindOfCategory(shop, category));
   return types.find((type) => type.toLowerCase() === category.toLowerCase()) ?? "";
 }
 

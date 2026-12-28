@@ -1,13 +1,11 @@
 import { sampleVendorProducts } from "@/lib/products";
-import { sampleProducts, sampleStore } from "@/lib/sample-store";
+import { sampleProducts } from "@/lib/sample-store";
 import type {
   CategoryFormErrors,
   CategoryFormValues,
   VendorCategory,
   VendorCategoryStatus,
 } from "@/lib/types";
-
-export const categoryStorePrefix = `${sampleStore.link}/collections/`;
 
 export const categoryStatusLabels: Record<VendorCategoryStatus, string> = {
   active: "Active",
@@ -25,10 +23,15 @@ export function slugifyCategory(input: string): string {
     .slice(0, 56);
 }
 
-/** Builds the public storefront collection URL preview for CategorySlugField (9.3). */
-export function buildCategoryPublicUrl(slug: string): string {
-  const clean = slugifyCategory(slug) || "category-slug";
-  return `${categoryStorePrefix}${clean}`;
+/** What a store's category addresses start with, e.g.
+    "dwadie.co/amasfashion/collections/". */
+export function categoryAddressStart(storeLink: string): string {
+  return `${storeLink}/collections/`;
+}
+
+/** The category's page as shown under its address field (9.3). */
+export function categoryAddress(storeLink: string, slug: string): string {
+  return `${categoryAddressStart(storeLink)}${slugifyCategory(slug) || "category-slug"}`;
 }
 
 export function createEmptyCategoryFormValues(): CategoryFormValues {
@@ -156,10 +159,3 @@ export const sampleVendorCategories: VendorCategory[] = [
   },
 ];
 
-/** The category names the products pages offer, in the categories page's
-    order. Read from the categories list above so the two can't drift
-    apart: rename or add a category there. Inactive categories are
-    included, so vendors can still file products under a hidden category,
-    e.g. "Kente Collection". */
-export const vendorStoreCategories: readonly string[] =
-  sampleVendorCategories.map((category) => category.name);

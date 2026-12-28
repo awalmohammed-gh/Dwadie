@@ -10,7 +10,7 @@ import {
 
 // The Branding tab: the logo, cover and colours show wherever the shop does.
 
-const branding = "/dashboard/settings/branding";
+const branding = "/dashboard/amasfashion/settings/branding";
 
 test("a new logo and cover show across the site", async ({ context, page }) => {
   await openEditor(page, branding);
@@ -20,7 +20,7 @@ test("a new logo and cover show across the site", async ({ context, page }) => {
   await expect(page.getByText("New cover not saved yet.")).toBeVisible();
   await saveChanges(page);
 
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/amasfashion");
   await expect(page.getByRole("link", { name: "Change store logo" })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Ama's Fashion Fashion dashboard" }).locator("img"),

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useStorePictures } from "@/components/store-website/useStorePictures";
 import { Avatar } from "@/components/ui/Avatar";
+import { storeInitials } from "@/lib/store-initials";
 import type { DashboardBusiness } from "@/lib/dashboard";
 
 // The vendor's own store at the top of their dashboard: its logo and name,
@@ -35,33 +36,18 @@ const nameStyles =
   "wrap-break-word text-foreground";
 const categoryStyles = "block truncate text-xs leading-4 text-muted-foreground";
 
-// Two letters for the circle: the first letters of the first two words
-// ("Ama's Fashion" → "AF"), or the first two letters of a one-word name.
-// Punctuation such as the apostrophe is dropped first. "S" (for store) if
-// nothing is left.
-function getInitials(name: string): string {
-  const [first, second] = name
-    .replace(/[^a-zA-Z0-9\s]/g, "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (!first) return "S";
-  if (!second) return first.slice(0, 2).toUpperCase();
-  return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
-}
-
 export function StoreIdentity({ business, showCategory = false }: StoreIdentityProps) {
-  const { name, category, storeSlug, logoSrc, homeHref = "/dashboard" } = business;
+  const { name, category, storeSlug, logoSrc, dashboardPath, homeHref } = business;
   const pictures = useStorePictures(storeSlug, { logo: logoSrc });
 
   return (
-    <Link href={homeHref} className={linkStyles}>
+    <Link href={homeHref ?? dashboardPath} className={linkStyles}>
       {/* The name is printed beside the picture, so only the name is read out. */}
       {pictures.logo !== undefined ? (
         <Avatar name={name} src={pictures.logo} size="md" decorative />
       ) : (
         <span aria-hidden="true" className={initialsCircle}>
-          {getInitials(name)}
+          {storeInitials(name)}
         </span>
       )}
 

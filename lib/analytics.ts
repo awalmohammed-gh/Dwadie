@@ -1,19 +1,18 @@
+import { dateRangeOptions, type DateRangeKey } from "@/lib/dashboard";
 import {
-  dateRangeOptions,
-  last30Days,
-  samplePerformance,
-  sampleTopProducts,
-  type DateRangeKey,
-} from "@/lib/dashboard";
+  analyticsPoints,
+  type AnalyticsPoint,
+  type ShopFigures,
+  type TrafficSourceKey,
+} from "@/lib/shop-figures";
 
 // Everything the Analytics page (Phase 14) knows apart from how it looks:
-// the three figures it counts, their values over time for each date range,
-// the most viewed products, and where visitors came from. Plain values and
-// functions, no React.
+// the three figures it counts, their totals for each date range, the most
+// viewed products, and where visitors came from. Plain values and functions,
+// no React.
 //
-// SAMPLE DATA (AN2): every number here is invented, like the overview's
-// chart (7.19). The storefront and product views are the overview's own,
-// so both pages agree. Real figures come with the backend.
+// Each works from one shop's figures (lib/shop-figures.ts), the same ones as
+// the overview, so both pages agree (AN2).
 
 // ── The three figures (14.3 to 14.5) ─────────────────────────
 
@@ -42,37 +41,20 @@ export function findMetric(key: AnalyticsMetricKey): AnalyticsMetric {
   return metric;
 }
 
-// ── Over time (14.6) ─────────────────────────────────────────
+// ── Totals ───────────────────────────────────────────────────
 
-/** One day, or one week in the 90 day view. */
-export type AnalyticsPoint = {
-  /** Short label under the chart, e.g. "Nov 14" (as on the overview). */
-  label: string;
-  /** Longer label for the tooltip and the table, e.g. "Sat, Nov 14". */
-  fullLabel: string;
-  storeViews: number;
-  productViews: number;
-  whatsappClicks: number;
-};
+/** A figure's total over some points, e.g. 2,340 storefront views. */
+export function metricTotal(points: AnalyticsPoint[], key: AnalyticsMetricKey): number {
+  return points.reduce((total, point) => total + point[key], 0);
+}
 
-// Taps on "Send order on WhatsApp" per week for the last 13 weeks, oldest
-// first. The last 4 are the same weeks as in last30Days.
-const weeklyWhatsAppClicks = [24, 27, 29, 26, 33, 31, 36, 35, 37, 40, 43, 43, 44];
-
-/** The chart's points for each date range: the overview's days, one by one,
-    and its weeks with the WhatsApp attempts added. */
-export const analyticsPoints: Record<DateRangeKey, AnalyticsPoint[]> = {
-  "7d": last30Days.slice(-7),
-  "30d": last30Days,
-  "90d": samplePerformance["90d"].map((point, index) => ({
-    ...point,
-    whatsappClicks: weeklyWhatsAppClicks[index] ?? 0,
-  })),
-};
-
-/** A figure's total over a range, e.g. 2,340 storefront views in 30 days. */
-export function metricTotal(range: DateRangeKey, key: AnalyticsMetricKey): number {
-  return analyticsPoints[range].reduce((total, point) => total + point[key], 0);
+/** A figure's total over a range. */
+export function rangeTotal(
+  figures: ShopFigures,
+  range: DateRangeKey,
+  key: AnalyticsMetricKey,
+): number {
+  return metricTotal(analyticsPoints(figures, range), key);
 }
 
 // ── Date ranges (14.2) ───────────────────────────────────────
@@ -115,61 +97,28 @@ export function rangeLabel(range: DateRangeKey): string {
 export type PopularProduct = {
   id: string;
   name: string;
-  /** Photo address for the 40px thumbnail. */
-  imageSrc: string;
+  /** Photo address for the 40px thumbnail, if the product has a photo. */
+  imageSrc?: string;
   /** Product views in the range. */
   views: number;
   /** WhatsApp checkout attempts that included the product, in the range. */
   clicks: number;
 };
 
-// Views and attempts per product for each range, most viewed first. The 30
-// day figures are the overview's (7.20). Each range's figures stay below
-// that range's totals.
-const productFigures: Record<DateRangeKey, { views: number; clicks: number }[]> = {
-  "7d": [
-    { views: 340, clicks: 11 },
-    { views: 285, clicks: 10 },
-    { views: 190, clicks: 8 },
-    { views: 150, clicks: 5 },
-  ],
-  "30d": sampleTopProducts.map((product) => ({
-    views: product.views,
-    clicks: product.whatsappClicks,
-  })),
-  "90d": [
-    { views: 3480, clicks: 118 },
-    { views: 2710, clicks: 97 },
-    { views: 1890, clicks: 71 },
-    { views: 1460, clicks: 52 },
-  ],
-};
-
 /** The most viewed products in a range, most views first. */
-export function popularProducts(range: DateRangeKey): PopularProduct[] {
-  return sampleTopProducts.map((product, index) => {
-    const figures = productFigures[range][index] ?? { views: 0, clicks: 0 };
-    return {
-      id: product.id,
-      name: product.name,
-      imageSrc: product.imageSrc,
-      views: figures.views,
-      clicks: figures.clicks,
-    };
-  });
+export function popularProducts(
+  { topProducts }: ShopFigures,
+  range: DateRangeKey,
+): PopularProduct[] {
+  return topProducts.map(({ id, name, imageSrc, figures }) => ({
+    id,
+    name,
+    imageSrc,
+    ...figures[range],
+  }));
 }
 
 // ── Traffic sources (14.9, 14.10) ────────────────────────────
-
-/** Where storefront visitors came from, as Dwadie can tell it from the
-    page they arrived from (AN5). */
-export type TrafficSourceKey =
-  | "whatsapp"
-  | "marketplace"
-  | "instagram"
-  | "facebook"
-  | "search"
-  | "direct";
 
 export type TrafficSource = {
   key: TrafficSourceKey;
@@ -187,30 +136,19 @@ const sourceLabels: Record<TrafficSourceKey, string> = {
   direct: "Direct and other",
 };
 
-// Each range's shares, adding up to 100. "Direct and other" (typed
-// addresses, apps that hide where they link from) is always last.
-const sourceShares: Record<DateRangeKey, Record<TrafficSourceKey, number>> = {
-  "7d": { whatsapp: 41, marketplace: 22, instagram: 18, facebook: 8, search: 6, direct: 5 },
-  "30d": { whatsapp: 38, marketplace: 24, instagram: 17, facebook: 9, search: 7, direct: 5 },
-  "90d": { whatsapp: 35, marketplace: 26, instagram: 16, facebook: 11, search: 7, direct: 5 },
-};
+/** The sources for a range, biggest first. The order is the last 30 days',
+    so a source keeps its place when the range changes. "Direct and other"
+    (typed addresses, apps that hide where they link from) is always last. */
+export function trafficSources({ sources }: ShopFigures, range: DateRangeKey): TrafficSource[] {
+  const usualShares = sources["30d"];
+  const named = (Object.keys(sourceLabels) as TrafficSourceKey[])
+    .filter((key) => key !== "direct")
+    .sort((first, second) => usualShares[second] - usualShares[first]);
 
-const sourceOrder: TrafficSourceKey[] = [
-  "whatsapp",
-  "marketplace",
-  "instagram",
-  "facebook",
-  "search",
-  "direct",
-];
-
-/** The sources for a range, in a fixed order (the biggest first in the
-    sample), so a source keeps its place when the range changes. */
-export function trafficSources(range: DateRangeKey): TrafficSource[] {
-  return sourceOrder.map((key) => ({
+  return [...named, "direct" as const].map((key) => ({
     key,
     label: sourceLabels[key],
-    percent: sourceShares[range][key],
+    percent: sources[range][key],
   }));
 }
 

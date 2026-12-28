@@ -1,4 +1,4 @@
-import type { WeekdayClicks } from "@/lib/dashboard";
+import type { WeekdayClicks } from "@/lib/shop-figures";
 
 // A bar for each day of the week, with its usual number of WhatsApp clicks
 // on top (18.8). The busiest day is dark green, the others pale.

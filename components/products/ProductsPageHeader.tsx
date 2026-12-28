@@ -1,5 +1,8 @@
+"use client";
+
 import { Download, Plus } from "lucide-react";
 import Link from "next/link";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 
 // The Products page's heading (8.1, 18.1): the title, the number of products,
 // downloading the list and adding a product.
@@ -18,6 +21,7 @@ const outlineStyles = "border-input bg-surface text-foreground enabled:hover:bg-
 const solidStyles = "border-transparent bg-primary text-surface hover:bg-primary-hover";
 
 export function ProductsPageHeader({ totalCount, onDownload }: ProductsPageHeaderProps) {
+  const dashboardHref = useDashboardHref();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
       <div>
@@ -39,7 +43,7 @@ export function ProductsPageHeader({ totalCount, onDownload }: ProductsPageHeade
           <Download aria-hidden="true" className="size-4.5" />
           Download list
         </button>
-        <Link href="/dashboard/products/new" className={`${buttonStyles} ${solidStyles}`}>
+        <Link href={dashboardHref("/products/new")} className={`${buttonStyles} ${solidStyles}`}>
           <Plus aria-hidden="true" className="size-4.5" />
           Add product
         </Link>

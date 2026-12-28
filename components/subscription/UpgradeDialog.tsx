@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatCedis } from "@/lib/format-price";
@@ -100,6 +101,7 @@ export function UpgradeDialog({
   confirmedReference,
   onConfirm,
 }: UpgradeDialogProps) {
+  const dashboardHref = useDashboardHref();
   const isConfirmed = confirmedReference !== undefined;
   const isFree = isFreePlan(plan);
   const isBlocked = hasTooManyProducts(plan, productsUsed);
@@ -205,7 +207,7 @@ export function UpgradeDialog({
           <TriangleAlert aria-hidden="true" className={warningIconStyles} />
           <span>
             Your store has {productsUsed} products and {plan.name} allows {plan.productLimit}.{" "}
-            <Link href="/dashboard/products" className={warningLinkStyles}>
+            <Link href={dashboardHref("/products")} className={warningLinkStyles}>
               Archive {productsOver} products
             </Link>{" "}
             before switching.
