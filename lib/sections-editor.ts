@@ -1,4 +1,4 @@
-import { fewestMoreProducts } from "@/lib/store-home";
+import { fewestMaterials, fewestMoreProducts } from "@/lib/store-home";
 import {
   fewestDeals,
   fewestGroups,
@@ -36,6 +36,8 @@ export type SectionSwitch =
   | "newArrivals"
   | "featuredProducts"
   | "promotionalCollections"
+  | "closeUp"
+  | "materials"
   | "kinds"
   | "promotion"
   | "story"
@@ -48,6 +50,8 @@ const sectionSwitches: SectionSwitch[] = [
   "newArrivals",
   "featuredProducts",
   "promotionalCollections",
+  "closeUp",
+  "materials",
   "kinds",
   "promotion",
   "story",
@@ -78,6 +82,10 @@ export type SectionFacts = {
   productCount: number;
   /** Discounted products in stock. */
   dealCount: number;
+  /** Whether a featured product can be shown large (closeUpProduct). */
+  hasCloseUp: boolean;
+  /** How many materials its products name, as far as the homepage shows them. */
+  materialCount: number;
   /** Whether it sells several kinds of products. */
   hasKinds: boolean;
 };
@@ -94,6 +102,8 @@ export function sectionsValuesFrom(website: StoreWebsite): SectionsValues {
       deals: "",
       newArrivals: "",
       featuredProducts: "",
+      closeUp: "",
+      materials: "",
       groups: "",
       ...website.sectionHeadings,
     },
@@ -221,6 +231,16 @@ export function sectionNote(
         return "Hidden for now. It shows once you have published products.";
       }
       return values.featuredSlugs.length === 0 ? pickedForYou : undefined;
+
+    case "closeUp":
+      return facts.hasCloseUp
+        ? undefined
+        : "Hidden for now. It shows once a featured product has a photo and says its material, measurements or care.";
+
+    case "materials":
+      return facts.materialCount < fewestMaterials
+        ? "Hidden for now. It shows once your products name three different materials."
+        : undefined;
 
     case "groups": {
       const filled = values.groups.filter(({ productSlugs }) => productSlugs.length > 0);

@@ -30,7 +30,7 @@ import type {
 // A Beauty store has larger photos (17.35): 2 across, then 3 from 768px and 4
 // from 1024px.
 //
-// A Fresh or Artisan store with only one to three products has larger cards in
+// A Fresh store with only one to three products has larger cards in
 // its homepage's row, and an invitation to ask fills what is left (17.37).
 //
 // Dispatches each product card to the active template's card design

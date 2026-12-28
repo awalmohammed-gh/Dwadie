@@ -535,6 +535,10 @@ export type StoreSectionVisibility = {
   promotionalCollections?: boolean;
   /** A section for each kind of product sold (17.38). */
   kinds?: boolean;
+  /** One featured product shown large (Artisan, 17.59). */
+  closeUp?: boolean;
+  /** Links to the products by what they are made of (Artisan, 17.59). */
+  materials?: boolean;
   promotion?: boolean;
   secondPromotion?: boolean;
   story?: boolean;
@@ -548,6 +552,8 @@ export type StoreSectionHeadings = {
   deals?: string;
   newArrivals?: string;
   featuredProducts?: string;
+  closeUp?: string;
+  materials?: string;
   /** Above the product groups in Beauty. Elsewhere each group's own name is
       its heading. */
   groups?: string;
@@ -894,9 +900,9 @@ export type StoreWebsite = {
   /** Products shown on the homepage, by slug, in this order. Each must be
       one of the store's published products. */
   featuredProductSlugs: string[];
-  /** The newest products, by slug, newest first (used by Tech, Boutique,
-      Beauty and Fragrance). The sample products have no dates, so they are listed by hand; the backend
-      can work them out. Leave out for no "New arrivals". */
+  /** The newest products, by slug, newest first (used by every design but
+      Fresh). The sample products have no dates, so they are listed by hand; the
+      backend can work them out. Leave out for no "New arrivals". */
   newArrivalSlugs?: string[];
   /** Optional named product shelves (used by Fresh, Beauty and Fragrance;
       hidden when empty). */

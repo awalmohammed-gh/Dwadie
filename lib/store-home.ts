@@ -1,4 +1,5 @@
 import { discountPercentage } from "@/components/marketplace/DiscountBadge";
+import { materialsOf, pieceFacts } from "@/lib/store-details";
 import { destinationHref } from "@/lib/store-website";
 import type {
   StoreCategoryLink,
@@ -90,6 +91,60 @@ export function storeDeals(cards: StoreProductCard[]): StoreProductCard[] {
   return cards
     .filter((card) => !card.outOfStock && discountOf(card) >= 1)
     .sort((first, second) => discountOf(second) - discountOf(first));
+}
+
+// ── A closer look ────────────────────────────────────────────
+
+/** The product an Artisan store shows large (17.59): the first featured one with
+    a photo whose vendor said its material, size or care. */
+export function closeUpProduct(featured: StoreProductCard[]): StoreProductCard | undefined {
+  return featured.find((card) => card.imageSrc !== undefined && pieceFacts(card).length > 0);
+}
+
+// ── Materials ────────────────────────────────────────────────
+
+export type MaterialTile = {
+  /** e.g. "Leather". */
+  name: string;
+  /** How many products are made of it. */
+  count: number;
+  /** A product's photo, shown close up. */
+  imageSrc?: string;
+};
+
+export const fewestMaterials = 3;
+const mostMaterials = 6;
+
+/** What an Artisan store's products are made of (17.59), the most common first,
+    or none when the vendor has named fewer than three materials. */
+export function materialTiles(cards: StoreProductCard[]): MaterialTile[] {
+  const names = [...new Set(cards.flatMap(materialsOf))];
+  if (names.length < fewestMaterials) {
+    return [];
+  }
+
+  const materials = names
+    .map((name) => ({ name, madeOfIt: cards.filter((card) => materialsOf(card).includes(name)) }))
+    .sort((first, second) => second.madeOfIt.length - first.madeOfIt.length)
+    .slice(0, mostMaterials);
+
+  // Each has the photo of another product where it can. The materials with the
+  // fewest products choose first, because they have the least to choose from.
+  const photos = new Map<string, StoreProductCard | undefined>();
+  for (const { name, madeOfIt } of [...materials].reverse()) {
+    const taken = [...photos.values()];
+    const withPhoto = madeOfIt
+      .filter(({ imageSrc }) => imageSrc !== undefined)
+      // A product made of this alone shows it best.
+      .sort((first, second) => materialsOf(first).length - materialsOf(second).length);
+    photos.set(name, withPhoto.find((card) => !taken.includes(card)) ?? withPhoto[0]);
+  }
+
+  return materials.map(({ name, madeOfIt }) => ({
+    name,
+    count: madeOfIt.length,
+    imageSrc: photos.get(name)?.imageSrc,
+  }));
 }
 
 // ── More products ────────────────────────────────────────────

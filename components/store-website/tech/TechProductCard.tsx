@@ -3,8 +3,8 @@ import Link from "next/link";
 import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { ProductPrice } from "@/components/marketplace/ProductPrice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
-import { TechBuyButton } from "@/components/store-website/tech/TechBuyButton";
-import { TechProductPhoto } from "@/components/store-website/tech/TechProductPhoto";
+import { StoreBuyButton } from "@/components/store-website/StoreBuyButton";
+import { StoreProductPhoto } from "@/components/store-website/StoreProductPhoto";
 import type { StoreProductCard as CardData } from "@/lib/types";
 
 // A product on a Tech store (17.33): a bordered card in the shop's
@@ -85,7 +85,7 @@ export function TechProductCard({
   return (
     <article className={forWidth(cardStyles, wideCardStyles)}>
       <div className={forWidth(photoFrameStyles, widePhotoStyles)}>
-        <TechProductPhoto card={card} imageSizes={imageSizes} className={photoStyles} />
+        <StoreProductPhoto card={card} imageSizes={imageSizes} className={photoStyles} />
 
         {/* Seen only: the price below already says "was" to screen readers. */}
         {discount >= 1 && (
@@ -128,7 +128,7 @@ export function TechProductCard({
           />
           {card.outOfStock && <p className={outOfStockStyles}>Out of stock</p>}
 
-          <TechBuyButton card={card} storeSlug={storeSlug} className="mt-2.5" />
+          <StoreBuyButton card={card} storeSlug={storeSlug} className="mt-2.5" />
           {children}
         </div>
       </div>

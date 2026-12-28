@@ -371,6 +371,7 @@ export const bolgaWeaversWebsite: StoreWebsite = {
     "earthenware-pot",
     "wooden-utensil-set",
   ],
+  newArrivalSlugs: ["nesting-basket-pair", "kente-cloth", "woven-planter", "woven-fan"],
 
   story: {
     heading: "Made with skill. Rooted in tradition.",

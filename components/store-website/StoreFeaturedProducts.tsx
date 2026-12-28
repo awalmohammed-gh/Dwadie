@@ -2,11 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StoreProductGrid } from "@/components/store-website/StoreProductGrid";
-import { StoreSectionHeader } from "@/components/store-website/StoreSectionHeader";
-import {
-  sectionContentSpacing,
-  sectionSpacing,
-} from "@/components/store-website/storeWebsiteStyles";
+import { sectionContentSpacing } from "@/components/store-website/storeWebsiteStyles";
 import type {
   StoreLayoutStyle,
   StoreProductCard,
@@ -16,8 +12,8 @@ import type {
 // The store's featured products section on its homepage (16.18):
 // renders the template-matched section heading and one responsive row of
 // 4 to 5 desktop product cards (2 columns on mobile) using the active
-// template's card design. Tech and Boutique have their
-// own: TechFeaturedProducts (17.33) and BoutiqueProductRow (17.56).
+// template's card design. Tech, Boutique and Artisan have their own: TechProductRows
+// (17.33), BoutiqueProductRow (17.56) and ArtisanProductRow (17.59).
 //
 // Server Component: individual cards run in the browser.
 
@@ -27,7 +23,7 @@ type StoreFeaturedProductsProps = {
   storeSlug: string;
   layoutStyle: StoreLayoutStyle;
   /** Active website template ID so heading and card design match. */
-  templateId?: StoreTemplateId;
+  templateId: StoreTemplateId;
   /** Full shop URL for the "Shop all" link. */
   shopHref: string;
   /** Opens a WhatsApp chat with the store, if its number can be used. */
@@ -42,7 +38,7 @@ export function StoreFeaturedProducts({
   cards,
   storeSlug,
   layoutStyle,
-  templateId = "artisan",
+  templateId,
   shopHref,
   whatsAppHref,
 }: StoreFeaturedProductsProps) {
@@ -55,7 +51,7 @@ export function StoreFeaturedProducts({
   return (
     <section
       aria-labelledby="store-featured-heading"
-      className={templateId === "artisan" ? sectionSpacing : compactSpacing}
+      className={compactSpacing}
     >
       <StoreContainer>
         {templateId === "fresh" && (
@@ -98,14 +94,6 @@ export function StoreFeaturedProducts({
               />
             </Link>
           </div>
-        )}
-
-        {templateId === "artisan" && (
-          <StoreSectionHeader
-            id="store-featured-heading"
-            title={heading}
-            link={{ label: "Shop all", href: shopHref }}
-          />
         )}
 
         <StoreProductGrid

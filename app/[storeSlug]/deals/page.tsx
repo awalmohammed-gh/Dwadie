@@ -12,14 +12,14 @@ import { findStorefront, storefrontHref } from "@/lib/storefront";
 import type { StorefrontStore } from "@/lib/types";
 
 // A store's deals, for example /kojosgadgets/deals (17.34): its discounted
-// products in stock, the largest discount first. Only the Tech, Beauty and
-// Fragrance designs link to it, and only when the store has some. Beauty and
-// Fragrance call them offers (17.35).
+// products in stock, the largest discount first. Every design but Fresh links to
+// it, and only when the store has some. Beauty, Fragrance and Artisan call them
+// offers (17.35, 17.59).
 //
 // Server Component: it reads the store's products.
 
 function pageName(store: StorefrontStore): string {
-  const saysOffers = ["beauty", "fragrance"].includes(websiteFor(store).templateId);
+  const saysOffers = ["beauty", "fragrance", "artisan"].includes(websiteFor(store).templateId);
   return saysOffers ? "Offers" : "Deals";
 }
 

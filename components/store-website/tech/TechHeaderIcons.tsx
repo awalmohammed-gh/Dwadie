@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Heart, ShoppingBag, User } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
-import { countLabel, countText } from "@/components/store-website/StoreHeaderIcons";
+import { countLabel, countText } from "@/lib/header-counts";
 import { useWishlist } from "@/components/store-website/useWishlist";
 import { storeWishlistHref } from "@/lib/store-website";
 import { storefrontCartHref } from "@/lib/storefront";

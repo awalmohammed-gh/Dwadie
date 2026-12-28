@@ -40,6 +40,9 @@ const pages = [
   "/amasfashion/about",
   "/amasfashion/cart",
   "/amasfashion/checkout?product=ankara-dress&option=M&quantity=1",
+  "/bolgaweavers",
+  "/bolgaweavers/shop",
+  "/bolgaweavers/collections/home-goods",
   "/bolgaweavers/products/woven-basket",
   "/bolgaweavers/checkout?product=woven-basket&quantity=1",
   "/kofissnacks/products/gari-5kg",
@@ -234,6 +237,20 @@ test("the marketplace's filters open from the bottom and count what they show", 
   await filters.getByRole("button", { name: "Show 1 product" }).click();
   await expect(filters).toBeHidden();
   await expect(page.getByRole("list", { name: "All products" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("an Artisan shop's materials are behind the Filters button", async ({ page }) => {
+  await page.goto("/bolgaweavers/shop");
+  const clay = page.getByRole("button", { name: "Clay", exact: true });
+  await expect(clay.filter({ visible: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await sheet.getByRole("button", { name: "Clay", exact: true }).click();
+  await sheet.getByRole("button", { name: "Show 1 product" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL("/bolgaweavers/shop?material=Clay");
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
 });
 
 test("a Tech shop's filters open from the bottom", async ({ page }) => {

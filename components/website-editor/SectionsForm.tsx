@@ -18,8 +18,9 @@ import {
   type SectionSwitch,
   type SectionsValues,
 } from "@/lib/sections-editor";
-import { storeDeals } from "@/lib/store-home";
-import { severalKinds } from "@/lib/store-kinds";
+import { pickBySlug } from "@/lib/store-catalog";
+import { closeUpProduct, materialTiles, storeDeals } from "@/lib/store-home";
+import { cardsInTurns, severalKinds } from "@/lib/store-kinds";
 import {
   mostCategoryTiles,
   mostChosenCategories,
@@ -82,10 +83,15 @@ function SectionsFields({ website, store, categories, cards }: SectionsFieldsPro
   const { templateId } = website;
 
   const usualHeadings = templateHeadings(store, website, categories);
+  const chosenCards = pickBySlug(cards, values.featuredSlugs);
+  const featuredCards =
+    chosenCards.length > 0 ? chosenCards : cardsInTurns(store, categories, cards);
   const facts = {
     categoryCount: categories.length,
     productCount: cards.length,
     dealCount: storeDeals(cards).length,
+    hasCloseUp: closeUpProduct(featuredCards) !== undefined,
+    materialCount: materialTiles(cards).length,
     hasKinds: severalKinds(store, categories).length > 0,
   };
 
@@ -224,6 +230,32 @@ function SectionsFields({ website, store, categories, cards }: SectionsFieldsPro
               emptyText="Products appear here once you have published some."
             />
           </SectionPanel>
+        );
+
+      case "closeUp":
+        return (
+          <SectionPanel
+            key={section}
+            title="One product up close"
+            description="A large photo of your first featured product, with its material, size and care."
+            switchLabel="Show one product up close"
+            {...switchFor("closeUp")}
+            note={note}
+            heading={usualHeading("closeUp")}
+          />
+        );
+
+      case "materials":
+        return (
+          <SectionPanel
+            key={section}
+            title="Materials"
+            description="Pictures that lead to your products by what they are made of. They come from the Material box on your products."
+            switchLabel="Show materials"
+            {...switchFor("materials")}
+            note={note}
+            heading={usualHeading("materials")}
+          />
         );
 
       case "groups":

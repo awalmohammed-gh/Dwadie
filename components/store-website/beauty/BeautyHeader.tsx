@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
-import { countLabel, countText } from "@/components/store-website/StoreHeaderIcons";
+import { countLabel, countText } from "@/lib/header-counts";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
 import { BeautyBrand } from "@/components/store-website/beauty/BeautyBrand";
 import { BeautyMenuBar } from "@/components/store-website/beauty/BeautyMenuBar";

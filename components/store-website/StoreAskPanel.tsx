@@ -9,13 +9,17 @@ import { ArrowRight } from "lucide-react";
 type StoreAskPanelProps = {
   /** The link that opens a WhatsApp chat with the store. */
   whatsAppHref: string;
+  /** "tint" is a pale tint of the store's colour. "band" is the page's own
+      deeper shade, for Artisan (17.59). */
+  colour?: "tint" | "band";
 };
 
 // The words sit at the bottom left, as on a shop sign. On a phone the panel is
 // at least 160px tall when it has a row of its own.
 const panelStyles =
-  "group flex h-full min-h-40 flex-col justify-end gap-3 rounded-xl bg-store-primary-soft " +
-  "p-4 text-store-primary sm:p-6 lg:p-8";
+  "group flex h-full min-h-40 flex-col justify-end gap-3 rounded-xl p-4 " +
+  "text-store-primary sm:p-6 lg:p-8";
+const colourStyles = { tint: "bg-store-primary-soft", band: "bg-store-band" };
 const questionStyles =
   "max-w-72 font-heading text-lg leading-tight font-semibold text-balance sm:text-2xl lg:text-3xl";
 const askStyles = "text-sm font-semibold underline-offset-4 group-hover:underline";
@@ -24,9 +28,14 @@ const arrowStyles =
   "ml-1.5 inline size-4 align-[-3px] transition-transform duration-150 " +
   "group-hover:translate-x-0.5 max-sm:hidden";
 
-export function StoreAskPanel({ whatsAppHref }: StoreAskPanelProps) {
+export function StoreAskPanel({ whatsAppHref, colour = "tint" }: StoreAskPanelProps) {
   return (
-    <a href={whatsAppHref} target="_blank" rel="noopener noreferrer" className={panelStyles}>
+    <a
+      href={whatsAppHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${panelStyles} ${colourStyles[colour]}`}
+    >
       <span className={questionStyles}>Looking for something else?</span>
       <span className={askStyles}>
         Ask on WhatsApp

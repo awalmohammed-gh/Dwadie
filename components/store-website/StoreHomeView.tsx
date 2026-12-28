@@ -1,13 +1,9 @@
 "use client";
 
-import { StoreFeaturedCategories } from "@/components/store-website/StoreFeaturedCategories";
 import { StoreFeaturedProducts } from "@/components/store-website/StoreFeaturedProducts";
 import { StoreOpening } from "@/components/store-website/StoreOpening";
 import { StoreKindSections } from "@/components/store-website/StoreKindSections";
-import { StoreHighlights } from "@/components/store-website/StoreHighlights";
-import { StorePromotionBanner } from "@/components/store-website/StorePromotionBanner";
-import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
-import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
+import { ArtisanHome } from "@/components/store-website/artisan/ArtisanHome";
 import { BeautyHome } from "@/components/store-website/beauty/BeautyHome";
 import { BoutiqueBanners } from "@/components/store-website/boutique/BoutiqueBanners";
 import { BoutiqueCategoryTiles } from "@/components/store-website/boutique/BoutiqueCategoryTiles";
@@ -450,50 +446,21 @@ export function StoreHomeView({
     );
   }
 
-  // ── Template 6: Artisan (existing craft design) ──────────────
+  // ── Template 6: Artisan ──────────────────────────────────────
   return (
-    <>
-      {opening}
-
-      {showHighlights && (
-        <StoreHighlights
-          storeName={store.name}
-          highlights={website.highlights}
-        />
-      )}
-
-      {showCategories && (
-        <StoreFeaturedCategories
-          heading={headings.categories}
-          categories={tiles.shown}
-          allCount={tiles.allCount}
-          allHref={allCategoriesHref}
-        />
-      )}
-
-      {showFeaturedProducts && (
-        <StoreFeaturedProducts
-          heading={headings.featuredProducts}
-          cards={featuredCards}
-          storeSlug={store.slug}
-          layoutStyle={layoutStyle}
-          templateId="artisan"
-          shopHref={shopHref}
-          whatsAppHref={whatsAppHref}
-        />
-      )}
-
-      {departments}
-
-      {promotion !== undefined && promotionHref !== undefined && (
-        <StorePromotionBanner promotion={promotion} actionHref={promotionHref} />
-      )}
-
-      {showStory && (
-        <StoreStoryPreview story={website.story} aboutHref={aboutHref} />
-      )}
-
-      {showWhatsAppHelp && <StoreWhatsAppHelp whatsAppHref={whatsAppHref} />}
-    </>
+    <ArtisanHome
+      opening={opening}
+      store={store}
+      website={website}
+      headings={headings}
+      showCategories={showCategories}
+      tiles={tiles}
+      allCategoriesHref={allCategoriesHref}
+      newArrivals={newArrivals}
+      featuredCards={featuredCards}
+      cards={cards}
+      departments={departments}
+      whatsAppHref={whatsAppHref}
+    />
   );
 }

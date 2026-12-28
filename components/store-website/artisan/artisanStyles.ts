@@ -1,4 +1,5 @@
-// Class lists the Artisan checkout (17.55) and order page (18.4) share.
+// Class lists the Artisan pages share: the checkout (17.55), the order page (18.4),
+// the homepage (17.59) and the shop (17.60).
 
 /** Around the card. Phones: it reaches the screen's edges. Wider: it stands on
     the page's cream. */
@@ -51,3 +52,13 @@ export const artisanFieldStyles =
   "[&_[data-field].border-error:focus-within]:shadow-[inset_0_0_0_1px_var(--color-error)] " +
   "max-lg:[&_:is(input,select,textarea,button)]:scroll-mb-32 " +
   "[&_input:autofill]:[transition:background-color_0s_99999s]";
+
+// ── The homepage (17.59) and the shop (17.60) ────────────────
+
+/** The homepage's sections, one under the other with the same space between
+    them. */
+export const artisanSectionsStyles = "flex flex-col gap-13 py-11 lg:gap-20 lg:py-16";
+
+/** A section's heading, in the serif font. */
+export const artisanSectionHeadingStyles =
+  "font-heading text-[1.625rem] leading-tight font-semibold tracking-[-0.01em] lg:text-[2.125rem]";

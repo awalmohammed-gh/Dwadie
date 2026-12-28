@@ -24,6 +24,8 @@ export type HomepageSection =
   | "deals"
   | "newArrivals"
   | "featuredProducts"
+  | "closeUp"
+  | "materials"
   | "groups"
   | "kinds"
   | "promotion"
@@ -85,7 +87,11 @@ export const templateSections: Record<StoreTemplateId, HomepageSection[]> = {
   artisan: [
     "highlights",
     "categories",
+    "newArrivals",
     "featuredProducts",
+    "closeUp",
+    "deals",
+    "materials",
     "kinds",
     "promotion",
     "storyAndHelp",
@@ -135,6 +141,8 @@ export function templateHeadings(
     deals: "On offer now",
     newArrivals: "New arrivals",
     featuredProducts: "Featured products",
+    closeUp: "A closer look",
+    materials: "Shop by material",
     groups: "Shop by collection",
   };
 

@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
 import { StoreSiteFooter } from "@/components/store-website/StoreSiteFooter";
-import { StoreSiteHeader } from "@/components/store-website/StoreSiteHeader";
 import { StoreTheme } from "@/components/store-website/StoreTheme";
 import { ArtisanCheckoutHeader } from "@/components/store-website/artisan/ArtisanCheckoutHeader";
+import { ArtisanHeader } from "@/components/store-website/artisan/ArtisanHeader";
+import { ArtisanWeave } from "@/components/store-website/artisan/ArtisanWeave";
 import { BeautyCheckoutHeader } from "@/components/store-website/beauty/BeautyCheckoutHeader";
 import { BeautyFooter } from "@/components/store-website/beauty/BeautyFooter";
 import { BeautyHeader } from "@/components/store-website/beauty/BeautyHeader";
@@ -37,9 +37,8 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 //   main        the page itself
 //   footer      links, contact and the small Dwadie links
 //
-// Each template (Tech, Boutique, Fresh, Beauty, Fragrance) has its own header
-// and footer. Artisan uses StoreAnnouncementBar, StoreSiteHeader and
-// StoreSiteFooter. Each template's checkout (17.35) has a shorter header, and
+// Each template has its own header and footer (Artisan's footer is
+// StoreSiteFooter, under a woven band). Each template's checkout (17.35) has a shorter header, and
 // the same footer as its other pages (Fragrance's is shorter).
 //
 // Client Component: it shows the vendor's edited website when this browser
@@ -50,8 +49,8 @@ type StoreWebsiteFrameProps = {
   /** The website the page was built with (websiteFor). */
   builtWebsite: StoreWebsite;
   categories: StoreCategoryLink[];
-  /** The deals page (17.34). Only the Tech, Boutique, Beauty and Fragrance
-      designs link to it. Left out when nothing is discounted. */
+  /** The deals page (17.34). Every design but Fresh links to it. Left out when
+      nothing is discounted. */
   dealsHref?: string;
   /** The serif heading font's class (StoreTheme). */
   headingFontClassName: string;
@@ -82,8 +81,6 @@ export function StoreWebsiteFrame({
   const announcementEnabled = website.sectionVisibility?.announcement !== false;
   const announcementMessage = announcementEnabled ? website.announcement : undefined;
   const announcementWhatsApp = announcementEnabled ? whatsAppHref : undefined;
-  const showArtisanAnnouncement =
-    announcementMessage !== undefined || announcementWhatsApp !== undefined;
 
   return (
     <StoreTheme
@@ -168,15 +165,13 @@ export function StoreWebsiteFrame({
       )}
 
       {website.templateId === "artisan" && !isCheckout && (
-        <>
-          {showArtisanAnnouncement && (
-            <StoreAnnouncementBar
-              message={website.announcement}
-              whatsAppHref={whatsAppHref}
-            />
-          )}
-          <StoreSiteHeader store={shownStore} logoSrc={shownStore.logoSrc} categories={categories} />
-        </>
+        <ArtisanHeader
+          store={shownStore}
+          categories={categories}
+          offersHref={dealsHref}
+          announcement={announcementMessage}
+          whatsAppHref={announcementWhatsApp}
+        />
       )}
 
       {/* flex-1 keeps the footer anchored at the bottom even on short pages. */}
@@ -231,11 +226,10 @@ export function StoreWebsiteFrame({
       )}
 
       {website.templateId === "artisan" && (
-        <StoreSiteFooter
-          store={shownStore}
-          website={website}
-          categories={categories}
-        />
+        <>
+          <ArtisanWeave />
+          <StoreSiteFooter store={shownStore} website={website} categories={categories} />
+        </>
       )}
     </StoreTheme>
   );

@@ -5,12 +5,12 @@ import { useCart } from "@/components/cart/useCart";
 import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
 import type { StoreProductCard } from "@/lib/types";
 
-// The button of a product on a Tech store's cards, list and comparison: "Add to
+// The button of a product on a Tech or Artisan store: "Add to
 // cart", or a link to the product's page when there is something to choose.
 //
 // Client Component: it uses the store's cart.
 
-type TechBuyButtonProps = {
+type StoreBuyButtonProps = {
   card: StoreProductCard;
   storeSlug: string;
   /** Defaults to "outline", the quieter one. */
@@ -23,16 +23,21 @@ type TechBuyButtonProps = {
 // that covers a whole card.
 const chooseStyles =
   "relative z-10 inline-flex h-10 w-full items-center justify-center rounded-control " +
-  "border border-foreground/30 px-3 text-sm font-semibold whitespace-nowrap text-foreground " +
-  "transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-[3px] " +
-  "hover:border-store-action hover:bg-store-action hover:text-surface";
+  "border px-3 text-sm font-semibold whitespace-nowrap transition-colors duration-150 " +
+  "before:absolute before:inset-x-0 before:-inset-y-[3px]";
+const chooseLooks = {
+  solid: "border-transparent bg-store-action text-surface hover:bg-store-action-hover",
+  outline:
+    "border-foreground/30 text-foreground hover:border-store-action hover:bg-store-action " +
+    "hover:text-surface",
+};
 
-export function TechBuyButton({
+export function StoreBuyButton({
   card,
   storeSlug,
   look = "outline",
   className = "",
-}: TechBuyButtonProps) {
+}: StoreBuyButtonProps) {
   const cart = useCart(storeSlug);
 
   if (card.hasOptions && !card.outOfStock) {
@@ -42,7 +47,7 @@ export function TechBuyButton({
       <Link
         href={card.href}
         aria-label={`${words}, ${card.name}`}
-        className={`${chooseStyles} ${className}`}
+        className={`${chooseStyles} ${chooseLooks[look]} ${className}`}
       >
         {words}
       </Link>

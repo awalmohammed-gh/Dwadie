@@ -3,8 +3,8 @@ import Link from "next/link";
 import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { ProductPrice } from "@/components/marketplace/ProductPrice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
-import { TechBuyButton } from "@/components/store-website/tech/TechBuyButton";
-import { TechProductPhoto } from "@/components/store-website/tech/TechProductPhoto";
+import { StoreBuyButton } from "@/components/store-website/StoreBuyButton";
+import { StoreProductPhoto } from "@/components/store-website/StoreProductPhoto";
 import { detailText, notStated } from "@/lib/store-details";
 import type { StoreProductCard } from "@/lib/types";
 
@@ -67,7 +67,7 @@ export function TechProductLine({ card, storeSlug, detailNames, children }: Tech
   return (
     <article className={lineStyles}>
       <div className={photoFrameStyles}>
-        <TechProductPhoto card={card} imageSizes="144px" />
+        <StoreProductPhoto card={card} imageSizes="144px" />
         {/* Seen only: the price already says "was" to screen readers. */}
         {discount >= 1 && (
           <span aria-hidden="true" className={discountStyles}>
@@ -109,7 +109,7 @@ export function TechProductLine({ card, storeSlug, detailNames, children }: Tech
         />
         {card.outOfStock && <p className={outOfStockStyles}>Out of stock</p>}
         <div className="mt-2.5 flex items-center gap-2">
-          <TechBuyButton card={card} storeSlug={storeSlug} look="solid" />
+          <StoreBuyButton card={card} storeSlug={storeSlug} look="solid" />
           <div className="relative z-10 shrink-0">
             <StoreWishlistButton
               storeSlug={storeSlug}

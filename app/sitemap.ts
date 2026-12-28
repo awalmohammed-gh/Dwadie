@@ -46,7 +46,7 @@ const dwadiePages = [
     to show (17.34). */
 function storeDealsPages(store: StorefrontStore): string[] {
   const hasDeals = storeDeals(storeProductCards(store)).length > 0;
-  const linksToDeals = ["tech", "boutique", "beauty", "fragrance"].includes(
+  const linksToDeals = ["tech", "boutique", "beauty", "fragrance", "artisan"].includes(
     websiteFor(store).templateId,
   );
   return hasDeals && linksToDeals ? [storeDealsHref(store)] : [];

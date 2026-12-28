@@ -4,8 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { ProductPrice } from "@/components/marketplace/ProductPrice";
-import { TechBuyButton } from "@/components/store-website/tech/TechBuyButton";
-import { TechProductPhoto } from "@/components/store-website/tech/TechProductPhoto";
+import { StoreBuyButton } from "@/components/store-website/StoreBuyButton";
+import { StoreProductPhoto } from "@/components/store-website/StoreProductPhoto";
 import { techWhiteButtonStyles } from "@/components/store-website/tech/techStyles";
 import { Modal } from "@/components/ui/Modal";
 import { comparedDetails, notStated } from "@/lib/store-details";
@@ -92,7 +92,7 @@ export function TechCompare({ cards, storeSlug, onRemove, onClear }: TechCompare
             {cards.map((card) => (
               <li key={card.slug} className="relative">
                 <span className={smallPhotoStyles}>
-                  <TechProductPhoto card={card} imageSizes="48px" isSmall />
+                  <StoreProductPhoto card={card} imageSizes="48px" isSmall />
                 </span>
                 <button
                   type="button"
@@ -143,7 +143,7 @@ export function TechCompare({ cards, storeSlug, onRemove, onClear }: TechCompare
               {cards.map((card) => (
                 <th key={card.slug} scope="col" className={productStyles}>
                   <span className={comparedPhotoStyles}>
-                    <TechProductPhoto card={card} imageSizes="(min-width: 640px) 260px, 45vw" />
+                    <StoreProductPhoto card={card} imageSizes="(min-width: 640px) 260px, 45vw" />
                   </span>
                   <Link href={card.href} className={comparedNameStyles}>
                     {card.name}
@@ -190,7 +190,7 @@ export function TechCompare({ cards, storeSlug, onRemove, onClear }: TechCompare
               <td className={`${cornerStyles} ${lineStyles}`} />
               {cards.map((card) => (
                 <td key={card.slug} className={`${detailValueStyles} ${lineStyles}`}>
-                  <TechBuyButton card={card} storeSlug={storeSlug} look="solid" />
+                  <StoreBuyButton card={card} storeSlug={storeSlug} look="solid" />
                   <button
                     type="button"
                     aria-label={`Remove ${card.name}`}

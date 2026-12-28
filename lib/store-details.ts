@@ -1,12 +1,14 @@
+import { materialsIn } from "@/lib/materials";
 import { isLongAnswer } from "@/lib/product-details";
 import type { ProductDetail, StoreProductCard } from "@/lib/types";
 
-// What a Tech shop (17.58) filters and compares by: the vendor's answers in the
-// product form, such as "Storage" and "Condition", and the options a shopper
+// What a Tech shop (17.58) filters and compares by, and an Artisan shop (17.60)
+// filters by: the vendor's answers in the product form, such as "Storage",
+// "Condition" and "Material", and the options a shopper
 // chooses from, such as 128 GB or 256 GB. Nothing is guessed: a product without
 // an answer is "Not stated".
 
-export type DetailFilterKey = "brand" | "storage" | "memory" | "condition";
+export type DetailFilterKey = "brand" | "storage" | "memory" | "condition" | "material";
 
 /** What is chosen, e.g. { storage: ["256 GB"] }. */
 export type DetailChoices = Partial<Record<DetailFilterKey, string[]>>;
@@ -17,22 +19,24 @@ export type DetailFilter = {
   label: string;
   /** What a vendor may have called it, in small letters. */
   names: string[];
-  /** Read as an amount, so "256GB SSD" and "256 GB" are the same choice. */
-  isAmount: boolean;
+  /** The choices in one answer. */
+  read: (answer: string) => string[];
 };
 
+/** Every filter there is. Each design shows the ones that suit it. */
 export const detailFilters: DetailFilter[] = [
-  { key: "brand", label: "Brand", names: ["brand"], isAmount: false },
-  { key: "storage", label: "Storage", names: ["storage"], isAmount: true },
-  { key: "memory", label: "Memory", names: ["memory (ram)", "memory", "ram"], isAmount: true },
-  { key: "condition", label: "Condition", names: ["condition"], isAmount: false },
+  { key: "brand", label: "Brand", names: ["brand"], read: wordsIn },
+  { key: "storage", label: "Storage", names: ["storage"], read: amountsIn },
+  { key: "memory", label: "Memory", names: ["memory (ram)", "memory", "ram"], read: amountsIn },
+  { key: "condition", label: "Condition", names: ["condition"], read: wordsIn },
+  { key: "material", label: "Material", names: ["material"], read: materialsIn },
 ];
 
 // ── The choices of each filter ───────────────────────────────
 
 const megabytes: Record<string, number> = { MB: 1, GB: 1000, TB: 1_000_000 };
 
-/** The amounts in an answer: "8GB" as "8 GB". */
+/** The amounts in an answer, so "256GB SSD" and "256 GB" are the same choice. */
 function amountsIn(answer: string): string[] {
   const withoutCommas = answer.replace(/(\d),(?=\d{3})/g, "$1");
   const amounts = withoutCommas.matchAll(/(\d+(?:\.\d+)?)\s*(MB|GB|TB)\b/gi);
@@ -58,11 +62,18 @@ const isSame = (first: string, second: string) => first.toLowerCase() === second
 
 /** What a product answers to a filter: the options that can be bought, or else
     the vendor's answer. */
-function choicesOf(card: StoreProductCard, { names, isAmount }: DetailFilter): string[] {
+function choicesOf(card: StoreProductCard, { names, read }: DetailFilter): string[] {
   const isAsked = ({ name }: { name: string }) => names.includes(name.trim().toLowerCase());
   const option = card.options?.find(isAsked);
   const answers = option?.values ?? [card.details?.find(isAsked)?.value ?? ""];
-  return answers.flatMap(isAmount ? amountsIn : wordsIn);
+  return answers.flatMap(read);
+}
+
+const materialFilter = detailFilters.filter(({ key }) => key === "material");
+
+/** What a product is made of, in the order the vendor wrote it. */
+export function materialsOf(card: StoreProductCard): string[] {
+  return materialFilter.flatMap((filter) => choicesOf(card, filter));
 }
 
 /** Every choice of a filter, the smallest amount or first letter first. */
@@ -122,6 +133,23 @@ function detailsOf(card: StoreProductCard): ProductDetail[] {
 /** What a product says about a detail, e.g. "256 GB". */
 export function detailText(card: StoreProductCard, detailName: string): string {
   return detailsOf(card).find(({ name }) => isSame(name, detailName))?.value ?? notStated;
+}
+
+/** What shoppers ask about something made by hand, and the names of the answers. */
+const pieceQuestions = [
+  { name: "Material", answers: ["material"] },
+  { name: "Size", answers: ["measurements", "dimensions", "size"] },
+  { name: "Care", answers: ["care"] },
+];
+
+/** A handmade piece's material, size and care, as far as the vendor said
+    (Artisan, 17.59). */
+export function pieceFacts(card: StoreProductCard): ProductDetail[] {
+  return pieceQuestions.flatMap(({ name, answers }) => {
+    const values = answers.map((answer) => detailText(card, answer));
+    const value = values.find((text) => text !== notStated);
+    return value === undefined ? [] : [{ name, value }];
+  });
 }
 
 /** The names of the products' details, the most compared first. */

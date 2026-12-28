@@ -1,8 +1,8 @@
-import { StoreHero } from "@/components/store-website/StoreHero";
 import {
   StoreShowcaseHero,
   type ShowcaseProduct,
 } from "@/components/store-website/StoreShowcaseHero";
+import { ArtisanHero } from "@/components/store-website/artisan/ArtisanHero";
 import { BeautyHero } from "@/components/store-website/beauty/BeautyHero";
 import { BoutiqueHero } from "@/components/store-website/boutique/BoutiqueHero";
 import { FragranceHero } from "@/components/store-website/fragrance/FragranceHero";
@@ -85,7 +85,7 @@ export function StoreOpening({
   }
 
   if (templateId === "artisan") {
-    return <StoreHero {...common} layout={style === "photo" ? "full-width" : "beside"} />;
+    return <ArtisanHero {...common} look={style} />;
   }
   if (style === "split") {
     return <BoutiqueHero {...common} />;

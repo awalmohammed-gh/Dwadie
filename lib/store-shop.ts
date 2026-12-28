@@ -2,16 +2,18 @@ import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { scentFamilyOf } from "@/lib/fragrance";
 import { formatCedis } from "@/lib/format-price";
 import {
+  detailChoicesIn,
   detailFilters,
   hasChosenDetails,
   type DetailChoices,
+  type DetailFilterKey,
 } from "@/lib/store-details";
 import { sortStoreProductCards } from "@/lib/store-listing";
 import type { PriceRange, ProductSort, StoreProductCard } from "@/lib/types";
 
-// The shop page of a Beauty (17.35), Fragrance, Boutique (17.57) or Tech (17.58)
-// store: what a shopper has chosen there, kept in the page's address so that Back, a refresh
-// and a shared link all show the same products:
+// The shop page of a Beauty (17.35), Fragrance, Boutique (17.57), Tech (17.58) or
+// Artisan (17.60) store: what a shopper has chosen there, kept in the page's
+// address so that Back, a refresh and a shared link all show the same products:
 //
 //   /abenasnaturals/shop?min=50&max=100&stock=1&offers=1&sort=price-low-high&page=2
 //
@@ -247,6 +249,82 @@ export function shopColours(cards: StoreProductCard[]): string[] {
     counts.set(colour, (counts.get(colour) ?? 0) + 1);
   }
   return [...counts].sort(([, first], [, second]) => second - first).map(([colour]) => colour);
+}
+
+export type ListFilter = {
+  /** e.g. "Material". */
+  label: string;
+  /** Every choice, e.g. ["Clay", "Leather"]. */
+  all: string[];
+  chosen: string[];
+  /** What to change to choose another list. */
+  changeTo: (list: string[]) => Partial<ShopChoices>;
+};
+
+/** The filters with a list of choices, for a design that shows these answers:
+    the answers first, then size and colour in a shop that sells clothes. One
+    with a single choice would change nothing, so it is left out. */
+export function listFilters(
+  cards: StoreProductCard[],
+  { details, sizes, colours }: ShopChoices,
+  keys: DetailFilterKey[],
+): ListFilter[] {
+  const filters: ListFilter[] = [
+    ...detailFilters
+      .filter(({ key }) => keys.includes(key))
+      .map((filter) => ({
+        label: filter.label,
+        all: detailChoicesIn(cards, filter),
+        chosen: details[filter.key] ?? [],
+        changeTo: (list: string[]) => ({ details: { ...details, [filter.key]: list } }),
+      })),
+    {
+      label: "Size",
+      all: shopSizes(cards),
+      chosen: sizes,
+      changeTo: (list) => ({ sizes: list }),
+    },
+    {
+      label: "Colour",
+      all: shopColours(cards),
+      chosen: colours,
+      changeTo: (list) => ({ colours: list }),
+    },
+  ];
+  return filters.filter(({ all }) => all.length > 1);
+}
+
+export type TickFilter = {
+  label: string;
+  isOn: boolean;
+  changeTo: (isOn: boolean) => Partial<ShopChoices>;
+};
+
+/** The filters that are on or off, without the ones that would change nothing. */
+export function tickFilters(
+  cards: StoreProductCard[],
+  { inStockOnly, offersOnly }: ShopChoices,
+): TickFilter[] {
+  const filters = [
+    {
+      label: "In stock",
+      isUseful: cards.some((card) => card.outOfStock),
+      isOn: inStockOnly,
+      changeTo: (isOn: boolean) => ({ inStockOnly: isOn }),
+    },
+    {
+      label: "On sale",
+      isUseful: cards.some(isOnOffer),
+      isOn: offersOnly,
+      changeTo: (isOn: boolean) => ({ offersOnly: isOn }),
+    },
+  ];
+  return filters.filter(({ isUseful, isOn }) => isUseful || isOn);
+}
+
+/** With one price for everything, there is nothing to choose. */
+export function hasSeveralPrices(cards: StoreProductCard[]): boolean {
+  return new Set(cards.map(({ price }) => price)).size > 1;
 }
 
 /** Whether one of a product's sizes, or colours, was chosen. */

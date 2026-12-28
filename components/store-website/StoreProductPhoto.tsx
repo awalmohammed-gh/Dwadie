@@ -5,12 +5,12 @@ import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import type { StoreProductCard } from "@/lib/types";
 
-// A product's photo on a Tech store, filling the frame it is placed in. A
+// A product's photo on a Tech or Artisan store, filling the frame it is placed in. A
 // product without one, or whose photo fails to load, shows an icon instead.
 //
 // Client Component: it notices a photo that couldn't load.
 
-type TechProductPhotoProps = {
+type StoreProductPhotoProps = {
   card: StoreProductCard;
   /** How wide the photo is shown, for the browser to pick a file size. */
   imageSizes: string;
@@ -23,12 +23,12 @@ const noPhotoStyles =
   "absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs " +
   "font-medium text-muted-foreground";
 
-export function TechProductPhoto({
+export function StoreProductPhoto({
   card,
   imageSizes,
   isSmall = false,
   className = "",
-}: TechProductPhotoProps) {
+}: StoreProductPhotoProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
 
   if (card.imageSrc === undefined || card.imageSrc === failedSrc) {

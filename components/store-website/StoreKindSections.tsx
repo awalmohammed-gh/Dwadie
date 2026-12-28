@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StoreAskPanel } from "@/components/store-website/StoreAskPanel";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { TemplateProductCard } from "@/components/store-website/StoreProductGrid";
+import { ArtisanProductCard } from "@/components/store-website/artisan/ArtisanProductCard";
 import type { KindSection } from "@/lib/store-kinds";
 import type { StoreLayoutStyle, StoreTemplateId } from "@/lib/types";
 
@@ -14,7 +17,8 @@ import type { StoreLayoutStyle, StoreTemplateId } from "@/lib/types";
 //   smaller      the panel on top, with the products in a row to swipe
 //
 // Every template has the same blocks with its own colours, headings and
-// product cards (looks). lib/store-kinds.ts chooses what is in them.
+// product cards (looks). Artisan's panel has a photo on top (17.59).
+// lib/store-kinds.ts chooses what is in them.
 //
 // Server Component: the cards themselves run in the browser.
 
@@ -37,6 +41,12 @@ const blockStyles =
 
 const panelStyles = "flex flex-col gap-4 p-5 lg:p-7";
 const panelTopStyles = "flex items-baseline justify-between gap-4 lg:block";
+
+// The photo takes the height that is left from 1024px, and the words go under
+// it.
+const withPhotoStyles = "overflow-hidden rounded-xl lg:flex lg:flex-col";
+const photoStyles = "relative aspect-5/2 bg-store-band sm:aspect-4/1 lg:aspect-auto lg:min-h-44 lg:flex-1";
+
 const headingStyles = "font-heading text-2xl leading-tight lg:text-[1.75rem]";
 
 const categoriesStyles = "flex flex-wrap gap-x-5 lg:flex-col lg:gap-0";
@@ -81,6 +91,8 @@ type KindLook = {
   heading: string;
   /** "Shop all" as a button. */
   button: string;
+  /** The panel starts with a photo of one of the kind's categories. */
+  hasPhoto?: boolean;
 };
 
 const looks: Record<StoreTemplateId, KindLook> = {
@@ -112,10 +124,10 @@ const looks: Record<StoreTemplateId, KindLook> = {
     button: "rounded-control bg-store-primary text-surface hover:bg-store-primary-hover",
   },
   artisan: {
-    spacing: "pb-16 lg:pb-24",
-    panel: "rounded-xl bg-store-primary text-surface [&_a:focus-visible]:outline-surface",
-    heading: "font-semibold",
-    button: "rounded-control bg-surface text-store-primary hover:bg-store-primary-soft",
+    panel: "bg-store-band",
+    heading: "font-semibold tracking-[-0.01em]",
+    button: "rounded-lg bg-store-action text-surface hover:bg-store-action-hover",
+    hasPhoto: true,
   },
 };
 
@@ -147,6 +159,10 @@ function KindBlock({
   const { cards, categories } = section;
   const onlyCategory = categories.length === 1 ? categories[0] : undefined;
 
+  const photoSrc = look.hasPhoto
+    ? categories.find(({ imageSrc }) => imageSrc !== undefined)?.imageSrc
+    : undefined;
+
   const isSwiped = cards.length > 2;
   const rowStyles = isSwiped ? swipeRowStyles : sideBySideStyles;
   const cardStyles = isSwiped ? swipeItemStyles : itemStyles;
@@ -163,7 +179,7 @@ function KindBlock({
     <section aria-labelledby={headingId}>
       <StoreContainer>
         <div className={blockStyles}>
-          <div className={`${panelStyles} ${look.panel}`}>
+          <KindPanel photoSrc={photoSrc} className={look.panel}>
             <div className={panelTopStyles}>
               <h2 id={headingId} className={`${headingStyles} ${look.heading}`}>
                 {section.name}
@@ -195,7 +211,7 @@ function KindBlock({
             >
               {shopAllWords}
             </Link>
-          </div>
+          </KindPanel>
 
           <ul
             role="list"
@@ -204,25 +220,60 @@ function KindBlock({
           >
             {cards.map((card, index) => (
               <li key={card.slug} className={`${cardStyles} ${index === 3 ? fourthStyles : ""}`}>
-                <TemplateProductCard
-                  card={card}
-                  storeSlug={storeSlug}
-                  templateId={templateId}
-                  layoutStyle={layoutStyle}
-                  imageSizes={photoSizes}
-                />
+                {templateId === "artisan" ? (
+                  <ArtisanProductCard card={card} storeSlug={storeSlug} imageSizes={photoSizes} />
+                ) : (
+                  <TemplateProductCard
+                    card={card}
+                    storeSlug={storeSlug}
+                    templateId={templateId}
+                    layoutStyle={layoutStyle}
+                    imageSizes={photoSizes}
+                  />
+                )}
               </li>
             ))}
 
             {/* An invitation to ask fills the row of one or two products. */}
             {whatsAppHref !== undefined && !isSwiped && (
               <li className={cards.length === 1 ? "lg:col-span-2" : "max-lg:hidden"}>
-                <StoreAskPanel whatsAppHref={whatsAppHref} />
+                <StoreAskPanel
+                  whatsAppHref={whatsAppHref}
+                  colour={templateId === "artisan" ? "band" : "tint"}
+                />
               </li>
             )}
           </ul>
         </div>
       </StoreContainer>
     </section>
+  );
+}
+
+type KindPanelProps = {
+  /** Shown above the words, when the template has photos here. */
+  photoSrc?: string;
+  /** The template's own panel. */
+  className: string;
+  children: ReactNode;
+};
+
+function KindPanel({ photoSrc, className, children }: KindPanelProps) {
+  if (photoSrc === undefined) {
+    return <div className={`${panelStyles} ${className}`}>{children}</div>;
+  }
+  return (
+    <div className={`${withPhotoStyles} ${className}`}>
+      <div className={photoStyles}>
+        <Image
+          src={photoSrc}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 272px, 100vw"
+          className="object-cover"
+        />
+      </div>
+      <div className={panelStyles}>{children}</div>
+    </div>
   );
 }

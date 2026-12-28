@@ -160,7 +160,14 @@ test.describe("the Sections page", () => {
 
   test("says why a section doesn't show", () => {
     const values = sectionsValuesFrom({ ...amasFashionWebsite, newArrivalSlugs: [] });
-    const facts = { categoryCount: 1, productCount: 3, dealCount: 1, hasKinds: false };
+    const facts = {
+      categoryCount: 1,
+      productCount: 3,
+      dealCount: 1,
+      hasCloseUp: false,
+      materialCount: 2,
+      hasKinds: false,
+    };
     const noteIn = (templateId: StoreTemplateId, section: HomepageSection) =>
       sectionNote(section, values, { ...amasFashionWebsite, templateId }, facts);
 
@@ -170,6 +177,8 @@ test.describe("the Sections page", () => {
     expect(noteIn("fragrance", "deals")).toBeUndefined();
     expect(noteIn("beauty", "groups")).toContain("two groups have");
     expect(noteIn("fresh", "groups")).toContain("a group has");
+    expect(noteIn("artisan", "closeUp")).toContain("material, measurements or care");
+    expect(noteIn("artisan", "materials")).toContain("three different materials");
     expect(noteIn("tech", "newArrivals")).toContain("Hidden for now");
     expect(noteIn("tech", "featuredProducts")).toBeUndefined();
     expect(noteIn("tech", "promotion")).toBeUndefined();

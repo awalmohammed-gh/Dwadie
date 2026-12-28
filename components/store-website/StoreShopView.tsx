@@ -1,3 +1,4 @@
+import { ArtisanShop } from "@/components/store-website/artisan/ArtisanShop";
 import { BeautyShop } from "@/components/store-website/beauty/BeautyShop";
 import { BoutiqueShop } from "@/components/store-website/boutique/BoutiqueShop";
 import { FragranceShop } from "@/components/store-website/fragrance/FragranceShop";
@@ -27,8 +28,8 @@ import type {
 //
 // A Beauty store has its own, with filters, banners and pages (17.35), and so
 // has a Fragrance store, with a filter for scents, a Boutique store, with
-// filters for sizes and colours (17.57), and a Tech store, where products can be
-// compared (17.58).
+// filters for sizes and colours (17.57), a Tech store, where products can be
+// compared (17.58), and an Artisan store, with a filter for materials (17.60).
 //
 // Server Component: it reads the store's products.
 
@@ -84,6 +85,17 @@ export function StoreShopView({ store, kind, category }: StoreShopViewProps) {
     <StoreDesignSwitch
       storeSlug={store.slug}
       builtTemplateId={website.templateId}
+      artisan={
+        <ArtisanShop
+          store={store}
+          cards={cards}
+          categories={categories}
+          shopCount={shop.shopCount}
+          kind={kind}
+          category={category}
+          breadcrumbItems={breadcrumbItems}
+        />
+      }
       boutique={
         <BoutiqueShop
           store={store}

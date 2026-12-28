@@ -13,6 +13,8 @@ type StoreDesignSwitchProps = {
   storeSlug: string;
   /** The design the page was built with (websiteFor). */
   builtTemplateId: StoreTemplateId;
+  /** Left out where Artisan shares the other designs' page. */
+  artisan?: ReactNode;
   beauty: ReactNode;
   /** Left out where Boutique shares the other designs' page. */
   boutique?: ReactNode;
@@ -29,6 +31,7 @@ type StoreDesignSwitchProps = {
 export function StoreDesignSwitch({
   storeSlug,
   builtTemplateId,
+  artisan,
   beauty,
   boutique,
   fragrance,
@@ -39,6 +42,9 @@ export function StoreDesignSwitch({
   const templateId = useStoreTemplate(storeSlug, builtTemplateId);
   if (templateId === "beauty") {
     return beauty;
+  }
+  if (templateId === "artisan" && artisan !== undefined) {
+    return artisan;
   }
   if (templateId === "boutique" && boutique !== undefined) {
     return boutique;

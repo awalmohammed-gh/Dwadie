@@ -1,18 +1,17 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
-import { PriceRangeFilter } from "@/components/marketplace/PriceRangeFilter";
-import { StorePriceSlider } from "@/components/store-website/StorePriceSlider";
-import { detailChoicesIn, detailFilters } from "@/lib/store-details";
+import { StoreFilterMenu } from "@/components/store-website/StoreFilterMenu";
+import { StorePriceChoices } from "@/components/store-website/StorePriceChoices";
+import type { DetailFilterKey } from "@/lib/store-details";
 import {
   changedList,
-  highestShopPrice,
-  isOnOffer,
+  hasSeveralPrices,
+  listFilters,
   priceRangeText,
-  shopColours,
-  shopSizes,
+  tickFilters,
   type ShopChoices,
 } from "@/lib/store-shop";
 import type { StoreProductCard } from "@/lib/types";
@@ -46,6 +45,8 @@ type FilterGroup = {
 
 const nothingChosen = "Any";
 
+const techDetails: DetailFilterKey[] = ["brand", "storage", "memory", "condition"];
+
 // ── Styles ───────────────────────────────────────────────────
 
 // The gaps between the cells show the grey behind them as thin lines, however
@@ -62,40 +63,17 @@ const arrowStyles =
   "group-aria-expanded:rotate-180";
 const tickCellStyles = "grid flex-none items-center bg-surface px-4 max-lg:flex-1 lg:px-5";
 
-// Under its cell where the browser can place it, or else in the middle.
-const choicesPanelStyles =
-  "w-72 max-w-[calc(100vw-2rem)] max-h-96 overflow-y-auto overscroll-contain rounded-xl border " +
-  "border-border bg-surface px-4 py-3 text-foreground shadow-[0_12px_32px_rgb(15_31_58/0.16)] " +
-  "supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:mx-0 " +
-  "supports-[anchor-name:--a]:my-1.5 supports-[anchor-name:--a]:[position-area:block-end_span-inline-end] " +
-  "supports-[anchor-name:--a]:[position-try-fallbacks:flip-inline,flip-block]";
-
 const sheetGroupStyles = "border-b border-border py-4 last:border-b-0";
 const sheetHeadingStyles = "mb-1.5 font-heading text-base leading-6 font-bold";
 
 export function TechShopFilters({ cards, choices, onChange, look }: TechShopFiltersProps) {
   const groups = filterGroups(cards, choices, onChange);
-  const ticks = [
-    {
-      label: "In stock",
-      isUseful: cards.some((card) => card.outOfStock) || choices.inStockOnly,
-      isOn: choices.inStockOnly,
-      change: (isOn: boolean) => onChange({ inStockOnly: isOn }),
-    },
-    {
-      label: "On sale",
-      isUseful: cards.some(isOnOffer) || choices.offersOnly,
-      isOn: choices.offersOnly,
-      change: (isOn: boolean) => onChange({ offersOnly: isOn }),
-    },
-  ].filter(({ isUseful }) => isUseful);
-
-  const tickBoxes = ticks.map(({ label, isOn, change }) => (
+  const tickBoxes = tickFilters(cards, choices).map(({ label, isOn, changeTo }) => (
     <div key={label} className={look === "strip" ? tickCellStyles : undefined}>
       <FilterCheckbox
         label={label}
         checked={isOn}
-        onChange={(event) => change(event.target.checked)}
+        onChange={(event) => onChange(changeTo(event.target.checked))}
       />
     </div>
   ));
@@ -129,29 +107,8 @@ function filterGroups(
   choices: ShopChoices,
   onChange: TechShopFiltersProps["onChange"],
 ): FilterGroup[] {
-  const lists = [
-    ...detailFilters.map((filter) => ({
-      label: filter.label,
-      all: detailChoicesIn(cards, filter),
-      chosen: choices.details[filter.key] ?? [],
-      choose: (list: string[]) =>
-        onChange({ details: { ...choices.details, [filter.key]: list } }),
-    })),
-    {
-      label: "Size",
-      all: shopSizes(cards),
-      chosen: choices.sizes,
-      choose: (sizes: string[]) => onChange({ sizes }),
-    },
-    {
-      label: "Colour",
-      all: shopColours(cards),
-      chosen: choices.colours,
-      choose: (colours: string[]) => onChange({ colours }),
-    },
-  ].filter(({ all }) => all.length > 1);
-
-  const groups = lists.map(({ label, all, chosen, choose }) => ({
+  const lists = listFilters(cards, choices, techDetails);
+  const groups = lists.map(({ label, all, chosen, changeTo }) => ({
     label,
     chosen: chosen.join(", ") || nothingChosen,
     choices: all.map((choice) => (
@@ -159,77 +116,51 @@ function filterGroups(
         key={choice}
         label={choice}
         checked={chosen.includes(choice)}
-        onChange={(event) => choose(changedList(chosen, choice, event.target.checked))}
+        onChange={(event) =>
+          onChange(changeTo(changedList(chosen, choice, event.target.checked)))
+        }
       />
     )),
   }));
 
-  const hasSeveralPrices = new Set(cards.map(({ price }) => price)).size > 1;
-  if (!hasSeveralPrices) {
+  if (!hasSeveralPrices(cards)) {
     return groups;
   }
   const price = {
     label: "Price",
     chosen: priceRangeText(choices.price) ?? nothingChosen,
     choices: (
-      <>
-        <StorePriceSlider
-          range={choices.price}
-          highest={highestShopPrice(cards)}
-          onRangeChange={(range) => onChange({ price: range })}
-          look="hollow"
-        />
-        <PriceRangeFilter
-          range={choices.price}
-          onRangeChange={(range) => onChange({ price: range })}
-          hideLabels
-          className="mt-3 pb-1"
-        />
-      </>
+      <StorePriceChoices
+        cards={cards}
+        range={choices.price}
+        onChange={(range) => onChange({ price: range })}
+      />
     ),
   };
   return [price, ...groups];
 }
 
-/** One filter in the strip. The browser closes its choices on Esc, a press
-    outside, or when another opens. */
+/** One filter in the strip. */
 function FilterCell({ label, chosen, choices }: FilterGroup) {
-  const id = useId();
-  const [isOpen, setIsOpen] = useState(false);
-  const panelId = `${id}-choices`;
-  const anchorName = `--filter-${id}`;
+  const buttonWords = (
+    <>
+      <span className="min-w-0">
+        <span className={cellNameStyles}>{label}</span>{" "}
+        <span
+          className={`${cellChosenStyles} ${chosen === nothingChosen ? "" : "text-store-action"}`}
+        >
+          {chosen}
+        </span>
+      </span>
+      <ChevronDown aria-hidden="true" className={arrowStyles} />
+    </>
+  );
 
   return (
     <div className={cellStyles}>
-      <button
-        type="button"
-        popoverTarget={panelId}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        style={{ anchorName }}
-        className={cellButtonStyles}
-      >
-        <span className="min-w-0">
-          <span className={cellNameStyles}>{label}</span>{" "}
-          <span
-            className={`${cellChosenStyles} ${chosen === nothingChosen ? "" : "text-store-action"}`}
-          >
-            {chosen}
-          </span>
-        </span>
-        <ChevronDown aria-hidden="true" className={arrowStyles} />
-      </button>
-      <div
-        id={panelId}
-        popover="auto"
-        role="group"
-        aria-label={label}
-        onToggle={(event) => setIsOpen(event.newState === "open")}
-        style={{ positionAnchor: anchorName }}
-        className={choicesPanelStyles}
-      >
+      <StoreFilterMenu label={label} buttonWords={buttonWords} buttonStyles={cellButtonStyles}>
         {choices}
-      </div>
+      </StoreFilterMenu>
     </div>
   );
 }
