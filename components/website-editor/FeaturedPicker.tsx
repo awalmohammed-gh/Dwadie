@@ -1,15 +1,26 @@
+"use client";
+
+import { useId, useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Input } from "@/components/ui/Input";
 import type { WebsiteChoice } from "@/lib/website-editor";
 
-// Choosing which collections or products the homepage shows (17.11): a tick
-// box for each. Ticked ones show in the order they were ticked, with their
-// place beside the name. At the most allowed, the others turn off.
+// Choosing which categories or products a homepage section shows (17.11,
+// 18.9). The chosen ones are listed in the order customers see them, and a
+// button opens the full list with a tick box for each. Ticked ones go to the
+// end. At the most allowed, the others turn off.
 //
-// Server Component: no state. The homepage form keeps the choice.
+// A long list has a box for finding one by name.
+//
+// Client Component: it opens and closes the list. The page's form keeps the
+// choice.
 
 type FeaturedPickerProps = {
-  /** e.g. "Collections". */
+  /** e.g. "Products to show". */
   title: string;
+  /** What is chosen, for the button and the search box. */
+  noun: "categories" | "products";
   choices: WebsiteChoice[];
   chosenSlugs: string[];
   onChange: (slugs: string[]) => void;
@@ -18,63 +29,129 @@ type FeaturedPickerProps = {
   emptyText: string;
 };
 
+/** A longer list than this can be searched. */
+const mostWithoutSearch = 12;
+
 // ── Styles ───────────────────────────────────────────────────
 
 const titleStyles = "text-sm font-medium text-foreground";
 const countStyles = "mt-1 text-sm text-muted-foreground";
-const gridStyles = "mt-2 grid gap-x-6 sm:grid-cols-2";
-const placeStyles = "ml-2 text-sm text-muted-foreground";
+
+// The chosen ones: small grey labels with their place, wrapping.
+const chosenListStyles = "mt-3 flex flex-wrap gap-2";
+const chosenStyles =
+  "flex min-h-8 items-center gap-2 rounded-lg bg-muted px-3 text-sm text-foreground";
+const placeStyles = "font-semibold text-primary tabular-nums";
+
+const buttonSpacing = "mt-3";
+
+// The full list: a light edge, and it scrolls inside when long.
+const panelStyles = "mt-3 rounded-xl border border-border p-4";
+const listStyles = "grid max-h-80 gap-x-6 overflow-y-auto sm:grid-cols-2";
+const listUnderSearch = "mt-3";
 
 export function FeaturedPicker({
   title,
+  noun,
   choices,
   chosenSlugs,
   onChange,
   largestCount,
   emptyText,
 }: FeaturedPickerProps) {
-  // Only those still in the store: one may have been removed or hidden.
-  const chosen = chosenSlugs.filter((slug) => choices.some((choice) => choice.slug === slug));
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const panelId = useId();
+
+  // Only those still in the store, and only as many as customers see: another
+  // design may have had room for more.
+  const chosen = chosenSlugs
+    .flatMap((slug) => choices.find((choice) => choice.slug === slug) ?? [])
+    .slice(0, largestCount);
+  const chosenNow = chosen.map(({ slug }) => slug);
   const isFull = chosen.length >= largestCount;
 
+  const canSearch = choices.length > mostWithoutSearch;
+  const wanted = search.trim().toLowerCase();
+  const listed = choices.filter(({ name }) => name.toLowerCase().includes(wanted));
+
   function toggle(slug: string) {
-    if (chosen.includes(slug)) {
-      onChange(chosen.filter((other) => other !== slug));
+    if (chosenNow.includes(slug)) {
+      onChange(chosenNow.filter((other) => other !== slug));
     } else {
-      onChange([...chosen, slug]);
+      onChange([...chosenNow, slug]);
     }
+  }
+
+  if (choices.length === 0) {
+    return (
+      <div>
+        <p className={titleStyles}>{title}</p>
+        <p className={countStyles}>{emptyText}</p>
+      </div>
+    );
   }
 
   return (
     <fieldset>
       <legend className={titleStyles}>{title}</legend>
-      {choices.length === 0 && <p className={countStyles}>{emptyText}</p>}
-      {choices.length > 0 && (
-        <>
-          <p role="status" className={countStyles}>
-            {chosen.length} of {largestCount} chosen. They show in the order you tick them.
-          </p>
-          <div className={gridStyles}>
-            {choices.map((choice) => {
-              const place = chosen.indexOf(choice.slug) + 1;
-              return (
-                <Checkbox
-                  key={choice.slug}
-                  label={
-                    <>
-                      {choice.name}
-                      {place > 0 && <span className={placeStyles}>Place {place}</span>}
-                    </>
-                  }
-                  checked={place > 0}
-                  disabled={place === 0 && isFull}
-                  onChange={() => toggle(choice.slug)}
-                />
-              );
-            })}
-          </div>
-        </>
+      <p role="status" className={countStyles}>
+        {chosen.length} of {largestCount} chosen.
+      </p>
+
+      {chosen.length > 0 && (
+        <ol className={chosenListStyles}>
+          {chosen.map(({ slug, name }, index) => (
+            <li key={slug} className={chosenStyles}>
+              <span aria-hidden="true" className={placeStyles}>
+                {index + 1}
+              </span>
+              {name}
+            </li>
+          ))}
+        </ol>
       )}
+
+      <Button
+        variant="outline"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={() => setIsOpen(!isOpen)}
+        className={buttonSpacing}
+      >
+        {isOpen ? "Close the list" : `Choose ${noun}`}
+      </Button>
+
+      <div id={panelId} hidden={!isOpen} className={panelStyles}>
+        {canSearch && (
+          <Input
+            label={`Find ${noun}`}
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            // Enter would save the whole page.
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+              }
+            }}
+          />
+        )}
+        <div className={canSearch ? `${listStyles} ${listUnderSearch}` : listStyles}>
+          {listed.map(({ slug, name }) => (
+            <Checkbox
+              key={slug}
+              label={name}
+              checked={chosenNow.includes(slug)}
+              disabled={isFull && !chosenNow.includes(slug)}
+              onChange={() => toggle(slug)}
+            />
+          ))}
+          {listed.length === 0 && (
+            <p className={countStyles}>Nothing here has &ldquo;{search.trim()}&rdquo; in its name.</p>
+          )}
+        </div>
+      </div>
     </fieldset>
   );
 }

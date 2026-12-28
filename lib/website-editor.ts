@@ -5,6 +5,8 @@ import type {
   StoreHighlightIcon,
   StorePolicy,
   StorePolicyKey,
+  StorePromotion,
+  StoreSectionVisibility,
   StoreWebsite,
   StoreWebsiteAction,
   StoreWebsiteDestination,
@@ -26,7 +28,13 @@ type Messages = Record<string, string | undefined>;
 
 // ── Tabs ─────────────────────────────────────────────────────
 
-export type WebsiteTabKey = "homepage" | "story" | "contact" | "questions" | "policies";
+export type WebsiteTabKey =
+  | "homepage"
+  | "sections"
+  | "story"
+  | "contact"
+  | "questions"
+  | "policies";
 
 type WebsiteTab = {
   key: WebsiteTabKey;
@@ -40,6 +48,7 @@ type WebsiteTab = {
 /** The editor's tabs, in order, each with its own address. */
 export const websiteTabs: WebsiteTab[] = [
   { key: "homepage", label: "Homepage", path: "/website", publicPath: "" },
+  { key: "sections", label: "Sections", path: "/website/sections", publicPath: "" },
   { key: "story", label: "Our story", path: "/website/story", publicPath: "/about" },
   { key: "contact", label: "Contact", path: "/website/contact", publicPath: "/contact" },
   { key: "questions", label: "Questions", path: "/website/questions", publicPath: "/faq" },
@@ -82,9 +91,7 @@ export const websiteLimits = {
   policyText: 2000,
   /** The homepage's strip shows four. */
   highlights: 4,
-  /** The homepage shows four collections and one row of five products. */
-  featuredCategories: 4,
-  featuredProducts: 5,
+  sectionHeading: 50,
   /** The About page's cards sit three across. */
   values: 3,
   openingHours: 7,
@@ -98,7 +105,7 @@ export const websiteLimits = {
     while they are moved and removed: it is never saved. */
 export type EditorRow<Item> = Item & { id: string };
 
-function rowsFrom<Item>(items: Item[]): EditorRow<Item>[] {
+export function rowsFrom<Item>(items: Item[]): EditorRow<Item>[] {
   return items.map((item, index) => ({ ...item, id: `saved-${index + 1}` }));
 }
 
@@ -125,7 +132,7 @@ function checkFilled(text: string, message: string): string | undefined {
 }
 
 /** For a row that must be filled in and different from the rows above. */
-function checkFilledAndDifferent(
+export function checkFilledAndDifferent(
   texts: string[],
   index: number,
   emptyMessage: string,
@@ -143,11 +150,29 @@ function checkFilledAndDifferent(
 }
 
 /** A box left empty is not saved at all. */
-function textOrNothing(text: string): string | undefined {
+export function textOrNothing(text: string): string | undefined {
   if (isEmpty(text)) {
     return undefined;
   }
   return text.trim();
+}
+
+// ── Switches ─────────────────────────────────────────────────
+
+/** The switches that are different from the website's, to save. Nothing when
+    none are, so saving an untouched form changes nothing. */
+export function visibilityChanges(
+  website: StoreWebsite,
+  switches: StoreSectionVisibility,
+): WebsiteChanges {
+  const changed = Object.entries(switches).filter(([part, isOn]) => {
+    const isOnNow = website.sectionVisibility?.[part as keyof StoreSectionVisibility] !== false;
+    return isOn !== isOnNow;
+  });
+  if (changed.length === 0) {
+    return {};
+  }
+  return { sectionVisibility: Object.fromEntries(changed) };
 }
 
 // ── Paragraphs ───────────────────────────────────────────────
@@ -232,7 +257,7 @@ function checkPictureDescription(
 
 // ── Buttons ──────────────────────────────────────────────────
 
-/** A category or product a button can open or the homepage can feature. */
+/** A category or product a button can open or the homepage can show. */
 export type WebsiteChoice = {
   slug: string;
   name: string;
@@ -284,6 +309,57 @@ function actionFrom(label: string, page: string): StoreWebsiteAction {
 
 export type HighlightRow = EditorRow<StoreHighlight>;
 
+/** The boxes of one banner. */
+export type PromotionValues = {
+  heading: string;
+  text: string;
+  picture: UploadedImage | null;
+  pictureDescription: string;
+  buttonLabel: string;
+  buttonPage: string;
+};
+
+function promotionValuesFrom(promotion: StorePromotion | undefined): PromotionValues {
+  return {
+    heading: promotion?.heading ?? "",
+    text: promotion?.text ?? "",
+    picture: uploadedImageFrom(promotion?.image),
+    pictureDescription: promotion?.image?.alt ?? "",
+    buttonLabel: promotion?.action.label ?? "Shop now",
+    buttonPage: textFromDestination(promotion?.action.to ?? { page: "shop" }),
+  };
+}
+
+/** The messages of one banner. `name` starts its boxes' names. */
+function checkPromotion(name: string, values: PromotionValues): Messages {
+  return {
+    [`${name}.heading`]: checkFilled(values.heading, "Enter a heading."),
+    [`${name}.pictureDescription`]: checkPictureDescription(
+      values.picture,
+      values.pictureDescription,
+    ),
+    [`${name}.buttonLabel`]: checkFilled(values.buttonLabel, "Enter the button's words."),
+  };
+}
+
+/** The banner to save, or nothing without a heading. */
+function promotionFrom(values: PromotionValues): StorePromotion | undefined {
+  if (isEmpty(values.heading)) {
+    return undefined;
+  }
+  return {
+    heading: values.heading.trim(),
+    text: textOrNothing(values.text),
+    image: websiteImageFrom(values.picture, values.pictureDescription),
+    action: actionFrom(textOrNothing(values.buttonLabel) ?? "Shop now", values.buttonPage),
+  };
+}
+
+/** Whether nothing was written or chosen for a banner. */
+function isBannerEmpty({ heading, text, picture }: PromotionValues): boolean {
+  return isEmpty(heading) && isEmpty(text) && picture === null;
+}
+
 export type HomepageValues = {
   announcement: string;
   tagline: string;
@@ -299,16 +375,15 @@ export type HomepageValues = {
   /** "" for no second button. */
   secondButtonLabel: string;
   secondButtonPage: string;
+  /** The two small banners beside the opening picture. An empty one shows a
+      category. */
+  firstBanner: PromotionValues;
+  secondBanner: PromotionValues;
   highlights: HighlightRow[];
-  featuredCategorySlugs: string[];
-  featuredProductSlugs: string[];
   showPromotion: boolean;
-  promotionHeading: string;
-  promotionText: string;
-  promotionPicture: UploadedImage | null;
-  promotionPictureDescription: string;
-  promotionButtonLabel: string;
-  promotionButtonPage: string;
+  promotion: PromotionValues;
+  showSecondPromotion: boolean;
+  secondPromotion: PromotionValues;
 };
 
 /** The icons a highlight can have, with their names in the list box. */
@@ -323,7 +398,7 @@ export const highlightIconNames: Record<StoreHighlightIcon, string> = {
 };
 
 export function homepageValuesFrom(website: StoreWebsite): HomepageValues {
-  const { hero, promotion } = website;
+  const { hero, promotion, secondPromotion, sectionVisibility } = website;
   return {
     announcement: website.announcement ?? "",
     tagline: website.tagline,
@@ -337,27 +412,32 @@ export function homepageValuesFrom(website: StoreWebsite): HomepageValues {
     buttonPage: textFromDestination(hero.action.to),
     secondButtonLabel: hero.secondaryAction?.label ?? "",
     secondButtonPage: textFromDestination(hero.secondaryAction?.to ?? { page: "about" }),
+    firstBanner: promotionValuesFrom(website.heroTiles?.[0]),
+    secondBanner: promotionValuesFrom(website.heroTiles?.[1]),
     highlights: rowsFrom(website.highlights),
-    featuredCategorySlugs: website.featuredCategorySlugs,
-    featuredProductSlugs: website.featuredProductSlugs,
-    showPromotion: promotion !== undefined,
-    promotionHeading: promotion?.heading ?? "",
-    promotionText: promotion?.text ?? "",
-    promotionPicture: uploadedImageFrom(promotion?.image),
-    promotionPictureDescription: promotion?.image?.alt ?? "",
-    promotionButtonLabel: promotion?.action.label ?? "Shop now",
-    promotionButtonPage: textFromDestination(promotion?.action.to ?? { page: "shop" }),
+    showPromotion: promotion !== undefined && sectionVisibility?.promotion !== false,
+    promotion: promotionValuesFrom(promotion),
+    showSecondPromotion:
+      secondPromotion !== undefined && sectionVisibility?.secondPromotion !== false,
+    secondPromotion: promotionValuesFrom(secondPromotion),
   };
 }
 
 export function checkHomepage(values: HomepageValues): Messages {
-  const messages: Messages = {
+  let messages: Messages = {
     tagline: checkFilled(values.tagline, "Enter a short line about your store."),
     heading: checkFilled(values.heading, "Enter a heading."),
     text: checkFilled(values.text, "Enter a sentence or two."),
     pictureDescription: checkPictureDescription(values.picture, values.pictureDescription),
     buttonLabel: checkFilled(values.buttonLabel, "Enter the button's words."),
   };
+
+  if (!isBannerEmpty(values.firstBanner)) {
+    messages = { ...messages, ...checkPromotion("firstBanner", values.firstBanner) };
+  }
+  if (!isBannerEmpty(values.secondBanner)) {
+    messages = { ...messages, ...checkPromotion("secondBanner", values.secondBanner) };
+  }
 
   const titles = values.highlights.map((highlight) => highlight.title);
   titles.forEach((_, index) => {
@@ -369,22 +449,36 @@ export function checkHomepage(values: HomepageValues): Messages {
     );
   });
 
-  // A promotion that is switched off is not saved, so it is not checked.
+  // Nobody sees a promotion that is switched off, so it isn't checked.
   if (values.showPromotion) {
-    messages.promotionHeading = checkFilled(values.promotionHeading, "Enter a heading.");
-    messages.promotionPictureDescription = checkPictureDescription(
-      values.promotionPicture,
-      values.promotionPictureDescription,
-    );
-    messages.promotionButtonLabel = checkFilled(
-      values.promotionButtonLabel,
-      "Enter the button's words.",
-    );
+    messages = { ...messages, ...checkPromotion("promotion", values.promotion) };
+  }
+  if (values.showPromotion && values.showSecondPromotion) {
+    messages = { ...messages, ...checkPromotion("secondPromotion", values.secondPromotion) };
   }
   return messages;
 }
 
-export function homepageChangesFrom(values: HomepageValues): WebsiteChanges {
+export function homepageChangesFrom(
+  values: HomepageValues,
+  website: StoreWebsite,
+): WebsiteChanges {
+  const heroTiles = [values.firstBanner, values.secondBanner]
+    .map(promotionFrom)
+    .filter((banner) => banner !== undefined);
+  const promotion = promotionFrom(values.promotion);
+  const secondPromotion = promotionFrom(values.secondPromotion);
+
+  // A promotion that is switched off keeps its words, so it can be switched
+  // on again. The switch means nothing until there is one.
+  const switches: StoreSectionVisibility = {};
+  if (promotion !== undefined) {
+    switches.promotion = values.showPromotion;
+  }
+  if (secondPromotion !== undefined) {
+    switches.secondPromotion = values.showSecondPromotion;
+  }
+
   const changes: WebsiteChanges = {
     announcement: textOrNothing(values.announcement),
     tagline: values.tagline.trim(),
@@ -401,9 +495,10 @@ export function homepageChangesFrom(values: HomepageValues): WebsiteChanges {
       title: title.trim(),
       description,
     })),
-    featuredCategorySlugs: values.featuredCategorySlugs,
-    featuredProductSlugs: values.featuredProductSlugs,
-    promotion: undefined,
+    heroTiles: heroTiles.length === 0 ? undefined : heroTiles,
+    promotion,
+    secondPromotion,
+    ...visibilityChanges(website, switches),
   };
 
   if (changes.hero !== undefined && !isEmpty(values.secondButtonLabel)) {
@@ -411,15 +506,6 @@ export function homepageChangesFrom(values: HomepageValues): WebsiteChanges {
       values.secondButtonLabel,
       values.secondButtonPage,
     );
-  }
-
-  if (values.showPromotion) {
-    changes.promotion = {
-      heading: values.promotionHeading.trim(),
-      text: textOrNothing(values.promotionText),
-      image: websiteImageFrom(values.promotionPicture, values.promotionPictureDescription),
-      action: actionFrom(values.promotionButtonLabel, values.promotionButtonPage),
-    };
   }
   return changes;
 }

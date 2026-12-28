@@ -1,9 +1,10 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { useVendorCategories } from "@/components/categories/useVendorCategories";
 import { ProductListSelect } from "@/components/products/ProductListSelect";
 import { ProductSearchInput } from "@/components/products/ProductSearchInput";
+import { useVendorProducts } from "@/components/products/useVendorProducts";
 import type { ProductFilters, ProductOrder } from "@/lib/product-list";
 
 // Finding and sorting products (8.6, rebuilt in 18.1): the search, the
@@ -57,11 +58,16 @@ export function ProductToolbar({
   onOrderChange,
   onReset,
 }: ProductToolbarProps) {
-  const { categories } = useVendorDashboard();
+  const { categories } = useVendorCategories();
+  const { products } = useVendorProducts();
   const categoryOptions = [
     { value: "all", label: "All categories" },
     ...categories.map(({ name }) => ({ value: name, label: name })),
   ];
+  // Deleting a category leaves its products without one.
+  if (filters.category === "" || products.some(({ category }) => category === "")) {
+    categoryOptions.push({ value: "", label: "No category yet" });
+  }
 
   return (
     <div className={panelStyles}>

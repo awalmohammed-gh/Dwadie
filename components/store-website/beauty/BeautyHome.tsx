@@ -12,9 +12,9 @@ import {
   beautyContentSpacing,
   beautySectionsStyles,
 } from "@/components/store-website/beauty/beautyStyles";
-import { beautyWords } from "@/components/store-website/beauty/beautyWords";
 import { pickBySlug } from "@/lib/store-catalog";
 import type { CategoryTiles } from "@/lib/store-kinds";
+import { isPartOn, mostInProductRow, shownPromotion } from "@/lib/store-sections";
 import { moreStoreProducts, storeDeals } from "@/lib/store-home";
 import {
   destinationHref,
@@ -26,6 +26,7 @@ import {
 import type {
   StorefrontStore,
   StoreProductCard,
+  StoreSectionHeadings,
   StoreWebsite,
 } from "@/lib/types";
 
@@ -44,6 +45,8 @@ type BeautyHomeProps = {
   opening: ReactNode;
   store: StorefrontStore;
   website: StoreWebsite;
+  /** The sections' headings (sectionHeadings). */
+  headings: Required<StoreSectionHeadings>;
   /** The categories chosen for the homepage, and where "View all" leads. */
   tiles: CategoryTiles;
   allCategoriesHref: string;
@@ -59,11 +62,11 @@ type BeautyHomeProps = {
 
 // The first and last sections: 56px from what is around them, 80px from 1024px.
 const pageSpacing = "py-14 lg:py-20";
-const mostInRow = 4;
 
 export function BeautyHome({
   store,
   website,
+  headings,
   tiles,
   allCategoriesHref,
   newArrivals,
@@ -73,9 +76,8 @@ export function BeautyHome({
   whatsAppHref,
   opening,
 }: BeautyHomeProps) {
-  const { promotion, sectionVisibility: visibility } = website;
-  const words = beautyWords(website.businessType);
-  const showProducts = visibility?.featuredProducts !== false;
+  const promotion = shownPromotion(website);
+  const showNewArrivals = isPartOn(website, "newArrivals");
 
   // The vendor's newest products come first. When none are named, the
   // products their favourites leave out follow instead, unless each kind has a
@@ -104,7 +106,7 @@ export function BeautyHome({
           />
           <BeautyProductRow
             label={heading}
-            cards={rowCards.slice(0, mostInRow)}
+            cards={rowCards.slice(0, mostInProductRow.beauty)}
             storeSlug={store.slug}
             areNew={areNew}
             askHref={cards.length === 1 ? whatsAppHref : undefined}
@@ -118,32 +120,34 @@ export function BeautyHome({
   return (
     <>
       {opening}
-      {visibility?.highlights !== false && (
+      {isPartOn(website, "highlights") && (
         <BeautyHighlights storeName={store.name} highlights={website.highlights} />
       )}
 
       <div className={`${beautySectionsStyles} ${pageSpacing}`}>
-        {visibility?.categories !== false && (
+        {isPartOn(website, "categories") && (
           <BeautyCategoryTiles
+            heading={headings.categories}
             categories={tiles.shown}
             allCount={tiles.allCount}
             allHref={allCategoriesHref}
           />
         )}
 
-        {/* The offers belong to the vendor's "featured products" switch. */}
-        {showProducts && (
+        {isPartOn(website, "deals") && (
           <BeautyOffers
             offers={storeDeals(cards)}
-            heading={words.offers}
+            heading={headings.deals}
             storeSlug={store.slug}
             offersHref={storeDealsHref(store)}
           />
         )}
-        {showProducts && renderRow("New arrivals", "beauty-new-heading", newArrivals, true)}
-        {showProducts && renderRow("Our favourites", "beauty-favourites-heading", featuredCards)}
+        {showNewArrivals &&
+          renderRow(headings.newArrivals, "beauty-new-heading", newArrivals, true)}
+        {isPartOn(website, "featuredProducts") &&
+          renderRow(headings.featuredProducts, "beauty-favourites-heading", featuredCards)}
 
-        {visibility?.promotion !== false && promotion !== undefined && (
+        {promotion !== undefined && (
           <BeautyRoutineBanner
             promotion={promotion}
             actionHref={destinationHref(store, promotion.action.to)}
@@ -152,10 +156,10 @@ export function BeautyHome({
 
         {departments}
 
-        {visibility?.promotionalCollections !== false && (
-          <BeautyConcerns heading={words.concerns} concerns={concerns} />
+        {isPartOn(website, "promotionalCollections") && (
+          <BeautyConcerns heading={headings.groups} concerns={concerns} />
         )}
-        {showProducts && renderRow("More to explore", "beauty-more-heading", moreCards)}
+        {showNewArrivals && renderRow("More to explore", "beauty-more-heading", moreCards)}
       </div>
 
       <BeautyStoryAndHelp
@@ -163,8 +167,8 @@ export function BeautyHome({
         aboutHref={storeAboutHref(store)}
         whatsAppHref={whatsAppHref}
         responseTime={website.contact.responseTime}
-        showStory={visibility?.story !== false}
-        showWhatsAppHelp={visibility?.whatsappHelp !== false}
+        showStory={isPartOn(website, "story")}
+        showWhatsAppHelp={isPartOn(website, "whatsappHelp")}
       />
     </>
   );

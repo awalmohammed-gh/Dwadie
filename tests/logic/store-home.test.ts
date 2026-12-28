@@ -41,6 +41,21 @@ test("the banners beside the hero are the vendor's own when there are any", () =
   ]);
 });
 
+test("a category fills the place beside one banner, unless it leads to the same page", () => {
+  const store = sampleStore("kojosgadgets");
+  const website = websiteFor(store);
+  const oneBanner = { ...website, heroTiles: website.heroTiles?.slice(0, 1) };
+  const categories = storeCategoryLinks(store);
+  const audioFirst = [...categories].sort(
+    (first, second) => Number(second.slug === "audio") - Number(first.slug === "audio"),
+  );
+  const banners = storeHeroBanners(store, oneBanner, audioFirst);
+  expect(banners.map(({ href }) => href)).toEqual([
+    "/kojosgadgets/collections/audio",
+    audioFirst[1]?.href,
+  ]);
+});
+
 test("without banners of its own, a store shows its first two categories", () => {
   const store = sampleStore("amasfashion");
   const categories = storeCategoryLinks(store);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
+import { useVendorCategories } from "@/components/categories/useVendorCategories";
 import { Select } from "@/components/ui/Select";
 
 // 8.18 ProductCategorySelector: Approved select using the open shop's own
@@ -20,7 +20,7 @@ export function ProductCategorySelector({
   error,
   className,
 }: ProductCategorySelectorProps) {
-  const { categories } = useVendorDashboard();
+  const { categories } = useVendorCategories();
 
   return (
     <Select

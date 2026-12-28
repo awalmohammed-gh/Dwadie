@@ -82,10 +82,10 @@ function StoryFields({ website }: { website: StoreWebsite }) {
             name="picture"
             picture={values.picture}
             description={values.pictureDescription}
-            onPictureChange={(picture) => updateValue("picture", picture)}
-            onDescriptionChange={(description) =>
-              updateValue("pictureDescription", description)
-            }
+            onChange={(picture, description) => {
+              updateValue("picture", picture);
+              updateValue("pictureDescription", description);
+            }}
             error={shownErrors.pictureDescription}
           />
         </div>

@@ -5,6 +5,7 @@ import type {
   CategoryFormValues,
   VendorCategory,
   VendorCategoryStatus,
+  VendorProduct,
 } from "@/lib/types";
 
 export const categoryStatusLabels: Record<VendorCategoryStatus, string> = {
@@ -64,16 +65,37 @@ export function categoryChangesFrom({
   return { ...values, marketplaceCategory: marketplaceCategory || undefined };
 }
 
-/** Validates CategoryFormValues before creating or saving a category (9.2, 9.3, 9.10, 9.11). */
+/** The products after a category's name changed: those in it move to the new
+    name, or to none when it is "" (18.9). */
+export function moveProducts(
+  products: VendorProduct[],
+  oldName: string,
+  newName: string,
+): VendorProduct[] {
+  if (oldName === newName) {
+    return products;
+  }
+  return products.map((product) =>
+    product.category === oldName ? { ...product, category: newName } : product,
+  );
+}
+
+/** Validates CategoryFormValues before creating or saving a category (9.2, 9.3, 9.10, 9.11).
+    `existing` are the shop's categories, and `current` the one being edited. */
 export function validateCategoryForm(
   values: CategoryFormValues,
-  existingSlugs: string[] = [],
-  currentSlug?: string,
+  existing: Pick<VendorCategory, "id" | "name" | "slug">[] = [],
+  current?: Pick<VendorCategory, "id">,
 ): CategoryFormErrors {
   const errors: CategoryFormErrors = {};
+  const others = existing.filter(({ id }) => id !== current?.id);
+  const typedName = values.name.trim().toLowerCase();
 
   if (values.name.trim().length < 2) {
     errors.name = "Enter a category name of at least 2 characters.";
+  } else if (others.some(({ name }) => name.toLowerCase() === typedName)) {
+    // Products name their category, so two can't share a name.
+    errors.name = "You already have a category with this name.";
   }
 
   const cleanSlug = values.slug.trim();
@@ -81,10 +103,7 @@ export function validateCategoryForm(
     errors.slug = "Enter a URL-friendly slug for this category.";
   } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) {
     errors.slug = "Use only lowercase letters, numbers, and single hyphens.";
-  } else if (
-    cleanSlug !== currentSlug &&
-    existingSlugs.some((slug) => slug.toLowerCase() === cleanSlug.toLowerCase())
-  ) {
+  } else if (others.some(({ slug }) => slug === cleanSlug)) {
     errors.slug = "That category slug is already in use. Choose another.";
   }
 

@@ -49,6 +49,13 @@ import {
   kindSections,
 } from "@/lib/store-kinds";
 import {
+  isPartOn,
+  mostCategoryTiles,
+  sectionHeadings,
+  shownPromotion,
+  shownSecondPromotion,
+} from "@/lib/store-sections";
+import {
   destinationHref,
   storeAboutHref,
   storeCollectionsHref,
@@ -60,7 +67,6 @@ import type {
   StoreCategoryLink,
   StorefrontStore,
   StoreProductCard,
-  StoreTemplateId,
   StoreWebsite,
 } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -86,16 +92,6 @@ type StoreHomeViewProps = {
   cards: StoreProductCard[];
 };
 
-// How many category tiles each template has room for.
-const mostCategoryTiles: Record<StoreTemplateId, number> = {
-  tech: 6,
-  boutique: 4,
-  fresh: 6,
-  beauty: 4,
-  fragrance: 6,
-  artisan: 4,
-};
-
 export function StoreHomeView({
   store,
   builtWebsite,
@@ -106,7 +102,7 @@ export function StoreHomeView({
   const layoutStyle = layoutStyleFor(website.businessType);
   const shopHref = storeShopHref(store);
   const aboutHref = storeAboutHref(store);
-  const visibility = website.sectionVisibility;
+  const headings = sectionHeadings(store, website, categories);
 
   const heroActionHref = destinationHref(store, website.hero.action.to);
   const secondaryActionHref =
@@ -114,10 +110,9 @@ export function StoreHomeView({
       ? destinationHref(store, website.hero.secondaryAction.to)
       : undefined;
 
-  const promotionHref =
-    website.promotion !== undefined
-      ? destinationHref(store, website.promotion.action.to)
-      : undefined;
+  const promotion = shownPromotion(website);
+  const secondPromotion = shownSecondPromotion(website);
+  const promotionHref = promotion && destinationHref(store, promotion.action.to);
 
   const whatsAppHref = buildWhatsAppUrl(
     store.whatsAppNumber,
@@ -144,20 +139,15 @@ export function StoreHomeView({
     pinnedCards.length > 0 ? pinnedCards : cardsInTurns(store, categories, cards).slice(0, 5);
   const newArrivals = pickBySlug(cards, website.newArrivalSlugs ?? []);
 
-  const showHighlights = visibility?.highlights !== false;
+  const showHighlights = isPartOn(website, "highlights");
   // One category is the same as the whole shop, so it isn't shown (17.37).
-  const showCategories = visibility?.categories !== false && categories.length > 1;
-  const showFeaturedProducts = visibility?.featuredProducts !== false;
-  const showPromoCollections = visibility?.promotionalCollections !== false;
-  const showPromotion =
-    visibility?.promotion !== false &&
-    website.promotion !== undefined &&
-    promotionHref !== undefined;
-  const showStory = visibility?.story !== false;
-  const showWhatsAppHelp = visibility?.whatsappHelp !== false;
+  const showCategories = isPartOn(website, "categories") && categories.length > 1;
+  const showNewArrivals = isPartOn(website, "newArrivals");
+  const showFeaturedProducts = isPartOn(website, "featuredProducts");
+  const showStory = isPartOn(website, "story");
+  const showWhatsAppHelp = isPartOn(website, "whatsappHelp");
 
-  // Like the deals, these belong to the vendor's "featured products" switch.
-  const sectionsByKind = showFeaturedProducts
+  const sectionsByKind = isPartOn(website, "kinds")
     ? kindSections(store, categories, cards, [...newArrivals, ...featuredCards])
     : [];
   const departments = sectionsByKind.length > 0 && (
@@ -190,24 +180,27 @@ export function StoreHomeView({
     // The vendor's newest products come first. When none are named, the
     // products "Featured products" leaves out follow it instead, unless each
     // kind has a section of its own.
-    const featuredGroup: TechProductGroup = {
-      heading: "Featured products",
-      headingId: "store-featured-heading",
-      cards: featuredCards,
-    };
-    let productGroups: TechProductGroup[] = [
-      { heading: "New arrivals", headingId: "store-new-heading", cards: newArrivals },
-      featuredGroup,
-    ];
-    if (newArrivals.length === 0 && sectionsByKind.length === 0) {
-      productGroups = [
-        featuredGroup,
-        {
-          heading: "More to explore",
-          headingId: "store-more-heading",
-          cards: moreStoreProducts(cards, featuredCards),
-        },
-      ];
+    const productGroups: TechProductGroup[] = [];
+    if (showNewArrivals) {
+      productGroups.push({
+        heading: headings.newArrivals,
+        headingId: "store-new-heading",
+        cards: newArrivals,
+      });
+    }
+    if (showFeaturedProducts) {
+      productGroups.push({
+        heading: headings.featuredProducts,
+        headingId: "store-featured-heading",
+        cards: featuredCards,
+      });
+    }
+    if (showNewArrivals && newArrivals.length === 0 && sectionsByKind.length === 0) {
+      productGroups.push({
+        heading: "More to explore",
+        headingId: "store-more-heading",
+        cards: moreStoreProducts(cards, featuredCards),
+      });
     }
 
     return (
@@ -220,40 +213,35 @@ export function StoreHomeView({
 
           {showCategories && (
             <TechCategoryTiles
+              heading={website.sectionHeadings?.categories}
               categories={tiles.shown}
               allCount={tiles.allCount}
               allHref={allCategoriesHref}
             />
           )}
 
-          {/* The deals belong to the vendor's "featured products" switch. */}
-          {showFeaturedProducts && (
+          {isPartOn(website, "deals") && (
             <TechDeals
+              heading={headings.deals}
               deals={storeDeals(cards)}
               storeSlug={store.slug}
               dealsHref={storeDealsHref(store)}
             />
           )}
 
-          {showPromotion && website.promotion !== undefined && (
+          {promotion !== undefined && (
             <TechPromoBanners
-              first={promotionBanner(store, website.promotion)}
-              second={
-                website.secondPromotion !== undefined
-                  ? promotionBanner(store, website.secondPromotion)
-                  : undefined
-              }
+              first={promotionBanner(store, promotion)}
+              second={secondPromotion && promotionBanner(store, secondPromotion)}
             />
           )}
 
-          {showFeaturedProducts && (
-            <TechProductRows
-              groups={productGroups}
-              storeSlug={store.slug}
-              layoutStyle={layoutStyle}
-              shopHref={shopHref}
-            />
-          )}
+          <TechProductRows
+            groups={productGroups}
+            storeSlug={store.slug}
+            layoutStyle={layoutStyle}
+            shopHref={shopHref}
+          />
 
           {departments}
 
@@ -289,6 +277,7 @@ export function StoreHomeView({
         {/* The products come before the collections (17.32). */}
         {showFeaturedProducts && (
           <BoutiqueLookbook
+            heading={headings.featuredProducts}
             cards={featuredCards}
             storeSlug={store.slug}
             shopHref={shopHref}
@@ -297,6 +286,7 @@ export function StoreHomeView({
 
         {showCategories && (
           <BoutiqueCollections
+            heading={headings.categories}
             categories={tiles.shown}
             allCount={tiles.allCount}
             allHref={allCategoriesHref}
@@ -305,14 +295,9 @@ export function StoreHomeView({
 
         {departments}
 
-        {showPromotion &&
-          website.promotion !== undefined &&
-          promotionHref !== undefined && (
-            <BoutiqueCampaignBanner
-              promotion={website.promotion}
-              actionHref={promotionHref}
-            />
-          )}
+        {promotion !== undefined && promotionHref !== undefined && (
+          <BoutiqueCampaignBanner promotion={promotion} actionHref={promotionHref} />
+        )}
 
         <BoutiqueStorySection
           story={website.story}
@@ -350,6 +335,7 @@ export function StoreHomeView({
 
         {showCategories && (
           <FreshCategoryGrid
+            heading={headings.categories}
             categories={tiles.shown}
             allCount={tiles.allCount}
             allHref={allCategoriesHref}
@@ -359,7 +345,7 @@ export function StoreHomeView({
 
         {showFeaturedProducts && (
           <StoreFeaturedProducts
-            heading={words.featured}
+            heading={headings.featuredProducts}
             cards={featuredCards}
             storeSlug={store.slug}
             layoutStyle={layoutStyle}
@@ -369,7 +355,7 @@ export function StoreHomeView({
           />
         )}
 
-        {showPromoCollections && resolvedShelves.length > 0 && (
+        {isPartOn(website, "promotionalCollections") && (
           <FreshPromoCollections
             shelves={resolvedShelves}
             storeSlug={store.slug}
@@ -384,12 +370,12 @@ export function StoreHomeView({
           valuesHeading={words.values}
           orderWords={words.order}
           storeName={store.name}
-          promotion={website.promotion}
+          promotion={promotion}
           promotionHref={promotionHref}
           story={website.story}
           aboutHref={aboutHref}
           whatsAppHref={whatsAppHref}
-          showPromotion={showPromotion}
+          showPromotion={promotion !== undefined}
           showStory={showStory}
           showWhatsAppHelp={showWhatsAppHelp}
         />
@@ -403,6 +389,7 @@ export function StoreHomeView({
       <BeautyHome
         store={store}
         website={website}
+        headings={headings}
         tiles={tiles}
         allCategoriesHref={allCategoriesHref}
         newArrivals={newArrivals}
@@ -422,6 +409,7 @@ export function StoreHomeView({
         opening={opening}
         store={store}
         website={website}
+        headings={headings}
         showCategories={showCategories}
         tiles={tiles}
         allCategoriesHref={allCategoriesHref}
@@ -448,6 +436,7 @@ export function StoreHomeView({
 
       {showCategories && (
         <StoreFeaturedCategories
+          heading={headings.categories}
           categories={tiles.shown}
           allCount={tiles.allCount}
           allHref={allCategoriesHref}
@@ -456,6 +445,7 @@ export function StoreHomeView({
 
       {showFeaturedProducts && (
         <StoreFeaturedProducts
+          heading={headings.featuredProducts}
           cards={featuredCards}
           storeSlug={store.slug}
           layoutStyle={layoutStyle}
@@ -467,14 +457,9 @@ export function StoreHomeView({
 
       {departments}
 
-      {showPromotion &&
-        website.promotion !== undefined &&
-        promotionHref !== undefined && (
-          <StorePromotionBanner
-            promotion={website.promotion}
-            actionHref={promotionHref}
-          />
-        )}
+      {promotion !== undefined && promotionHref !== undefined && (
+        <StorePromotionBanner promotion={promotion} actionHref={promotionHref} />
+      )}
 
       {showStory && (
         <StoreStoryPreview story={website.story} aboutHref={aboutHref} />

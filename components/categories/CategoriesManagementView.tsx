@@ -1,50 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { AddCategoryDialog } from "@/components/categories/AddCategoryDialog";
 import { CategoryPageHeader } from "@/components/categories/CategoryPageHeader";
 import { CategoryTable } from "@/components/categories/CategoryTable";
 import { DeleteCategoryDialog } from "@/components/categories/DeleteCategoryDialog";
 import { EditCategoryDialog } from "@/components/categories/EditCategoryDialog";
-import { categoryChangesFrom } from "@/lib/vendor-categories";
-import type { CategoryFormValues, VendorCategory } from "@/lib/types";
+import { useVendorCategories } from "@/components/categories/useVendorCategories";
+import type { VendorCategory } from "@/lib/types";
+
+// The Categories page: the shop's categories and the dialogs that add, edit
+// and delete them. The categories themselves are shared with the products'
+// pages (useVendorCategories).
+//
+// Client Component: it opens and closes the dialogs.
 
 export function CategoriesManagementView() {
-  const { categories: initialCategories } = useVendorDashboard();
-  const [categories, setCategories] =
-    useState<VendorCategory[]>(initialCategories);
+  const { categories, addCategory, saveCategory, deleteCategory } = useVendorCategories();
   const [addOpen, setAddOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<VendorCategory | null>(
-    null,
-  );
-  const [deletingCategory, setDeletingCategory] =
-    useState<VendorCategory | null>(null);
-
-  const existingSlugs = categories.map((cat) => cat.slug);
-
-  function handleCreateCategory(values: CategoryFormValues) {
-    const newCategory: VendorCategory = {
-      id: `cat-${Date.now()}`,
-      ...categoryChangesFrom(values),
-      productCount: 0,
-    };
-    setCategories((prev) => [newCategory, ...prev]);
-  }
-
-  function handleSaveCategory(categoryId: string, values: CategoryFormValues) {
-    setCategories((prev) =>
-      prev.map((cat) =>
-        cat.id === categoryId ? { ...cat, ...categoryChangesFrom(values) } : cat,
-      ),
-    );
-  }
+  const [editingCategory, setEditingCategory] = useState<VendorCategory | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<VendorCategory | null>(null);
 
   function handleConfirmDelete() {
-    if (!deletingCategory) return;
-    setCategories((prev) =>
-      prev.filter((cat) => cat.id !== deletingCategory.id),
-    );
+    if (deletingCategory !== null) {
+      deleteCategory(deletingCategory.id);
+    }
     setDeletingCategory(null);
   }
 
@@ -57,24 +37,24 @@ export function CategoriesManagementView() {
 
       <CategoryTable
         categories={categories}
-        onEditCategory={(cat) => setEditingCategory(cat)}
-        onDeleteCategory={(cat) => setDeletingCategory(cat)}
+        onEditCategory={setEditingCategory}
+        onDeleteCategory={setDeletingCategory}
         onAddCategory={() => setAddOpen(true)}
       />
 
       <AddCategoryDialog
         open={addOpen}
-        existingSlugs={existingSlugs}
+        existingCategories={categories}
         onClose={() => setAddOpen(false)}
-        onCreateCategory={handleCreateCategory}
+        onCreateCategory={addCategory}
       />
 
       <EditCategoryDialog
         open={editingCategory !== null}
         category={editingCategory}
-        existingSlugs={existingSlugs}
+        existingCategories={categories}
         onClose={() => setEditingCategory(null)}
-        onSaveCategory={handleSaveCategory}
+        onSaveCategory={saveCategory}
       />
 
       <DeleteCategoryDialog

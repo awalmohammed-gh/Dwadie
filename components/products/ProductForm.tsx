@@ -10,10 +10,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Archive, ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
-import {
-  useDashboardHref,
-  useVendorDashboard,
-} from "@/components/dashboard/VendorDashboardProvider";
+import { useVendorCategories } from "@/components/categories/useVendorCategories";
+import { useDashboardHref } from "@/components/dashboard/VendorDashboardProvider";
 import { DeleteProductDialog } from "@/components/products/DeleteProductDialog";
 import { DiscountPriceField } from "@/components/products/DiscountPriceField";
 import { ProductCategorySelector } from "@/components/products/ProductCategorySelector";
@@ -83,13 +81,23 @@ const cardStyles =
   "flex flex-col gap-5 rounded-xl border border-border bg-surface p-5 sm:p-6";
 
 export function ProductForm({ product, otherProducts, onSave, onDelete }: ProductFormProps) {
-  const { categoryKinds } = useVendorDashboard();
+  const { categoryKinds } = useVendorCategories();
   const productsHref = useDashboardHref()("/products");
   const [values, setValues] = useState<ProductFormValues>(() =>
     product === undefined
       ? createEmptyProductFormValues(categoryKinds)
       : productToFormValues(categoryKinds, product),
   );
+
+  // Next.js keeps this page while the vendor is on another one. A category
+  // renamed or deleted meanwhile is changed here too.
+  const hasCategory = (name: string) =>
+    categoryKinds.categories.some((category) => category.name === name);
+  if (values.category !== "" && !hasCategory(values.category)) {
+    const categoryNow = product?.category ?? "";
+    setValues({ ...values, category: hasCategory(categoryNow) ? categoryNow : "" });
+  }
+
   // A new product's address follows its name until the vendor types one.
   const [hasOwnSlug, setHasOwnSlug] = useState(product !== undefined);
   const [errors, setErrors] = useState<ProductFormErrors>({});

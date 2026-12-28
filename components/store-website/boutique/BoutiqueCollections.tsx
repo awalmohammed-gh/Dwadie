@@ -20,6 +20,7 @@ import type { StoreCategoryLink } from "@/lib/types";
 // Server Component: no client state.
 
 type BoutiqueCollectionsProps = {
+  heading: string;
   categories: StoreCategoryLink[];
   /** How many categories the shop has, when more than these: a last tile
       leads to all of them (categoryTiles). */
@@ -74,6 +75,7 @@ const arrowStyles =
   "size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5";
 
 export function BoutiqueCollections({
+  heading,
   categories,
   allCount,
   allHref,
@@ -95,7 +97,7 @@ export function BoutiqueCollections({
       <StoreContainer>
         <div className={boutiqueHeaderRow}>
           <h2 id="boutique-collections-heading" className={boutiqueHeadingStyles}>
-            Collections
+            {heading}
           </h2>
           <Link href={allHref} className={boutiqueTextLinkStyles}>
             See all

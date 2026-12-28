@@ -17,6 +17,8 @@ import {
 
 type HighlightsEditorProps = {
   highlights: HighlightRow[];
+  /** Whether the strip is switched on (the Sections tab). */
+  areShown: boolean;
   errors: Record<string, string | undefined>;
   onChange: (highlights: HighlightRow[]) => void;
 };
@@ -25,11 +27,21 @@ const rowFieldsStyles = "grid items-start gap-4 sm:grid-cols-2";
 
 const iconChoices = Object.entries(highlightIconNames) as [StoreHighlightIcon, string][];
 
-export function HighlightsEditor({ highlights, errors, onChange }: HighlightsEditorProps) {
+export function HighlightsEditor({
+  highlights,
+  areShown,
+  errors,
+  onChange,
+}: HighlightsEditorProps) {
+  let description = "A few words each, in a strip under the opening section.";
+  if (!areShown) {
+    description = "Hidden for now. Switch them on again on the Sections page.";
+  }
+
   return (
     <SettingsSection
       title="Reasons to buy"
-      description="A few words each, in a strip under the opening section."
+      description={description}
     >
       <EditableList
         rows={highlights}

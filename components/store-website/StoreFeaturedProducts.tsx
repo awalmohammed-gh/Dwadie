@@ -22,8 +22,7 @@ import type {
 // Server Component: individual cards run in the browser.
 
 type StoreFeaturedProductsProps = {
-  /** "Featured products" when left out. */
-  heading?: string;
+  heading: string;
   cards: StoreProductCard[];
   storeSlug: string;
   layoutStyle: StoreLayoutStyle;
@@ -39,7 +38,7 @@ const headerRowStyles =
   "flex flex-wrap items-baseline justify-between gap-4";
 
 export function StoreFeaturedProducts({
-  heading = "Featured products",
+  heading,
   cards,
   storeSlug,
   layoutStyle,

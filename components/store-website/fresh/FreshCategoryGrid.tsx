@@ -18,6 +18,7 @@ import type { StoreCategoryLink } from "@/lib/types";
 // Server Component: no client state.
 
 type FreshCategoryGridProps = {
+  heading: string;
   categories: StoreCategoryLink[];
   /** How many categories the shop has, when more than these: a last tile
       leads to all of them (categoryTiles). */
@@ -82,6 +83,7 @@ const greenBarStyles = "bg-store-primary";
 
 
 export function FreshCategoryGrid({
+  heading,
   categories,
   allCount,
   allHref,
@@ -102,7 +104,7 @@ export function FreshCategoryGrid({
       <StoreContainer>
         <div className={headerRowStyles}>
           <h2 id="fresh-categories-heading" className={headingStyles}>
-            Shop by Category
+            {heading}
           </h2>
           <Link href={allHref} className={exploreLinkStyles}>
             <span>{allLabel}</span>

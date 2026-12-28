@@ -22,6 +22,7 @@ import type { StoreProductCard } from "@/lib/types";
 type TechDealsProps = {
   /** The largest discount first (storeDeals). */
   deals: StoreProductCard[];
+  heading: string;
   storeSlug: string;
   dealsHref: string;
 };
@@ -66,7 +67,7 @@ const columnsByCount: Record<number, string> = {
   6: "md:max-lg:grid-cols-3 lg:grid-cols-6",
 };
 
-export function TechDeals({ deals, storeSlug, dealsHref }: TechDealsProps) {
+export function TechDeals({ deals, heading, storeSlug, dealsHref }: TechDealsProps) {
   const [largest] = deals;
   if (largest === undefined || deals.length < fewestDeals) {
     return null;
@@ -82,7 +83,7 @@ export function TechDeals({ deals, storeSlug, dealsHref }: TechDealsProps) {
           <div className={isFew ? introWithFew : introStyles}>
             <h2 id="tech-deals-heading" className={headingStyles}>
               <Tag aria-hidden="true" className="size-6 fill-current lg:size-7" />
-              Top deals
+              {heading}
             </h2>
             <p className={isFew ? textWithFew : textStyles}>
               Up to {discountPercentage(largest.originalPrice, largest.price)}% off in our shop.

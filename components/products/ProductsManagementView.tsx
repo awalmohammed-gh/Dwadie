@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useVendorCategories } from "@/components/categories/useVendorCategories";
 import {
   useDashboardHref,
   useVendorDashboard,
@@ -66,6 +67,7 @@ export function ProductsManagementView() {
   const { business } = useVendorDashboard();
   const dashboardHref = useDashboardHref();
   const { products, setProducts } = useVendorProducts();
+  const { categories } = useVendorCategories();
   const [filters, setFilters] = useState<ProductFilters>(noProductFilters);
   const [order, setOrder] = useState<ProductOrder>("newest");
   const [page, setPage] = useState(1);
@@ -73,6 +75,12 @@ export function ProductsManagementView() {
   const [idsToDelete, setIdsToDelete] = useState<string[]>([]);
   const [notice, setNotice] = useState<ProductNotice>();
   const messageArea = useRef<HTMLDivElement>(null);
+
+  // The category being shown may have been renamed or deleted meanwhile.
+  const filtersByName = filters.category !== "all" && filters.category !== "";
+  if (filtersByName && !categories.some(({ name }) => name === filters.category)) {
+    setFilters({ ...filters, category: "all" });
+  }
 
   // ── What is showing ────────────────────────────────────────
 

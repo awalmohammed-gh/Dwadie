@@ -98,6 +98,13 @@ export function useSettingsForm<Values>({
     statusRef.current?.focus();
   }
 
+  /** Starts again from other values, e.g. ones saved somewhere else. Leaves
+      the last message, so "Changes saved." isn't lost. */
+  function startFrom(newValues: Values) {
+    setValues(newValues);
+    setSavedValues(newValues);
+  }
+
   return {
     values,
     savedValues,
@@ -110,5 +117,6 @@ export function useSettingsForm<Values>({
     statusRef,
     save,
     cancel,
+    startFrom,
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useIsInBrowser } from "@/components/store-website/useIsInBrowser";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import type { StoreWebsite } from "@/lib/types";
 
@@ -21,19 +22,9 @@ type SavedWebsiteProps = {
   children: (website: StoreWebsite) => ReactNode;
 };
 
-// Nothing to listen to: the answer changes once, when the browser takes
-// over the page from the server.
-function listenToNothing() {
-  return () => {};
-}
-
 export function SavedWebsite({ builtWebsite, children }: SavedWebsiteProps) {
   const website = useStoreWebsite(builtWebsite);
-  const isInBrowser = useSyncExternalStore(
-    listenToNothing,
-    () => true,
-    () => false,
-  );
+  const isInBrowser = useIsInBrowser();
 
   // The two different keys make React start the form again.
   if (!isInBrowser) {

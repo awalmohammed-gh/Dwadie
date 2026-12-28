@@ -17,7 +17,7 @@ import {
 } from "@/lib/website-storage";
 
 /** The parts of a website an editor changes. A part given as undefined is
-    taken out, e.g. a promotion that was switched off. */
+    taken out. For `sectionVisibility`, only the switches that changed. */
 export type WebsiteChanges = Partial<Omit<StoreWebsite, "storeSlug" | "businessType">>;
 
 /** The edited websites in this tab. Undefined until first read. */
@@ -77,7 +77,8 @@ export function subscribeToWebsites(listener: () => void): () => void {
 
 /** Saves changes to one store's website and tells every part. The parts
     not in `changes` stay as last saved, so the editor's tabs never undo
-    each other.
+    each other. The homepage's switches are on two of them, so each switch is
+    a part of its own.
 
     False when the browser could not save them; nothing is changed then. */
 export function saveWebsiteChanges(
@@ -87,9 +88,16 @@ export function saveWebsiteChanges(
   // Read afresh: another tab may have saved something a moment ago.
   const websites = readSavedWebsites();
   const current = websites[builtWebsite.storeSlug] ?? builtWebsite;
+  const nextWebsite: StoreWebsite = { ...current, ...changes };
+  if (changes.sectionVisibility !== undefined) {
+    nextWebsite.sectionVisibility = {
+      ...current.sectionVisibility,
+      ...changes.sectionVisibility,
+    };
+  }
   const nextWebsites: WebsitesByStore = {
     ...websites,
-    [builtWebsite.storeSlug]: { ...current, ...changes },
+    [builtWebsite.storeSlug]: nextWebsite,
   };
 
   if (!saveWebsites(nextWebsites)) {

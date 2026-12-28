@@ -64,8 +64,10 @@ export function HeroEditor({
           name="picture"
           picture={values.picture}
           description={values.pictureDescription}
-          onPictureChange={(picture) => onChange("picture", picture)}
-          onDescriptionChange={(description) => onChange("pictureDescription", description)}
+          onChange={(picture, description) => {
+            onChange("picture", picture);
+            onChange("pictureDescription", description);
+          }}
           error={errors.pictureDescription}
         />
         <ButtonFields

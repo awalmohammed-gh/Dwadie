@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { StoreAllCategoriesTile } from "@/components/store-website/StoreAllCategoriesTile";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { techHeadingStyles } from "@/components/store-website/tech/techStyles";
 import type { StoreCategoryLink } from "@/lib/types";
 
 // The store's categories on a Tech homepage (17.34): photo tiles with the
@@ -17,6 +18,9 @@ type TechCategoryTilesProps = {
   allCount?: number;
   /** The page with every category. */
   allHref: string;
+  /** The vendor's own heading. Without one the tiles speak for themselves, and
+      only screen readers hear "Shop by category". */
+  heading?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -44,7 +48,12 @@ const fadeStyles =
 const nameStyles =
   "font-heading text-base leading-5 font-bold wrap-break-word text-surface lg:text-[17px]";
 
-export function TechCategoryTiles({ categories, allCount, allHref }: TechCategoryTilesProps) {
+export function TechCategoryTiles({
+  categories,
+  allCount,
+  allHref,
+  heading,
+}: TechCategoryTilesProps) {
   const tileCount = categories.length + (allCount === undefined ? 0 : 1);
   // One category alone would only repeat the whole shop.
   if (tileCount < 2) {
@@ -54,8 +63,11 @@ export function TechCategoryTiles({ categories, allCount, allHref }: TechCategor
   return (
     <section aria-labelledby="tech-categories-heading">
       <StoreContainer>
-        <h2 id="tech-categories-heading" className="sr-only">
-          Shop by category
+        <h2
+          id="tech-categories-heading"
+          className={heading === undefined ? "sr-only" : `${techHeadingStyles} mb-3 lg:mb-5`}
+        >
+          {heading ?? "Shop by category"}
         </h2>
         <ul
           role="list"

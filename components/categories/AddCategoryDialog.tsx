@@ -13,20 +13,20 @@ import {
   slugifyCategory,
   validateCategoryForm,
 } from "@/lib/vendor-categories";
-import type { CategoryFormErrors, CategoryFormValues } from "@/lib/types";
+import type { CategoryFormErrors, CategoryFormValues, VendorCategory } from "@/lib/types";
 
 // 9.10 AddCategoryDialog: 480px modal combining approved fields.
 
 type AddCategoryDialogProps = {
   open: boolean;
-  existingSlugs?: string[];
+  existingCategories?: VendorCategory[];
   onClose: () => void;
   onCreateCategory: (values: CategoryFormValues) => void;
 };
 
 export function AddCategoryDialog({
   open,
-  existingSlugs = [],
+  existingCategories = [],
   onClose,
   onCreateCategory,
 }: AddCategoryDialogProps) {
@@ -61,7 +61,7 @@ export function AddCategoryDialog({
   }
 
   function handleSubmit() {
-    const validationErrors = validateCategoryForm(values, existingSlugs);
+    const validationErrors = validateCategoryForm(values, existingCategories);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
       return;

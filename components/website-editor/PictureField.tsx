@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImageUpload } from "@/components/onboarding/ImageUpload";
 import { UnreadablePictureNote } from "@/components/settings/UnreadablePictureNote";
 import { Input } from "@/components/ui/Input";
@@ -21,8 +21,8 @@ type PictureFieldProps = {
   name: string;
   picture: UploadedImage | null;
   description: string;
-  onPictureChange: (picture: UploadedImage | null) => void;
-  onDescriptionChange: (description: string) => void;
+  /** Both at once: a new picture's description starts empty. */
+  onChange: (picture: UploadedImage | null, description: string) => void;
   /** The description's message. */
   error?: string;
 };
@@ -36,25 +36,29 @@ export function PictureField({
   name,
   picture,
   description,
-  onPictureChange,
-  onDescriptionChange,
+  onChange,
   error,
 }: PictureFieldProps) {
   const [couldNotRead, setCouldNotRead] = useState(false);
+
+  // Getting a picture ready takes a moment. The vendor may type in another box
+  // meanwhile, so the picture goes to the newest onChange, which knows that.
+  const newestOnChange = useRef(onChange);
+  useEffect(() => {
+    newestOnChange.current = onChange;
+  });
 
   async function choosePicture(file: File) {
     const address = await preparePicture(file);
     setCouldNotRead(address === undefined);
     if (address !== undefined) {
-      onPictureChange({ fileName: file.name, previewUrl: address });
-      onDescriptionChange("");
+      newestOnChange.current({ fileName: file.name, previewUrl: address }, "");
     }
   }
 
   function removePicture() {
     setCouldNotRead(false);
-    onPictureChange(null);
-    onDescriptionChange("");
+    onChange(null, "");
   }
 
   return (
@@ -77,7 +81,7 @@ export function PictureField({
           label="Describe the picture"
           name={`${name}Description`}
           value={description}
-          onChange={(event) => onDescriptionChange(event.target.value)}
+          onChange={(event) => onChange(picture, event.target.value)}
           maxLength={websiteLimits.pictureDescription}
           helperText="Read aloud to people who can't see it, e.g. A woman in a yellow Ankara dress."
           error={error}

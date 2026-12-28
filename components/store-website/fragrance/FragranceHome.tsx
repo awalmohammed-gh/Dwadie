@@ -12,13 +12,19 @@ import { fragranceWords, scentFamilies } from "@/lib/fragrance";
 import { pickBySlug } from "@/lib/store-catalog";
 import { moreStoreProducts, promotionBanner, storeDeals } from "@/lib/store-home";
 import type { CategoryTiles } from "@/lib/store-kinds";
+import { isPartOn, shownPromotion, shownSecondPromotion } from "@/lib/store-sections";
 import {
   storeAboutHref,
   storeDealsHref,
   storeScentHref,
   storeShopHref,
 } from "@/lib/store-website";
-import type { StorefrontStore, StoreProductCard, StoreWebsite } from "@/lib/types";
+import type {
+  StorefrontStore,
+  StoreProductCard,
+  StoreSectionHeadings,
+  StoreWebsite,
+} from "@/lib/types";
 
 // The homepage of a Fragrance store, to the owner's design, in this order: the
 // opening with the highlights under it, the collections, the offers on the
@@ -35,6 +41,8 @@ type FragranceHomeProps = {
   opening: ReactNode;
   store: StorefrontStore;
   website: StoreWebsite;
+  /** The sections' headings (sectionHeadings). */
+  headings: Required<StoreSectionHeadings>;
   showCategories: boolean;
   /** The categories chosen for the homepage, and where "All" leads. */
   tiles: CategoryTiles;
@@ -56,6 +64,7 @@ export function FragranceHome({
   opening,
   store,
   website,
+  headings,
   showCategories,
   tiles,
   allCategoriesHref,
@@ -65,13 +74,13 @@ export function FragranceHome({
   departments,
   whatsAppHref,
 }: FragranceHomeProps) {
-  const { promotion, secondPromotion, sectionVisibility: visibility } = website;
+  const promotion = shownPromotion(website);
+  const secondPromotion = shownSecondPromotion(website);
   const words = fragranceWords(store);
   const shopHref = storeShopHref(store);
-  const showProducts = visibility?.featuredProducts !== false;
 
   const scents = scentFamilies(cards).slice(0, mostScents);
-  const showScents = visibility?.categories !== false && scents.length >= fewestScents;
+  const showScents = isPartOn(website, "categories") && scents.length >= fewestScents;
   const scentTiles = scents.map(({ name, imageSrc }) => ({
     name,
     imageSrc,
@@ -91,7 +100,7 @@ export function FragranceHome({
   return (
     <>
       {opening}
-      {visibility?.highlights !== false && (
+      {isPartOn(website, "highlights") && (
         <FragranceHighlights storeName={store.name} highlights={website.highlights} />
       )}
 
@@ -99,36 +108,35 @@ export function FragranceHome({
         {showCategories && (
           <FragranceTiles
             id="collections"
-            heading={words.categories}
+            heading={headings.categories}
             tiles={tiles.shown}
             look="name on photo"
             allLink={tiles.allCount === undefined ? undefined : allCategories}
           />
         )}
 
-        {/* The offers belong to the vendor's "featured products" switch. */}
-        {showProducts && (
-          <>
-            <FragranceShelf
-              id="offers"
-              heading={words.offers}
-              cards={storeDeals(cards)}
-              storeSlug={store.slug}
-              allHref={storeDealsHref(store)}
-              look="dark"
-            />
-            <FragranceShelf
-              id="bestsellers"
-              heading="Bestsellers"
-              cards={featuredCards}
-              storeSlug={store.slug}
-              allHref={shopHref}
-              askHref={cards.length === 1 ? whatsAppHref : undefined}
-            />
-          </>
+        {isPartOn(website, "deals") && (
+          <FragranceShelf
+            id="offers"
+            heading={headings.deals}
+            cards={storeDeals(cards)}
+            storeSlug={store.slug}
+            allHref={storeDealsHref(store)}
+            look="dark"
+          />
+        )}
+        {isPartOn(website, "featuredProducts") && (
+          <FragranceShelf
+            id="bestsellers"
+            heading={headings.featuredProducts}
+            cards={featuredCards}
+            storeSlug={store.slug}
+            allHref={shopHref}
+            askHref={cards.length === 1 ? whatsAppHref : undefined}
+          />
         )}
 
-        {visibility?.promotion !== false && promotion !== undefined && (
+        {promotion !== undefined && (
           <FragranceBanners
             first={promotionBanner(store, promotion)}
             second={secondPromotion && promotionBanner(store, secondPromotion)}
@@ -146,11 +154,12 @@ export function FragranceHome({
           />
         )}
 
-        {visibility?.promotionalCollections !== false &&
+        {/* "group-" keeps a group's address apart from the sections' own. */}
+        {isPartOn(website, "promotionalCollections") &&
           website.promotionalCollections?.map(({ id, title, productSlugs }) => (
             <FragranceShelf
               key={id}
-              id={id}
+              id={`group-${id}`}
               heading={title}
               cards={pickBySlug(cards, productSlugs)}
               storeSlug={store.slug}
@@ -158,10 +167,10 @@ export function FragranceHome({
             />
           ))}
 
-        {showProducts && (
+        {isPartOn(website, "newArrivals") && (
           <FragranceShelf
             id="new-arrivals"
-            heading={hasNewArrivals ? "New arrivals" : "More to explore"}
+            heading={hasNewArrivals ? headings.newArrivals : "More to explore"}
             cards={hasNewArrivals ? newArrivals : moreCards}
             storeSlug={store.slug}
             allHref={shopHref}
@@ -175,8 +184,8 @@ export function FragranceHome({
         aboutHref={storeAboutHref(store)}
         helpHeading={words.help}
         whatsAppHref={whatsAppHref}
-        showIntro={visibility?.story !== false}
-        showHelp={visibility?.whatsappHelp !== false}
+        showIntro={isPartOn(website, "story")}
+        showHelp={isPartOn(website, "whatsappHelp")}
       />
     </>
   );

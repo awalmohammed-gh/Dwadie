@@ -170,7 +170,7 @@ export function CategoryManagementPreviews() {
 
       <AddCategoryDialog
         open={addOpen}
-        existingSlugs={categories.map((item) => item.slug)}
+        existingCategories={categories}
         onClose={() => setAddOpen(false)}
         onCreateCategory={handleCreate}
       />
@@ -178,7 +178,7 @@ export function CategoryManagementPreviews() {
       <EditCategoryDialog
         open={editingCat !== null}
         category={editingCat}
-        existingSlugs={categories.map((item) => item.slug)}
+        existingCategories={categories}
         onClose={() => setEditingCat(null)}
         onSaveCategory={handleSave}
       />

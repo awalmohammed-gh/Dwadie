@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useVendorCategories } from "@/components/categories/useVendorCategories";
 import { useVendorDashboard } from "@/components/dashboard/VendorDashboardProvider";
 import { useLiveProductCount } from "@/components/products/useVendorProducts";
 import { SettingsHeader } from "@/components/settings/SettingsHeader";
@@ -70,6 +71,7 @@ const plansSectionId = "plans";
 
 export function SubscriptionPageAssembly() {
   const dashboard = useVendorDashboard();
+  const { categories } = useVendorCategories();
   const productsUsed = useLiveProductCount();
   const plansHeadingId = useId();
 
@@ -162,7 +164,7 @@ export function SubscriptionPageAssembly() {
         <SubscriptionUsagePanel
           planId={subscription.planId}
           productsUsed={productsUsed}
-          categoriesUsed={dashboard.categories.length}
+          categoriesUsed={categories.length}
         />
       </div>
 

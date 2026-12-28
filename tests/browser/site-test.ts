@@ -51,7 +51,8 @@ export async function choose(option: Locator, { checked = true } = {}) {
 
 export async function saveChanges(page: Page) {
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Changes saved.")).toBeVisible();
+  // Next.js keeps the pages left behind, so only the one in front is read.
+  await expect(page.getByText("Changes saved.").filter({ visible: true })).toBeVisible();
 }
 
 /** The message in a WhatsApp link. The link is read, never opened. A product

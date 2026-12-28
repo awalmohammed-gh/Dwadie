@@ -528,11 +528,29 @@ export type StoreSectionVisibility = {
   announcement?: boolean;
   highlights?: boolean;
   categories?: boolean;
+  /** The discounted products (18.9). */
+  deals?: boolean;
+  newArrivals?: boolean;
   featuredProducts?: boolean;
   promotionalCollections?: boolean;
+  /** A section for each kind of product sold (17.38). */
+  kinds?: boolean;
   promotion?: boolean;
+  secondPromotion?: boolean;
   story?: boolean;
   whatsappHelp?: boolean;
+};
+
+/** The vendor's own headings for homepage sections (18.9). One left out is the
+    template's own (sectionHeadings). */
+export type StoreSectionHeadings = {
+  categories?: string;
+  deals?: string;
+  newArrivals?: string;
+  featuredProducts?: string;
+  /** Above the product groups in Beauty. Elsewhere each group's own name is
+      its heading. */
+  groups?: string;
 };
 
 /** An optional named product row on the homepage (for example "Fresh
@@ -847,16 +865,18 @@ export type StoreWebsite = {
   brandColours?: StoreBrandColours;
   /** Optional toggles to show or hide homepage sections. */
   sectionVisibility?: StoreSectionVisibility;
+  sectionHeadings?: StoreSectionHeadings;
   /** The thin bar above the header (16.7). Leave out to hide the bar. */
   announcement?: string;
   hero: StoreHeroContent;
-  /** Two smaller banners beside the main one (used by Tech, 17.34). Without
-      them the store's first two categories stand there. */
+  /** Up to two smaller banners beside the main one (17.34), shown when the
+      homepage opens with banners. The store's first categories fill the
+      places left. */
   heroTiles?: StorePromotion[];
-  /** Leave out to hide the promotion banner. */
+  /** Read it through shownPromotion: one that is switched off stays here. */
   promotion?: StorePromotion;
-  /** A second banner beside the promotion (used by Tech, 17.34). It shows
-      only with the first. */
+  /** A second banner beside the promotion (used by Tech and Fragrance). It
+      shows only with the first (shownSecondPromotion). */
   secondPromotion?: StorePromotion;
   highlights: StoreHighlight[];
   /** Categories shown on the homepage, by slug, in this order. Each must be
@@ -865,11 +885,13 @@ export type StoreWebsite = {
   /** Products shown on the homepage, by slug, in this order. Each must be
       one of the store's published products. */
   featuredProductSlugs: string[];
-  /** The newest products, by slug, newest first (used by Tech, 17.34). The
+  /** The newest products, by slug, newest first (used by Tech, Beauty and
+      Fragrance). The
       sample products have no dates, so they are listed by hand; the backend
       can work them out. Leave out for no "New arrivals". */
   newArrivalSlugs?: string[];
-  /** Optional named product shelves (used by Fresh; hidden when empty). */
+  /** Optional named product shelves (used by Fresh, Beauty and Fragrance;
+      hidden when empty). */
   promotionalCollections?: StorePromotionalCollection[];
   story: StoreStory;
   contact: StoreContactDetails;

@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { amasFashionWebsite, websiteFor } from "@/lib/store-website";
+import {
+  checkSections,
+  sectionNote,
+  sectionsChangesFrom,
+  sectionsValuesFrom,
+} from "@/lib/sections-editor";
+import { shownPromotion, type HomepageSection } from "@/lib/store-sections";
 import { sampleStorefronts } from "@/lib/storefront";
+import type { StoreTemplateId } from "@/lib/types";
 import {
   checkContact,
   checkHomepage,
@@ -32,7 +40,8 @@ for (const store of sampleStorefronts) {
     const website = websiteFor(store);
     const saved = {
       ...website,
-      ...homepageChangesFrom(homepageValuesFrom(website)),
+      ...homepageChangesFrom(homepageValuesFrom(website), website),
+      ...sectionsChangesFrom(sectionsValuesFrom(website), website),
       ...storyChangesFrom(storyValuesFrom(website)),
       ...contactChangesFrom(contactValuesFrom(website)),
       ...questionsChangesFrom(questionsValuesFrom(website)),
@@ -41,6 +50,7 @@ for (const store of sampleStorefronts) {
     expect(saved).toEqual(website);
 
     expect(messagesIn(checkHomepage(homepageValuesFrom(website)))).toEqual([]);
+    expect(messagesIn(checkSections(sectionsValuesFrom(website)))).toEqual([]);
     expect(messagesIn(checkStory(storyValuesFrom(website)))).toEqual([]);
     expect(messagesIn(checkContact(contactValuesFrom(website)))).toEqual([]);
     expect(messagesIn(checkQuestions(questionsValuesFrom(website)))).toEqual([]);
@@ -49,21 +59,120 @@ for (const store of sampleStorefronts) {
 }
 
 test("the homepage needs its main words, and words for its picture", () => {
+  const built = homepageValuesFrom(amasFashionWebsite);
   const values = {
-    ...homepageValuesFrom(amasFashionWebsite),
+    ...built,
     heading: " ",
     pictureDescription: "",
-    promotionHeading: "",
+    promotion: { ...built.promotion, heading: "" },
   };
   expect(messagesIn(checkHomepage(values))).toEqual([
     "heading",
     "pictureDescription",
-    "promotionHeading",
+    "promotion.heading",
   ]);
-  // A promotion that is switched off isn't checked or saved.
-  const withoutPromotion = { ...values, showPromotion: false };
-  expect(messagesIn(checkHomepage(withoutPromotion))).not.toContain("promotionHeading");
-  expect(homepageChangesFrom(withoutPromotion).promotion).toBeUndefined();
+  // Nobody sees a promotion that is switched off, so it isn't checked.
+  const switchedOff = { ...values, showPromotion: false };
+  expect(messagesIn(checkHomepage(switchedOff))).not.toContain("promotion.heading");
+});
+
+test("a promotion that is switched off keeps its words for later", () => {
+  const values = { ...homepageValuesFrom(amasFashionWebsite), showPromotion: false };
+  const changes = homepageChangesFrom(values, amasFashionWebsite);
+  expect(changes.promotion).toEqual(amasFashionWebsite.promotion);
+  expect(changes.sectionVisibility).toEqual({ promotion: false });
+
+  const saved = { ...amasFashionWebsite, ...changes };
+  expect(shownPromotion(saved)).toBeUndefined();
+  expect(homepageValuesFrom(saved)).toMatchObject({
+    showPromotion: false,
+    promotion: { heading: amasFashionWebsite.promotion?.heading },
+  });
+});
+
+test("a small banner is checked only once something is in it", () => {
+  const values = homepageValuesFrom(amasFashionWebsite);
+  expect(homepageChangesFrom(values, amasFashionWebsite).heroTiles).toBeUndefined();
+
+  const started = { ...values, secondBanner: { ...values.secondBanner, text: "This week only" } };
+  expect(messagesIn(checkHomepage(started))).toEqual(["secondBanner.heading"]);
+
+  // The only one written goes first; a category fills the other place.
+  const finished = {
+    ...values,
+    secondBanner: { ...values.secondBanner, heading: "Gift sets", buttonPage: "shop" },
+  };
+  expect(messagesIn(checkHomepage(finished))).toEqual([]);
+  const heroTiles = homepageChangesFrom(finished, amasFashionWebsite).heroTiles;
+  expect(heroTiles?.map(({ heading }) => heading)).toEqual(["Gift sets"]);
+});
+
+test.describe("the Sections page", () => {
+  test("saves only the switches that changed", () => {
+    const values = sectionsValuesFrom(amasFashionWebsite);
+    const changes = sectionsChangesFrom(
+      { ...values, shown: { ...values.shown, categories: false } },
+      amasFashionWebsite,
+    );
+    expect(changes.sectionVisibility).toEqual({ categories: false });
+  });
+
+  test("an empty heading is the template's own", () => {
+    const values = sectionsValuesFrom(amasFashionWebsite);
+    expect(sectionsChangesFrom(values, amasFashionWebsite).sectionHeadings).toBeUndefined();
+
+    const written = { ...values.headings, categories: " Shop our rails ", deals: "  " };
+    expect(
+      sectionsChangesFrom({ ...values, headings: written }, amasFashionWebsite).sectionHeadings,
+    ).toEqual({ categories: "Shop our rails" });
+  });
+
+  test("a renamed group keeps its address, and a new one never takes another's", () => {
+    const website = {
+      ...amasFashionWebsite,
+      promotionalCollections: [{ id: "gifts", title: "Gifts", productSlugs: ["kente-top"] }],
+    };
+    const values = sectionsValuesFrom(website);
+    const added = (id: string, title: string) => ({ id, address: "", title, productSlugs: [] });
+    const groups = [
+      ...values.groups.map((group) => ({ ...group, title: "Presents" })),
+      added("a", "Gifts"),
+      added("b", "&&"),
+    ];
+    const saved = sectionsChangesFrom({ ...values, groups }, website).promotionalCollections;
+    expect(saved?.map(({ id, title }) => [id, title])).toEqual([
+      ["gifts", "Presents"],
+      ["gifts-2", "Gifts"],
+      ["group", "&&"],
+    ]);
+  });
+
+  test("a group needs a name of its own", () => {
+    const group = { address: "", productSlugs: [] };
+    const groups = [
+      { ...group, id: "a", title: "Gifts" },
+      { ...group, id: "b", title: "gifts " },
+      { ...group, id: "c", title: "" },
+    ];
+    const values = { ...sectionsValuesFrom(amasFashionWebsite), groups };
+    expect(messagesIn(checkSections(values))).toEqual(["groups.1.title", "groups.2.title"]);
+  });
+
+  test("says why a section doesn't show", () => {
+    const values = sectionsValuesFrom(amasFashionWebsite);
+    const facts = { categoryCount: 1, productCount: 3, dealCount: 1, hasKinds: false };
+    const noteIn = (templateId: StoreTemplateId, section: HomepageSection) =>
+      sectionNote(section, values, { ...amasFashionWebsite, templateId }, facts);
+
+    expect(noteIn("tech", "categories")).toContain("two of your categories");
+    expect(noteIn("tech", "deals")).toContain("two discounted products");
+    expect(noteIn("fragrance", "deals")).toBeUndefined();
+    expect(noteIn("beauty", "groups")).toContain("two groups have");
+    expect(noteIn("fresh", "groups")).toContain("a group has");
+    expect(noteIn("tech", "newArrivals")).toContain("Hidden for now");
+    expect(noteIn("tech", "featuredProducts")).toBeUndefined();
+    expect(noteIn("tech", "promotion")).toBeUndefined();
+  });
 });
 
 test("only a policy whose words changed gets a new date", () => {

@@ -23,6 +23,7 @@ import type { StoreProductCard } from "@/lib/types";
 // Server Component: the cards themselves run in the browser.
 
 type BoutiqueLookbookProps = {
+  heading: string;
   /** The chosen products, at most five. */
   cards: StoreProductCard[];
   storeSlug: string;
@@ -62,7 +63,7 @@ const shopPanelStyles =
 const shopPanelWords =
   "max-w-[14ch] font-heading text-2xl leading-tight tracking-[-0.01em] lg:text-4xl";
 
-export function BoutiqueLookbook({ cards, storeSlug, shopHref }: BoutiqueLookbookProps) {
+export function BoutiqueLookbook({ heading, cards, storeSlug, shopHref }: BoutiqueLookbookProps) {
   if (cards.length === 0) {
     return null;
   }
@@ -93,7 +94,7 @@ export function BoutiqueLookbook({ cards, storeSlug, shopHref }: BoutiqueLookboo
       <StoreContainer>
         <div className={boutiqueHeaderRow}>
           <h2 id="store-featured-heading" className={boutiqueHeadingStyles}>
-            Featured picks
+            {heading}
           </h2>
           <Link href={shopHref} className={boutiqueTextLinkStyles}>
             Shop all

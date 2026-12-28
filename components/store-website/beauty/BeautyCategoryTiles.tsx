@@ -16,6 +16,7 @@ import type { StoreCategoryLink } from "@/lib/types";
 // Server Component: no client state.
 
 type BeautyCategoryTilesProps = {
+  heading: string;
   categories: StoreCategoryLink[];
   /** How many categories the shop has, when more than these: a last tile
       leads to all of them (categoryTiles). */
@@ -46,7 +47,12 @@ const nameStyles =
   "inline-flex items-center gap-2 font-heading text-lg leading-6 font-semibold text-surface " +
   "lg:text-[1.375rem]";
 
-export function BeautyCategoryTiles({ categories, allCount, allHref }: BeautyCategoryTilesProps) {
+export function BeautyCategoryTiles({
+  heading,
+  categories,
+  allCount,
+  allHref,
+}: BeautyCategoryTilesProps) {
   const tileCount = categories.length + (allCount === undefined ? 0 : 1);
   // One category alone would only repeat the whole shop.
   if (tileCount < 2) {
@@ -58,7 +64,7 @@ export function BeautyCategoryTiles({ categories, allCount, allHref }: BeautyCat
       <StoreContainer>
         <BeautySectionHeader
           id="beauty-categories-heading"
-          heading="Shop by category"
+          heading={heading}
           link={{ label: "View all", href: allHref }}
         />
         <ul

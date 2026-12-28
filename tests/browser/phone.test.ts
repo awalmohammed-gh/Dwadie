@@ -65,6 +65,7 @@ const pages = [
   "/dashboard/amasfashion/analytics",
   "/dashboard/amasfashion/subscription",
   "/dashboard/amasfashion/website",
+  "/dashboard/amasfashion/website/sections",
   "/dashboard/amasfashion/website/policies",
   "/dashboard/amasfashion/settings",
   "/dashboard/amasfashion/settings/branding",

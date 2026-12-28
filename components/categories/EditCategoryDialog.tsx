@@ -25,7 +25,7 @@ import type {
 type EditCategoryDialogProps = {
   open: boolean;
   category: VendorCategory | null;
-  existingSlugs?: string[];
+  existingCategories?: VendorCategory[];
   onClose: () => void;
   onSaveCategory: (categoryId: string, values: CategoryFormValues) => void;
 };
@@ -33,7 +33,7 @@ type EditCategoryDialogProps = {
 export function EditCategoryDialog({
   open,
   category,
-  existingSlugs = [],
+  existingCategories = [],
   onClose,
   onSaveCategory,
 }: EditCategoryDialogProps) {
@@ -59,11 +59,7 @@ export function EditCategoryDialog({
   function handleSave() {
     if (!category) return;
 
-    const validationErrors = validateCategoryForm(
-      values,
-      existingSlugs,
-      category.slug,
-    );
+    const validationErrors = validateCategoryForm(values, existingCategories, category);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
       return;

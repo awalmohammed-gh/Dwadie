@@ -41,23 +41,20 @@ export function promotionBanner(store: StorefrontStore, promotion: StorePromotio
 
 const fewestCategoriesForBanners = 3;
 
-/** The two small banners beside the hero: the vendor's own, or the first two
-    categories. None for a shop with one or two categories, whose tiles would
-    only show the same again. */
+/** The two small banners beside the hero: the vendor's own, then the first
+    categories in the places left. Without banners of its own, a shop with one
+    or two categories has none: its tiles would only show the same again. */
 export function storeHeroBanners(
   store: StorefrontStore,
   website: StoreWebsite,
   categories: StoreCategoryLink[],
 ): StoreBanner[] {
-  if (website.heroTiles !== undefined) {
-    return website.heroTiles.map((tile) => promotionBanner(store, tile));
-  }
-
-  if (categories.length < fewestCategoriesForBanners) {
+  const own = (website.heroTiles ?? []).map((tile) => promotionBanner(store, tile));
+  if (own.length === 0 && categories.length < fewestCategoriesForBanners) {
     return [];
   }
 
-  return categories.slice(0, 2).map((category) => ({
+  const ofCategories = categories.map((category) => ({
     heading: category.name,
     text: category.description,
     actionLabel: "Shop now",
@@ -65,6 +62,9 @@ export function storeHeroBanners(
     // Nothing to describe: the heading beside the photo says what it shows.
     image: category.imageSrc === undefined ? undefined : { src: category.imageSrc, alt: "" },
   }));
+  // Never two banners that lead to the same place.
+  const others = ofCategories.filter(({ href }) => own.every((banner) => banner.href !== href));
+  return [...own, ...others].slice(0, 2);
 }
 
 /** Products for the "Product showcase" opening (17.36): those with a photo,
@@ -94,7 +94,7 @@ export function storeDeals(cards: StoreProductCard[]): StoreProductCard[] {
 
 // ── More products ────────────────────────────────────────────
 
-const fewestMoreProducts = 4;
+export const fewestMoreProducts = 4;
 const mostMoreProducts = 8;
 
 /** Products the homepage's main row leaves out, when there are enough of

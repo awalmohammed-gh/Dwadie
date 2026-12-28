@@ -25,6 +25,7 @@ import type { StoreCategoryLink } from "@/lib/types";
 // Server Component: no state.
 
 type StoreFeaturedCategoriesProps = {
+  heading: string;
   categories: StoreCategoryLink[];
   /** How many categories the shop has, when more than these: a last tile
       leads to all of them (categoryTiles). */
@@ -77,6 +78,7 @@ const arrowStyles =
   "size-5 shrink-0 transition-transform duration-150 group-hover:translate-x-1";
 
 export function StoreFeaturedCategories({
+  heading,
   categories,
   allCount,
   allHref,
@@ -99,7 +101,7 @@ export function StoreFeaturedCategories({
       <StoreContainer>
         <StoreSectionHeader
           id="store-categories-heading"
-          title="Explore our collections"
+          title={heading}
           link={{ label: "View all", href: allHref }}
         />
 

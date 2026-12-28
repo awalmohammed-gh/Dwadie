@@ -10,6 +10,7 @@ import { StoreSocialLink } from "@/components/storefront/StoreSocialLink";
 import { fragranceWords, scentFamilies } from "@/lib/fragrance";
 import { storeProductCards } from "@/lib/store-catalog";
 import { footerCategoryLinks } from "@/lib/store-kinds";
+import { isPartOn, sectionHeadings } from "@/lib/store-sections";
 import {
   dwadieMarketplaceLink,
   dwadieWebsiteCredit,
@@ -62,22 +63,27 @@ const creditStyles =
   "hover:text-surface hover:underline";
 
 /** The homepage's sections that this store has, and the store's own pages. */
-function storeLinks({ store, website, offersHref }: FragranceFooterProps): StoreMenuLink[] {
+function storeLinks({
+  store,
+  website,
+  categories,
+  offersHref,
+}: FragranceFooterProps): StoreMenuLink[] {
   const homeHref = storefrontHref(store);
-  const showsProducts = website.sectionVisibility?.featuredProducts !== false;
+  const headings = sectionHeadings(store, website, categories);
   const links: StoreMenuLink[] = [];
 
-  if (showsProducts && (website.newArrivalSlugs ?? []).length > 0) {
-    links.push({ label: "New arrivals", href: `${homeHref}#new-arrivals` });
+  if (isPartOn(website, "newArrivals") && (website.newArrivalSlugs ?? []).length > 0) {
+    links.push({ label: headings.newArrivals, href: `${homeHref}#new-arrivals` });
   }
-  if (showsProducts && website.featuredProductSlugs.length > 0) {
-    links.push({ label: "Bestsellers", href: `${homeHref}#bestsellers` });
+  if (isPartOn(website, "featuredProducts") && website.featuredProductSlugs.length > 0) {
+    links.push({ label: headings.featuredProducts, href: `${homeHref}#bestsellers` });
   }
   if (offersHref !== undefined) {
     links.push({ label: fragranceWords(store).offers, href: offersHref });
   }
   if (
-    website.sectionVisibility?.categories !== false &&
+    isPartOn(website, "categories") &&
     scentFamilies(storeProductCards(store)).length > 1
   ) {
     links.push({ label: "Shop by scent", href: `${homeHref}#shop-by-scent` });

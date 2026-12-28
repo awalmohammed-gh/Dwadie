@@ -29,6 +29,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Pagination } from "@/components/ui/Pagination";
 import { storeDeals } from "@/lib/store-home";
 import { kindOfCategory, severalKinds } from "@/lib/store-kinds";
+import { shownPromotion } from "@/lib/store-sections";
 import { shopChoicesHref } from "@/lib/store-shop";
 import { destinationHref, storeDealsHref, storeShopHref } from "@/lib/store-website";
 import { storeGreetingMessage } from "@/lib/storefront";
@@ -117,6 +118,7 @@ function BeautyShopPage({
   shop,
 }: BeautyShopProps & { pageHref: string; shop: StoreShopState }) {
   const website = useStoreWebsite(builtWebsite);
+  const promotion = shownPromotion(website);
   const [filtersAreOpen, setFiltersAreOpen] = useState(false);
 
   const { choices, change, clearFilters, chosen, shown, filterCount } = shop;
@@ -157,10 +159,8 @@ function BeautyShopPage({
           offers={storeDeals(cards)}
           offersHref={storeDealsHref(store)}
           offersPhoto={website.story.image}
-          promotion={website.promotion}
-          promotionHref={
-            website.promotion && destinationHref(store, website.promotion.action.to)
-          }
+          promotion={promotion}
+          promotionHref={promotion && destinationHref(store, promotion.action.to)}
           className="mt-6 lg:mt-8"
         />
       )}
