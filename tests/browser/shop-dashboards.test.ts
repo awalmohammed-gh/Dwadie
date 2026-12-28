@@ -34,7 +34,9 @@ for (const { slug, name } of sampleStorefronts) {
     // The most viewed products are the shop's own.
     const own = productNames(slug);
     const topProducts = page.getByRole("region", { name: "Top performing products" });
-    for (const row of await topProducts.getByRole("rowheader").allInnerTexts()) {
+    const topRows = topProducts.locator("tbody").getByRole("row");
+    await expect(topRows).not.toHaveCount(0);
+    for (const row of await topRows.allInnerTexts()) {
       expect(own.some((product) => row.includes(product)), row).toBe(true);
     }
 
@@ -58,6 +60,7 @@ test("switching shop keeps the page, and every link stays in the new shop", asyn
   await switchTo(page, "Kojo's Gadgets");
   await expect(page).toHaveURL("/dashboard/kojosgadgets/website/story");
   const pages = page.getByRole("navigation", { name: "Dashboard" }).filter({ visible: true });
+  await expect(pages.getByRole("link")).not.toHaveCount(0);
   for (const link of await pages.getByRole("link").all()) {
     await expect(link).toHaveAttribute("href", /^\/dashboard\/kojosgadgets/);
   }
@@ -76,6 +79,8 @@ test("switching shop keeps the page, and every link stays in the new shop", asyn
 test("a change in one shop stays in that shop", async ({ page }) => {
   await page.goto("/dashboard/scentatelier/products");
   const count = productNames("scentatelier").length;
+  // Reading the names doesn't wait for the list, so this does.
+  await expect(shownNames(page)).toHaveCount(count);
   const [firstName = ""] = await shownNames(page).allInnerTexts();
   await page.getByRole("button", { name: `Actions for ${firstName}`, exact: true }).click();
   await page.getByRole("menuitem", { name: "Make a copy" }).click();
