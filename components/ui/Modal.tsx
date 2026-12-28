@@ -113,11 +113,11 @@ const panelSizes = {
   bottom: "max-h-[85dvh] px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6",
 };
 
-// 20px heading, or 24px and extra bold at the side. pr-10 keeps a
+// 20px heading, or 24px and bold at the side. pr-10 keeps a
 // long title clear of the ✕ button.
 const titleStyles = {
   centre: "pr-10 font-heading text-xl font-semibold text-foreground",
-  side: "pr-10 font-heading text-2xl leading-tight font-extrabold tracking-tight text-foreground",
+  side: "pr-10 font-heading text-2xl leading-tight font-bold tracking-[-0.015em] text-foreground",
   bottom: "pr-10 font-heading text-xl leading-tight font-extrabold tracking-tight text-foreground",
 };
 

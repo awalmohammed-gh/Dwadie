@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-import { MapPin } from "lucide-react";
 import {
   CheckoutAddressFields,
   CheckoutContactFields,
@@ -19,12 +17,11 @@ import type { ShopOrder } from "@/lib/types";
 
 // ── Styles ───────────────────────────────────────────────────
 
-const fieldsStyles = "grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-x-6 [&_label]:font-semibold";
+const fieldsStyles = "grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-x-6 [&_label]:text-sm";
 const continueStyles =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg border-[1.5px] border-forest px-8 " +
-  "text-base font-bold text-forest transition-colors hover:bg-primary-soft sm:w-auto";
-const addressBoxStyles =
-  "mt-4 flex gap-3 rounded-lg border border-input/60 p-4 text-[15px] leading-6 text-muted-foreground";
+  "inline-flex min-h-12 w-full items-center justify-center rounded-md border border-forest/45 px-8 " +
+  "text-[15px] font-semibold text-forest transition-colors hover:border-forest hover:bg-primary-soft sm:w-auto";
+const detailsStyles = "text-[15px] leading-6 text-muted-foreground";
 
 // ── Filling in ───────────────────────────────────────────────
 
@@ -46,9 +43,9 @@ export function CheckoutDeliveryForm({ checkout, continueButtonId }: CheckoutDel
       />
 
       {values.deliveryMethod === "pickup" && (
-        <DetailsBox>
+        <div className={detailsStyles}>
           <PickupPlaces orders={orders} />
-        </DetailsBox>
+        </div>
       )}
 
       <div className={fieldsStyles}>
@@ -70,32 +67,23 @@ export function CheckoutDeliverySummary({ orders, values }: { orders: ShopOrder[
   const choice = deliveryChoices.find(({ method }) => method === values.deliveryMethod);
 
   return (
-    <>
-      <div className="flex items-start gap-3">
-        {choice !== undefined && (
-          <choice.Icon aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-7 shrink-0 text-forest" />
-        )}
-        <div>
-          <p className="font-bold">{choice?.name}</p>
-          <p className="mt-0.5 text-[15px] leading-6 text-muted-foreground">
-            {isPickup
-              ? "The exact place and time are agreed on WhatsApp."
-              : "The delivery fee and time are agreed on WhatsApp."}
-          </p>
-        </div>
-      </div>
+    <div className={detailsStyles}>
+      <p className="font-medium text-foreground">{choice?.name}</p>
+      <p>
+        {isPickup
+          ? "The exact place and time are agreed on WhatsApp."
+          : "The delivery fee and time are agreed on WhatsApp."}
+      </p>
 
-      <DetailsBox>
-        <p className="font-bold wrap-anywhere text-foreground">{values.fullName.trim()}</p>
-        <p>{formatWhatsAppNumber(values.dialCode, values.whatsAppNumber)}</p>
-        {isPickup && (
-          <div className="mt-2">
-            <PickupPlaces orders={orders} />
-          </div>
-        )}
-        {!isPickup && <DeliveryAddress values={values} />}
-      </DetailsBox>
-    </>
+      <p className="mt-4 font-medium wrap-anywhere text-foreground">{values.fullName.trim()}</p>
+      <p>{formatWhatsAppNumber(values.dialCode, values.whatsAppNumber)}</p>
+      {isPickup && (
+        <div className="mt-4">
+          <PickupPlaces orders={orders} />
+        </div>
+      )}
+      {!isPickup && <DeliveryAddress values={values} />}
+    </div>
   );
 }
 
@@ -118,21 +106,11 @@ function PickupPlaces({ orders }: { orders: ShopOrder[] }) {
   return (
     <>
       <p>{orders.length === 1 ? "Collect from:" : "Collect from each vendor:"}</p>
-      <ul role="list" className="font-semibold text-foreground">
+      <ul role="list" className="font-medium text-foreground">
         {orders.map(({ shop }) => (
           <li key={shop.slug}>{shop.name}, {shop.location}</li>
         ))}
       </ul>
     </>
-  );
-}
-
-/** A bordered box with a map pin. */
-function DetailsBox({ children }: { children: ReactNode }) {
-  return (
-    <div className={addressBoxStyles}>
-      <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-forest" />
-      <div className="min-w-0">{children}</div>
-    </div>
   );
 }

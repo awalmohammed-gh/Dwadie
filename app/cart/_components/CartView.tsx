@@ -12,16 +12,15 @@
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import { MarketplaceCategoryBar } from "@/app/_components/MarketplaceCategoryBar";
 import { MarketplaceFooter } from "@/app/_components/MarketplaceFooter";
 import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
 import { useAllCarts, useCartRestored, type AllCarts } from "@/components/cart/useCart";
+import { summaryPanelStyles } from "@/components/checkout/CheckoutSection";
 import { PageContainer } from "@/components/layout/PageContainer";
 import {
   CartItemList,
   EmptyMarketplaceCart,
-  cartOutlineButton,
   cartSolidButton,
   itemCountText,
 } from "@/components/marketplace/MarketplaceCartParts";
@@ -40,19 +39,23 @@ type CartViewProps = {
 // ── Styles ───────────────────────────────────────────────────
 
 const layoutStyles =
-  "mt-6 grid grid-cols-1 gap-5 lg:mt-8 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] lg:items-start lg:gap-8";
-
-// White boxes on the page's warm off-white.
-const cardStyles = "rounded-2xl border border-border bg-surface px-4 sm:px-6";
+  "mt-5 grid grid-cols-1 gap-8 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12 xl:gap-16";
 
 // 160px from the top: clear of the sticky header.
-const summaryStyles = `${cardStyles} py-5 sm:py-6 lg:sticky lg:top-40`;
+const summaryStyles = `${summaryPanelStyles} p-5 sm:p-6 lg:sticky lg:top-40`;
 
 const rowStyles = "flex items-baseline justify-between gap-4";
 
+// Over the items: how many, and "Clear cart" at the end of the line.
+const listTopStyles = "flex min-h-11 items-center justify-between gap-4 border-b border-border";
 const clearStyles =
-  "inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-muted-foreground " +
+  "inline-flex min-h-11 items-center rounded-xs text-sm text-muted-foreground " +
   "underline underline-offset-4 hover:text-error";
+
+// "Continue shopping": only words, under the one button that matters.
+const continueStyles =
+  "inline-flex min-h-11 items-center justify-center rounded-xs text-[15px] font-semibold text-forest " +
+  "hover:underline hover:underline-offset-4";
 
 export function CartView({ shops }: CartViewProps) {
   const router = useRouter();
@@ -96,23 +99,22 @@ export function CartView({ shops }: CartViewProps) {
       </div>
     );
   } else if (isEmpty) {
-    content = (
-      <div className={`mt-6 ${cardStyles}`}>
-        <EmptyMarketplaceCart />
-      </div>
-    );
+    content = <EmptyMarketplaceCart />;
   } else {
     content = (
       <div className={layoutStyles}>
-        <div className="min-w-0 space-y-3">
-          <section aria-label="Cart items" className={`py-1 ${cardStyles}`}>
+        <div className="min-w-0">
+          <div className={listTopStyles}>
+            <p className="text-sm text-muted-foreground">{itemCountText(cart.itemCount)}</p>
+            <button type="button" onClick={clearCart} className={clearStyles}>Clear cart</button>
+          </div>
+          <section aria-label="Cart items">
             <CartItemList
               lines={cart.lines}
               large
               onRemoved={(name) => announce(`Removed ${name} from your cart.`)}
             />
           </section>
-          <button type="button" onClick={clearCart} className={clearStyles}>Clear cart</button>
         </div>
 
         <CartSummary cart={cart} />
@@ -121,7 +123,7 @@ export function CartView({ shops }: CartViewProps) {
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-[#fbfbf8]">
+    <div className="flex min-h-full flex-1 flex-col bg-surface">
       <MarketplaceHeader
         selectedLocation={location}
         onLocationChange={setLocation}
@@ -131,18 +133,15 @@ export function CartView({ shops }: CartViewProps) {
         <MarketplaceCategoryBar selectedCategory="All" onSelectCategory={openCategory} />
       </MarketplaceHeader>
 
-      <main className="flex-1">
-        <PageContainer className="pt-7 pb-14 lg:pt-10 lg:pb-20">
+      <main className="flex-1 [--radius-control:0.375rem]">
+        <PageContainer className="pt-6 pb-12 lg:pt-8 lg:pb-20">
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="font-heading text-[1.75rem] leading-tight font-extrabold tracking-tight focus:outline-none lg:text-[2.25rem]"
+            className="font-heading text-2xl leading-tight font-bold tracking-[-0.015em] focus:outline-none sm:text-[1.75rem]"
           >
             Your cart
           </h1>
-          {!isEmpty && (
-            <p className="mt-1 text-[15px] text-muted-foreground">{itemCountText(cart.itemCount)}</p>
-          )}
 
           {content}
 
@@ -165,33 +164,27 @@ export function CartView({ shops }: CartViewProps) {
 function CartSummary({ cart }: { cart: AllCarts }) {
   return (
     <section aria-labelledby="cart-summary-title" className={summaryStyles}>
-      <h2 id="cart-summary-title" className="font-heading text-xl font-extrabold tracking-tight">
+      <h2 id="cart-summary-title" className="font-heading text-lg font-semibold">
         Summary
       </h2>
 
-      <dl className="mt-4 space-y-3 border-t border-border pt-4 text-[15px]">
+      <dl className="mt-4 space-y-3 text-[15px]">
         <div className={rowStyles}>
-          <dt>{itemCountText(cart.itemCount)}</dt>
-          <dd className="whitespace-nowrap">{formatCedis(cart.total)}</dd>
+          <dt>Items total</dt>
+          <dd className="text-xl font-bold whitespace-nowrap">{formatCedis(cart.total)}</dd>
         </div>
         <div className={rowStyles}>
           <dt>Delivery</dt>
-          <dd className="text-right text-muted-foreground">Confirmed after you order</dd>
+          <dd className="text-right text-muted-foreground">Agreed after you order</dd>
         </div>
       </dl>
 
-      <p className={`mt-4 border-t border-border pt-4 font-heading text-lg font-extrabold ${rowStyles}`}>
-        <span>Items total</span>
-        <span className="text-2xl tracking-tight whitespace-nowrap text-forest">{formatCedis(cart.total)}</span>
-      </p>
-
-      <div className="mt-5 grid gap-3">
+      <div className="mt-6 grid gap-1.5">
         <Link href={checkoutPageHref} className={cartSolidButton}>Checkout</Link>
-        <Link href={marketplacePageHref} className={cartOutlineButton}>Continue shopping</Link>
+        <Link href={marketplacePageHref} className={continueStyles}>Continue shopping</Link>
       </div>
 
-      <p className="mt-4 flex items-start gap-2 text-[13px] leading-5 text-muted-foreground">
-        <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-forest" />
+      <p className="mt-3 border-t border-border pt-4 text-[13px] leading-5 text-muted-foreground">
         You pay sellers directly. Dwadie doesn&apos;t take payments.
       </p>
     </section>

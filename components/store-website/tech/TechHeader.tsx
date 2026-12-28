@@ -39,8 +39,10 @@ type TechHeaderProps = {
 // ── Styles ───────────────────────────────────────────────────
 
 const mainRowStyles = "sticky top-0 z-40 border-border bg-surface max-lg:border-b lg:pt-1";
-const rowStyles = "flex h-16 items-center justify-between gap-2 lg:h-20 lg:gap-10 xl:gap-16";
-const brandStyles = "flex min-w-0 items-center gap-1.5 lg:max-w-72 lg:shrink-0";
+// Taller only for a very long shop name on the narrowest phones.
+const rowStyles =
+  "flex min-h-16 items-center justify-between gap-2 py-1 lg:min-h-20 lg:gap-10 xl:gap-16";
+const brandStyles = "flex min-w-0 items-center gap-1.5 lg:max-w-80 lg:shrink-0";
 const phoneSearchStyles = "border-b border-border bg-surface py-2.5 lg:hidden";
 
 export function TechHeader({

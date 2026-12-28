@@ -1,7 +1,7 @@
 "use client";
 
-// The marketplace filters on desktop (4.20, redrawn in 17.44): a 256px white
-// panel with a "Filters" heading, "Clear all", and the groups Categories,
+// The marketplace filters on desktop (4.20, 17.44, 17.64): a 240px column
+// with a "Filters" heading, "Clear all", and the groups Categories,
 // Price, Location, Stores and Availability, built from the approved
 // FilterSection (4.19), PriceRangeFilter (4.18) and FilterCheckbox (4.17).
 //
@@ -51,14 +51,14 @@ type FilterSidebarProps = FilterGroupsProps & {
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The panel (FB1): 256px wide, white, 12px corners, light border, 16px sides.
-const panelStyles = "w-64 shrink-0 self-start rounded-xl border border-border bg-surface px-4";
+// No box: thin lines between the groups are enough.
+const panelStyles = "w-60 shrink-0 self-start";
 
 // "Filters" and "Clear all" on one row, a line under them.
 const headerStyles =
-  "flex min-h-14 items-center justify-between gap-3 border-b border-border";
+  "flex min-h-11 items-center justify-between gap-3 border-b border-border";
 const showAllStyles =
-  "mt-1 inline-flex min-h-9 items-center rounded-xs text-[13px] font-bold text-forest hover:underline pointer-coarse:min-h-11";
+  "mt-1 inline-flex min-h-9 items-center rounded-xs text-[13px] font-semibold text-forest hover:underline pointer-coarse:min-h-11";
 
 // "Filters" (FB1): 16px semibold heading font.
 const headingStyles = "font-heading text-base font-semibold text-foreground";

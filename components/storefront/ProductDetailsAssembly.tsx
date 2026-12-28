@@ -16,6 +16,7 @@ import { VariantSelector } from "@/components/storefront/VariantSelector";
 import { useProductChoice } from "@/components/storefront/useProductChoice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
 import { BeautyProductView } from "@/components/store-website/beauty/BeautyProductView";
+import { TechProductView } from "@/components/store-website/tech/TechProductView";
 import { useStoreWebsite } from "@/components/store-website/useStoreWebsite";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { layoutStyleFor } from "@/lib/store-business-types";
@@ -40,9 +41,9 @@ import type {
 //                      look (18.3), then delivery, returns and payment (17.32)
 //   RelatedProducts    more from the same store (10.25)
 //
-// Tech, Boutique, Fresh and Artisan use this page, in their own colours,
-// corners and product cards. Boutique also has tall photos and lighter
-// headings (17.32). Beauty has BeautyProductView (17.35).
+// Boutique, Fresh and Artisan use this page, in their own colours, corners and
+// product cards. Boutique also has tall photos and lighter headings (17.32).
+// Beauty has BeautyProductView (17.35) and Tech has TechProductView (19.1).
 //
 // The store's header and footer come from the store website's frame
 // (app/[storeSlug]/layout.tsx, 16.34), and the page around this sets the
@@ -128,6 +129,20 @@ export function ProductDetailsAssembly({
   if (website.templateId === "beauty" || website.templateId === "fragrance") {
     return (
       <BeautyProductView
+        store={store}
+        website={website}
+        product={product}
+        choice={choice}
+        relatedCards={relatedCards}
+        breadcrumbItems={breadcrumbItems}
+        categoryHref={categoryHref}
+      />
+    );
+  }
+
+  if (website.templateId === "tech") {
+    return (
+      <TechProductView
         store={store}
         website={website}
         product={product}

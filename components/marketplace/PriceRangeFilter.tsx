@@ -46,7 +46,7 @@ const prefixStyles =
 // on the left for "GH₵". Focus is the dark green border and ring with no gap,
 // like the approved Input.
 const fieldStyles =
-  "h-11 w-full rounded-control border bg-surface pr-3 pl-11 text-base text-foreground " +
+  "h-11 w-full rounded-control border bg-surface pr-2 pl-12 text-base text-foreground " +
   "transition-colors duration-150 placeholder:text-muted-foreground " +
   "focus-visible:outline-offset-0";
 
@@ -76,7 +76,8 @@ const sliderInputStyles =
   "focus-visible:[&::-moz-range-thumb]:ring-4 focus-visible:[&::-moz-range-thumb]:ring-forest/25";
 
 const applyStyles =
-  "mt-3 min-h-10 w-full rounded-lg bg-forest text-sm font-bold text-surface hover:bg-primary-hover pointer-coarse:min-h-11";
+  "mt-3 min-h-10 w-full rounded-md border border-forest/45 text-sm font-semibold text-forest " +
+  "hover:border-forest hover:bg-primary-soft pointer-coarse:min-h-11";
 
 // ── Reading and writing amounts (PR2) ────────────────────────
 

@@ -1,37 +1,28 @@
 import { expect, test } from "@playwright/test";
-import { formatCedis } from "@/lib/format-price";
-import { homeTowns } from "@/lib/marketplace";
+import { homeCategories, homeTowns } from "@/lib/marketplace";
 import {
-  bestSellingHomeProducts,
   featuredBusinessCards,
-  featuredCollection,
-  homeCategoryBoxes,
-  lowPriceHomeProducts,
+  homeProductRows,
   marketplaceHomeProducts,
   marketplaceProducts,
   moreBusinessCards,
-  newArrivalHomeProducts,
-  trendingHomeProducts,
 } from "@/lib/marketplace-listings";
 import { priceSliderStops } from "@/lib/marketplace-filters";
 import { sampleStorefronts } from "@/lib/storefront";
 
-// The marketplace homepage's rows, built from the stores' own products (17.30).
+// The marketplace homepage's rows, built from the stores' own products (17.30, 17.63).
+
+const rows = homeProductRows();
 
 test("the catalog marks the homepage's best sellers and new arrivals, and no others", () => {
   const products = marketplaceProducts();
   const marked = (chosen: typeof products) => chosen.map(({ name }) => name).sort();
   expect(marked(products.filter(({ isBestSeller }) => isBestSeller))).toEqual(
-    bestSellingHomeProducts().map(({ name }) => name).sort(),
+    rows.bestSellers.map(({ name }) => name).sort(),
   );
   expect(marked(products.filter(({ isNewArrival }) => isNewArrival))).toEqual(
-    newArrivalHomeProducts().map(({ name }) => name).sort(),
+    rows.newArrivals.map(({ name }) => name).sort(),
   );
-});
-
-test("the catalog's banner shows the basket's own price", () => {
-  const basket = marketplaceProducts().find(({ productSlug }) => productSlug === "woven-basket");
-  expect(featuredCollection()?.price).toBe(formatCedis(basket?.price ?? 0));
 });
 
 test("the price slider reaches the dearest product, and not far past it", () => {
@@ -43,41 +34,48 @@ test("the price slider reaches the dearest product, and not far past it", () => 
   expect(stops.at(-2)).toBeLessThan(dearest);
 });
 
-test("each category card has fours of different products and its own biggest discount", () => {
-  const boxes = homeCategoryBoxes();
-  expect(boxes).toHaveLength(5);
-  for (const { category, products, biggestDiscount } of boxes) {
-    expect(products.length).toBeGreaterThanOrEqual(4);
-    expect(products.length % 4).toBe(0);
-    expect(new Set(products.map(({ id }) => id)).size).toBe(products.length);
-
-    const discounts = marketplaceHomeProducts()
-      .filter((product) => product.category === category && product.inStock)
-      .map(({ discountPercent }) => discountPercent ?? 0);
-    expect(biggestDiscount ?? 0).toBe(Math.max(...discounts));
+test("no product is in two rows, and everything in them can be bought", () => {
+  const products = Object.values(rows).flat();
+  expect(new Set(products.map(({ id }) => id)).size).toBe(products.length);
+  for (const { inStock, quickAdd, whatsAppHref } of products) {
+    expect(inStock).toBe(true);
+    expect(quickAdd ?? whatsAppHref).toBeDefined();
   }
 });
 
-test("the sliding rows have more than the six that show, each product once", () => {
-  for (const products of [bestSellingHomeProducts(), trendingHomeProducts(), newArrivalHomeProducts()]) {
-    expect(products.length).toBeGreaterThan(6);
-    expect(new Set(products.map(({ id }) => id)).size).toBe(products.length);
-    for (const { inStock, whatsAppHref } of products) {
-      expect(inStock).toBe(true);
-      expect(whatsAppHref).toBeDefined();
-    }
+test("Today's Deals: only reduced products, the biggest discount first, at most two from a store", () => {
+  const discounts = rows.deals.map(({ discountPercent }) => discountPercent ?? 0);
+  expect(discounts.length).toBeGreaterThan(6);
+  expect(Math.min(...discounts)).toBeGreaterThan(0);
+  expect(discounts).toEqual([...discounts].sort((a, b) => b - a));
+  for (const { vendorSlug } of rows.deals) {
+    expect(rows.deals.filter((product) => product.vendorSlug === vendorSlug).length).toBeLessThanOrEqual(2);
   }
 });
 
-test("Under GH₵100: cheaper than that, lowest first, in stock and no food", () => {
-  const products = lowPriceHomeProducts();
-  const prices = products.map(({ price }) => Number(price.replace(/[^\d.]/g, "")));
-  expect(products).toHaveLength(8);
+test("Fashion and Electronics each show four of their own products", () => {
+  expect(rows.fashion.map(({ category }) => category)).toEqual(Array(4).fill("Fashion"));
+  expect(rows.electronics.map(({ category }) => category)).toEqual(Array(4).fill("Electronics"));
+});
+
+test("Under GH₵100: cheaper than that, lowest first and no food", () => {
+  const prices = rows.lowPrices.map(({ price }) => Number(price.replace(/[^\d.]/g, "")));
+  expect(prices.length).toBeGreaterThan(5);
   expect(Math.max(...prices)).toBeLessThan(100);
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
-  for (const product of products) {
-    expect(product.inStock).toBe(true);
-    expect(["Food & Drinks", "Groceries"]).not.toContain(product.category);
+  for (const { category } of rows.lowPrices) {
+    expect(["Food & Drinks", "Groceries"]).not.toContain(category);
+  }
+});
+
+test("each category on the homepage has products, and each store's card up to three", () => {
+  const sold = new Set(marketplaceHomeProducts().map(({ category }) => category));
+  for (const { category } of homeCategories) {
+    expect(sold).toContain(category);
+  }
+  for (const { products } of [...featuredBusinessCards(), ...moreBusinessCards()]) {
+    expect(products.length).toBeGreaterThan(0);
+    expect(products.length).toBeLessThanOrEqual(3);
   }
 });
 

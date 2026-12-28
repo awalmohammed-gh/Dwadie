@@ -141,13 +141,13 @@ test("the shop's whole name shows beside its logo", async ({ context, page }) =>
 
 test("the featured stores slide to the next one, only when the customer slides them", async ({ page }) => {
   await page.goto("/");
-  const stores = page.getByRole("region", { name: "Featured Brand Stores" });
+  const stores = page.getByRole("region", { name: "Featured Stores" });
   await stores.scrollIntoViewIfNeeded();
   const cards = stores.getByRole("article");
   await expect(cards).toHaveCount(10);
 
   // The next store peeks in, and nothing moves by itself.
-  const row = stores.getByRole("list");
+  const row = stores.getByRole("list").first();
   await expect(cards.nth(1)).toBeInViewport();
   await page.waitForTimeout(3000);
   expect(await row.evaluate((list) => list.scrollLeft)).toBe(0);
@@ -241,6 +241,14 @@ test("the marketplace's checkout keeps the total and the button in view", async 
   await expect(confirmButton).toBeInViewport({ ratio: 1 });
 });
 
+test("a large total leaves room for Confirm order on the smallest phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/checkout/kojosgadgets?product=everyday-work-laptop&quantity=9");
+  await expect(page.getByRole("button", { name: "Confirm order" })).toBeInViewport({ ratio: 1 });
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBeLessThanOrEqual(320);
+});
+
 test("a Tech store's checkout shows the total, and the order when it is tapped", async ({ page }) => {
   await page.goto("/kojosgadgets/checkout?product=wireless-earbuds&quantity=2");
   const orderBar = page.getByRole("button", { name: /^Your order, 2 items/ });
@@ -250,6 +258,24 @@ test("a Tech store's checkout shows the total, and the order when it is tapped",
   await expect(order.getByText("Wireless Earbuds")).toBeHidden();
   await orderBar.click();
   await expect(order.getByText("Wireless Earbuds")).toBeVisible();
+
+  const widerThanScreen = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(widerThanScreen).toBeLessThanOrEqual(0);
+});
+
+test("a large total in a Tech store's cart keeps clear of the buttons beside it", async ({ page }) => {
+  await page.goto("/kojosgadgets/products/everyday-work-laptop");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await page.getByRole("link", { name: "View cart" }).click();
+  const items = page.getByRole("region", { name: "In your cart" });
+  const total = await items.getByText("GH₵4,200.00", { exact: true }).boundingBox();
+  const remove = await items.getByRole("button", { name: /^Remove/ }).boundingBox();
+  if (total === null || remove === null) {
+    throw new Error("The item's total or its remove button is missing.");
+  }
+  expect(total.x).toBeGreaterThanOrEqual(remove.x + remove.width);
 
   const widerThanScreen = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -381,6 +407,10 @@ test("the cart fills a phone's screen, with its buttons in reach", async ({ page
   await expect(cartWindow.getByRole("link", { name: "Checkout" })).toBeInViewport({ ratio: 1 });
   const isTooWide = await cartWindow.evaluate((element) => element.scrollWidth > element.clientWidth);
   expect(isTooWide).toBe(false);
+  // Only the list scrolls, never the drawer around it.
+  await page.setViewportSize({ width: 320, height: 480 });
+  const isTooTall = await cartWindow.evaluate((element) => element.scrollHeight > element.clientHeight);
+  expect(isTooTall).toBe(false);
 
   await cartWindow.getByRole("button", { name: "Close" }).click();
   await expect(cartWindow).toBeHidden();
@@ -597,26 +627,26 @@ test("the homepage banner is a row of cards that follows the finger", async ({ p
 
   // The next card's edge shows beside this one. There are no arrows.
   const nextCard = banner.locator("[aria-roledescription=slide]").nth(1);
-  await expect(card).toHaveAccessibleName("1 of 5");
+  await expect(card).toHaveAccessibleName("1 of 4");
   await expect(nextCard).toBeInViewport();
   await expect(nextCard).not.toBeInViewport({ ratio: 0.1 });
   await expect(banner.getByRole("button", { name: "Next slide" })).toBeHidden();
 
-  await banner.getByRole("button", { name: "Slide 3: Fashion" }).click();
-  await expect(card).toHaveAccessibleName("3 of 5");
+  await banner.getByRole("button", { name: "Slide 2: Social media promotion" }).click();
+  await expect(card).toHaveAccessibleName("2 of 4");
   await swipe(-160);
-  await expect(card).toHaveAccessibleName("4 of 5");
+  await expect(card).toHaveAccessibleName("3 of 4");
   await swipe(160);
-  await expect(card).toHaveAccessibleName("3 of 5");
+  await expect(card).toHaveAccessibleName("2 of 4");
   await expect(page).toHaveURL("/");
 
   await page.clock.runFor(6000);
-  await expect(card).toHaveAccessibleName("4 of 5");
+  await expect(card).toHaveAccessibleName("3 of 4");
 
   // Scrolling the page at a slant leaves the card where it is.
   await page.clock.runFor(1000);
   expect(await swipe(60, 120)).toBeLessThan(1);
-  await expect(card).toHaveAccessibleName("4 of 5");
+  await expect(card).toHaveAccessibleName("3 of 4");
 });
 
 test("how buying works is one row to swipe on phones", async ({ page }) => {

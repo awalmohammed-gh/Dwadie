@@ -1,8 +1,7 @@
 "use client";
 
 // One row of cards that scrolls sideways, on the marketplace homepage
-// (17.42). From 1024px a round arrow shows at the edge while there are more
-// cards. Phones and tablets swipe, with part of the next card showing. It
+// (17.42). From 1024px an arrow shows at the edge while there are more cards. Phones and tablets swipe, with part of the next card showing. It
 // only moves when the customer moves it: there is no timer.
 
 import { useRef, useState, type ReactNode } from "react";
@@ -35,9 +34,10 @@ const cardWidths = {
   store: "auto-cols-[78%] sm:auto-cols-[43%] lg:auto-cols-[calc((100%-3.75rem)/4)]",
 };
 
+// At the middle of the photos, which are as tall as a card is wide.
 const arrowStyles =
-  "absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-border " +
-  "bg-surface text-foreground shadow-md hover:text-forest lg:grid";
+  "absolute top-18 z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-input " +
+  "bg-surface text-foreground hover:border-forest hover:text-forest lg:grid xl:top-24";
 
 export function ProductCarousel({ subject, cards = "product", children }: ProductCarouselProps) {
   const row = useRef<HTMLUListElement>(null);
@@ -62,7 +62,7 @@ export function ProductCarousel({ subject, cards = "product", children }: Produc
   }
 
   return (
-    <div className="relative mt-5">
+    <div className="relative mt-4 lg:mt-5">
       <ul ref={row} onScroll={handleScroll} className={`${rowStyles} ${cardWidths[cards]}`}>
         {children}
       </ul>

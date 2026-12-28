@@ -4,7 +4,6 @@ import { MarketplaceLoading } from "@/components/marketplace/MarketplaceLoading"
 import { MarketplaceView } from "@/components/marketplace/MarketplaceView";
 import { marketplaceViewport } from "@/lib/app-colours";
 import {
-  featuredCollection,
   marketplaceProducts,
   marketplaceSuggestionSource,
 } from "@/lib/marketplace-listings";
@@ -33,7 +32,6 @@ export default function MarketplacePage() {
     >
       <MarketplaceView
         products={products}
-        featured={featuredCollection()}
         shops={cartShops()}
         suggestionSource={marketplaceSuggestionSource()}
         locations={locations}

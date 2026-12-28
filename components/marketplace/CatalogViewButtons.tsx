@@ -18,13 +18,13 @@ type CatalogViewButtonsProps = {
 };
 
 const buttonStyles =
-  "grid size-9 place-items-center rounded-lg border pointer-coarse:size-11 [&_svg]:size-4.5";
-const chosenStyles = "border-forest/25 bg-primary-soft text-forest";
-const otherStyles = "border-border bg-surface text-muted-foreground hover:border-forest hover:text-forest";
+  "grid size-9 place-items-center rounded-md pointer-coarse:size-11 [&_svg]:size-4.5";
+const chosenStyles = "bg-primary-soft text-forest";
+const otherStyles = "text-muted-foreground hover:text-forest";
 
 export function CatalogViewButtons({ layout, onLayoutChange, className = "" }: CatalogViewButtonsProps) {
   return (
-    <div role="group" aria-label="How products show" className={`flex shrink-0 gap-1.5 ${className}`}>
+    <div role="group" aria-label="How products show" className={`flex shrink-0 gap-1 ${className}`}>
       {views.map((view) => {
         const isChosen = view.layout === layout;
         return (

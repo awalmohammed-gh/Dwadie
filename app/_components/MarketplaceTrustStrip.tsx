@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { Store, Truck, Wallet } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
-// Under the hero (17.42): four short points about how buying on Dwadie works.
+// Under the banner (17.42, 17.63): four short points about how buying on Dwadie works.
 //   phones       a row to swipe through (17.51): a round icon, its words under it
-//   from 640px   a cream strip, two by two
-//   from 1024px  the strip, all on one line
+//   from 640px   two by two
+//   from 1024px  all on one line, over a thin line across the page
 
 const iconStyles = "size-6.5 shrink-0 text-order sm:size-5";
 
@@ -24,11 +24,11 @@ const phoneRowStyles =
   "max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-1.5 max-sm:overflow-x-auto " +
   "max-sm:overscroll-x-none max-sm:px-4 max-sm:[scrollbar-width:none]";
 const stripStyles =
-  "sm:grid sm:grid-cols-2 sm:gap-x-4 sm:gap-y-3 sm:rounded-xl sm:bg-cream sm:px-5 sm:py-4 " +
-  "lg:flex lg:min-h-13 lg:items-center lg:justify-between lg:px-6 lg:py-3 xl:px-10";
+  "sm:grid sm:grid-cols-2 sm:gap-x-4 sm:gap-y-3 sm:border-b sm:border-border sm:pb-5 " +
+  "lg:flex lg:items-center lg:justify-between";
 
 const pointStyles =
-  "flex font-semibold text-foreground " +
+  "flex font-medium text-foreground " +
   "max-sm:min-w-31 max-sm:flex-1 max-sm:snap-start max-sm:snap-always max-sm:flex-col max-sm:items-center max-sm:text-center " +
   "max-sm:text-[13px] max-sm:leading-4.5 max-sm:text-balance " +
   "sm:items-center sm:gap-2.5 sm:text-sm lg:whitespace-nowrap lg:max-xl:text-[13px]";

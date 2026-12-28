@@ -10,10 +10,11 @@ import {
 import { formatCedis } from "@/lib/format-price";
 import type { CartItem, ShopOrder } from "@/lib/types";
 
-// What is being ordered at the marketplace's checkout (17.47), one box per
-// vendor: "Order 1 of 3, sold by Kojo's Gadgets". An order from one vendor
-// has no number. Each vendor sends and is paid for their own part, so each box
-// has its own total. The cart itself stays one list (17.28).
+// What is being ordered at the marketplace's checkout and on its order page
+// (17.47, 17.65), one group per vendor: "Order 1 of 3, sold by Kojo's Gadgets".
+// Each vendor sends and is paid for their own part, so with several of them
+// a group of two items or more has its own total. An order from one vendor has
+// no number, and its total is only in the summary. The cart itself stays one list (17.28).
 //
 // Used inside the checkout's Client Component.
 
@@ -26,19 +27,10 @@ type CheckoutVendorOrdersProps = {
 
 // ── Styles ───────────────────────────────────────────────────
 
-// Two boxes side by side from 640px. A last one without a partner, or the
-// only one, takes the whole width.
-const listStyles = "grid gap-x-5 gap-y-6 sm:grid-cols-2";
-const orderStyles = "flex min-w-0 flex-col sm:last:odd:col-span-2";
-
-const boxStyles = "@container flex flex-1 flex-col rounded-lg border border-input/60";
-const deliveryStyles = "border-b border-border px-4 py-3 text-sm leading-5 text-muted-foreground";
-// A wide box shows its products in two columns, unless there is only one.
-const itemsStyles = "grid content-start gap-4 p-4 @xl:grid-cols-2 @xl:gap-x-8";
-const totalStyles =
-  "mt-auto flex items-baseline justify-between gap-4 border-t border-border px-4 py-3 text-[15px]";
-
-const photoStyles = "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-md bg-muted";
+// A thin line between two vendors.
+const orderStyles = "border-t border-border pt-5 pb-5 first:border-t-0 first:pt-0 last:pb-0";
+const photoStyles =
+  "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-md bg-[#f7f7f5]";
 
 export function CheckoutVendorOrders({
   orders,
@@ -49,46 +41,38 @@ export function CheckoutVendorOrders({
   const hasSeveralVendors = orders.length > 1;
 
   return (
-    <ul role="list" className={listStyles}>
+    <ul role="list">
       {orders.map(({ shop, items }, index) => (
         <li key={shop.slug} className={orderStyles}>
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-            {hasSeveralVendors && (
-              <p className="font-bold">
-                Order {index + 1} of {orders.length}
-              </p>
-            )}
-            <h3 className="text-muted-foreground">
-              Sold by <span className="font-semibold text-foreground">{shop.name}</span>
-            </h3>
-          </div>
-
-          <div className={boxStyles}>
-            <p className={deliveryStyles}>
-              <span className="block font-semibold text-foreground">
-                {isPickup ? `Self pickup, ${shop.location}` : "Doorstep delivery"}
-              </span>
-              {isPickup ? "Place and time agreed on WhatsApp" : "Fee and time agreed on WhatsApp"}
+          {hasSeveralVendors && (
+            <p className="text-[15px] leading-6 font-medium">
+              Order {index + 1} of {orders.length}
             </p>
+          )}
+          <h3 className="font-sans text-sm leading-5 tracking-normal text-muted-foreground">
+            Sold by <span className="text-foreground">{shop.name}</span>
+            {isPickup && <span className="block">Collect in {shop.location}</span>}
+          </h3>
 
-            <ul role="list" className={itemsStyles}>
-              {items.map((item) => (
-                <OrderedItem
-                  key={item.id}
-                  item={item}
-                  optionText={shortOptionText(
-                    productOptions[productKey(shop.slug, item.productSlug)],
-                    item.variantName,
-                  )}
-                />
-              ))}
-            </ul>
+          <ul role="list" className="mt-4 space-y-4">
+            {items.map((item) => (
+              <OrderedItem
+                key={item.id}
+                item={item}
+                optionText={shortOptionText(
+                  productOptions[productKey(shop.slug, item.productSlug)],
+                  item.variantName,
+                )}
+              />
+            ))}
+          </ul>
 
-            <p className={totalStyles}>
+          {hasSeveralVendors && items.length > 1 && (
+            <p className="mt-4 flex items-baseline justify-between gap-4 text-[15px]">
               Items total
-              <strong className="font-extrabold whitespace-nowrap">{formatCedis(cartSubtotal(items))}</strong>
+              <strong className="font-semibold whitespace-nowrap">{formatCedis(cartSubtotal(items))}</strong>
             </p>
-          </div>
+          )}
         </li>
       ))}
     </ul>
@@ -97,7 +81,7 @@ export function CheckoutVendorOrders({
 
 function OrderedItem({ item, optionText }: { item: CartItem; optionText: string }) {
   return (
-    <li className="flex gap-3 only:col-span-full">
+    <li className="flex gap-4">
       <div className={photoStyles}>
         {item.imageSrc !== undefined && (
           <Image src={item.imageSrc} alt="" fill sizes="64px" className="object-cover" />
@@ -107,13 +91,13 @@ function OrderedItem({ item, optionText }: { item: CartItem; optionText: string 
         )}
       </div>
 
-      <div className="min-w-0 flex-1 text-sm leading-5">
-        <p className="text-[15px] font-semibold wrap-anywhere">{item.productName}</p>
-        {optionText !== "" && <p className="text-muted-foreground">{optionText}</p>}
-        <p className="mt-1 flex flex-wrap justify-between gap-x-3">
-          <span className="text-muted-foreground">Qty: {item.quantity}</span>
-          <span className="font-semibold whitespace-nowrap">{formatCedis(itemTotal(item))}</span>
-        </p>
+      <div className="flex min-w-0 flex-1 items-start justify-between gap-4 text-sm leading-5">
+        <div className="min-w-0 text-muted-foreground">
+          <p className="text-[15px] font-medium wrap-anywhere text-foreground">{item.productName}</p>
+          {optionText !== "" && <p className="mt-0.5">{optionText}</p>}
+          <p className="mt-0.5">Qty: {item.quantity}</p>
+        </div>
+        <p className="shrink-0 text-[15px] whitespace-nowrap">{formatCedis(itemTotal(item))}</p>
       </div>
     </li>
   );

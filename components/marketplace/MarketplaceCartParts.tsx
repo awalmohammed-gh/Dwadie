@@ -8,7 +8,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ImageOff, ShoppingCart, Store } from "lucide-react";
+import { ImageOff } from "lucide-react";
 import { CartQuantityControl } from "@/components/cart/CartQuantityControl";
 import { CartRemoveButton } from "@/components/cart/CartRemoveButton";
 import { itemTotal } from "@/lib/cart";
@@ -19,14 +19,14 @@ import type { CartItem, CartLine, CartShop } from "@/lib/types";
 
 // ── Buttons ──────────────────────────────────────────────────
 
-// Every cart button: 48px tall, rounded, bold 15px words that may wrap.
+// Every cart button: 48px tall, with 15px words that may wrap.
 const buttonShape =
-  "inline-flex min-h-12 items-center justify-center rounded-xl px-5 py-2.5 " +
-  "text-center text-[15px] leading-tight font-bold transition-colors";
+  "inline-flex min-h-12 items-center justify-center rounded-md px-5 py-2.5 " +
+  "text-center text-[15px] leading-tight font-semibold transition-colors";
 
 export const cartSolidButton = `${buttonShape} bg-forest text-surface hover:bg-primary-hover`;
 export const cartOutlineButton =
-  `${buttonShape} border-[1.5px] border-forest bg-surface text-forest hover:bg-primary-soft`;
+  `${buttonShape} border border-forest/45 bg-surface text-forest hover:border-forest hover:bg-primary-soft`;
 
 /** "1 item", "4 items". */
 export function itemCountText(count: number): string {
@@ -54,12 +54,7 @@ export function CartItemList({ lines, ...rowProps }: CartItemListProps) {
   return (
     <>
       {vendorCount > 1 && (
-        <p className="mt-3 mb-1 flex items-start gap-2.5 rounded-xl bg-sand px-4 py-3 text-sm leading-relaxed">
-          <Store aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-forest" />
-          <span>
-            Your items are from <strong>{vendorCount} different vendors</strong>.
-          </span>
-        </p>
+        <p className="pt-4 text-sm text-muted-foreground">Your items are from {vendorCount} different vendors.</p>
       )}
       <ul role="list" className="divide-y divide-border">
         {lines.map(({ shop, item }) => (
@@ -81,17 +76,17 @@ type CartItemRowProps = {
   onLeave?: () => void;
 };
 
-// The photo on the left. On its right the name and the bin, then the
-// quantity and what the item costs; the cost drops below when it is long.
+// The photo on the left. On its right the name with the cost at the end of the
+// line, then the quantity and the bin.
 const photoStyles =
-  "relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-muted";
+  "relative grid shrink-0 place-items-center overflow-hidden rounded-md bg-[#f7f7f5]";
 
 function CartItemRow({ shop, item, large = false, onRemoved, onLeave }: CartItemRowProps) {
   const optionText = shortOptionText(undefined, item.variantName);
-  const photoSize = large ? "size-18 sm:size-28" : "size-18 sm:size-22";
+  const photoSize = large ? "size-22 max-[359px]:size-16 sm:size-28" : "size-22 max-[359px]:size-16";
 
   return (
-    <li className="flex gap-3.5 py-4 sm:gap-5">
+    <li className="flex gap-4 py-5 max-[359px]:gap-3 sm:gap-5">
       <div className={`${photoStyles} ${photoSize}`}>
         {item.imageSrc !== undefined && (
           <Image
@@ -109,41 +104,37 @@ function CartItemRow({ shop, item, large = false, onRemoved, onLeave }: CartItem
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
             <Link
               href={`/marketplace/${shop.slug}/${item.productSlug}`}
               onClick={onLeave}
-              className="rounded-sm text-[15px] leading-snug font-bold hover:text-forest hover:underline"
+              className="rounded-xs text-[15px] leading-snug font-medium wrap-anywhere hover:underline hover:underline-offset-2"
             >
               {item.productName}
             </Link>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
               Sold by{" "}
-              <Link href={shop.href} onClick={onLeave} className="rounded-sm font-semibold text-forest hover:underline">
+              <Link href={shop.href} onClick={onLeave} className="rounded-xs hover:text-forest hover:underline">
                 {shop.name}
               </Link>
             </p>
-            {optionText !== "" && <p className="mt-0.5 text-sm text-muted-foreground">{optionText}</p>}
-            {item.quantity > 1 && (
-              <p className="mt-0.5 text-sm text-muted-foreground">{formatCedis(item.unitPrice)} each</p>
-            )}
+            {optionText !== "" && <p className="text-[13px] leading-5 text-muted-foreground">{optionText}</p>}
           </div>
-          {/* Pulled into the corner, so the icon lines up with the name. */}
-          <CartRemoveButton
-            storeSlug={shop.slug}
-            item={item}
-            onRemoved={onRemoved}
-            className="-mt-3 -mr-3"
-          />
+          <p className="shrink-0 text-right text-[15px] leading-snug font-semibold whitespace-nowrap">
+            {formatCedis(itemTotal(item))}
+            {item.quantity > 1 && (
+              <span className="mt-0.5 block text-xs leading-5 font-normal text-muted-foreground">
+                {formatCedis(item.unitPrice)} each
+              </span>
+            )}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
           <CartQuantityControl storeSlug={shop.slug} item={item} />
-          <span className="ml-auto font-heading text-[15px] font-extrabold sm:text-base whitespace-nowrap text-forest">
-            {formatCedis(itemTotal(item))}
-          </span>
+          <CartRemoveButton storeSlug={shop.slug} item={item} onRemoved={onRemoved} />
         </div>
       </div>
     </li>
@@ -154,15 +145,10 @@ function CartItemRow({ shop, item, large = false, onRemoved, onLeave }: CartItem
 
 export function EmptyMarketplaceCart({ onLeave }: { onLeave?: () => void }) {
   return (
-    <div className="flex flex-col items-center px-4 py-8 text-center sm:py-10">
-      <span className="grid size-18 place-items-center rounded-full bg-sand text-forest">
-        <ShoppingCart aria-hidden="true" className="size-8" strokeWidth={1.75} />
-      </span>
-      <p className="mt-5 font-heading text-xl font-extrabold tracking-tight">Your cart is empty</p>
-      <p className="mt-1.5 max-w-[34ch] text-[15px] text-muted-foreground">
-        Products you add from any shop will wait for you here.
-      </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+    <div className="py-8 sm:py-10">
+      <p className="font-heading text-lg font-semibold">Your cart is empty</p>
+      <p className="mt-1.5 text-[15px] text-muted-foreground">Products you add from any shop show here.</p>
+      <div className="mt-5 flex flex-wrap gap-3">
         <Link href={marketplacePageHref} onClick={onLeave} className={cartSolidButton}>Browse products</Link>
         <Link href={marketplaceDealsHref} onClick={onLeave} className={cartOutlineButton}>See today&apos;s deals</Link>
       </div>

@@ -7,7 +7,6 @@
 // never stops halfway.
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { MarketplaceProductCard } from "@/app/_components/MarketplaceProductCard";
 import { MarketplaceSectionHeader } from "@/app/_components/MarketplaceSectionHeader";
 import { StoreAvatar } from "@/components/store-website/StoreAvatar";
@@ -37,11 +36,11 @@ const rowStyles =
   "lg:mx-0 lg:mt-5 lg:grid-flow-row lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:p-0";
 
 const storePanelStyles =
-  "hidden flex-col items-start justify-center rounded-xl bg-sand p-6 lg:flex xl:px-8";
+  "hidden flex-col items-start justify-center border-l border-border pl-8 lg:flex";
 
 const storeLinkStyles =
-  "mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-forest px-4 " +
-  "text-sm font-bold text-forest hover:bg-surface";
+  "mt-5 inline-flex min-h-11 items-center rounded-md border border-forest/45 px-4 " +
+  "text-sm font-semibold text-forest hover:border-forest hover:bg-primary-soft";
 
 // How many columns the panel fills, by how many the cards leave empty.
 const panelWidths: Record<number, string> = {
@@ -83,12 +82,12 @@ export function MarketplaceProductShelf({
         {store && panelWidth && (
           <li className={`${storePanelStyles} ${panelWidth}`}>
             <StoreAvatar storeSlug={store.slug} name={store.name} logoSrc={store.logoSrc} size="lg" />
-            <p className="mt-4 font-heading text-lg leading-tight font-extrabold text-forest">{store.name}</p>
+            <p className="mt-4 font-heading text-lg leading-tight font-bold text-foreground">{store.name}</p>
             <p className="mt-2 line-clamp-5 max-w-sm text-sm leading-relaxed text-foreground/80">
               {store.description}
             </p>
             <Link href={action.href} className={storeLinkStyles}>
-              Visit store <ArrowRight aria-hidden="true" className="size-4" />
+              Visit store
             </Link>
           </li>
         )}

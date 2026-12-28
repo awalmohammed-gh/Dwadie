@@ -1,8 +1,9 @@
 "use client";
 
-// A product card in the marketplace catalog, on the product page's rows and
-// on Favorites: a square photo, name, store, price and a full width action.
-// In the catalog's list view the photo is on the left and the rest beside it.
+// A product in the marketplace catalog, on the product page's rows and on
+// Favorites: a square photo, name, store, price and a full width action, with
+// no box round them (17.64). In the catalog's list view the photo is on the
+// left and the rest beside it.
 // The photo and name open the product's marketplace page, the store name
 // opens the store's own website, and the heart saves the product to that
 // store's wishlist.
@@ -13,7 +14,8 @@
 //                             because the bag needs a size or colour
 //   out of stock            → a disabled button
 //
-// The homepage has its own smaller card, HomeProductCard.
+// The homepage's HomeProductCard looks the same, and orders on WhatsApp where
+// this one leads to the options.
 
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -21,7 +23,7 @@ import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
 import type { MarketplaceCardProduct, QuickAdd } from "@/lib/types";
-import { CardCartButton } from "./CardCartButton";
+import { CardCartButton, outlinedCardButton } from "./CardCartButton";
 
 type MarketplaceProductCardProps = {
   product: MarketplaceCardProduct;
@@ -37,60 +39,42 @@ type MarketplaceProductCardProps = {
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The card: a white box with a light edge and a soft shadow that grows on
-// hover. h-full: cards in one grid row stretch to the same height.
-const cardStyles = "flex h-full min-w-0 rounded-xl border border-border bg-surface shadow-xs hover:shadow-md";
+// h-full: cards in one grid row stretch to the same height. relative keeps the
+// words only screen readers hear inside the card, so they can't widen a page
+// whose cards scroll sideways.
+const cardStyles = "relative flex h-full min-w-0";
 
-// The two layouts. A row's photo keeps its own width, and from 640px the
-// price and action move to a column at the end.
+// The two layouts. A row's photo keeps its own width, a thin line is under
+// each row, and from 640px the price and action move to a column at the end.
 const layouts = {
   card: {
     card: "flex-col",
-    photo: "rounded-t-xl",
-    body: "flex-col p-3 sm:p-3.5",
-    end: "mt-auto pt-3",
+    photo: "",
+    body: "flex-col pt-3",
+    end: "mt-auto pt-2.5",
   },
   row: {
-    card: "flex-row",
+    card: "flex-row gap-4 border-b border-border pb-5 sm:gap-6",
     // As tall as the words beside it, and never less than square.
-    photo: "h-full min-h-32 w-32 rounded-l-xl sm:min-h-44 sm:w-44",
-    body: "flex-col p-3 sm:flex-row sm:items-center sm:gap-6 sm:p-5",
+    photo: "h-full min-h-32 w-32 sm:min-h-40 sm:w-40",
+    body: "flex-col sm:flex-row sm:items-center sm:gap-6",
     end: "mt-auto pt-2 sm:mt-0 sm:w-48 sm:shrink-0 sm:pt-0",
   },
 };
 
-// The photo area: sand behind photos that do not fill it.
-const photoLinkStyles = "relative block overflow-hidden bg-[#f7f7f5]";
+const photoLinkStyles = "group relative block overflow-hidden rounded-md bg-[#f7f7f5]";
 const photoShapes = { square: "aspect-square", wide: "aspect-[1.15]" };
-
-// The photo zooms in a little on hover, unless the device asks for less motion.
-const photoStyles = "object-cover transition-transform duration-200 hover:scale-105 motion-reduce:transform-none";
+const photoStyles = "object-cover transition-opacity duration-150 group-hover:opacity-90";
 
 // "No photo": a grey icon and words, centred in the photo area.
 const noPhotoStyles = "absolute inset-0 flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground";
 
-// Badges in the photo's top left corner.
-const outOfStockBadgeStyles =
-  "absolute top-2 left-2 rounded-full bg-surface px-2 py-1 text-xs font-bold text-foreground shadow-xs";
-const smallBadgeStyles = "absolute top-2.5 left-2.5 rounded-md px-2 py-1 text-xs leading-none font-bold";
-const highlightColours = {
-  "Best seller": "bg-gold text-foreground",
-  New: "bg-order text-surface",
-};
+// "Out of stock", on the photo's top left corner.
+const outOfStockStyles =
+  "absolute top-2 left-2 rounded-sm bg-surface px-2 py-1 text-xs leading-none font-semibold text-foreground";
 
 // The words beside or under the photo.
 const bodyStyles = "flex min-w-0 flex-1";
-
-// The prices, one above the other in every card, as on HomeProductCard: the
-// price to pay is first for screen readers and shows last (col-reverse), so
-// it lines up across a row where only some cards have an old price.
-const pricesStyles = "flex flex-col-reverse whitespace-nowrap leading-tight";
-
-// "Choose options": white with a green edge, the same size as the yellow
-// "Add to cart" (CardCartButton) with the same 44px tap area.
-const optionsStyles =
-  "relative grid min-h-10 w-full place-items-center rounded-lg border border-forest px-1 " +
-  "text-[13px] font-bold text-forest hover:bg-primary-soft before:absolute before:-inset-0.5";
 
 export function MarketplaceProductCard({
   product,
@@ -102,20 +86,19 @@ export function MarketplaceProductCard({
   const layoutStyles = layouts[layout];
   const photoShapeStyles = layout === "card" ? photoShapes[photoShape] : "";
 
-  // ── The badge in the photo's corner ──
-  let badge: ReactNode = null;
-  if (!product.inStock) {
-    badge = <span className={outOfStockBadgeStyles}>Out of stock</span>;
-  } else if (product.discountPercent) {
-    badge = (
-      <span className={`${smallBadgeStyles} bg-sale text-surface`}>
-        <span className="sr-only">Discount </span>-{product.discountPercent}%
+  // ── The small line above the price ──
+  // The old price and the saving, or else why the product stands out.
+  let priceNote: ReactNode = null;
+  if (product.discountPercent) {
+    priceNote = (
+      <span className="mb-0.5 text-xs">
+        <span className="sr-only">Was </span>
+        <del className="text-muted-foreground">{product.originalPrice}</del>{" "}
+        <span className="ml-0.5 font-semibold text-sale">-{product.discountPercent}%</span>
       </span>
     );
-  } else if (product.highlight) {
-    badge = (
-      <span className={`${smallBadgeStyles} ${highlightColours[product.highlight]}`}>{product.highlight}</span>
-    );
+  } else if (product.highlight && product.inStock) {
+    priceNote = <span className="mb-0.5 text-xs font-medium text-order">{product.highlight}</span>;
   }
 
   // ── The action (see the table at the top of this file) ──
@@ -126,7 +109,7 @@ export function MarketplaceProductCard({
       <Link
         href={product.productHref}
         aria-label={`Choose options for ${product.name}`}
-        className={optionsStyles}
+        className={outlinedCardButton}
       >
         Choose options
       </Link>
@@ -155,32 +138,35 @@ export function MarketplaceProductCard({
             </span>
           )}
         </Link>
-        {badge}
-        <div className="absolute top-1.5 right-1.5">
-          {/* size-8!: the ! overrides the wishlist button's own larger size. */}
-          <StoreWishlistButton storeSlug={product.vendorSlug} productSlug={product.productSlug} productName={product.name} className="size-8! [&>svg]:size-4" />
-        </div>
+        {!product.inStock && <span className={outOfStockStyles}>Out of stock</span>}
+        <StoreWishlistButton
+          storeSlug={product.vendorSlug}
+          productSlug={product.productSlug}
+          productName={product.name}
+          size="small"
+          className="absolute! top-2 right-2"
+        />
       </div>
 
       <div className={`${bodyStyles} ${layoutStyles.body}`}>
         <div className="min-w-0 sm:flex-1">
-          <h3 className="font-heading text-sm leading-snug font-bold text-foreground sm:text-[15px]">
+          <h3 className="text-sm leading-snug font-medium text-foreground">
             <Link href={product.productHref} className="line-clamp-2 rounded-xs hover:underline hover:underline-offset-2">{product.name}</Link>
           </h3>
-          {/* relative keeps the hidden "Sold by" inside the card, so it can't
-              widen a page whose cards scroll sideways. */}
-          <p className="relative mt-1 truncate text-xs text-muted-foreground">
-            <span className="max-sm:sr-only">Sold by </span>
+          <p className="mt-1 truncate text-xs text-muted-foreground">
+            <span className="sr-only">Sold by </span>
             <Link href={product.vendorHref} className="rounded-xs hover:text-forest hover:underline">{product.vendorName}</Link>
             {product.town && `, ${product.town}`}
           </p>
         </div>
 
         {/* In a card, mt-auto pushes the price and action to the bottom. */}
-        <div className={`flex flex-col gap-2.5 ${layoutStyles.end}`}>
-          <p className={pricesStyles}>
-            <span className="text-base font-extrabold text-forest sm:text-[17px]">{product.price}</span>
-            {product.originalPrice && <del className="text-xs text-muted-foreground">{product.originalPrice}</del>}
+        <div className={`flex flex-col gap-3 ${layoutStyles.end}`}>
+          {/* The price is first for screen readers and shows last
+              (col-reverse), so prices line up across a row. */}
+          <p className="flex flex-col-reverse leading-tight whitespace-nowrap">
+            <span className="text-base font-bold text-foreground">{product.price}</span>
+            {priceNote}
           </p>
           {action}
         </div>

@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CartItem } from "@/components/cart/CartItem";
 import { CartItemList } from "@/components/cart/CartItemList";
 import { CartSummary } from "@/components/cart/CartSummary";
 import { EmptyCart } from "@/components/cart/EmptyCart";
-import { useCart, useCartRestored } from "@/components/cart/useCart";
+import { useCartPage } from "@/components/cart/useCartPage";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -81,14 +81,10 @@ const checkoutNote = "mt-3 text-sm leading-5.5 text-muted-foreground";
 const listActions = "mt-4 flex flex-wrap items-center justify-between gap-3";
 
 export function CartPageAssembly({ store, products, place }: CartPageAssemblyProps) {
-  const cart = useCart(store.slug);
-  const restored = useCartRestored();
-
-  // What screen readers are told after a removal or clearing.
-  const [announcement, setAnnouncement] = useState("");
-
-  // The heading, where the focus goes when the focused button disappears.
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const { cart, isRestored, headingRef, announcement, handleRemoved, clearCart } = useCartPage(
+    store.slug,
+    place,
+  );
 
   const storeHref = storefrontHref(store);
 
@@ -97,22 +93,9 @@ export function CartPageAssembly({ store, products, place }: CartPageAssemblyPro
     return products.find((product) => product.slug === productSlug);
   }
 
-  // The remove button is gone with its item, so the focus moves to the
-  // heading instead of being lost, and screen readers hear what happened.
-  function handleRemoved(name: string) {
-    setAnnouncement(`Removed ${name} from your ${place}.`);
-    headingRef.current?.focus();
-  }
-
-  function clearCart() {
-    cart.clearCart();
-    setAnnouncement(`Your ${place} is now empty.`);
-    headingRef.current?.focus();
-  }
-
   // What shows under the heading: waiting, empty, or the cart.
   let content: ReactNode;
-  if (!restored) {
+  if (!isRestored) {
     content = (
       <div className={waitingStyles}>
         <Spinner label={`Loading your ${place}`} />

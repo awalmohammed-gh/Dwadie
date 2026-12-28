@@ -60,6 +60,41 @@ function GroupHeading({ group, shopHref }: { group: TechProductGroup; shopHref: 
   );
 }
 
+type TechProductGroupRowProps = {
+  group: TechProductGroup;
+  storeSlug: string;
+  layoutStyle: StoreLayoutStyle;
+  shopHref: string;
+};
+
+/** One group: its heading and its products. Also under a product and under the
+    cart (19.1), where the page already sets the width. */
+export function TechProductGroupRow({
+  group,
+  storeSlug,
+  layoutStyle,
+  shopHref,
+}: TechProductGroupRowProps) {
+  return (
+    <>
+      <GroupHeading group={group} shopHref={shopHref} />
+      {group.cards.length >= fewestInCompactRow ? (
+        <CompactRow group={group} storeSlug={storeSlug} />
+      ) : (
+        <StoreProductGrid
+          cards={group.cards}
+          storeSlug={storeSlug}
+          layoutStyle={layoutStyle}
+          templateId="tech"
+          label={group.heading}
+          oneRow
+          className="mt-3 lg:mt-5"
+        />
+      )}
+    </>
+  );
+}
+
 type CompactRowProps = {
   group: TechProductGroup;
   storeSlug: string;
@@ -96,20 +131,12 @@ export function TechProductRows({
   return shown.map((group) => (
     <section key={group.headingId} aria-labelledby={group.headingId}>
       <StoreContainer>
-        <GroupHeading group={group} shopHref={shopHref} />
-        {group.cards.length >= fewestInCompactRow ? (
-          <CompactRow group={group} storeSlug={storeSlug} />
-        ) : (
-          <StoreProductGrid
-            cards={group.cards}
-            storeSlug={storeSlug}
-            layoutStyle={layoutStyle}
-            templateId="tech"
-            label={group.heading}
-            oneRow
-            className="mt-3 lg:mt-5"
-          />
-        )}
+        <TechProductGroupRow
+          group={group}
+          storeSlug={storeSlug}
+          layoutStyle={layoutStyle}
+          shopHref={shopHref}
+        />
       </StoreContainer>
     </section>
   ));

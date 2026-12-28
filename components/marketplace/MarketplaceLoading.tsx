@@ -22,7 +22,7 @@ type MarketplaceLoadingProps = {
 };
 
 const cardCount = 10;
-const gridStyles = "mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5";
+const gridStyles = "mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-5";
 const shapeStyles = "bg-muted motion-safe:animate-pulse";
 
 function doNothing() {}
@@ -33,7 +33,7 @@ export function MarketplaceLoading({ shops, message, activeItem }: MarketplaceLo
   return (
     <>
       <p role="status" className="sr-only">{message}</p>
-      <div inert className="flex min-h-dvh flex-col bg-[#fbfbf8]">
+      <div inert className="flex min-h-dvh flex-col bg-surface">
         <MarketplaceHeader
           selectedLocation={allOfGhana}
           onLocationChange={doNothing}
@@ -44,11 +44,11 @@ export function MarketplaceLoading({ shops, message, activeItem }: MarketplaceLo
         </MarketplaceHeader>
 
         <PageContainer className="flex-1 py-6">
-          <div className={`h-7 w-44 rounded-lg ${shapeStyles}`} />
+          <div className={`h-7 w-44 rounded-md ${shapeStyles}`} />
           <div className={gridStyles}>
             {Array.from({ length: cardCount }, (_, index) => (
               <div key={index}>
-                <div className={`aspect-square rounded-xl ${shapeStyles}`} />
+                <div className={`aspect-square rounded-md ${shapeStyles}`} />
                 <div className={`mt-3 h-4 w-4/5 rounded ${shapeStyles}`} />
                 <div className={`mt-2 h-4 w-2/5 rounded ${shapeStyles}`} />
               </div>

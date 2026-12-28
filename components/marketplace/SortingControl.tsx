@@ -61,7 +61,7 @@ const chevronStyles =
 
 // With the label inside, the box is drawn round both, and shows the focus.
 const boxStyles =
-  "relative flex h-11 min-w-0 items-center rounded-lg border border-border bg-surface pl-3 hover:border-forest " +
+  "relative flex h-11 min-w-0 items-center rounded-md border border-border bg-surface pl-3 hover:border-forest " +
   "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest";
 const boxSelectStyles =
   "h-full min-w-0 flex-1 cursor-pointer appearance-none text-ellipsis bg-transparent pr-9 " +

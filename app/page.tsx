@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { marketplaceViewport } from "@/lib/app-colours";
 import {
-  bestSellingHomeProducts,
   featuredBusinessCards,
-  homeCategoryBoxes,
-  lowPriceHomeProducts,
-  moreBusinessCards,
+  homeProductRows,
   marketplaceHomeProducts,
-  newArrivalHomeProducts,
-  trendingHomeProducts,
+  moreBusinessCards,
 } from "@/lib/marketplace-listings";
 import { cartShops } from "@/lib/storefront";
 import { MarketplaceClient } from "./_components/MarketplaceClient";
@@ -28,11 +24,7 @@ export default function HomePage() {
   return (
     <MarketplaceClient
       stores={[...featuredBusinessCards(), ...moreBusinessCards()]}
-      categoryBoxes={homeCategoryBoxes()}
-      bestSellers={bestSellingHomeProducts()}
-      trendingProducts={trendingHomeProducts()}
-      lowPriceProducts={lowPriceHomeProducts()}
-      newArrivals={newArrivalHomeProducts()}
+      rows={homeProductRows()}
       products={marketplaceHomeProducts()}
       shops={cartShops()}
     />

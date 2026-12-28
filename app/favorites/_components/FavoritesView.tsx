@@ -31,13 +31,13 @@ type FavoritesViewProps = {
 // ── Styles ───────────────────────────────────────────────────
 
 // 2 columns on phones, 3 from 640px, 5 from 1024px.
-const gridStyles = "mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5";
+const gridStyles = "mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-5";
 
-const emptyBoxStyles = "mt-5 rounded-xl bg-sand px-5 py-10 text-center";
+const emptyStyles = "py-10 sm:py-14";
 
 const browseLinkStyles =
-  "mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-6 " +
-  "text-sm font-bold text-surface hover:bg-primary-hover";
+  "mt-4 inline-flex min-h-11 items-center rounded-md bg-forest px-5 " +
+  "text-sm font-semibold text-surface hover:bg-primary-hover";
 
 export function FavoritesView({ products, shops }: FavoritesViewProps) {
   const router = useRouter();
@@ -75,7 +75,7 @@ export function FavoritesView({ products, shops }: FavoritesViewProps) {
 
       <main className="flex-1">
         <PageContainer className="py-7 lg:py-9">
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-forest sm:text-[2rem]">
+          <h1 className="font-heading text-2xl font-bold tracking-[-0.015em] text-foreground sm:text-[1.75rem]">
             Your favorites
           </h1>
           {shown.length > 0 && (
@@ -86,7 +86,7 @@ export function FavoritesView({ products, shops }: FavoritesViewProps) {
             </div>
           )}
           {shown.length === 0 && (
-            <div className={emptyBoxStyles}>
+            <div className={emptyStyles}>
               <p className="text-base text-foreground">{emptyMessage}</p>
               <Link href={marketplacePageHref} className={browseLinkStyles}>Browse products</Link>
             </div>

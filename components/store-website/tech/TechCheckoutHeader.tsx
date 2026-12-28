@@ -22,7 +22,7 @@ export function TechCheckoutHeader({ store, whatsAppHref }: TechCheckoutHeaderPr
   return (
     <header className="border-b border-border bg-surface">
       <StoreContainer>
-        <div className="flex h-16 items-center justify-between gap-3 lg:h-20">
+        <div className="flex min-h-16 items-center justify-between gap-3 py-1 lg:min-h-20">
           <TechBrand store={store} place="header" />
           {whatsAppHref !== undefined && (
             <a href={whatsAppHref} target="_blank" rel="noopener noreferrer" className={questionStyles}>

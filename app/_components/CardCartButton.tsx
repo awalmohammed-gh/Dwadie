@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ShoppingCart } from "lucide-react";
 import type { QuickAdd } from "@/lib/types";
 
-// The yellow "Add to cart" button on a marketplace product card. After a tap
-// it says "Added to cart" for a moment.
+// The outlined "Add to cart" button on every marketplace product card. After a
+// tap it says "Added to cart" for a moment.
 
 type CardCartButtonProps = {
   productName: string;
@@ -17,12 +16,14 @@ type CardCartButtonProps = {
 // How long "Added to cart" shows.
 const addedMessageMs = 1100;
 
-// Yellow, full width and 40px tall, with an invisible 44px tap area (before:).
-const buttonStyles =
-  "relative inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-1 " +
-  "bg-gold text-[13px] font-bold whitespace-nowrap text-foreground transition-colors " +
-  "before:absolute before:-inset-0.5 enabled:hover:bg-gold-hover " +
-  "disabled:bg-muted disabled:text-muted-foreground";
+/** White with a thin green edge, full width and 40px tall, with an invisible
+    44px tap area (before:). The cards' links that order or choose options have
+    it too, so every card in a row has the same button. */
+export const outlinedCardButton =
+  "relative inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-md border border-forest/45 px-1 " +
+  "text-[13px] font-semibold whitespace-nowrap text-forest transition-colors before:absolute before:-inset-0.5 " +
+  "not-disabled:hover:border-forest not-disabled:hover:bg-primary-soft " +
+  "disabled:border-border disabled:text-muted-foreground max-[359px]:text-[11px] lg:max-xl:text-xs";
 
 export function CardCartButton({ productName, quickAdd, onAdd }: CardCartButtonProps) {
   const [justAdded, setJustAdded] = useState(false);
@@ -54,10 +55,9 @@ export function CardCartButton({ productName, quickAdd, onAdd }: CardCartButtonP
       disabled={quickAdd === undefined}
       onClick={handleAdd}
       aria-label={name}
-      className={buttonStyles}
+      className={outlinedCardButton}
     >
-      {/* No room for the icon on a narrow card. */}
-      <ShoppingCart aria-hidden="true" className="size-4 shrink-0 max-[359px]:hidden" /> {words}
+      {words}
     </button>
   );
 }

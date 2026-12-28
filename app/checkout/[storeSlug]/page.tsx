@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { PackageX } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { CheckoutFrame } from "@/components/checkout/CheckoutFrame";
-import { ButtonLink } from "@/components/ui/ButtonLink";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
 import { buyNowItem, optionsByProduct } from "@/lib/checkout";
 import { checkoutPageHref } from "@/lib/marketplace";
@@ -25,6 +23,10 @@ import type { StorefrontStore } from "@/lib/types";
 // Without a product it goes to the cart's checkout, /checkout (17.28).
 
 type BuyNowPageProps = PageProps<"/checkout/[storeSlug]">;
+
+const backButtonStyles =
+  "inline-flex min-h-12 items-center justify-center rounded-md bg-forest px-5 py-2.5 " +
+  "text-[15px] font-semibold text-surface transition-colors hover:bg-primary-hover";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -101,12 +103,13 @@ function BuyNowCheckout({ store, productSlug, optionName, quantity }: BuyNowChec
         />
       )}
       {item === undefined && (
-        <EmptyState
-          icon={<PackageX />}
-          title={`${product.name} can't be ordered like this`}
-          description="This option may be sold out. Choose another one on the product's page."
-          action={<ButtonLink href={productHref}>Back to {product.name}</ButtonLink>}
-        />
+        <div className="py-8 sm:py-10">
+          <h2 className="font-heading text-lg font-semibold">{product.name} can&apos;t be ordered like this</h2>
+          <p className="mt-1.5 mb-5 text-[15px] text-muted-foreground">
+            This option may be sold out. Choose another one on the product&apos;s page.
+          </p>
+          <Link href={productHref} className={backButtonStyles}>Back to {product.name}</Link>
+        </div>
       )}
     </CheckoutFrame>
   );

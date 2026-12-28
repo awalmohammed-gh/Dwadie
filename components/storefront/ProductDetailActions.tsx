@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
-import { useCart } from "@/components/cart/useCart";
 import { StoreWhatsAppButton } from "@/components/storefront/StoreWhatsAppButton";
+import { useProductActions } from "@/components/storefront/useProductActions";
 import { Button } from "@/components/ui/Button";
-import { itemName } from "@/lib/cart";
-import { backInStockMessage, storefrontCartHref } from "@/lib/storefront";
-import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { storefrontCartHref } from "@/lib/storefront";
 import type { CartItem, StorefrontStore } from "@/lib/types";
 
 // The product page's two actions (10.24, SV16):
@@ -67,39 +65,12 @@ export function ProductDetailActions({
   place = "cart",
   className,
 }: ProductDetailActionsProps) {
-  const cart = useCart(store.slug);
-
-  // The last thing added from this page. The message shows only while the
-  // same option is chosen, so it never describes a different size.
-  const [lastAdded, setLastAdded] = useState<{
-    lineId: string;
-    text: string;
-  } | null>(null);
-
-  const canBuy = unavailableReason === undefined;
-
-  function addToCart() {
-    cart.addItem(line);
-    setLastAdded({
-      lineId: line.id,
-      text: `Added ${line.quantity} x ${itemName(line)} to your ${place}.`,
-    });
-  }
-
-  // The WhatsApp button orders this item, or asks about it when it can't
-  // be bought. No button when the store's number can't be used.
-  let whatsAppMessage = buildOrderMessage({ storeName: store.name, items: [line] });
-  let whatsAppText = "Order on WhatsApp";
-  if (!canBuy) {
-    whatsAppMessage = backInStockMessage(store, itemName(line));
-    whatsAppText = "Ask on WhatsApp";
-  }
-  const whatsAppHref = buildWhatsAppUrl(store.whatsAppNumber, whatsAppMessage);
-
-  let addedText = "";
-  if (lastAdded !== null && lastAdded.lineId === line.id) {
-    addedText = lastAdded.text;
-  }
+  const { canBuy, addToCart, addedText, whatsAppHref, whatsAppText } = useProductActions({
+    store,
+    line,
+    unavailableReason,
+    place,
+  });
 
   return (
     <div className={className}>

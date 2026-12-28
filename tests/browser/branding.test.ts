@@ -63,7 +63,8 @@ test("a removed cover is gone, and a shop without a logo shows its name", async 
     .filter({ has: store.getByRole("heading", { name: "Ama's Fashion" }) })
     .first();
   await expect(card).toBeVisible();
-  await expect(card.locator("img")).toHaveCount(0);
+  // The first link is the cover. The photos under it are the store's products.
+  await expect(card.locator("a").first().locator("img")).toHaveCount(0);
 });
 
 test("another template shows on every page of the store", async ({ context, page }) => {

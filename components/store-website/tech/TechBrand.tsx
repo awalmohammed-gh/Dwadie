@@ -8,6 +8,9 @@ import type { StorefrontStore } from "@/lib/types";
 // rounded square of the store's colour. The last word of a longer name has a
 // colour of its own.
 //
+// The whole name always shows (19.1): a long one has smaller letters and
+// continues on the next line. A name has 60 letters at most.
+//
 // Server Component: no client state.
 
 type TechBrandProps = {
@@ -30,12 +33,23 @@ const markColours = {
 };
 
 const nameStyles =
-  "font-heading text-lg font-extrabold tracking-[-0.03em] max-sm:line-clamp-2 " +
-  "max-sm:leading-tight sm:truncate sm:text-xl lg:text-[1.5rem]";
+  "min-w-0 font-heading leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere";
+const nameSizes = {
+  short: "text-lg sm:text-xl lg:text-[1.5rem]",
+  medium: "text-base sm:text-lg",
+  long: "text-sm sm:text-base",
+};
 const nameColours = { header: "text-store-primary", footer: "text-surface" };
 // The store's colour, mixed with white so it reads on the dark footer.
 const footerAccent = "text-[color-mix(in_srgb,var(--color-store-action)_32%,white)]";
 const lastWordColours = { header: "text-store-action", footer: footerAccent };
+
+function nameSize(name: string): string {
+  if (name.length <= 18) {
+    return nameSizes.short;
+  }
+  return name.length <= 32 ? nameSizes.medium : nameSizes.long;
+}
 
 export function TechBrand({ store, place }: TechBrandProps) {
   const name = store.name.trim();
@@ -53,7 +67,7 @@ export function TechBrand({ store, place }: TechBrandProps) {
         </span>
       )}
 
-      <span className={`${nameStyles} ${nameColours[place]}`}>
+      <span className={`${nameStyles} ${nameSize(name)} ${nameColours[place]}`}>
         {otherWords === "" ? (
           name
         ) : (

@@ -152,6 +152,19 @@ export function pieceFacts(card: StoreProductCard): ProductDetail[] {
   });
 }
 
+/** A detail's place in the order shoppers compare them. The rest come last. */
+function comparedPlace(name: string): number {
+  const found = comparedMost.indexOf(name.trim().toLowerCase());
+  return found < 0 ? comparedMost.length : found;
+}
+
+/** The few details that matter most, for beside a price or in a cart (19.1). */
+export function keyDetails(details: ProductDetail[], most: number): ProductDetail[] {
+  return [...details]
+    .sort((first, second) => comparedPlace(first.name) - comparedPlace(second.name))
+    .slice(0, most);
+}
+
 /** The names of the products' details, the most compared first. */
 function detailNames(details: ProductDetail[]): string[] {
   const names: string[] = [];
@@ -160,11 +173,7 @@ function detailNames(details: ProductDetail[]): string[] {
       names.push(name);
     }
   }
-  const place = (name: string) => {
-    const found = comparedMost.indexOf(name.toLowerCase());
-    return found < 0 ? comparedMost.length : found;
-  };
-  return names.sort((first, second) => place(first) - place(second));
+  return names.sort((first, second) => comparedPlace(first) - comparedPlace(second));
 }
 
 /** The columns of the list: up to four short details that at least half of the

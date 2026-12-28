@@ -1,7 +1,6 @@
 "use client";
 
-// The marketplace homepage (/), top to bottom as in the owner's design
-// (17.42). The page file (app/page.tsx) builds every row on the server from
+// The marketplace homepage (/), as redesigned in 17.63. The page file (app/page.tsx) builds every row on the server from
 // the stores' own data (lib/marketplace-listings.ts) and hands them in; this
 // component runs in the browser because it keeps the shopper's choices: the
 // delivery location, the cart and whether every store is showing.
@@ -11,7 +10,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Flame, RotateCcw } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { MobileBottomNavigation } from "@/components/marketplace/MobileBottomNavigation";
 import { allOfGhana } from "@/lib/locations";
@@ -19,20 +17,20 @@ import {
   lowPriceLimit,
   lowPricesHref,
   marketplaceCategoryHref,
+  marketplaceDealsHref,
   marketplacePageHref,
 } from "@/lib/marketplace";
-import type { CartShop, HomeBusinessCard, HomeCategoryBox, HomeCategoryId, HomeProduct } from "@/lib/types";
+import type { HomeProductRows } from "@/lib/marketplace-listings";
+import type { CartShop, HomeBusinessCard, HomeCategoryId, HomeProduct, QuickAdd } from "@/lib/types";
 import { HomeProductCard } from "./HomeProductCard";
 import { MarketplaceBusinessCard } from "./MarketplaceBusinessCard";
 import { MarketplaceCartWindow } from "./MarketplaceCartWindow";
+import { MarketplaceCategories } from "./MarketplaceCategories";
 import { MarketplaceCategoryBar } from "./MarketplaceCategoryBar";
-import { MarketplaceDeals } from "./MarketplaceDeals";
-import { MarketplaceDirectBanner } from "./MarketplaceDirectBanner";
+import { MarketplaceDepartment } from "./MarketplaceDepartment";
 import { MarketplaceFooter } from "./MarketplaceFooter";
 import { MarketplaceHeader } from "./MarketplaceHeader";
 import { MarketplaceHeroSlides } from "./MarketplaceHeroSlides";
-import { MarketplaceLowPrices } from "./MarketplaceLowPrices";
-import { MarketplacePromoBanners } from "./MarketplacePromoBanners";
 import { MarketplaceSectionHeader } from "./MarketplaceSectionHeader";
 import { MarketplaceSellerBanner } from "./MarketplaceSellerBanner";
 import { MarketplaceTowns } from "./MarketplaceTowns";
@@ -43,19 +41,15 @@ import { useMarketplaceBag } from "./useMarketplaceBag";
 type MarketplaceClientProps = {
   /** Every store, the featured ones first. */
   stores: HomeBusinessCard[];
-  categoryBoxes: HomeCategoryBox[];
-  bestSellers: HomeProduct[];
-  trendingProducts: HomeProduct[];
-  /** "Under GH₵100". */
-  lowPriceProducts: HomeProduct[];
-  newArrivals: HomeProduct[];
+  /** The rows of products. No product is in two of them. */
+  rows: HomeProductRows;
   /** Every product on the marketplace, for a location. */
   products: HomeProduct[];
   /** Every store, to name and send the cart's orders (cartShops). */
   shops: CartShop[];
 };
 
-/** How many stores "Featured Brand Stores" shows on laptops. Phones and
+/** How many stores "Featured Stores" shows on laptops. Phones and
     tablets slide through all of them. */
 const featuredStoreCount = 4;
 
@@ -65,7 +59,7 @@ const featuredStoreCount = 4;
 const pageStyles = "space-y-11 pt-5 pb-14 lg:space-y-14 lg:pt-8 lg:pb-20";
 
 // Space inside a grid of cards, the same for products and stores.
-const cardGapStyles = "mt-5 grid gap-3 lg:gap-5";
+const cardGapStyles = "mt-4 grid gap-x-3 gap-y-8 lg:mt-5 lg:gap-x-5";
 
 // Products in a chosen place: 2 columns on phones, 3 from 640px, 6 from 1024px.
 const productGridStyles = `${cardGapStyles} grid-cols-2 sm:grid-cols-3 lg:grid-cols-6`;
@@ -78,23 +72,53 @@ const jumpTargetStyles = "scroll-mt-34 md:scroll-mt-46";
 
 // "Show all of Ghana": a white button with a light edge.
 const resetButtonStyles =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-4 " +
-  "text-sm font-semibold text-forest hover:bg-primary-soft";
-
-const emptyMessageStyles =
-  "rounded-xl border border-border bg-surface p-6 text-sm text-muted-foreground";
+  "inline-flex min-h-11 items-center rounded-md border border-forest/45 bg-surface px-4 " +
+  "text-sm font-semibold text-forest hover:border-forest hover:bg-primary-soft";
 
 function StoreCards({ stores }: { stores: HomeBusinessCard[] }) {
   return stores.map((store) => <MarketplaceBusinessCard key={store.id} business={store} />);
 }
 
+type ProductRowProps = {
+  /** The section's address on the page, e.g. "best-sellers". */
+  id: string;
+  title: string;
+  /** The end of "See all ..." and where it leads. */
+  seeAll: { subject: string; href: string };
+  products: HomeProduct[];
+  onAddToCart: (quickAdd: QuickAdd) => void;
+};
+
+/** A heading and one row of products to slide through. Nothing without
+    products. */
+function ProductRow({ id, title, seeAll, products, onAddToCart }: ProductRowProps) {
+  if (products.length === 0) {
+    return null;
+  }
+
+  return (
+    <section id={id} aria-labelledby={`${id}-heading`} className={jumpTargetStyles}>
+      <MarketplaceSectionHeader
+        id={`${id}-heading`}
+        title={title}
+        actionLabel="See all"
+        actionSubject={seeAll.subject}
+        actionHref={seeAll.href}
+      />
+      <ProductCarousel subject={title.toLowerCase()}>
+        {products.map((product) => (
+          <li key={product.id} className="min-w-0">
+            <HomeProductCard product={product} onAddToCart={onAddToCart} />
+          </li>
+        ))}
+      </ProductCarousel>
+    </section>
+  );
+}
+
 export function MarketplaceClient({
   stores,
-  categoryBoxes,
-  bestSellers,
-  trendingProducts,
-  lowPriceProducts,
-  newArrivals,
+  rows,
   products,
   shops,
 }: MarketplaceClientProps) {
@@ -102,8 +126,6 @@ export function MarketplaceClient({
   const [selectedLocation, setSelectedLocation] = useState<string>(allOfGhana);
   const [showAllStores, setShowAllStores] = useState(false);
   const { bag, openBag, cartWindow } = useMarketplaceBag(shops);
-
-  const techDiscount = categoryBoxes.find(({ category }) => category === "Electronics")?.biggestDiscount;
 
   function openCategory(category: HomeCategoryId) {
     router.push(marketplaceCategoryHref(category));
@@ -120,54 +142,34 @@ export function MarketplaceClient({
       <div className="space-y-5 lg:space-y-9">
         {/* The page's own title. The banner's titles change. */}
         <h1 className="sr-only">Dwadie, Ghana&apos;s marketplace for local sellers</h1>
-        <MarketplaceHeroSlides techDiscount={techDiscount} />
+        <MarketplaceHeroSlides />
         <MarketplaceTrustStrip />
       </div>
 
-      <section id="shop-by-category" aria-labelledby="deals-heading" className={jumpTargetStyles}>
-        <MarketplaceDeals boxes={categoryBoxes} />
+      <section id="shop-by-category" aria-labelledby="categories-heading" className={jumpTargetStyles}>
+        <MarketplaceCategories />
       </section>
 
-      <section id="best-sellers" aria-labelledby="best-sellers-heading" className={jumpTargetStyles}>
-        <MarketplaceSectionHeader
-          id="best-sellers-heading"
-          icon={<Flame aria-hidden="true" className="size-6 fill-[#f08a24] text-[#e2571f]" />}
-          title={<>Top Selling Products <span className="max-sm:sr-only">| Best Sellers</span></>}
-          description="Popular picks from stores across Ghana"
-          actionLabel="See all"
-          actionSubject="best sellers"
-          actionHref={marketplacePageHref}
-        />
-        <ProductCarousel subject="best sellers">
-          {bestSellers.map((product) => (
-            <li key={product.id}><HomeProductCard product={product} /></li>
-          ))}
-        </ProductCarousel>
-      </section>
+      <ProductRow
+        id="deals"
+        title="Today's Deals"
+        seeAll={{ subject: "deals", href: marketplaceDealsHref }}
+        products={rows.deals}
+        onAddToCart={bag.addItem}
+      />
 
-      <MarketplacePromoBanners />
-
-      <section id="trending-products" aria-labelledby="trending-heading" className={jumpTargetStyles}>
-        <MarketplaceSectionHeader
-          id="trending-heading"
-          title="Trending Products"
-          actionLabel="See all"
-          actionSubject="products"
-          actionHref={marketplacePageHref}
-        />
-        <ProductCarousel subject="trending products">
-          {trendingProducts.map((product) => (
-            <li key={product.id}><HomeProductCard product={product} onAddToCart={bag.addItem} showTown /></li>
-          ))}
-        </ProductCarousel>
-      </section>
-
-      <MarketplaceDirectBanner />
+      <ProductRow
+        id="best-sellers"
+        title="Best Sellers"
+        seeAll={{ subject: "products", href: marketplacePageHref }}
+        products={rows.bestSellers}
+        onAddToCart={bag.addItem}
+      />
 
       <section id="featured-businesses" aria-labelledby="stores-heading" className={jumpTargetStyles}>
         <MarketplaceSectionHeader
           id="stores-heading"
-          title="Featured Brand Stores"
+          title="Featured Stores"
           actionLabel={showAllStores ? "Show fewer" : "See all"}
           actionSubject="stores"
           onActionClick={() => setShowAllStores(!showAllStores)}
@@ -184,36 +186,43 @@ export function MarketplaceClient({
         )}
       </section>
 
-      {lowPriceProducts.length > 0 && (
-        <section aria-labelledby="low-prices-heading">
-          <MarketplaceSectionHeader
-            id="low-prices-heading"
-            title={`Under GH₵${lowPriceLimit}`}
-            actionLabel="See all"
-            actionSubject={`under GH₵${lowPriceLimit}`}
-            actionHref={lowPricesHref}
-          />
-          <MarketplaceLowPrices products={lowPriceProducts} />
-        </section>
+      {rows.fashion.length > 0 && (
+        <MarketplaceDepartment
+          category="Fashion"
+          photo="/images/marketplace/fashion-edit.webp"
+          photoPosition="object-[92%_50%]"
+          products={rows.fashion}
+          onAddToCart={bag.addItem}
+        />
+      )}
+      {rows.electronics.length > 0 && (
+        <MarketplaceDepartment
+          category="Electronics"
+          photo="/images/marketplace/electronics-desk.webp"
+          photoPosition="object-[50%_50%]"
+          products={rows.electronics}
+          onAddToCart={bag.addItem}
+        />
       )}
 
-      <section id="new-arrivals" aria-labelledby="new-arrivals-heading" className={jumpTargetStyles}>
-        <MarketplaceSectionHeader
-          id="new-arrivals-heading"
-          title="New Arrivals"
-          actionLabel="See all"
-          actionSubject="products"
-          actionHref={marketplacePageHref}
-        />
-        <ProductCarousel subject="new arrivals">
-          {newArrivals.map((product) => (
-            <li key={product.id}><HomeProductCard product={product} onAddToCart={bag.addItem} isNew /></li>
-          ))}
-        </ProductCarousel>
-      </section>
+      <ProductRow
+        id="low-prices"
+        title={`Under GH₵${lowPriceLimit}`}
+        seeAll={{ subject: `under GH₵${lowPriceLimit}`, href: lowPricesHref }}
+        products={rows.lowPrices}
+        onAddToCart={bag.addItem}
+      />
+
+      <ProductRow
+        id="new-arrivals"
+        title="New Arrivals"
+        seeAll={{ subject: "products", href: marketplacePageHref }}
+        products={rows.newArrivals}
+        onAddToCart={bag.addItem}
+      />
 
       <section aria-labelledby="towns-heading">
-        <MarketplaceSectionHeader id="towns-heading" title="Shop by Region / Town" />
+        <MarketplaceSectionHeader id="towns-heading" title="Shop by town" />
         <MarketplaceTowns stores={stores} onChoose={chooseLocation} />
       </section>
 
@@ -228,11 +237,11 @@ export function MarketplaceClient({
     content = (
       <PageContainer className="space-y-10 pt-8 pb-14 lg:space-y-14 lg:pt-10 lg:pb-20">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Shops in {selectedLocation}
           </h1>
           <button type="button" onClick={() => chooseLocation(allOfGhana)} className={resetButtonStyles}>
-            <RotateCcw aria-hidden="true" className="size-4" /> Show all of Ghana
+            Show all of Ghana
           </button>
         </div>
         {localStores.length > 0 && (
@@ -252,7 +261,7 @@ export function MarketplaceClient({
           </section>
         )}
         {localStores.length === 0 && localProducts.length === 0 && (
-          <p className={emptyMessageStyles}>No shops here yet. Try another place.</p>
+          <p className="text-[15px] text-muted-foreground">No shops here yet. Try another place.</p>
         )}
       </PageContainer>
     );

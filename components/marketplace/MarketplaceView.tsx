@@ -2,9 +2,8 @@
 
 // The marketplace catalog page (/marketplace). Every published product of
 // every store, with search, categories, filters, sorting and pages of 24.
-// Between the header and footer it follows the owner's design (17.44): the
-// title, quick filters and view buttons, a featured product, then the filters
-// beside the products.
+// Between the header and footer (17.44, 17.64): the title with sorting, quick
+// filters and view buttons, then the filters beside the products.
 //
 // What lives in the address (so it can be shared and the back button works):
 //   ?q=kente      the search words
@@ -22,7 +21,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, Flame, Leaf, SearchX, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { MarketplaceCartWindow } from "@/app/_components/MarketplaceCartWindow";
 import { MarketplaceCategoryBar } from "@/app/_components/MarketplaceCategoryBar";
 import { SearchCategoryMenu } from "@/app/_components/SearchCategoryMenu";
@@ -31,7 +30,6 @@ import { MarketplaceHeader } from "@/app/_components/MarketplaceHeader";
 import { MarketplaceProductCard } from "@/app/_components/MarketplaceProductCard";
 import { useMarketplaceBag } from "@/app/_components/useMarketplaceBag";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { CatalogBanner } from "@/components/marketplace/CatalogBanner";
 import { CatalogPages } from "@/components/marketplace/CatalogPages";
 import { CatalogQuickFilters, type QuickFilter } from "@/components/marketplace/CatalogQuickFilters";
 import { CatalogViewButtons } from "@/components/marketplace/CatalogViewButtons";
@@ -45,7 +43,6 @@ import { MobileFilterSheet } from "@/components/marketplace/MobileFilterSheet";
 import { isOutOfStock } from "@/components/marketplace/ProductAvailability";
 import { ResultsSummary } from "@/components/marketplace/ResultsSummary";
 import { SortingControl } from "@/components/marketplace/SortingControl";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { formatCedis } from "@/lib/format-price";
 import { allOfGhana } from "@/lib/locations";
 import { toMarketplaceCard } from "@/lib/marketplace-card";
@@ -67,7 +64,6 @@ import {
 import type {
   CartShop,
   CatalogLayout,
-  FeaturedCollection,
   HomeCategoryId,
   MarketplaceFilters,
   MarketplaceListing,
@@ -77,8 +73,6 @@ import type {
 
 type MarketplaceViewProps = {
   products: MarketplaceListing[];
-  /** The banner's product. Without one there is no banner. */
-  featured: FeaturedCollection | undefined;
   /** Every store, to name and send the bag's orders (cartShops). */
   shops: CartShop[];
   suggestionSource: SuggestionSource;
@@ -97,63 +91,56 @@ const filterCategories = marketplaceCategories.filter((category) => category !==
 
 // ── Styles ───────────────────────────────────────────────────
 
-// The page: a very light grey green. Below 1024px the bottom navigation (68px plus
+// The page: white. Below 1024px the bottom navigation (68px plus
 // the phone's home bar) covers the end of the page, so that much space is
 // added at the bottom. From 1024px the bottom navigation is hidden.
-const pageStyles = "flex min-h-full flex-1 flex-col bg-[#f8faf8]";
+const pageStyles = "flex min-h-full flex-1 flex-col bg-surface";
 
-// A white outlined button with green bold text ("Reset filters").
+// A white button with a thin green edge ("Hide filters", "Reset filters").
 const actionStyles =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg " +
-  "border border-primary/20 bg-surface px-3.5 " +
-  "text-sm font-bold text-primary " +
-  "hover:border-primary/50 hover:bg-primary-soft";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-forest/45 bg-surface px-4 " +
+  "text-sm font-semibold text-forest hover:border-forest hover:bg-primary-soft";
 
 // The title on the left, and the sort and filter buttons on the right. On
 // phones they have a line of their own under the title, sharing its width.
 const headingRowStyles = "mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6";
 const headingStyles =
-  "font-heading text-[1.75rem] leading-tight font-extrabold tracking-tight text-foreground sm:text-[2rem]";
+  "font-heading text-2xl leading-tight font-bold tracking-[-0.015em] wrap-anywhere text-foreground sm:text-[1.75rem]";
 const headingActionsStyles = "flex shrink-0 items-center gap-2.5 max-sm:flex-row-reverse";
-
-// From 1024px this green button hides the filters beside the products, or
-// brings them back.
-const filterSwitchStyles =
-  "hidden h-11 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-bold text-surface hover:bg-primary-hover lg:inline-flex";
 
 // The quick filters, with the view buttons at the end from 640px.
 const quickRowStyles =
   "mt-4 flex items-start justify-between gap-4 border-b border-border pb-4 sm:mt-5 sm:pb-5";
 
 // The filters beside the products from 1024px; one column below.
-const layoutStyles = "mt-6 flex items-start gap-6 lg:mt-7";
+const layoutStyles = "mt-4 flex items-start gap-8 lg:mt-5 xl:gap-10";
 
-// The line above the products: what they are, then how many.
+// The line above the products: how many, and what for after a search.
 const resultsLineStyles = "flex min-h-11 items-center justify-between gap-3";
 
-// A filter chip: a soft green pill with an X.
+// A filter that is on, with an X to let go of it.
 const filterChipStyles =
-  "inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full " +
-  "border border-primary/15 bg-primary-soft px-3 " +
-  "text-left text-xs font-semibold text-primary hover:bg-muted";
+  "inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-md bg-primary-soft px-3 " +
+  "text-left text-[13px] font-medium text-primary hover:bg-muted pointer-coarse:min-h-11";
 
 // "Clear all filters": an underlined text button after the chips.
-const clearAllStyles = "inline-flex min-h-9 items-center rounded-xs px-2 text-xs font-bold text-primary underline underline-offset-3";
+const clearAllStyles = "inline-flex min-h-9 items-center rounded-xs px-2 text-[13px] font-semibold text-primary underline underline-offset-3";
 
 // The columns of each view. Without the filters beside them there is room
 // for more.
+const cardGapStyles = "gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10";
 const gridStyles: Record<CatalogLayout, { withFilters: string; alone: string }> = {
   small: {
-    withFilters: "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4",
-    alone: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6",
+    withFilters: `${cardGapStyles} grid-cols-2 sm:grid-cols-3 xl:grid-cols-4`,
+    alone: `${cardGapStyles} grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6`,
   },
   large: {
-    withFilters: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3",
-    alone: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+    withFilters: `${cardGapStyles} grid-cols-1 sm:grid-cols-2 xl:grid-cols-3`,
+    alone: `${cardGapStyles} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`,
   },
   list: {
-    withFilters: "grid-cols-1",
-    alone: "grid-cols-1 xl:grid-cols-2",
+    withFilters: "grid-cols-1 gap-5",
+    alone: "grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-x-10",
   },
 };
 
@@ -192,7 +179,7 @@ function filtersFor(maxParam: string | null): MarketplaceFilters {
   return emptyFilters;
 }
 
-export function MarketplaceView({ products, featured, shops, suggestionSource, locations }: MarketplaceViewProps) {
+export function MarketplaceView({ products, shops, suggestionSource, locations }: MarketplaceViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim();
@@ -279,17 +266,15 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
   }
 
   // ── Heading ──
+  // One category gives the page its name, e.g. "Fashion".
   let heading = "All Products";
   if (query) {
     heading = "Search results";
   } else if (dealsOnly) {
-    heading = "Deals & offers";
+    heading = "Today's Deals";
+  } else if (barCategory !== "All") {
+    heading = barCategory;
   }
-  const isMainCatalog = !query && !dealsOnly;
-  // The banner is for shoppers looking around. Someone who came for a search,
-  // a category or a price sees the products first. It depends on the address
-  // only, so ticking a filter never makes the page jump.
-  const showBanner = isMainCatalog && categoryParam === null && maxParam === null;
 
   let clearSearchHref = marketplacePageHref;
   if (dealsOnly) {
@@ -406,13 +391,11 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
   const quickFilters: QuickFilter[] = [
     {
       label: "Best sellers",
-      icon: <Flame aria-hidden="true" className="fill-[#f08a24] text-[#e2571f]" />,
       isOn: bestSellers,
       onToggle: () => setBestSellers(!bestSellers),
     },
     {
       label: "New arrivals",
-      icon: <Sparkles aria-hidden="true" className="fill-gold text-gold" />,
       isOn: newArrivals,
       onToggle: () => setNewArrivals(!newArrivals),
     },
@@ -421,17 +404,6 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
       label: `Under GH₵${lowPriceLimit}`,
       isOn: isLowPrice,
       onToggle: () => setFilters({ ...filters, price: isLowPrice ? {} : { max: lowPriceLimit } }),
-    },
-    {
-      label: "In stock",
-      isOn: filters.hideOutOfStock,
-      onToggle: () => setFilters({ ...filters, hideOutOfStock: !filters.hideOutOfStock }),
-    },
-    {
-      label: "Made in Ghana",
-      icon: <Leaf aria-hidden="true" className="text-order" />,
-      isOn: categories.includes("Arts & Crafts"),
-      onToggle: () => toggleCategory("Arts & Crafts", !categories.includes("Arts & Crafts")),
     },
   ];
 
@@ -538,34 +510,30 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Link href="/" className="rounded-xs hover:text-forest hover:underline">Home</Link>
             <ChevronRight aria-hidden="true" className="size-3" />
-            <Link href={marketplacePageHref} className="rounded-xs hover:text-forest hover:underline">Marketplace</Link>
-            <ChevronRight aria-hidden="true" className="size-3" />
+            {heading !== "All Products" && (
+              <>
+                <Link href={marketplacePageHref} className="rounded-xs hover:text-forest hover:underline">All Products</Link>
+                <ChevronRight aria-hidden="true" className="size-3" />
+              </>
+            )}
             <span aria-current="page" className="text-foreground">{heading}</span>
           </nav>
 
           <div className={headingRowStyles}>
-            <div className="min-w-0">
-              <h1 id="catalog-title" className={headingStyles}>{heading}</h1>
-              {isMainCatalog && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Products from independent local businesses across Ghana.
-                </p>
-              )}
-            </div>
+            <h1 id="catalog-title" className={headingStyles}>{heading}</h1>
             <div className={headingActionsStyles}>
               <SortingControl value={sort} onSortChange={setSort} labelInside className="max-sm:flex-1" />
               <MobileFilterButton
-                solid
                 activeCount={activeCount}
                 expanded={isSheetOpen}
                 onClick={() => setIsSheetOpen(true)}
-                className="lg:hidden"
+                className="rounded-md! lg:hidden"
               />
               <button
                 type="button"
                 aria-expanded={showFilters}
                 onClick={() => setShowFilters(!showFilters)}
-                className={filterSwitchStyles}
+                className={`${actionStyles} max-lg:hidden`}
               >
                 <SlidersHorizontal aria-hidden="true" className="size-4.5" />
                 {showFilters ? "Hide filters" : "Show filters"}
@@ -577,10 +545,6 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
             <CatalogQuickFilters filters={quickFilters} />
             <CatalogViewButtons layout={layout} onLayoutChange={setLayout} className="max-sm:hidden" />
           </div>
-
-          {showBanner && featured && (
-            <div className="mt-5 lg:mt-6"><CatalogBanner collection={featured} /></div>
-          )}
 
           <div className={layoutStyles}>
             {showFilters && (
@@ -600,11 +564,9 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
                 shorter on phones. */}
             <section ref={results} tabIndex={-1} aria-labelledby="catalog-products-heading" className="min-w-0 flex-1 scroll-mt-34 focus:outline-none md:scroll-mt-44">
               <div className={resultsLineStyles}>
-                <h2 id="catalog-products-heading" className="min-w-0 text-sm font-semibold wrap-anywhere text-foreground">{gridLabel}</h2>
-                <div className="flex shrink-0 items-center gap-3">
-                  <ResultsSummary count={shownProducts.length} total={choiceCount} />
-                  <CatalogViewButtons layout={layout} onLayoutChange={setLayout} className="sm:hidden" />
-                </div>
+                <h2 id="catalog-products-heading" className="sr-only">{gridLabel}</h2>
+                <ResultsSummary count={shownProducts.length} total={choiceCount} query={query} />
+                <CatalogViewButtons layout={layout} onLayoutChange={setLayout} className="sm:hidden" />
               </div>
 
               {(hasFilters || query) && (
@@ -635,7 +597,7 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
               )}
 
               {visibleProducts.length > 0 ? (
-                <ul role="list" aria-label={gridLabel} className={`mt-2 grid gap-3 sm:gap-4 ${gridColumns}`}>
+                <ul role="list" aria-label={gridLabel} className={`mt-2 grid ${gridColumns}`}>
                   {visibleProducts.map((product, index) => (
                     <li key={product.id} className="min-w-0">
                       {/* The first photo loads straight away: it is the largest thing on screen. */}
@@ -649,13 +611,11 @@ export function MarketplaceView({ products, featured, shops, suggestionSource, l
                   ))}
                 </ul>
               ) : (
-                <EmptyState
-                  icon={<SearchX />}
-                  title="No products found"
-                  description="Try a different search or broaden your filters."
-                  action={emptyAction}
-                  className="mt-4 rounded-xl border border-border bg-surface"
-                />
+                <div className="py-10 sm:py-14">
+                  <h3 className="font-heading text-lg font-semibold text-foreground">No products found</h3>
+                  <p className="mt-1.5 mb-5 text-[15px] text-muted-foreground">Try other words, or fewer filters.</p>
+                  {emptyAction}
+                </div>
               )}
               {pageCount > 1 && (
                 <CatalogPages

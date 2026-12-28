@@ -13,13 +13,13 @@ import { copyrightYear } from "@/lib/footer";
 
 // ── Styles ───────────────────────────────────────────────────
 
-// A pale green-grey, so the white cards stand out without borders.
-const pageStyles = "flex min-h-full flex-1 flex-col bg-muted";
+// White, with 6px corners on every box to fill in.
+const pageStyles = "flex min-h-full flex-1 flex-col bg-surface [--radius-control:0.375rem]";
 
 // The title stays in the middle whatever is on each side of it.
 const headerRow = "grid min-h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 lg:min-h-20";
 const titleStyles =
-  "font-heading text-base font-extrabold tracking-tight min-[390px]:text-lg lg:text-[1.625rem]";
+  "font-heading text-base font-bold tracking-[-0.015em] min-[390px]:text-lg lg:text-2xl";
 
 const helpLinkStyles =
   "inline-flex min-h-11 min-w-11 items-center justify-end gap-2.5 justify-self-end rounded-sm " +
@@ -38,25 +38,25 @@ type CheckoutFrameProps = {
 export function CheckoutFrame({ title = "Place your order", children }: CheckoutFrameProps) {
   return (
     <div className={pageStyles}>
-      <header className="bg-surface shadow-sm">
+      <header className="border-b border-border">
         <PageContainer className={headerRow}>
           <Logo className="justify-self-start" />
           <h1 className={titleStyles}>{title}</h1>
           <Link href="/contact" className={helpLinkStyles}>
-            <Headset aria-hidden="true" className="size-6 shrink-0 text-forest" />
+            <Headset aria-hidden="true" className="size-6 shrink-0 text-forest sm:hidden" />
             <span className="max-sm:sr-only">
               Need help?{" "}
-              <span className="block font-bold text-forest hover:underline">Contact us</span>
+              <span className="font-semibold text-forest hover:underline">Contact us</span>
             </span>
           </Link>
         </PageContainer>
       </header>
 
       <main className="flex-1">
-        <PageContainer className="pt-4 lg:pt-6 lg:pb-14">{children}</PageContainer>
+        <PageContainer className="pt-6 lg:pt-10 lg:pb-16">{children}</PageContainer>
       </main>
 
-      <footer className="border-t border-border bg-surface">
+      <footer className="border-t border-border">
         <PageContainer className={footerRow}>
           <p>
             © {copyrightYear} <strong className="text-foreground">dwadie.</strong> All rights reserved.

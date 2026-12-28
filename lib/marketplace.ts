@@ -43,7 +43,18 @@ export const ghanaLocations = [
   "Eastern Region",
 ] as const;
 
-/** The homepage's stores, in order: the first four are in "Featured Brand
+/** "Shop by category" on the homepage, each with its photo (17.63). Six fill a
+    row. Food & Drinks is under "All Categories" (the owner's choice). */
+export const homeCategories: { category: Exclude<HomeCategoryId, "All">; photo: string }[] = [
+  { category: "Fashion", photo: "/images/templates/boutique/ankara-wrap-dress.webp" },
+  { category: "Electronics", photo: "/images/marketplace/interest-electronics.jpg" },
+  { category: "Beauty", photo: "/images/marketplace/beauty.webp" },
+  { category: "Home & Living", photo: "/images/marketplace/interest-home.jpg" },
+  { category: "Arts & Crafts", photo: "/images/marketplace/interest-crafts.jpg" },
+  { category: "Groceries", photo: "/images/templates/fresh/cat-fruits.jpg" },
+];
+
+/** The homepage's stores, in order: the first four are in "Featured
     Stores" on laptops. Phones and tablets slide on to the rest. */
 export const featuredBusinesses: HomeBusiness[] = [
   {
@@ -142,7 +153,7 @@ export const moreBusinesses: HomeBusiness[] = [
   },
 ];
 
-/** "Shop by Region / Town" on the homepage. The names match the
+/** "Shop by town" on the homepage. The names match the
     stores' towns; a town with no stores is left out. */
 export const homeTowns = [
   { name: "Accra", photo: "/images/marketplace/hero-makola-market.jpg" },

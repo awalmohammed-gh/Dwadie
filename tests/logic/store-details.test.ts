@@ -6,6 +6,7 @@ import {
   detailFilters,
   detailText,
   hasChosenDetails,
+  keyDetails,
   listedDetails,
   notStated,
   type DetailFilterKey,
@@ -50,6 +51,26 @@ const phone = productWith({
 
 test("the same amount written two ways is one choice, the smallest first", () => {
   expect(choicesFor("storage", [phone, laptop])).toEqual(["256 GB", "1 TB"]);
+});
+
+test("the details buyers compare most come first, in the vendor's words", () => {
+  const details = [
+    { name: "Brand", value: "Lenovo" },
+    { name: "Condition", value: "New" },
+    { name: "storage ", value: "256 GB" },
+    { name: "Colour", value: "Grey" },
+  ];
+  expect(keyDetails(details, 2)).toEqual([
+    { name: "storage ", value: "256 GB" },
+    { name: "Condition", value: "New" },
+  ]);
+  // The rest keep the vendor's order.
+  expect(keyDetails(details, 9).map(({ name }) => name)).toEqual([
+    "storage ",
+    "Condition",
+    "Brand",
+    "Colour",
+  ]);
 });
 
 test("a filter has only the answers vendors gave", () => {

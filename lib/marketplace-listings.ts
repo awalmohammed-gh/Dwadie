@@ -6,8 +6,7 @@ import {
   moreBusinesses,
 } from "@/lib/marketplace";
 import { formatCedis } from "@/lib/format-price";
-import { sampleStoreSlug } from "@/lib/sample-store";
-import { storeCollectionHref, townOf } from "@/lib/store-website";
+import { townOf } from "@/lib/store-website";
 import {
   categoryOfVendorProduct,
   findMarketplaceProduct,
@@ -25,11 +24,9 @@ import {
 } from "@/lib/storefront";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type {
-  FeaturedCollection,
   BusinessSuggestion,
   HomeBusiness,
   HomeBusinessCard,
-  HomeCategoryBox,
   HomeCategoryId,
   HomeProduct,
   MarketplaceListing,
@@ -99,46 +96,26 @@ type ProductReference = {
 const bestSellerReferences: ProductReference[] = [
   { storeSlug: "kojosgadgets", productSlug: "smart-phone-pro" },
   { storeSlug: "hoodhub", productSlug: "smock-shirt" },
-  { storeSlug: "hoodhub", productSlug: "leather-sandals" },
-  { storeSlug: "abenasnaturals", productSlug: "brightening-face-cream" },
   { storeSlug: "bolgaweavers", productSlug: "woven-basket" },
-  { storeSlug: "kojosgadgets", productSlug: "bluetooth-speaker" },
-  { storeSlug: "naaksbeads", productSlug: "beaded-necklace" },
-  { storeSlug: "abenasnaturals", productSlug: "shea-butter" },
-  { storeSlug: "kojosgadgets", productSlug: "wireless-earbuds" },
-  { storeSlug: "bolgaweavers", productSlug: "kente-cushion" },
-];
-
-/** The rest of the "Trending products" row, after the sample store's own
-    most viewed products. */
-const trendingProductReferences: ProductReference[] = [
-  { storeSlug: "kojosgadgets", productSlug: "everyday-work-laptop" },
-  { storeSlug: "bolgaweavers", productSlug: "kente-handbag" },
-  { storeSlug: "abenasnaturals", productSlug: "shea-oil" },
-  { storeSlug: "bolgaweavers", productSlug: "woven-stool" },
-  { storeSlug: "hoodhub", productSlug: "leather-sandals" },
-  { storeSlug: "kofissnacks", productSlug: "plantain-chips" },
-  { storeSlug: "kojosgadgets", productSlug: "smartwatch" },
-  { storeSlug: "hoodhub", productSlug: "structured-city-bag" },
-  { storeSlug: "goldcoastchocolate", productSlug: "cocoa-powder" },
-];
-
-/** How many products the trending row shows, and the most it takes from
-    one store, so a single store never fills it. */
-const trendingLimit = 10;
-const trendingPerStore = 2;
-
-/** Editorial order for the demo catalog, which has no published dates. */
-const newArrivalReferences: ProductReference[] = [
-  { storeSlug: "amasfashion", productSlug: "kente-tunic" },
-  { storeSlug: "kojosgadgets", productSlug: "bluetooth-speaker" },
-  { storeSlug: "hoodhub", productSlug: "structured-city-bag" },
   { storeSlug: "abenasnaturals", productSlug: "brightening-face-cream" },
+  { storeSlug: "hoodhub", productSlug: "leather-sandals" },
   { storeSlug: "naaksbeads", productSlug: "beaded-necklace" },
-  { storeSlug: "kofissnacks", productSlug: "plantain-chips" },
-  { storeSlug: "kojosgadgets", productSlug: "over-ear-headphones" },
+  { storeSlug: "kojosgadgets", productSlug: "smartwatch" },
+  { storeSlug: "scentatelier", productSlug: "amber-no-08" },
+  { storeSlug: "bolgaweavers", productSlug: "woven-stool" },
+];
+
+/** "New Arrivals" on the homepage. Chosen by hand: the sample products have
+    no dates. */
+const newArrivalReferences: ProductReference[] = [
+  { storeSlug: "hoodhub", productSlug: "structured-city-bag" },
   { storeSlug: "bolgaweavers", productSlug: "nesting-basket-pair" },
+  { storeSlug: "scentatelier", productSlug: "emerald-wood" },
   { storeSlug: "abenasnaturals", productSlug: "everyday-routine-set" },
+  { storeSlug: "kojosgadgets", productSlug: "charger-and-cable-set" },
+  { storeSlug: "kofissnacks", productSlug: "plantain-chips" },
+  { storeSlug: "bolgaweavers", productSlug: "woven-planter" },
+  { storeSlug: "goldcoastchocolate", productSlug: "cocoa-powder" },
 ];
 
 /** The WhatsApp link on a homepage card: an order for one, or, when there
@@ -201,153 +178,86 @@ function homeProductsFor(references: ProductReference[]): HomeProduct[] {
   return products;
 }
 
-/** "Trending products" on the homepage: the sample store's first four
-    products, its most viewed (lib/vendor-dashboards.ts), then the list above. Each product shows once, and each store at most twice. */
-export function trendingHomeProducts(): HomeProduct[] {
-  const demoStore = findStorefront(sampleStoreSlug);
-  const demoProducts = demoStore ? storeMarketplaceProducts(demoStore) : [];
-  const viewed = demoProducts
-    .slice(0, 4)
-    .map(({ slug }) => ({ storeSlug: sampleStoreSlug, productSlug: slug }));
+/** The rows of products on the homepage (17.63). */
+export type HomeProductRows = {
+  deals: HomeProduct[];
+  bestSellers: HomeProduct[];
+  fashion: HomeProduct[];
+  electronics: HomeProduct[];
+  /** "Under GH₵100". */
+  lowPrices: HomeProduct[];
+  newArrivals: HomeProduct[];
+};
 
-  const trending: HomeProduct[] = [];
-  for (const product of homeProductsFor([...viewed, ...trendingProductReferences])) {
-    const isRepeated = trending.some((shown) => shown.id === product.id);
-    const fromSameStore = trending.filter((shown) => shown.vendorSlug === product.vendorSlug);
-    if (!isRepeated && fromSameStore.length < trendingPerStore) {
-      trending.push(product);
-    }
-  }
-  return trending.slice(0, trendingLimit);
-}
+/** "Today's Deals": how many it shows, and the most from one store, so a
+    single store never fills it. */
+const dealCount = 10;
+const dealsPerStore = 2;
 
-/** "Best Sellers" on the homepage. */
-export function bestSellingHomeProducts(): HomeProduct[] {
-  return homeProductsFor(bestSellerReferences);
-}
-
-/** "New arrivals" on the homepage. */
-export function newArrivalHomeProducts(): HomeProduct[] {
-  return homeProductsFor(newArrivalReferences);
-}
-
-/** The category cards under "Today's Deals", each with the four products it
-    shows first (17.42). */
-const categoryBoxReferences: {
-  category: HomeCategoryBox["category"];
-  title: string;
-  description: string;
-  products: ProductReference[];
-}[] = [
-  {
-    category: "Fashion",
-    title: "Fashion",
-    description: "Clothing, sandals, woven bags and Kente.",
-    products: [
-      { storeSlug: "hoodhub", productSlug: "smock-shirt" },
-      { storeSlug: "hoodhub", productSlug: "leather-sandals" },
-      { storeSlug: "bolgaweavers", productSlug: "kente-handbag" },
-      { storeSlug: "amasfashion", productSlug: "kente-tunic" },
-    ],
-  },
-  {
-    category: "Beauty",
-    title: "Beauty & Wellness",
-    description: "Skincare, natural oils and hair care.",
-    products: [
-      { storeSlug: "abenasnaturals", productSlug: "gentle-botanical-cleanser" },
-      { storeSlug: "abenasnaturals", productSlug: "curl-nourish-butter" },
-      { storeSlug: "abenasnaturals", productSlug: "brightening-face-cream" },
-      { storeSlug: "abenasnaturals", productSlug: "shea-butter" },
-    ],
-  },
-  {
-    category: "Electronics",
-    title: "Electronics & Phones",
-    description: "Phones, laptops, audio and accessories.",
-    products: [
-      { storeSlug: "kojosgadgets", productSlug: "smart-phone-pro" },
-      { storeSlug: "kojosgadgets", productSlug: "everyday-work-laptop" },
-      { storeSlug: "kojosgadgets", productSlug: "usbc-fast-charger" },
-      { storeSlug: "kojosgadgets", productSlug: "bluetooth-speaker" },
-    ],
-  },
-  {
-    category: "Home & Living",
-    title: "Home & Living",
-    description: "Stools, cookware, cushions and utensils.",
-    products: [
-      { storeSlug: "bolgaweavers", productSlug: "woven-stool" },
-      { storeSlug: "bolgaweavers", productSlug: "earthenware-pot" },
-      { storeSlug: "bolgaweavers", productSlug: "kente-cushion" },
-      { storeSlug: "bolgaweavers", productSlug: "wooden-utensil-set" },
-    ],
-  },
-  {
-    category: "Groceries",
-    title: "Groceries & Pantry",
-    description: "Gari, cocoa, snacks and fresh produce.",
-    products: [
-      { storeSlug: "kofissnacks", productSlug: "gari-5kg" },
-      { storeSlug: "goldcoastchocolate", productSlug: "cocoa-powder" },
-      { storeSlug: "kofissnacks", productSlug: "plantain-chips" },
-      { storeSlug: "kofissnacks", productSlug: "tropical-fruit-box" },
-    ],
-  },
-];
-
-/** How many products a category card shows at a time. */
-const categoryBoxSize = 4;
-
-/** The category cards on the homepage: the four above, then the rest of the
-    category in fours, for the days after. A card with fewer than four
-    products is left out. */
-export function homeCategoryBoxes(): HomeCategoryBox[] {
-  const everything = marketplaceHomeProducts();
-  const boxes: HomeCategoryBox[] = [];
-
-  for (const { category, title, description, products } of categoryBoxReferences) {
-    const inCategory = everything.filter((product) => product.category === category && product.inStock);
-    const first = homeProductsFor(products);
-    const others = inCategory.filter(({ id }) => !first.some((product) => product.id === id));
-    const all = [...first, ...others];
-    const fours = Math.floor(all.length / categoryBoxSize);
-    if (fours > 0) {
-      const biggestDiscount = Math.max(0, ...inCategory.map(({ discountPercent }) => discountPercent ?? 0));
-      boxes.push({
-        category,
-        title,
-        description,
-        biggestDiscount: biggestDiscount > 0 ? biggestDiscount : undefined,
-        products: all.slice(0, fours * categoryBoxSize),
-      });
-    }
-  }
-  return boxes;
-}
-
-/** How many products "Under GH₵100" shows. */
+/** "Under GH₵100": the same two numbers. */
 const lowPriceCount = 8;
+const lowPricesPerStore = 3;
 
-/** The homepage leaves food out of this row (the owner's choice). */
+/** Fashion and Electronics each show four, beside a photo. */
+const departmentCount = 4;
+
+/** The homepage leaves food out of "Under GH₵100" (the owner's choice). */
 const foodCategories: HomeCategoryId[] = ["Food & Drinks", "Groceries"];
 
-/** "Under GH₵100" on the homepage, lowest price first. */
-export function lowPriceHomeProducts(): HomeProduct[] {
-  const found: { price: number; card: HomeProduct }[] = [];
-  for (const store of sampleStorefronts) {
-    for (const product of storeMarketplaceProducts(store)) {
-      const price = productPrice(product, undefined).current;
-      const card = toHomeProduct(store, product);
-      if (card?.inStock && price < lowPriceLimit && !foodCategories.includes(card.category)) {
-        found.push({ price, card });
-      }
+/** A card's price as a number, to sort by and to compare. */
+function priceNumber(product: HomeProduct): number {
+  return Number(product.price.replace(/[^\d.]/g, ""));
+}
+
+/** The first products of a list, with only so many from one store. */
+function fewFromEachStore(products: HomeProduct[], perStore: number): HomeProduct[] {
+  const chosen: HomeProduct[] = [];
+  for (const product of products) {
+    const fromSameStore = chosen.filter(({ vendorSlug }) => vendorSlug === product.vendorSlug);
+    if (fromSameStore.length < perStore) {
+      chosen.push(product);
     }
   }
-  return found
-    .sort((a, b) => a.price - b.price)
-    .slice(0, lowPriceCount)
-    .map(({ card }) => card);
+  return chosen;
+}
+
+/** Every row of products on the homepage. A product is in one row only: a
+    row takes its products from those the rows before it left. The two rows
+    chosen by hand go first. */
+export function homeProductRows(): HomeProductRows {
+  const shownIds = new Set<string>();
+
+  /** Fills a row: the first products that no other row has yet. */
+  function fillRow(products: HomeProduct[], most: number): HomeProduct[] {
+    const row = products.filter(({ id }) => !shownIds.has(id)).slice(0, most);
+    row.forEach(({ id }) => shownIds.add(id));
+    return row;
+  }
+
+  const bestSellers = fillRow(homeProductsFor(bestSellerReferences), bestSellerReferences.length);
+  const newArrivals = fillRow(homeProductsFor(newArrivalReferences), newArrivalReferences.length);
+
+  /** The products that are left, in stock. */
+  function unused(): HomeProduct[] {
+    return marketplaceHomeProducts().filter(({ id, inStock }) => inStock && !shownIds.has(id));
+  }
+
+  // The biggest discounts first.
+  const reduced = unused()
+    .filter(({ discountPercent }) => discountPercent !== undefined)
+    .sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
+  const deals = fillRow(fewFromEachStore(reduced, dealsPerStore), dealCount);
+
+  // The lowest prices first.
+  const cheap = unused()
+    .filter((product) => priceNumber(product) < lowPriceLimit && !foodCategories.includes(product.category))
+    .sort((a, b) => priceNumber(a) - priceNumber(b));
+  const lowPrices = fillRow(fewFromEachStore(cheap, lowPricesPerStore), lowPriceCount);
+
+  const fashion = fillRow(unused().filter(({ category }) => category === "Fashion"), departmentCount);
+  const electronics = fillRow(unused().filter(({ category }) => category === "Electronics"), departmentCount);
+
+  return { deals, bestSellers, fashion, electronics, lowPrices, newArrivals };
 }
 
 /** Every product with a homepage card, for the deals, the location filter
@@ -361,14 +271,23 @@ export function marketplaceHomeProducts(): HomeProduct[] {
   );
 }
 
-/** A business card with its store website's address (16.38). A business
-    whose store has no website, or isn't open yet (17.37), is left out. */
+/** How many of its products a store's card shows. */
+const storeCardProducts = 3;
+
+/** A business card with its store website's address (16.38) and its first
+    products in stock (17.63). A business whose store has no website, or isn't
+    open yet (17.37), is left out. */
 function toBusinessCards(businesses: HomeBusiness[]): HomeBusinessCard[] {
   const cards: HomeBusinessCard[] = [];
   for (const business of businesses) {
     const store = findStorefront(business.storeSlug);
     if (store !== undefined && isOpen(store)) {
-      cards.push({ ...business, storeHref: storefrontHref(store), verified: store.verified });
+      const products = storeMarketplaceProducts(store)
+        .flatMap((product) => toHomeProduct(store, product) ?? [])
+        .filter(({ inStock }) => inStock)
+        .slice(0, storeCardProducts)
+        .map(({ id, name, price, imageSrc, productHref }) => ({ id, name, price, imageSrc, productHref }));
+      cards.push({ ...business, storeHref: storefrontHref(store), verified: store.verified, products });
     }
   }
   return cards;
@@ -438,27 +357,6 @@ export function marketplaceProducts(): MarketplaceListing[] {
       };
     }),
   );
-}
-
-/** The banner at the top of /marketplace: Bolga Weavers' basket, and a bag
-    from the same store beside it (17.44). Chosen by hand until the backend
-    can; without the store or its products there is no banner. */
-export function featuredCollection(): FeaturedCollection | undefined {
-  const store = findStorefront("bolgaweavers");
-  const basket = store && findMarketplaceProduct(store, "woven-basket");
-  const bag = store && findMarketplaceProduct(store, "kente-handbag");
-  const basketPhoto = basket && productPhotos(basket)[0];
-  const bagPhoto = bag && productPhotos(bag)[0];
-  if (!store || !basket || !basketPhoto || !bagPhoto) {
-    return undefined;
-  }
-  return {
-    title: "Handcrafted Bolga baskets",
-    description: basket.description,
-    price: formatCedis(productPrice(basket, undefined).current),
-    href: storeCollectionHref(store, "baskets-fans"),
-    photos: [basketPhoto, bagPhoto],
-  };
 }
 
 /** What the /marketplace search suggests: every store's products and the

@@ -19,7 +19,7 @@ const maxPageButtons = 5;
 // ── Styles ───────────────────────────────────────────────────
 
 const buttonStyles =
-  "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold pointer-coarse:min-h-11";
+  "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium pointer-coarse:min-h-11";
 const numberStyles = `${buttonStyles} text-foreground hover:bg-primary-soft`;
 const currentStyles = `${buttonStyles} bg-forest text-surface`;
 const stepStyles =
@@ -38,7 +38,7 @@ function visiblePageNumbers(page: number, pageCount: number): number[] {
 
 export function CatalogPages({ page, pageCount, onPageChange, summary }: CatalogPagesProps) {
   return (
-    <nav aria-label="Product pages" className="mt-8 flex flex-col items-center gap-3">
+    <nav aria-label="Product pages" className="mt-12 flex flex-col items-center gap-3">
       <div className="flex items-center gap-1 sm:gap-1.5">
         <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => onPageChange(page - 1)} className={stepStyles}>
           <ChevronLeft aria-hidden="true" className="size-4" />
