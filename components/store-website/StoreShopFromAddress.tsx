@@ -16,7 +16,7 @@ import type { StoreProductCard } from "@/lib/types";
 // What a shop page does, without how it looks: it reads the filters, the order
 // and the page from the address (lib/store-shop.ts), finds the products that
 // fit, and writes the address again when the shopper changes something.
-// BeautyShop, FragranceShop, BoutiqueShop and TechShop share it.
+// The shops of all the templates share it.
 //
 // Client Component: it reads and changes the address.
 

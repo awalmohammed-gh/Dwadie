@@ -10,7 +10,7 @@ type StoreAskPanelProps = {
   /** The link that opens a WhatsApp chat with the store. */
   whatsAppHref: string;
   /** "tint" is a pale tint of the store's colour. "band" is the page's own
-      deeper shade, for Artisan (17.59). */
+      deeper shade, for Artisan (17.59) and Fresh (17.61). */
   colour?: "tint" | "band";
 };
 

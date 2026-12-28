@@ -2,237 +2,151 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, ShoppingCart } from "lucide-react";
+import { Heart, ShoppingBasket } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
-import { NavbarSearch } from "@/components/layout/NavbarSearch";
 import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
-import { StoreCategoriesMenu } from "@/components/store-website/StoreCategoriesMenu";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
 import { useWishlist } from "@/components/store-website/useWishlist";
 import { FreshBrand } from "@/components/store-website/fresh/FreshBrand";
-import {
-  isCurrentLink,
-  storeMenuLinks,
-  storeSearchHref,
-  storeWishlistHref,
-} from "@/lib/store-website";
+import { FreshMenuBar } from "@/components/store-website/fresh/FreshMenuBar";
+import { FreshSearch } from "@/components/store-website/fresh/FreshSearch";
+import { formatCedis } from "@/lib/format-price";
+import { countLabel, countText } from "@/lib/header-counts";
+import { storeSearchHref, storeWishlistHref } from "@/lib/store-website";
 import { storefrontCartHref } from "@/lib/storefront";
 import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 
-// Template 3 (Fresh) Phase 1: Header and navigation.
+// The top of every page of a Fresh store (17.61), made for finding things fast:
 //
-// Designed for supermarkets, grocery stores, produce sellers and food
-// provision businesses where quick product discovery is essential:
-//   - Optional delivery/pickup announcement bar above the header.
-//   - Vendor logo (or cheerful green-and-orange basket mark) with bold
-//     Plus Jakarta Sans store name and optional tagline.
-//   - A navbar search dropdown for finding groceries in the store.
-//   - Home, Shop, Categories (accessible vendor-category dropdown), About
-//     and Contact links, with a Fresh Green pill highlight on the active page.
-//   - Wishlist and Shopping Cart links with warm-orange live count badges,
-//     plus the responsive mobile drawer menu below 1024px.
+//   the vendor's message and "Order on WhatsApp"   (StoreAnnouncementBar)
+//   the store's name, a wide search box, the wishlist and the cart's total
+//   the categories                                 (FreshMenuBar)
+//
+// The name and the search box stay in view while the page scrolls. On phones
+// the search box has a row of its own. The checkout has a shorter header
+// (FreshCheckoutHeader).
+//
+// Client Component: it reads the address, the cart and the wishlist.
 
 type FreshHeaderProps = {
   store: StorefrontStore;
-  /** Active populated categories belonging to this vendor. */
   categories: StoreCategoryLink[];
-  /** Short tagline shown under the store name on desktop when space permits. */
+  /** Short words under the store's name, on wide screens. */
   tagline?: string;
-  /** Optional delivery or pickup information bar message. */
+  /** The offers page. Left out when nothing is discounted. */
+  offersHref?: string;
   announcement?: string;
-  /** Direct WhatsApp chat link for the optional top bar. */
   whatsAppHref?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-const headerWrapStyles = "sticky top-0 z-40 bg-surface";
-const navSurfaceStyles = "border-b border-border bg-surface";
+// On a phone held sideways it scrolls away, or it would cover the products.
+const stickyStyles =
+  "sticky top-0 z-40 bg-surface max-lg:[@media(max-height:560px)]:static";
+const rowStyles = "flex h-15 items-center gap-3 lg:h-20 lg:gap-8 xl:gap-12";
+const brandStyles = "flex min-w-0 flex-1 items-center gap-1 lg:max-w-80 lg:flex-none";
+const phoneSearchStyles = "pb-2.5 lg:hidden";
 
-const topRowStyles =
-  "flex h-16 items-center justify-between gap-2.5 lg:h-20 lg:gap-5";
-
-const brandGroupStyles =
-  "flex min-w-0 flex-1 items-center gap-1.5 lg:flex-none";
-
-// Desktop navigation row with Fresh Green pill highlight on active link.
-const desktopNavStyles = "hidden items-center lg:flex";
-const navListStyles = "flex items-center gap-1";
-
-const navItemStyles =
-  "inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-sm " +
-  "font-semibold text-foreground transition-colors duration-150 " +
-  "hover:bg-store-band hover:text-store-primary";
-
-const activeNavItemStyles =
-  "bg-store-primary text-surface hover:bg-store-primary-hover hover:text-surface";
-
-// Right-hand icons: search, wishlist and cart.
-const iconsClusterStyles = "flex shrink-0 items-center gap-0.5 sm:gap-1";
-
-const iconLinkStyles =
-  "relative inline-flex size-11 items-center justify-center rounded-control " +
-  "text-foreground transition-colors duration-150 hover:bg-store-band " +
-  "hover:text-store-primary";
-
-const orangeBadgeStyles =
-  "absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center " +
-  "rounded-full bg-[#CE5F14] px-1 text-[11px] leading-none font-bold " +
-  "text-surface tabular-nums ring-2 ring-surface";
-
-const maxShownCount = 99;
-
-function countLabel(
-  name: string,
-  count: number,
-  singular: string,
-  plural: string,
-): string {
-  if (count < 1) {
-    return `${name}, empty`;
-  }
-  if (count === 1) {
-    return `${name}, 1 ${singular}`;
-  }
-  return `${name}, ${count} ${plural}`;
-}
+const iconsStyles = "flex shrink-0 items-center gap-0.5 max-lg:-mr-2 lg:gap-2";
+const wishlistStyles =
+  "inline-flex size-11 items-center justify-center rounded-full text-foreground " +
+  "transition-colors duration-150 hover:bg-store-band hover:text-store-primary";
+// From 1024px it shows what the cart comes to.
+const cartStyles =
+  "inline-flex h-11 min-w-11 items-center justify-center gap-3 rounded-lg text-foreground " +
+  "transition-colors duration-150 hover:text-store-primary lg:bg-store-band lg:px-5 " +
+  "lg:hover:bg-store-primary-soft";
+const cartTotalStyles = "text-[15px] font-bold tabular-nums max-lg:hidden";
+const countStyles =
+  "absolute -top-1.5 -right-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full " +
+  "bg-store-accent px-1 text-[11px] leading-none font-bold text-surface tabular-nums " +
+  "ring-2 ring-surface lg:ring-store-band";
 
 export function FreshHeader({
   store,
   categories,
   tagline,
+  offersHref,
   announcement,
   whatsAppHref,
 }: FreshHeaderProps) {
-  const pathname = usePathname();
   const cart = useCart(store.slug);
   const wishlist = useWishlist(store.slug);
-
-  const [homeLink, shopLink, ...otherLinks] = storeMenuLinks(store);
-  const searchHref = storeSearchHref(store);
-  const showAnnouncementBar =
-    announcement !== undefined || whatsAppHref !== undefined;
-
-  function renderNavLink(link: { label: string; href: string }) {
-    const isCurrent = isCurrentLink(store, pathname, link.href);
-    const classes = isCurrent
-      ? `${navItemStyles} ${activeNavItemStyles}`
-      : navItemStyles;
-
-    return (
-      <li key={link.href}>
-        <Link
-          href={link.href}
-          aria-current={isCurrent ? "page" : undefined}
-          className={classes}
-        >
-          {link.label}
-        </Link>
-      </li>
-    );
-  }
-
-  const wishlistBadge =
-    wishlist.count > maxShownCount
-      ? `${maxShownCount}+`
-      : String(wishlist.count);
-  const cartBadge =
-    cart.itemCount > maxShownCount
-      ? `${maxShownCount}+`
-      : String(cart.itemCount);
+  // The search page has a search box of its own.
+  const isSearchPage = usePathname() === storeSearchHref(store);
 
   return (
-    <header className={headerWrapStyles}>
-      {showAnnouncementBar && (
-        <StoreAnnouncementBar
-          message={announcement}
-          whatsAppHref={whatsAppHref}
-        />
+    <header className="contents">
+      {(announcement !== undefined || whatsAppHref !== undefined) && (
+        <StoreAnnouncementBar message={announcement} whatsAppHref={whatsAppHref} />
       )}
 
-      <div className={navSurfaceStyles}>
+      <div className={stickyStyles}>
         <StoreContainer>
-          <div className={topRowStyles}>
-            {/* Left: Mobile drawer + the store's logo and name */}
-            <div className={brandGroupStyles}>
-              <StorePhoneMenu store={store} categories={categories} />
-
+          <div className={rowStyles}>
+            <div className={brandStyles}>
+              <StorePhoneMenu
+                store={store}
+                categories={categories}
+                dealsHref={offersHref}
+                dealsLabel="Offers"
+              />
               <FreshBrand store={store} tagline={tagline} />
             </div>
 
-            {/* Center: Home, Shop, Categories, About, Contact */}
-            <nav
-              aria-label={`${store.name} main navigation`}
-              className={desktopNavStyles}
-            >
-              <ul role="list" className={navListStyles}>
-                {homeLink !== undefined && renderNavLink(homeLink)}
-                {shopLink !== undefined && renderNavLink(shopLink)}
+            {/* Keeps the icons on the right where there is no search box. */}
+            <div className="flex-1 max-lg:hidden">
+              {!isSearchPage && <FreshSearch store={store} />}
+            </div>
 
-                {categories.length > 0 && (
-                  <li>
-                    <StoreCategoriesMenu
-                      store={store}
-                      categories={categories}
-                      templateId="fresh"
-                      label="Categories"
-                      buttonStyles={navItemStyles}
-                      currentStyles={activeNavItemStyles}
-                    />
-                  </li>
-                )}
-
-                {otherLinks.map((link) => renderNavLink(link))}
-              </ul>
-            </nav>
-
-            <div className={iconsClusterStyles}>
-              <NavbarSearch
-                searchHref={searchHref}
-                label={`Search ${store.name}`}
-                className={iconLinkStyles}
-              />
-
+            <div className={iconsStyles}>
               <Link
                 href={storeWishlistHref(store)}
-                aria-label={countLabel(
-                  "Wishlist",
-                  wishlist.count,
-                  "item",
-                  "items",
-                )}
-                className={iconLinkStyles}
+                aria-label={countLabel("Wishlist", wishlist.count, "item", "items")}
+                className={wishlistStyles}
               >
-                <Heart aria-hidden="true" className="size-5.5" />
-                {wishlist.count > 0 && (
-                  <span aria-hidden="true" className={orangeBadgeStyles}>
-                    {wishlistBadge}
-                  </span>
-                )}
+                <span className="relative">
+                  <Heart aria-hidden="true" className="size-5.5" />
+                  <Count number={wishlist.count} />
+                </span>
               </Link>
-
               <Link
                 href={storefrontCartHref(store)}
-                aria-label={countLabel(
-                  "Cart",
-                  cart.itemCount,
-                  "item",
-                  "items",
-                )}
-                className={iconLinkStyles}
+                aria-label={countLabel("Cart", cart.itemCount, "item", "items")}
+                className={cartStyles}
               >
-                <ShoppingCart aria-hidden="true" className="size-5.5" />
-                {cart.itemCount > 0 && (
-                  <span aria-hidden="true" className={orangeBadgeStyles}>
-                    {cartBadge}
-                  </span>
-                )}
+                <span className="relative">
+                  <ShoppingBasket aria-hidden="true" className="size-6" />
+                  <Count number={cart.itemCount} />
+                </span>
+                <span className={cartTotalStyles}>{formatCedis(cart.subtotal)}</span>
               </Link>
             </div>
           </div>
+
+          {!isSearchPage && (
+            <div className={phoneSearchStyles}>
+              <FreshSearch store={store} />
+            </div>
+          )}
         </StoreContainer>
       </div>
+
+      <FreshMenuBar store={store} categories={categories} offersHref={offersHref} />
     </header>
+  );
+}
+
+/** The number in a circle on an icon. Nothing at 0. */
+function Count({ number }: { number: number }) {
+  if (number === 0) {
+    return null;
+  }
+  return (
+    <span aria-hidden="true" className={countStyles}>
+      {countText(number)}
+    </span>
   );
 }

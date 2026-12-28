@@ -1,162 +1,110 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, ShoppingBasket } from "lucide-react";
+import { ShoppingBasket } from "lucide-react";
 import { StoreAllCategoriesTile } from "@/components/store-website/StoreAllCategoriesTile";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { FreshSectionHeader } from "@/components/store-website/fresh/FreshSectionHeader";
+import type { CategoryTiles } from "@/lib/store-kinds";
 import type { StoreCategoryLink } from "@/lib/types";
 
-// Template 3 (Fresh) Phase 4: Compact photographic grocery categories.
+// The categories of a Fresh store, right under its opening (17.61): a clear photo
+// with the name and the number of products under it. Up to six stand in one
+// row, as wide as the page. On phones they are swiped.
 //
-// Matches the Fresh mockup's fast-scanning aisle tiles:
-//   - Displays ONLY active populated categories configured by the vendor.
-//   - Horizontal swipeable row on narrow mobile screens and a compact
-//     responsive grid (up to 6 tiles across on desktop) so shoppers can
-//     jump into Fruits, Vegetables, Grains, Dairy, Pantry or Drinks in one tap.
-//   - Crisp top product photograph paired with a solid alternating warm
-//     Orange (#CE5F14) and Fresh Green (`bg-store-primary`) bottom label bar.
+// When the shop has more, the last tile leads to all of them.
 //
-// Server Component: no client state.
+// Server Component: no state.
 
 type FreshCategoryGridProps = {
   heading: string;
-  categories: StoreCategoryLink[];
-  /** How many categories the shop has, when more than these: a last tile
-      leads to all of them (categoryTiles). */
-  allCount?: number;
-  /** The page with every category. */
+  tiles: CategoryTiles;
+  /** Where the link beside the heading leads, and its words. */
   allHref: string;
-  /** The link beside the heading (freshWords). */
   allLabel: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-const sectionStyles = "pt-14 pb-10 lg:pt-18 lg:pb-12";
+// relative keeps the hidden words inside the row that is swiped.
+const rowStyles =
+  "relative mt-4 flex snap-x gap-3 overflow-x-auto overscroll-x-none pb-1 [scrollbar-width:none] " +
+  "max-md:-mx-4 max-md:scroll-px-4 max-md:px-4 sm:max-md:-mx-5 sm:max-md:scroll-px-5 sm:max-md:px-5 " +
+  "md:grid md:gap-4 md:overflow-visible md:pb-0 lg:mt-6 xl:gap-5";
+const itemStyles = "w-32 shrink-0 snap-start sm:w-40 md:w-auto";
 
-const headerRowStyles =
-  "flex flex-wrap items-baseline justify-between gap-4";
-
-const headingStyles =
-  "font-heading text-2xl leading-tight font-extrabold tracking-tight " +
-  "text-foreground lg:text-[30px]";
-
-const exploreLinkStyles =
-  "group inline-flex min-h-10 items-center gap-1 text-sm font-bold " +
-  "text-[#CE5F14] transition-colors duration-150 hover:text-[#A84B0E]";
-
-// Mobile horizontal scroll -> compact desktop grid up to 6 columns.
-const listStyles =
-  "mt-7 flex gap-3.5 overflow-x-auto overscroll-x-none pb-2 sm:grid sm:overflow-visible sm:pb-0 " +
-  "lg:mt-8 lg:gap-4";
-
-const gridColumnsByCount: Record<number, string> = {
-  1: "sm:grid-cols-2",
-  2: "sm:grid-cols-2",
-  3: "sm:grid-cols-3",
-  4: "sm:grid-cols-2 lg:grid-cols-4",
-  5: "sm:grid-cols-3 lg:grid-cols-5",
-  6: "sm:grid-cols-3 lg:grid-cols-6",
+/** By the number of tiles: the columns, and the photos' shape from 768px. */
+const fullRow = { columns: "md:grid-cols-6", photo: "" };
+const shorterRows: Record<number, typeof fullRow> = {
+  2: { columns: "md:grid-cols-2", photo: "md:aspect-5/2" },
+  3: { columns: "md:grid-cols-3", photo: "md:aspect-3/2" },
+  4: { columns: "md:grid-cols-4", photo: "md:aspect-5/4" },
+  5: { columns: "md:grid-cols-5", photo: "" },
 };
 
-const itemWrapStyles = "w-36 shrink-0 sm:w-auto";
-
-const cardStyles =
-  "group flex h-full flex-col overflow-hidden rounded-xl border border-border " +
-  "bg-surface transition-transform duration-200 hover:-translate-y-0.5 " +
-  "hover:shadow-[0_10px_24px_-12px_rgb(23_100_59/0.22)]";
-
-const photoBoxStyles =
-  "relative aspect-[4/3.3] w-full overflow-hidden bg-store-band";
-
 const photoStyles =
-  "object-cover transition-transform duration-300 group-hover:scale-105";
+  "relative block aspect-square overflow-hidden rounded-md bg-store-band text-store-primary/50";
+const nameStyles =
+  "mt-3 block font-heading text-base leading-5 font-bold text-foreground " +
+  "underline-offset-3 group-hover:underline lg:text-[17px]";
+const countStyles = "mt-0.5 block text-sm leading-5 text-muted-foreground";
 
-const fallbackPhotoStyles =
-  "flex h-full w-full items-center justify-center text-store-primary/50";
-
-const labelBarBaseStyles =
-  "flex min-h-10 items-center justify-center px-3 py-2 text-center " +
-  "font-heading text-sm font-bold text-surface";
-
-const orangeBarStyles = "bg-[#CE5F14]";
-const greenBarStyles = "bg-store-primary";
-
-
-export function FreshCategoryGrid({
-  heading,
-  categories,
-  allCount,
-  allHref,
-  allLabel,
-}: FreshCategoryGridProps) {
-  if (categories.length === 0) {
-    return null;
-  }
-
-  const tileCount = categories.length + (allCount === undefined ? 0 : 1);
-  const columnClasses = gridColumnsByCount[tileCount];
+export function FreshCategoryGrid({ heading, tiles, allHref, allLabel }: FreshCategoryGridProps) {
+  const { shown, allCount } = tiles;
+  const tileCount = shown.length + (allCount === undefined ? 0 : 1);
+  const { columns, photo } = shorterRows[tileCount] ?? fullRow;
 
   return (
-    <section
-      aria-labelledby="fresh-categories-heading"
-      className={sectionStyles}
-    >
+    <section aria-labelledby="fresh-categories-heading">
       <StoreContainer>
-        <div className={headerRowStyles}>
-          <h2 id="fresh-categories-heading" className={headingStyles}>
-            {heading}
-          </h2>
-          <Link href={allHref} className={exploreLinkStyles}>
-            <span>{allLabel}</span>
-            <ChevronRight
-              aria-hidden="true"
-              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-            />
-          </Link>
-        </div>
-
-        <ul role="list" className={`${listStyles} ${columnClasses}`}>
-          {categories.map((category, index) => {
-            const barTone =
-              index % 2 === 0 ? orangeBarStyles : greenBarStyles;
-
-            return (
-              <li key={category.slug} className={itemWrapStyles}>
-                <Link href={category.href} className={cardStyles}>
-                  <div className={photoBoxStyles}>
-                    {category.imageSrc !== undefined ? (
-                      <Image
-                        src={category.imageSrc}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 200px, (min-width: 640px) 33vw, 150px"
-                        className={photoStyles}
-                      />
-                    ) : (
-                      <span aria-hidden="true" className={fallbackPhotoStyles}>
-                        <ShoppingBasket className="size-8" />
-                      </span>
-                    )}
-                  </div>
-
-                  <span className={`${labelBarBaseStyles} ${barTone}`}>
-                    <span className="truncate">{category.name}</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
+        <FreshSectionHeader
+          id="fresh-categories-heading"
+          heading={heading}
+          link={{ label: allLabel, href: allHref }}
+        />
+        <ul role="list" aria-labelledby="fresh-categories-heading" className={`${rowStyles} ${columns}`}>
+          {shown.map((category) => (
+            <li key={category.slug} className={itemStyles}>
+              <CategoryTile category={category} photoShape={photo} />
+            </li>
+          ))}
           {allCount !== undefined && (
-            <li className={itemWrapStyles}>
+            <li className={itemStyles}>
               <StoreAllCategoriesTile
                 href={allHref}
                 count={allCount}
-                className="rounded-xl p-4"
+                className="rounded-md p-4"
               />
             </li>
           )}
         </ul>
       </StoreContainer>
     </section>
+  );
+}
+
+type CategoryTileProps = { category: StoreCategoryLink; photoShape: string };
+
+function CategoryTile({ category, photoShape }: CategoryTileProps) {
+  const { name, href, imageSrc, productCount } = category;
+  return (
+    <Link href={href} className="group block rounded-md">
+      <span className={`${photoStyles} ${photoShape}`}>
+        {imageSrc === undefined ? (
+          <ShoppingBasket aria-hidden="true" className="absolute inset-0 m-auto size-8" />
+        ) : (
+          <Image
+            src={imageSrc}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 33vw, 160px"
+            className="object-cover"
+          />
+        )}
+      </span>
+      <span className={nameStyles}>{name}</span>
+      <span className={countStyles}>
+        {productCount === 1 ? "1 product" : `${productCount} products`}
+      </span>
+    </Link>
   );
 }

@@ -11,9 +11,10 @@ import {
 import { sortStoreProductCards } from "@/lib/store-listing";
 import type { PriceRange, ProductSort, StoreProductCard } from "@/lib/types";
 
-// The shop page of a Beauty (17.35), Fragrance, Boutique (17.57), Tech (17.58) or
-// Artisan (17.60) store: what a shopper has chosen there, kept in the page's
-// address so that Back, a refresh and a shared link all show the same products:
+// The shop page of a Beauty (17.35), Fragrance, Boutique (17.57), Tech (17.58),
+// Artisan (17.60) or Fresh (17.62) store: what a shopper has chosen there, kept
+// in the page's address so that Back, a refresh and a shared link all show the
+// same products:
 //
 //   /abenasnaturals/shop?min=50&max=100&stock=1&offers=1&sort=price-low-high&page=2
 //

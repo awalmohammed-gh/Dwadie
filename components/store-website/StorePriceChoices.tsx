@@ -3,7 +3,7 @@ import { StorePriceSlider } from "@/components/store-website/StorePriceSlider";
 import { highestShopPrice, type ShopChoices } from "@/lib/store-shop";
 import type { StoreProductCard } from "@/lib/types";
 
-// The price filter of a Tech or Artisan shop: a slider, with a box for the
+// The price filter of a Tech, Artisan or Fresh shop: a slider, with a box for the
 // lowest and the highest price under it.
 //
 // The slider and the boxes run in the browser.

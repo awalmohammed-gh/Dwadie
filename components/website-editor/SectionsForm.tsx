@@ -138,7 +138,7 @@ function SectionsFields({ website, store, categories, cards }: SectionsFieldsPro
           <SectionPanel
             key={section}
             title="Reasons to buy"
-            description="A few words and an icon each, in a strip under the opening section."
+            description="A few words and an icon each, in a strip near the top of your homepage."
             switchLabel="Show reasons to buy"
             {...switchFor("highlights")}
             note={note}

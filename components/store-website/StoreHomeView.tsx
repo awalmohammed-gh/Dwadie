@@ -1,6 +1,5 @@
 "use client";
 
-import { StoreFeaturedProducts } from "@/components/store-website/StoreFeaturedProducts";
 import { StoreOpening } from "@/components/store-website/StoreOpening";
 import { StoreKindSections } from "@/components/store-website/StoreKindSections";
 import { ArtisanHome } from "@/components/store-website/artisan/ArtisanHome";
@@ -12,14 +11,7 @@ import { BoutiqueOffers } from "@/components/store-website/boutique/BoutiqueOffe
 import { BoutiqueProductRow } from "@/components/store-website/boutique/BoutiqueProductRow";
 import { BoutiqueStorySection } from "@/components/store-website/boutique/BoutiqueStorySection";
 import { FragranceHome } from "@/components/store-website/fragrance/FragranceHome";
-import { FreshBannerAndIntro } from "@/components/store-website/fresh/FreshBannerAndIntro";
-import { FreshBenefits } from "@/components/store-website/fresh/FreshBenefits";
-import { FreshCategoryGrid } from "@/components/store-website/fresh/FreshCategoryGrid";
-import {
-  FreshPromoCollections,
-  type ResolvedFreshShelf,
-} from "@/components/store-website/fresh/FreshPromoCollections";
-import { freshWords } from "@/components/store-website/fresh/freshWords";
+import { FreshHome } from "@/components/store-website/fresh/FreshHome";
 import { TechCategoryTiles } from "@/components/store-website/tech/TechCategoryTiles";
 import { TechDeals } from "@/components/store-website/tech/TechDeals";
 import { TechHighlights } from "@/components/store-website/tech/TechHighlights";
@@ -111,7 +103,6 @@ export function StoreHomeView({
 
   const promotion = shownPromotion(website);
   const secondPromotion = shownSecondPromotion(website);
-  const promotionHref = promotion && destinationHref(store, promotion.action.to);
 
   const whatsAppHref = buildWhatsAppUrl(
     store.whatsAppNumber,
@@ -337,73 +328,22 @@ export function StoreHomeView({
 
   // ── Template 3: Fresh ────────────────────────────────────────
   if (website.templateId === "fresh") {
-    const words = freshWords(categories);
-    const resolvedShelves: ResolvedFreshShelf[] = (
-      website.promotionalCollections ?? []
-    ).map((shelf) => ({
-      id: shelf.id,
-      title: shelf.title,
-      cards: pickBySlug(cards, shelf.productSlugs),
-    }));
-
     return (
-      <>
-        {opening}
-
-        {showHighlights && (
-          <FreshBenefits
-            storeName={store.name}
-            benefits={website.highlights}
-          />
-        )}
-
-        {showCategories && (
-          <FreshCategoryGrid
-            heading={headings.categories}
-            categories={tiles.shown}
-            allCount={tiles.allCount}
-            allHref={allCategoriesHref}
-            allLabel={tiles.allCount === undefined ? words.shopAll : "All categories"}
-          />
-        )}
-
-        {showFeaturedProducts && (
-          <StoreFeaturedProducts
-            heading={headings.featuredProducts}
-            cards={featuredCards}
-            storeSlug={store.slug}
-            layoutStyle={layoutStyle}
-            templateId="fresh"
-            shopHref={shopHref}
-            whatsAppHref={whatsAppHref}
-          />
-        )}
-
-        {isPartOn(website, "promotionalCollections") && (
-          <FreshPromoCollections
-            shelves={resolvedShelves}
-            storeSlug={store.slug}
-            layoutStyle={layoutStyle}
-            shopHref={shopHref}
-          />
-        )}
-
-        {departments}
-
-        <FreshBannerAndIntro
-          valuesHeading={words.values}
-          orderWords={words.order}
-          storeName={store.name}
-          promotion={promotion}
-          promotionHref={promotionHref}
-          story={website.story}
-          aboutHref={aboutHref}
-          whatsAppHref={whatsAppHref}
-          showPromotion={promotion !== undefined}
-          showStory={showStory}
-          showWhatsAppHelp={showWhatsAppHelp}
-        />
-      </>
+      <FreshHome
+        opening={opening}
+        store={store}
+        website={website}
+        headings={headings}
+        categories={categories}
+        showCategories={showCategories}
+        tiles={tiles}
+        allCategoriesHref={allCategoriesHref}
+        newArrivals={newArrivals}
+        featuredCards={featuredCards}
+        cards={cards}
+        departments={departments}
+        whatsAppHref={whatsAppHref}
+      />
     );
   }
 

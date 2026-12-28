@@ -1,157 +1,74 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import {
+  freshButtonStyles,
+  freshOutlineStyles,
+} from "@/components/store-website/fresh/freshStyles";
 import type { StoreHeroContent } from "@/lib/types";
 
-// Template 3 (Fresh) Phase 2: Grocery hero banner.
+// A Fresh store's own opening (17.61): the vendor's words on the store's pale
+// green, and beside them the photo, large and with nothing over it.
 //
-// Full-width photographic banner featuring fresh produce, groceries or
-// packaged provisions:
-//   - Rich Fresh Green (`var(--color-store-primary)`, #17643B by default)
-//     directional overlay customizable via `hero.overlayOpacity` so left
-//     copy stays crystal-clear while produce baskets shine on the right.
-//   - Bold Plus Jakarta Sans headline, concise description and a warm
-//     accessible Orange pill call-to-action button ("Shop Groceries >").
+// On phones the photo comes first. Without a photo the words stand alone.
 //
-// Server Component: no client state.
+// Server Component: no state.
 
 type FreshHeroProps = {
   hero: StoreHeroContent;
+  /** The main button's address (destinationHref). */
   actionHref: string;
+  /** The second button's address, when the hero has a second button. */
   secondaryActionHref?: string;
 };
 
-const defaultOverlayOpacity = 0.86;
-const minOverlayOpacity = 0.45;
-const maxOverlayOpacity = 0.95;
-
-function resolveOverlayOpacity(configured: number | undefined): number {
-  if (configured === undefined || Number.isNaN(configured)) {
-    return defaultOverlayOpacity;
-  }
-  return Math.min(maxOverlayOpacity, Math.max(minOverlayOpacity, configured));
-}
-
 // ── Styles ───────────────────────────────────────────────────
 
-const sectionStyles =
-  "relative isolate flex min-h-[400px] items-center overflow-hidden " +
-  "bg-store-primary py-16 lg:min-h-[490px] lg:py-22";
+const sectionStyles = "relative bg-store-band lg:flex lg:min-h-118 lg:items-center xl:min-h-128";
 
-const photoWrapStyles = "absolute inset-0 -z-20";
-const photoStyles = "object-cover object-right lg:object-center";
+const photoStyles =
+  "relative aspect-3/2 overflow-hidden bg-store-primary-soft sm:aspect-2/1 " +
+  "lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[54%]";
 
-const mobileOverlayStyles = "absolute inset-0 -z-10 lg:hidden";
-const desktopOverlayStyles = "absolute inset-0 -z-10 hidden lg:block";
+const wordsStyles = "py-8 sm:py-10 lg:w-[44%] lg:py-14 lg:pr-10";
+const headingStyles =
+  "font-heading text-[2.125rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance " +
+  "text-store-primary sm:text-[2.75rem] lg:text-[3rem] xl:text-[3.5rem]";
 
-const fallbackGlowStyles =
-  "absolute inset-0 -z-10 bg-[radial-gradient(680px_380px_at_78%_50%,rgb(230_129_50/0.26),transparent_70%)]";
-
-const contentStyles = "max-w-xl lg:max-w-[500px]";
-
-const eyebrowStyles =
-  "mb-3 inline-flex rounded-full bg-surface/15 px-3 py-1 text-xs " +
-  "font-bold tracking-wider text-surface uppercase";
-
-const headlineStyles =
-  "font-heading text-4xl leading-[1.08] font-extrabold tracking-[-0.02em] " +
-  "text-surface sm:text-5xl lg:text-[54px]";
-
-const accentBarStyles =
-  "mt-3 h-1 w-24 rounded-full bg-[#F59E42]";
-
-const descriptionStyles =
-  "mt-4 max-w-[430px] text-base leading-7 text-surface/92 lg:text-[17px]";
-
-const actionsStyles = "mt-7 flex flex-wrap items-center gap-3.5 lg:mt-8";
-
-// Accessible warm orange pill button (#CE5F14 achieves >= 4.5 to 1 with white).
-const primaryPillStyles =
-  "group inline-flex min-h-12 items-center justify-center gap-2 rounded-full " +
-  "bg-[#CE5F14] px-7 py-3 text-[15px] font-bold text-surface " +
-  "shadow-[0_10px_24px_-8px_rgb(206_95_20/0.55)] transition-colors duration-150 " +
-  "hover:bg-[#B55210] focus-visible:outline-surface";
-
-const secondaryPillStyles =
-  "inline-flex min-h-12 items-center justify-center rounded-full border " +
-  "border-surface/45 bg-surface/10 px-6 py-3 text-[15px] font-semibold " +
-  "text-surface transition-colors duration-150 hover:bg-surface/20 " +
-  "focus-visible:outline-surface";
-
-export function FreshHero({
-  hero,
-  actionHref,
-  secondaryActionHref,
-}: FreshHeroProps) {
-  const strength = resolveOverlayOpacity(hero.overlayOpacity);
-  const strongPct = Math.round(strength * 100);
-  const midPct = Math.round(strength * 70);
-
-  const mobileOverlayStyle: CSSProperties = {
-    backgroundColor: `color-mix(in srgb, var(--color-store-primary) ${strongPct}%, transparent)`,
-  };
-
-  const desktopOverlayStyle: CSSProperties = {
-    backgroundImage: `linear-gradient(90deg, var(--color-store-primary) 0%, color-mix(in srgb, var(--color-store-primary) ${strongPct}%, transparent) 38%, color-mix(in srgb, var(--color-store-primary) ${midPct}%, transparent) 54%, transparent 75%)`,
-  };
-
-  const showSecondary =
-    hero.secondaryAction !== undefined && secondaryActionHref !== undefined;
+export function FreshHero({ hero, actionHref, secondaryActionHref }: FreshHeroProps) {
+  // The second button shows only with both its words and its address.
+  const secondWords = secondaryActionHref && hero.secondaryAction?.label;
 
   return (
-    <section aria-label="Welcome" className={sectionStyles}>
-      {hero.image !== undefined ? (
-        <>
-          <div className={photoWrapStyles}>
-            <Image
-              src={hero.image.src}
-              alt={hero.image.alt}
-              fill
-              preload
-              sizes="100vw"
-              className={photoStyles}
-            />
-          </div>
-          <div
-            aria-hidden="true"
-            style={mobileOverlayStyle}
-            className={mobileOverlayStyles}
+    <section className={sectionStyles}>
+      {hero.image !== undefined && (
+        <div className={photoStyles}>
+          <Image
+            src={hero.image.src}
+            alt={hero.image.alt}
+            fill
+            preload
+            sizes="(min-width: 1024px) 54vw, 100vw"
+            className="object-cover object-right"
           />
-          <div
-            aria-hidden="true"
-            style={desktopOverlayStyle}
-            className={desktopOverlayStyles}
-          />
-        </>
-      ) : (
-        <div aria-hidden="true" className={fallbackGlowStyles} />
+        </div>
       )}
-
       <StoreContainer>
-        <div className={contentStyles}>
+        <div className={wordsStyles}>
           {hero.eyebrow !== undefined && (
-            <p className={eyebrowStyles}>{hero.eyebrow}</p>
+            <p className="mb-3 text-[15px] leading-6 font-bold text-store-accent">{hero.eyebrow}</p>
           )}
-
-          <h1 className={headlineStyles}>{hero.heading}</h1>
-          <div aria-hidden="true" className={accentBarStyles} />
-
-          <p className={descriptionStyles}>{hero.text}</p>
-
-          <div className={actionsStyles}>
-            <Link href={actionHref} className={primaryPillStyles}>
-              <span>{hero.action.label}</span>
-              <ChevronRight
-                aria-hidden="true"
-                className="size-4.5 transition-transform duration-150 group-hover:translate-x-0.5"
-              />
+          <h1 className={headingStyles}>{hero.heading}</h1>
+          <p className="mt-4 max-w-116 text-base leading-7 text-foreground/85 lg:text-lg lg:leading-8">
+            {hero.text}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3 lg:mt-8">
+            <Link href={actionHref} className={freshButtonStyles}>
+              {hero.action.label}
             </Link>
-
-            {showSecondary && hero.secondaryAction !== undefined && (
-              <Link href={secondaryActionHref} className={secondaryPillStyles}>
-                {hero.secondaryAction.label}
+            {secondWords && (
+              <Link href={secondaryActionHref} className={freshOutlineStyles}>
+                {secondWords}
               </Link>
             )}
           </div>

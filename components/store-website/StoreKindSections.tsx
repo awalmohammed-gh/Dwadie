@@ -85,12 +85,14 @@ const photoSizes = "(min-width: 1280px) 290px, (min-width: 1024px) 230px, (min-w
 
 type KindLook = {
   /** The space under the last block, in templates whose sections bring their
-      own. Tech and Beauty space their sections themselves. */
+      own. Most templates space their sections themselves. */
   spacing?: string;
   panel: string;
   heading: string;
   /** "Shop all" as a button. */
   button: string;
+  /** The space between the products, when it is not the usual one. */
+  products?: string;
   /** The panel starts with a photo of one of the kind's categories. */
   hasPhoto?: boolean;
 };
@@ -108,10 +110,11 @@ const looks: Record<StoreTemplateId, KindLook> = {
     button: "rounded-sm bg-store-action text-surface hover:bg-store-action-hover",
   },
   fresh: {
-    spacing: "pb-12 lg:pb-18",
-    panel: "rounded-2xl bg-store-band text-foreground",
+    panel: "rounded-md bg-store-band text-foreground",
     heading: "font-extrabold tracking-tight text-store-primary",
-    button: "rounded-full bg-store-primary text-surface hover:bg-store-primary-hover",
+    button: "rounded-lg bg-store-primary text-surface hover:bg-store-primary-hover",
+    // Side by side, their labels join into one shelf edge (17.61).
+    products: "gap-0! max-lg:pl-2.5! sm:max-lg:pl-3!",
   },
   beauty: {
     panel: "rounded-xl bg-store-band text-store-primary",
@@ -216,7 +219,7 @@ function KindBlock({
           <ul
             role="list"
             aria-labelledby={headingId}
-            className={`max-lg:mt-4 ${rowStyles} ${cards.length > 3 ? fourColumns : threeColumns}`}
+            className={`max-lg:mt-4 ${rowStyles} ${look.products ?? ""} ${cards.length > 3 ? fourColumns : threeColumns}`}
           >
             {cards.map((card, index) => (
               <li key={card.slug} className={`${cardStyles} ${index === 3 ? fourthStyles : ""}`}>
@@ -239,7 +242,7 @@ function KindBlock({
               <li className={cards.length === 1 ? "lg:col-span-2" : "max-lg:hidden"}>
                 <StoreAskPanel
                   whatsAppHref={whatsAppHref}
-                  colour={templateId === "artisan" ? "band" : "tint"}
+                  colour={["artisan", "fresh"].includes(templateId) ? "band" : "tint"}
                 />
               </li>
             )}

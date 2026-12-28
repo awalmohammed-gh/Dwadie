@@ -801,6 +801,9 @@ export type StoreProductCard = {
   /** Package weight, volume or unit when stated on the product, e.g.
       "5kg" or "250ml" (used by the Fresh and Beauty templates). */
   unitLabel?: string;
+  /** What that works out to, e.g. "GH₵15.00 per kg", when the size is clear
+      (used by Fresh, lib/unit-price.ts). */
+  unitPrice?: string;
   /** What the vendor answered in the product form, e.g. "Scent notes"
       (used by Fragrance). */
   details?: ProductDetail[];

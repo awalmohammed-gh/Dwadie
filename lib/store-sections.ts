@@ -54,8 +54,10 @@ export const templateSections: Record<StoreTemplateId, HomepageSection[]> = {
     "storyAndHelp",
   ],
   fresh: [
-    "highlights",
     "categories",
+    "highlights",
+    "deals",
+    "newArrivals",
     "featuredProducts",
     "groups",
     "kinds",

@@ -1,10 +1,10 @@
 import { ShoppingBag } from "lucide-react";
-import { StoreAskPanel } from "@/components/store-website/StoreAskPanel";
 import { StoreProductCard } from "@/components/store-website/StoreProductCard";
 import { BeautyProductCard } from "@/components/store-website/beauty/BeautyProductCard";
 import { BoutiqueProductCard } from "@/components/store-website/boutique/BoutiqueProductCard";
 import { FragranceProductCard } from "@/components/store-website/fragrance/FragranceProductCard";
 import { FreshProductCard } from "@/components/store-website/fresh/FreshProductCard";
+import { freshShelvesStyles } from "@/components/store-website/fresh/freshStyles";
 import { TechProductCard } from "@/components/store-website/tech/TechProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type {
@@ -30,8 +30,8 @@ import type {
 // A Beauty store has larger photos (17.35): 2 across, then 3 from 768px and 4
 // from 1024px.
 //
-// A Fresh store with only one to three products has larger cards in
-// its homepage's row, and an invitation to ask fills what is left (17.37).
+// A Fresh store's products stand side by side on shelves (17.61), in the usual
+// number of columns.
 //
 // Dispatches each product card to the active template's card design
 // (Tech, Boutique, Fresh, Beauty, Fragrance or Artisan) so homepage featured rows,
@@ -48,11 +48,8 @@ type StoreProductGridProps = {
   templateId?: StoreTemplateId;
   /** Accessible name for the product list, e.g. "Featured products". */
   label: string;
-  /** Keep the grid to one full row at every breakpoint (homepage featured row). */
+  /** Keep the grid to one full row at every breakpoint. */
   oneRow?: boolean;
-  /** Opens a WhatsApp chat with the store. Given for the homepage's main row
-      only, where it fills the row of a store with few products. */
-  askHref?: string;
   /** Empty state title and description when `cards` is empty. */
   emptyTitle?: string;
   emptyDescription?: string;
@@ -65,18 +62,6 @@ type StoreProductGridProps = {
 const gridStyles =
   "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5";
 
-/** Up to three products: 3 across from 768px, whose photos are larger. */
-const mostFewCards = 3;
-const fewCardsStyles = "grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-6";
-const fewPhotoSizes = "(min-width: 1320px) 392px, (min-width: 768px) 33vw, 50vw";
-
-/** Where the invitation goes beside one or two cards: the rest of the row. On
-    phones, under two cards, a row of its own. */
-const askPlaces: Record<number, string> = {
-  1: "md:col-span-2",
-  2: "max-md:col-span-2",
-};
-
 const boutiqueGridStyles =
   "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-10";
 const boutiquePhotoSizes =
@@ -85,6 +70,8 @@ const boutiquePhotoSizes =
 const beautyGridStyles =
   "grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-12";
 const beautyPhotoSizes = "(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw";
+
+const freshGridStyles = `${freshShelvesStyles} md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5`;
 
 const fragranceGridStyles =
   "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
@@ -203,7 +190,6 @@ export function StoreProductGrid({
   templateId = "artisan",
   label,
   oneRow = false,
-  askHref,
   emptyTitle = "No products here yet",
   emptyDescription = "Have a look at the rest of the shop.",
   className,
@@ -219,9 +205,8 @@ export function StoreProductGrid({
     );
   }
 
-  const hasFewCards = askHref !== undefined && cards.length <= mostFewCards;
-  let columns = hasFewCards ? fewCardsStyles : gridStyles;
-  let cardPhotoSizes = hasFewCards ? fewPhotoSizes : photoSizes;
+  let columns = gridStyles;
+  let cardPhotoSizes = photoSizes;
   let mostInOneRow = oneRowVisibility.length;
   if (templateId === "boutique") {
     columns = boutiqueGridStyles;
@@ -234,6 +219,9 @@ export function StoreProductGrid({
   if (templateId === "beauty") {
     columns = beautyGridStyles;
     cardPhotoSizes = beautyPhotoSizes;
+  }
+  if (templateId === "fresh") {
+    columns = freshGridStyles;
   }
   if (templateId === "fragrance") {
     columns = fragranceGridStyles;
@@ -248,7 +236,6 @@ export function StoreProductGrid({
 
   const gridClasses = [columns, className].filter(Boolean).join(" ");
   const shownCards = oneRow ? cards.slice(0, mostInOneRow) : cards;
-  const askPlace = askPlaces[cards.length];
 
   return (
     <ul role="list" aria-label={label} className={gridClasses}>
@@ -267,11 +254,6 @@ export function StoreProductGrid({
           />
         </li>
       ))}
-      {askHref !== undefined && askPlace !== undefined && (
-        <li className={askPlace}>
-          <StoreAskPanel whatsAppHref={askHref} />
-        </li>
-      )}
     </ul>
   );
 }

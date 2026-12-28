@@ -42,14 +42,10 @@ const dwadiePages = [
   "/sign-in",
 ];
 
-/** The deals page, for a store whose design links to it and that has discounts
-    to show (17.34). */
+/** The deals page, for a store that has discounts to show (17.34). */
 function storeDealsPages(store: StorefrontStore): string[] {
   const hasDeals = storeDeals(storeProductCards(store)).length > 0;
-  const linksToDeals = ["tech", "boutique", "beauty", "fragrance", "artisan"].includes(
-    websiteFor(store).templateId,
-  );
-  return hasDeals && linksToDeals ? [storeDealsHref(store)] : [];
+  return hasDeals ? [storeDealsHref(store)] : [];
 }
 
 /** Beauty is the only design with pages for a shopper's concerns (17.35). */

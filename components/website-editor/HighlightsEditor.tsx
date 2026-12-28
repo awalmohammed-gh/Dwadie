@@ -33,7 +33,7 @@ export function HighlightsEditor({
   errors,
   onChange,
 }: HighlightsEditorProps) {
-  let description = "A few words each, in a strip under the opening section.";
+  let description = "A few words each, in a strip near the top of your homepage.";
   if (!areShown) {
     description = "Hidden for now. Switch them on again on the Sections page.";
   }

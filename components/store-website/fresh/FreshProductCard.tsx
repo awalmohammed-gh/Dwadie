@@ -1,252 +1,170 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useRef } from "react";
 import Link from "next/link";
-import { ImageOff, Minus, Plus, ShoppingCart } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
-import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
-import { ProductPrice } from "@/components/marketplace/ProductPrice";
+import { StoreProductPhoto } from "@/components/store-website/StoreProductPhoto";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
+import { FreshShelfLabel } from "@/components/store-website/fresh/FreshShelfLabel";
 import { largestQuantity } from "@/lib/cart";
-import type { StoreProductCard as CardData } from "@/lib/types";
+import { nameWithoutSize } from "@/lib/store-catalog";
+import type { StoreProductCard } from "@/lib/types";
 
-// Template 3 (Fresh) Phase 5: Compact grocery product card.
+// A product of a Fresh store (17.61), as on a supermarket's shelf: its photo
+// stands on the shelf, the label on the shelf's edge says the price and what that
+// is per kilo, and under it are the name and a button that adds it. Once it is
+// in the cart, plus and minus change how many without leaving the page.
 //
-// Built for fast, high-volume grocery shopping:
-//   - Compact bordered white card with a 4 to 3 photograph frame, genuine
-//     discount badge (top-left) and wishlist heart (top-right).
-//   - Product title, warm Orange price paired directly with the stated
-//     package size or unit (`card.unitLabel`, e.g. "/ 5kg" or "/ 250g"),
-//     and clear stock availability.
-//   - Inline quantity stepper (`- N +`) once an item without complex options
-//     is in the shopper's cart, so customers can add multiple bags, bottles
-//     or trays without leaving the product grid.
+// There is no box round a product. Side by side (freshShelvesStyles), the labels
+// join into one long edge.
 //
-// Client Component: interacts with the store's cart and wishlist.
+// Used on the homepage, in the shop and in every list of products.
+//
+// Client Component: it reads and changes the cart and the wishlist.
 
 type FreshProductCardProps = {
-  card: CardData;
+  card: StoreProductCard;
   storeSlug: string;
+  /** How wide the photo is shown, for the browser to pick a file size. */
   imageSizes: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
+// @container: the photo and the label fit the width of the card.
 const cardStyles =
-  "group relative flex h-full flex-col overflow-hidden rounded-2xl border " +
-  "border-border bg-surface transition-all duration-150 " +
-  "hover:border-store-primary/35 hover:shadow-[0_10px_24px_-12px_rgb(23_100_59/0.16)] " +
-  "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 " +
-  "has-[a:focus-visible]:outline-store-primary";
+  "group @container relative flex h-full flex-col has-[h3_a:focus-visible]:outline-2 " +
+  "has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-store-primary";
+const photoAreaStyles = "px-1.5 sm:px-2";
+const photoStyles =
+  "relative aspect-square overflow-hidden rounded-t-md bg-store-band/60 @min-[19rem]:aspect-4/3";
 
-const imageFrameStyles =
-  "relative aspect-[4/3] w-full overflow-hidden bg-store-band/60";
+// Always the height of two lines, so the labels and the buttons of a row are
+// level.
+const nameStyles =
+  "line-clamp-2 h-10 font-heading text-[15px] leading-5 font-bold wrap-break-word text-foreground " +
+  "underline-offset-3 group-hover:underline lg:text-base lg:leading-5";
+const wholeCardLinkStyles = "after:absolute after:inset-0 focus-visible:outline-none";
 
-const imageStyles =
-  "object-cover transition-transform duration-300 group-hover:scale-[1.03]";
+// Outlined, so that what is in the cart stands out: its plus and minus are solid.
+const buttonStyles =
+  "flex h-11 w-full items-center justify-center gap-1.5 rounded-lg text-[15px] font-bold " +
+  "transition-colors duration-150";
+const addStyles =
+  `${buttonStyles} border border-store-primary text-store-primary ` +
+  "hover:bg-store-primary hover:text-surface";
+const soldOutStyles = `${buttonStyles} bg-muted text-muted-foreground`;
 
-const fallbackStyles =
-  "absolute inset-0 flex flex-col items-center justify-center gap-1 " +
-  "text-xs text-muted-foreground";
-
-const heartPositionStyles = "absolute top-2 right-2 z-10";
-
-const bodyStyles = "flex flex-1 flex-col p-3.5";
-
-const titleStyles =
-  "line-clamp-2 font-heading text-[15px] leading-5 font-bold text-foreground";
-
-const stretchedLinkStyles =
-  "after:absolute after:inset-0 focus-visible:outline-none";
-
-const priceUnitRowStyles =
-  "mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1";
-
-const priceAndUnitClusterStyles = "flex flex-wrap items-baseline gap-1";
-const unitStyles = "text-xs font-medium text-muted-foreground";
-
-const inStockStyles =
-  "text-[11px] font-semibold text-success-strong";
-const outOfStockStyles =
-  "rounded-full bg-error-soft px-2 py-0.5 text-[11px] font-semibold text-error";
-
-const actionAreaStyles = "mt-auto pt-3";
-
-// Fresh Green Add to Cart button matching the Fresh mockup.
-const addButtonStyles =
-  "relative z-10 inline-flex h-10 w-full items-center justify-center gap-1.5 " +
-  "rounded-lg bg-store-primary px-3 text-sm font-bold text-surface " +
+// Plus and minus stand at the two ends of the same space as the button.
+const quantityStyles = "flex items-center justify-between rounded-lg bg-store-band";
+const stepStyles =
+  "grid size-11 shrink-0 place-items-center rounded-lg bg-store-primary text-surface " +
   "transition-colors duration-150 hover:bg-store-primary-hover " +
-  "disabled:bg-muted disabled:text-muted-foreground";
+  "aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
 
-const selectOptionsStyles =
-  "relative z-10 inline-flex h-10 w-full items-center justify-center " +
-  "rounded-lg border border-store-primary px-3 text-sm font-bold " +
-  "text-store-primary transition-colors duration-150 hover:bg-store-band";
-
-// Inline quantity stepper once added to cart.
-const stepperStyles =
-  "relative z-10 flex h-10 w-full items-center justify-between rounded-lg " +
-  "border border-store-primary bg-store-band px-1.5";
-
-const stepBtnStyles =
-  "inline-flex size-7 items-center justify-center rounded-md bg-surface " +
-  "text-store-primary shadow-2xs transition-colors duration-150 " +
-  "hover:bg-store-primary hover:text-surface disabled:opacity-45";
-
-const qtyTextStyles =
-  "text-sm font-extrabold text-store-primary tabular-nums";
-
-export function FreshProductCard({
-  card,
-  storeSlug,
-  imageSizes,
-}: FreshProductCardProps) {
-  const cart = useCart(storeSlug);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const showPhoto = card.imageSrc !== undefined && card.imageSrc !== failedSrc;
-
-  // Check whether this single-variant product is already in the cart so we
-  // can show fast inline quantity controls.
-  const existingItem = !card.hasOptions
-    ? cart.items.find((item) => item.id === card.cartItem.id)
-    : undefined;
-  const currentQty = existingItem?.quantity ?? 0;
-
-  function handleDecrease() {
-    if (existingItem === undefined) {
-      return;
-    }
-    if (existingItem.quantity <= 1) {
-      cart.removeItem(existingItem.id);
-    } else {
-      cart.setQuantity(existingItem.id, existingItem.quantity - 1);
-    }
-  }
-
-  function handleIncrease() {
-    if (existingItem === undefined) {
-      cart.addItem(card.cartItem);
-      return;
-    }
-    if (existingItem.quantity < largestQuantity) {
-      cart.setQuantity(existingItem.id, existingItem.quantity + 1);
-    }
-  }
+export function FreshProductCard({ card, storeSlug, imageSizes }: FreshProductCardProps) {
+  // The label says the size, so the name doesn't have to.
+  const name = card.unitLabel === undefined ? card.name : nameWithoutSize(card.name);
 
   return (
     <article className={cardStyles}>
-      <div className={imageFrameStyles}>
-        {showPhoto ? (
-          <Image
-            src={card.imageSrc ?? ""}
-            alt=""
-            fill
-            sizes={imageSizes}
-            onError={() => setFailedSrc(card.imageSrc ?? null)}
-            className={imageStyles}
-          />
-        ) : (
-          <div aria-hidden="true" className={fallbackStyles}>
-            <ImageOff className="size-7" />
-            <span>No photo</span>
-          </div>
-        )}
-
-        <div aria-hidden="true">
-          <DiscountBadge
-            originalPrice={card.originalPrice}
-            currentPrice={card.price}
-          />
-        </div>
-
-        <div className={heartPositionStyles}>
+      <div className={photoAreaStyles}>
+        <div className={photoStyles}>
+          <StoreProductPhoto card={card} imageSizes={imageSizes} />
           <StoreWishlistButton
             storeSlug={storeSlug}
             productSlug={card.slug}
             productName={card.name}
+            className="absolute! top-2 right-2"
           />
         </div>
       </div>
 
-      <div className={bodyStyles}>
-        <h3 className={titleStyles}>
-          <Link href={card.href} className={stretchedLinkStyles}>
-            {card.name}
-          </Link>
-        </h3>
-
-        <div className={priceUnitRowStyles}>
-          <div className={priceAndUnitClusterStyles}>
-            <ProductPrice
-              currentPrice={card.price}
-              originalPrice={card.originalPrice}
-              priceColour="store-accent"
-              className="[&>span:first-child]:font-heading [&>span:first-child]:font-extrabold"
-            />
-            {card.unitLabel !== undefined && (
-              <span className={unitStyles}>/ {card.unitLabel}</span>
-            )}
-          </div>
-
-          {card.outOfStock ? (
-            <span className={outOfStockStyles}>Out of stock</span>
-          ) : (
-            <span className={inStockStyles}>In stock</span>
-          )}
-        </div>
-
-        <div className={actionAreaStyles}>
-          {card.hasOptions && !card.outOfStock ? (
-            <Link
-              href={card.href}
-              aria-label={`Select options, ${card.name}`}
-              className={selectOptionsStyles}
-            >
-              Select options
-            </Link>
-          ) : currentQty > 0 && !card.outOfStock ? (
-            <div
-              role="group"
-              aria-label={`Quantity for ${card.name}`}
-              className={stepperStyles}
-            >
-              <button
-                type="button"
-                onClick={handleDecrease}
-                aria-label={`Decrease quantity of ${card.name}`}
-                className={stepBtnStyles}
-              >
-                <Minus aria-hidden="true" className="size-3.5" />
-              </button>
-              <span aria-live="polite" className={qtyTextStyles}>
-                {currentQty} in cart
-              </span>
-              <button
-                type="button"
-                onClick={handleIncrease}
-                disabled={currentQty >= largestQuantity}
-                aria-label={`Increase quantity of ${card.name}`}
-                className={stepBtnStyles}
-              >
-                <Plus aria-hidden="true" className="size-3.5" />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              disabled={card.outOfStock}
-              aria-label={`Add to Cart, ${card.name}`}
-              onClick={() => cart.addItem(card.cartItem)}
-              className={addButtonStyles}
-            >
-              <ShoppingCart aria-hidden="true" className="size-4 shrink-0" />
-              <span>{card.outOfStock ? "Out of stock" : "Add to Cart"}</span>
-            </button>
-          )}
-        </div>
+      <FreshShelfLabel card={card} />
+      <h3 className="px-1.5 pt-2.5 sm:px-2">
+        <Link href={card.href} className={wholeCardLinkStyles}>
+          <span className={nameStyles}>{name}</span>
+        </Link>
+      </h3>
+      <div className="relative z-10 px-1.5 pt-2.5 sm:px-2">
+        <CardAction card={card} storeSlug={storeSlug} />
       </div>
     </article>
+  );
+}
+
+/** What can be done with the product: add it, change how many, or choose a size
+    or colour on its page first. */
+function CardAction({ card, storeSlug }: { card: StoreProductCard; storeSlug: string }) {
+  const cart = useCart(storeSlug);
+  const plusRef = useRef<HTMLButtonElement>(null);
+
+  if (card.outOfStock) {
+    return <p className={soldOutStyles}>Out of stock</p>;
+  }
+  if (card.hasOptions) {
+    return (
+      <Link href={card.href} aria-label={`Select options, ${card.name}`} className={addStyles}>
+        Select options
+      </Link>
+    );
+  }
+
+  const { cartItem } = card;
+  const quantity = cart.items.find(({ id }) => id === cartItem.id)?.quantity ?? 0;
+  const isInCart = quantity > 0;
+  const isAtMost = quantity >= largestQuantity;
+
+  function addOne() {
+    if (!isAtMost) {
+      cart.addItem({ ...cartItem, quantity: 1 });
+    }
+  }
+
+  function takeOne() {
+    if (quantity > 1) {
+      cart.setQuantity(cartItem.id, quantity - 1);
+      return;
+    }
+    // The minus button goes away with the last one, so the keyboard moves on.
+    plusRef.current?.focus();
+    cart.removeItem(cartItem.id);
+  }
+
+  // Plus is the "Add to cart" button made small, not another one, so a keyboard
+  // that pressed it stays on it.
+  return (
+    <div
+      role={isInCart ? "group" : undefined}
+      aria-label={isInCart ? `Quantity for ${card.name}` : undefined}
+      className={isInCart ? quantityStyles : undefined}
+    >
+      {isInCart && (
+        <button
+          type="button"
+          onClick={takeOne}
+          aria-label={`Decrease quantity of ${card.name}`}
+          className={stepStyles}
+        >
+          <Minus aria-hidden="true" className="size-4.5" />
+        </button>
+      )}
+      <span role="status" className="text-base font-extrabold tabular-nums">
+        {isInCart && quantity}
+        {isInCart && <span className="sr-only"> in cart</span>}
+      </span>
+      <button
+        ref={plusRef}
+        type="button"
+        onClick={addOne}
+        aria-disabled={isAtMost}
+        aria-label={isInCart ? `Increase quantity of ${card.name}` : `Add to Cart, ${card.name}`}
+        className={isInCart ? stepStyles : addStyles}
+      >
+        <Plus aria-hidden="true" strokeWidth={2.5} className="size-4.5" />
+        {!isInCart && "Add to Cart"}
+      </button>
+    </div>
   );
 }

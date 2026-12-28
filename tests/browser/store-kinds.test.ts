@@ -69,7 +69,8 @@ test("a Beauty shop filters inside one kind", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Home & Living");
 
   // The shop's own design shows first, then the saved one replaces it. Only
-  // Beauty's count is a status, so once it shows, Beauty's sorting is there.
+  // Beauty has its filters in a column, so once it shows, its sorting is there.
+  await expect(page.getByRole("complementary", { name: "Filters" })).toBeVisible();
   const count = page.getByRole("status").filter({ hasText: "4 products" });
   await expect(count).toBeVisible();
   await page.getByRole("combobox", { name: /sort/i }).selectOption("price-low-high");

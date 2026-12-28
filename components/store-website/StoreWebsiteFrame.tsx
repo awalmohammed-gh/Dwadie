@@ -49,7 +49,7 @@ type StoreWebsiteFrameProps = {
   /** The website the page was built with (websiteFor). */
   builtWebsite: StoreWebsite;
   categories: StoreCategoryLink[];
-  /** The deals page (17.34). Every design but Fresh links to it. Left out when
+  /** The deals page (17.34). Every design links to it. Left out when
       nothing is discounted. */
   dealsHref?: string;
   /** The serif heading font's class (StoreTheme). */
@@ -126,6 +126,7 @@ export function StoreWebsiteFrame({
           store={shownStore}
           categories={categories}
           tagline={website.tagline}
+          offersHref={dealsHref}
           announcement={announcementMessage}
           whatsAppHref={announcementWhatsApp}
         />

@@ -16,6 +16,7 @@ import type {
   VendorCategory,
   VendorProduct,
 } from "@/lib/types";
+import { unitPriceText } from "@/lib/unit-price";
 
 // A store's products and categories as its website lists them (Phase 16,
 // 16.17 to 16.24).
@@ -28,23 +29,23 @@ import type {
 
 /** Extracts a trailing or parenthesized unit, weight or volume from a
     product name or description when actually stated (for example "5kg",
-    "250g", "250ml", "1L"), without inventing measurements. When neither has
-    one, a perfume's "Bottle size" from the product form, unless the shopper
-    chooses the size. */
+    "250g", "250ml", "1L"), without inventing measurements. The name comes
+    first, then a grocery's "Weight or amount" or a perfume's "Bottle size" from
+    the product form, unless the shopper chooses the size, then the description. */
 export function productUnit(product: VendorProduct): string | undefined {
   const unitPattern = /\b(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|oz|pack|pcs))\b/;
   const fromName = product.name.match(unitPattern)?.[1];
   if (fromName !== undefined) {
     return fromName.replace(/\s+/g, "");
   }
+  const sizeNames = ["Weight or amount", "Bottle size"];
+  const answer = product.details?.find(({ name }) => sizeNames.includes(name))?.value;
+  const isChosen = product.optionGroups.some(({ name }) => sizeNames.includes(name));
+  if (answer !== undefined && !isChosen) {
+    return answer;
+  }
   const fromDescription = product.description.match(unitPattern)?.[1];
-  if (fromDescription !== undefined) {
-    return fromDescription.replace(/\s+/g, "");
-  }
-  if (product.optionGroups.some(({ name }) => name === "Bottle size")) {
-    return undefined;
-  }
-  return product.details?.find(({ name }) => name === "Bottle size")?.value;
+  return fromDescription?.replace(/\s+/g, "");
 }
 
 /** "Shea Oil (250ml)" as "Shea Oil", for a design that shows the size on a
@@ -119,6 +120,7 @@ export function toStoreProductCard(
 ): StoreProductCard {
   const price = productPrice(product, undefined);
   const options = optionsToBuy(product);
+  const kind = categoryOfProduct(store, product)?.marketplaceCategory ?? store.category;
   return {
     slug: product.slug,
     name: product.name,
@@ -133,6 +135,7 @@ export function toStoreProductCard(
     specs: extractProductSpecs(product),
     details: product.details,
     unitLabel: productUnit(product),
+    unitPrice: unitPriceText(product, price.current, kind === "Groceries"),
     colourOptions: extractColourOptions(product),
     colours: productColours(product),
     sizeOptions: sizesIn(options),

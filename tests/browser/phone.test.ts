@@ -45,6 +45,9 @@ const pages = [
   "/bolgaweavers/collections/home-goods",
   "/bolgaweavers/products/woven-basket",
   "/bolgaweavers/checkout?product=woven-basket&quantity=1",
+  "/kofissnacks",
+  "/kofissnacks/shop",
+  "/kofissnacks/collections/staples",
   "/kofissnacks/products/gari-5kg",
   "/kojosgadgets",
   "/kojosgadgets/shop",
@@ -171,6 +174,31 @@ test("a Fresh store's checkout keeps the total and the button in view", async ({
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(widerThanScreen).toBeLessThanOrEqual(0);
+});
+
+test("a Fresh shop's basket is a bar at the bottom, and its filters a button", async ({ page }) => {
+  await page.goto("/kofissnacks/shop");
+  const bar = page.getByRole("button", { name: /^Your basket/ });
+  await expect(page.getByRole("button", { name: "Add to Cart, Gari (5kg)" })).toBeVisible();
+  await expect(bar).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Add to Cart, Gari (5kg)" }).click();
+  await page.getByRole("button", { name: "Increase quantity of Gari (5kg)" }).click();
+  await expect(bar).toHaveAccessibleName("Your basket, 2 items, GH₵150.00");
+  await expect(bar).toBeInViewport({ ratio: 1 });
+
+  await bar.click();
+  const basket = page.getByRole("dialog", { name: "Your basket" });
+  await basket.getByRole("button", { name: "Decrease quantity" }).click();
+  await expect(basket.getByText("GH₵75.00")).toHaveCount(2);
+  await expect(basket.getByRole("link", { name: "Checkout" })).toBeInViewport({ ratio: 0.95 });
+  await page.keyboard.press("Escape");
+  await expect(basket).toBeHidden();
+
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  const filters = page.getByRole("dialog", { name: /^Filter/ });
+  await expect(filters.getByRole("region", { name: "Categories" })).toBeVisible();
+  await expect(filters.getByRole("region", { name: "Price" })).toBeVisible();
 });
 
 test("a Boutique store's checkout keeps the total and the button in view", async ({ page }) => {

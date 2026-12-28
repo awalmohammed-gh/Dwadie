@@ -3,7 +3,7 @@ import { severalKinds } from "@/lib/store-kinds";
 import { storeShopHref } from "@/lib/store-website";
 import type { StoreCategoryLink, StorefrontStore, StoreKind } from "@/lib/types";
 
-// The categories beside the products of a Beauty (17.35), Fragrance or
+// The categories beside the products of a Beauty (17.35), Fragrance, Fresh or
 // Boutique shop, with a dot filled for the one being shown. Every category is a
 // page of its own, so these are links. A store with several kinds of products
 // lists those, and the categories of the kind being shown (17.38).

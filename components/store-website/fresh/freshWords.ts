@@ -5,25 +5,17 @@ import type { StoreCategoryLink } from "@/lib/types";
 
 type FreshWords = {
   featured: string;
-  /** The link to the whole shop. */
-  shopAll: string;
-  /** Above the store's values, beside its story. */
-  values: string;
-  /** Ends "Chat with us on WhatsApp to place ...". */
+  /** Ends "Send us a message to place ...". */
   order: string;
 };
 
 const groceryWords: FreshWords = {
   featured: "Fresh Picks for Your Home",
-  shopAll: "Explore Our Groceries",
-  values: "Grocery Shopping Made Convenient",
   order: "your grocery order",
 };
 
 const otherWords: FreshWords = {
   featured: "Popular in the Shop",
-  shopAll: "Shop All Products",
-  values: "Why Shop With Us",
   order: "your order",
 };
 
