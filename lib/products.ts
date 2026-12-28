@@ -1,3 +1,4 @@
+import { seasonProducts } from "@/lib/boutique-season";
 import { sampleProducts } from "@/lib/sample-store";
 import type {
   VendorProduct,
@@ -69,6 +70,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     type: "Dresses",
     details: [
       { name: "Material", value: "100% cotton Ankara wax print" },
+      { name: "Colour", value: "Gold and brown" },
       { name: "Fit", value: "Regular" },
       { name: "Who it's for", value: "Women" },
       { name: "Care", value: "Hand wash in cold water" },
@@ -108,6 +110,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     type: "Tops & Shirts",
     details: [
       { name: "Material", value: "Woven Kente cloth" },
+      { name: "Colour", value: "Gold and black" },
       { name: "Fit", value: "Regular" },
       { name: "Who it's for", value: "Women" },
       { name: "Care", value: "Dry clean only" },
@@ -139,11 +142,13 @@ export const sampleVendorProducts: VendorProduct[] = [
     slug: "adinkra-earrings",
     description:
       "Hand-hammered brass statement earrings finished in warm 18k gold plating. Lightweight for all-day comfort.",
-    category: "Jewellery & Accessories",
+    category: "Jewellery",
     kind: "Fashion",
     type: "Jewellery",
     details: [
       { name: "Material", value: "Brass with 18k gold plating" },
+      { name: "Colour", value: "Gold" },
+      { name: "Size", value: "One size" },
       { name: "Who it's for", value: "Women" },
       { name: "Care", value: "Keep dry and store in the pouch" },
     ],
@@ -177,6 +182,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     type: "Tops & Shirts",
     details: [
       { name: "Material", value: "Linen with a Kente strip" },
+      { name: "Colour", value: "Green" },
       { name: "Fit", value: "Loose" },
       { name: "Who it's for", value: "Men" },
       { name: "Care", value: "Hand wash in cold water" },
@@ -210,7 +216,7 @@ export const sampleVendorProducts: VendorProduct[] = [
     slug: "kente-structured-tote",
     description:
       "Handcrafted structured handbag in authentic Bonwire Kente cloth with full-grain black leather handles and inner zip pocket.",
-    category: "Bags & Footwear",
+    category: "Bags & Accessories",
     kind: "Fashion",
     type: "Bags",
     details: [
@@ -241,11 +247,12 @@ export const sampleVendorProducts: VendorProduct[] = [
     slug: "cross-strap-leather-sandals",
     description:
       "Artisan-stitched tan leather flat sandals made in Kumasi with cushioned soles for everyday wear.",
-    category: "Bags & Footwear",
+    category: "Footwear",
     kind: "Fashion",
     type: "Shoes",
     details: [
       { name: "Material", value: "Tan leather" },
+      { name: "Colour", value: "Tan" },
       { name: "Who it's for", value: "Women and men" },
     ],
     sku: "AF-SHO-001",
@@ -283,4 +290,5 @@ export const sampleVendorProducts: VendorProduct[] = [
     variants: [],
     updatedAt: "2026-12-13T12:00:00Z",
   },
+  ...seasonProducts,
 ];

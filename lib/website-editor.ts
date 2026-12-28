@@ -311,6 +311,7 @@ export type HighlightRow = EditorRow<StoreHighlight>;
 
 /** The boxes of one banner. */
 export type PromotionValues = {
+  eyebrow: string;
   heading: string;
   text: string;
   picture: UploadedImage | null;
@@ -321,6 +322,7 @@ export type PromotionValues = {
 
 function promotionValuesFrom(promotion: StorePromotion | undefined): PromotionValues {
   return {
+    eyebrow: promotion?.eyebrow ?? "",
     heading: promotion?.heading ?? "",
     text: promotion?.text ?? "",
     picture: uploadedImageFrom(promotion?.image),
@@ -348,6 +350,7 @@ function promotionFrom(values: PromotionValues): StorePromotion | undefined {
     return undefined;
   }
   return {
+    eyebrow: textOrNothing(values.eyebrow),
     heading: values.heading.trim(),
     text: textOrNothing(values.text),
     image: websiteImageFrom(values.picture, values.pictureDescription),
@@ -395,6 +398,7 @@ export const highlightIconNames: Record<StoreHighlightIcon, string> = {
   quality: "Quality badge",
   selection: "Lightning bolt",
   support: "Headphones",
+  sizing: "Clothes hanger",
 };
 
 export function homepageValuesFrom(website: StoreWebsite): HomepageValues {

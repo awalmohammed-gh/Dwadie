@@ -3,12 +3,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { StoreHeroContent } from "@/lib/types";
 
-// The opening of a Boutique homepage (17.32): the photo on one side and the
-// words on the other, like a spread in a lookbook. Nothing is laid over the
-// photo, so the clothes always show in their own colours.
+// The opening of a Boutique homepage: the words on one side and the photo on
+// the other, with a slanted edge between them. Nothing is laid over the photo,
+// so the clothes always show in their own colours.
 //
 //   phones   the photo first, the words under it
 //   wider    the words on the left, the photo on the right
+//
+// It is the "Side by side" opening in most templates (StoreOpening).
 //
 // The sizes follow the width of the section itself (@container), not the
 // screen. Store setup shows this same hero in a small preview beside the
@@ -26,43 +28,44 @@ type BoutiqueHeroProps = {
 
 // ── Styles ───────────────────────────────────────────────────
 
-const sectionStyles = "@container bg-store-band";
+const sectionStyles = "@container bg-store-band/60";
 
 // One column, then words and photo side by side.
-const spreadStyles = "grid w-full @lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]";
-const heightWithPhoto = "@lg:min-h-[24rem] @3xl:min-h-[30rem] @5xl:min-h-[38.75rem]";
-const heightWithoutPhoto = "@5xl:min-h-[28rem]";
+const spreadStyles = "grid w-full @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
+const heightWithPhoto = "@lg:min-h-72 @3xl:min-h-[clamp(20rem,25cqw,30rem)]";
+const heightWithoutPhoto = "@5xl:min-h-80";
 
-// First on phones, on the right when there is room. A wide photo is cropped
-// towards its right side, where the people stand in most of them, and a tall
-// one towards its top, so nobody's head is cut off.
+// First on phones, on the right when there is room: there its left edge slants
+// and reaches a little into the words' side. The crop leans towards the right,
+// where the people stand in most photos, and towards the top, so nobody's head
+// is cut off.
 const photoFrameStyles =
-  "relative aspect-[10/11] overflow-hidden bg-store-primary/10 " +
-  "@lg:order-last @lg:aspect-auto";
-const photoStyles = "object-cover object-[85%_15%]";
+  "relative aspect-3/2 overflow-hidden bg-store-primary/10 " +
+  "@lg:order-last @lg:-ml-[6%] @lg:aspect-auto @lg:[clip-path:polygon(8%_0,100%_0,100%_100%,0_100%)]";
+const photoStyles = "object-cover object-[60%_20%]";
 
 // The words, centred top to bottom. On wide screens their left edge lines up
-// with the rest of the page (StoreContainer: 1320px wide, 48px inside it).
+// with the rest of the page (StoreContainer: --store-width wide, 48px inside
+// it).
 const wordsStyles =
-  "flex flex-col justify-center px-4 pt-8 pb-10 " +
-  "@lg:px-5 @lg:py-8 " +
-  "@3xl:py-12 " +
-  "@5xl:pr-12 @5xl:pl-[max(2rem,calc((100cqw-82.5rem)/2+3rem))]";
+  "flex flex-col justify-center px-4 pt-7 pb-8 " +
+  "@lg:py-8 @lg:pr-[14%] @lg:pl-5 " +
+  "@5xl:pl-8 @7xl:pl-[max(3rem,calc((100cqw-var(--store-width,82.5rem))/2+3rem))]";
 
 // With no photo, the words have the whole width.
 const wordsAloneStyles = "@lg:col-span-2";
 
-const eyebrowStyles = "mb-3 text-[15px] font-medium text-store-action @5xl:mb-4";
+const eyebrowStyles =
+  "mb-3 text-[11px] leading-4 font-semibold tracking-[0.14em] text-store-action uppercase";
 
 const headingStyles =
-  "max-w-[12ch] font-heading text-[2.75rem] leading-[1.02] font-normal " +
-  "tracking-[-0.025em] wrap-break-word text-foreground " +
-  "@3xl:text-[3.25rem] @5xl:text-[4.25rem]";
+  "font-heading text-[2.625rem] leading-none font-medium tracking-[-0.035em] text-balance " +
+  "wrap-break-word text-foreground @lg:text-[2.25rem] @3xl:text-[clamp(2.75rem,4.4cqw,4.5rem)]";
 
 const textStyles =
-  "mt-4 max-w-[26rem] text-base leading-7 text-foreground/80 @5xl:mt-6 @5xl:text-[17px]";
+  "mt-4 max-w-[26rem] text-base leading-7 text-foreground/80 @lg:leading-6 @7xl:text-[17px]";
 
-const actionsStyles = "mt-7 flex flex-wrap items-center gap-3 @5xl:mt-9";
+const actionsStyles = "mt-6 flex flex-wrap items-center gap-3";
 
 const buttonBase =
   "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm border px-6 " +

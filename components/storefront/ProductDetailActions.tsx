@@ -32,6 +32,8 @@ type ProductDetailActionsProps = {
   unavailableReason?: string;
   /** The quantity, on the same line as "Add to cart" (17.32). */
   quantityControl?: ReactNode;
+  /** What the store calls it: "bag" in a Boutique store (17.56). */
+  place?: "cart" | "bag";
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -62,6 +64,7 @@ export function ProductDetailActions({
   line,
   unavailableReason,
   quantityControl,
+  place = "cart",
   className,
 }: ProductDetailActionsProps) {
   const cart = useCart(store.slug);
@@ -79,7 +82,7 @@ export function ProductDetailActions({
     cart.addItem(line);
     setLastAdded({
       lineId: line.id,
-      text: `Added ${line.quantity} x ${itemName(line)} to your cart.`,
+      text: `Added ${line.quantity} x ${itemName(line)} to your ${place}.`,
     });
   }
 
@@ -105,7 +108,7 @@ export function ProductDetailActions({
       <div className={buyRow}>
         {quantityControl}
         <Button onClick={addToCart} disabled={!canBuy} className={addButtonWidth}>
-          Add to cart
+          Add to {place}
         </Button>
       </div>
       {whatsAppHref !== undefined && (
@@ -122,7 +125,7 @@ export function ProductDetailActions({
             <CircleCheck aria-hidden="true" className={addedIconStyles} />
             <span>{addedText}</span>
             <Link href={storefrontCartHref(store)} className={viewCartStyles}>
-              View cart
+              View {place}
             </Link>
           </div>
         )}

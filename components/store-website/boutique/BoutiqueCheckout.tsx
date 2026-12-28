@@ -98,7 +98,7 @@ export function BoutiqueCheckout({ shop, productOptions, buyNow, back }: StoreCh
               isDelivery={isDelivery}
               aside={
                 <Link href={back.href} className={boutiqueTextLinkStyles}>
-                  {buyNow === undefined ? "Edit cart" : back.label}
+                  {buyNow === undefined ? "Edit bag" : back.label}
                 </Link>
               }
             />
@@ -205,7 +205,7 @@ function CheckoutPart({ id, title, children }: CheckoutPartProps) {
 function EmptyCart({ shop }: { shop: CartShop }) {
   return (
     <StoreContainer className="py-16 lg:py-24">
-      <h1 className={boutiqueHeadingStyles}>Your cart is empty</h1>
+      <h1 className={boutiqueHeadingStyles}>Your bag is empty</h1>
       <p className="mt-3 max-w-[34rem] text-base leading-7 text-foreground/85">
         Add something first, then come back here to order it.
       </p>

@@ -94,6 +94,7 @@ const isDestination: Check = (value) => {
 const isAction = withParts({ label: isText, to: isDestination });
 
 const isPromotion = withParts({
+  eyebrow: optional(isText),
   heading: isText,
   text: optional(isText),
   action: isAction,
@@ -168,6 +169,7 @@ const isWebsite = withParts({
         "quality",
         "selection",
         "support",
+        "sizing",
       ]),
       title: isText,
       description: optional(isText),

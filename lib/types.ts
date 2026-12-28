@@ -618,6 +618,8 @@ export type StoreHeroContent = {
 
 /** One promotion on the homepage (16.15), e.g. a new collection. */
 export type StorePromotion = {
+  /** A few words above the heading, e.g. "Casual edit" (shown by Boutique). */
+  eyebrow?: string;
   heading: string;
   /** A sentence under the heading. Optional: a short promotion may be
       only a heading and a button (16.50). */
@@ -637,7 +639,8 @@ export type StoreHighlightIcon =
   | "whatsapp"
   | "quality"
   | "selection"
-  | "support";
+  | "support"
+  | "sizing";
 
 /** One short reason to buy or service offered, e.g. "Delivery across Accra".
     Only services actually configured by the business should be listed. */
@@ -798,6 +801,9 @@ export type StoreProductCard = {
   /** Available colour option names when the vendor configured a Colour
       option group on the product (used by Boutique and Beauty). */
   colourOptions?: string[];
+  /** The colours it comes in, each on its own, to filter by (used by
+      Boutique). */
+  colours?: string[];
   /** The sizes that can be bought, when the product has sizes (used by
       Boutique). */
   sizeOptions?: string[];
@@ -875,8 +881,8 @@ export type StoreWebsite = {
   heroTiles?: StorePromotion[];
   /** Read it through shownPromotion: one that is switched off stays here. */
   promotion?: StorePromotion;
-  /** A second banner beside the promotion (used by Tech and Fragrance). It
-      shows only with the first (shownSecondPromotion). */
+  /** A second banner beside the promotion (used by Tech, Boutique and
+      Fragrance). It shows only with the first (shownSecondPromotion). */
   secondPromotion?: StorePromotion;
   highlights: StoreHighlight[];
   /** Categories shown on the homepage, by slug, in this order. Each must be
@@ -885,9 +891,8 @@ export type StoreWebsite = {
   /** Products shown on the homepage, by slug, in this order. Each must be
       one of the store's published products. */
   featuredProductSlugs: string[];
-  /** The newest products, by slug, newest first (used by Tech, Beauty and
-      Fragrance). The
-      sample products have no dates, so they are listed by hand; the backend
+  /** The newest products, by slug, newest first (used by Tech, Boutique,
+      Beauty and Fragrance). The sample products have no dates, so they are listed by hand; the backend
       can work them out. Leave out for no "New arrivals". */
   newArrivalSlugs?: string[];
   /** Optional named product shelves (used by Fresh, Beauty and Fragrance;

@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { sampleVendorProducts } from "@/lib/products";
 import { expect, test } from "./site-test";
 
 // A shop's categories and its products go together (18.9).
@@ -62,7 +63,7 @@ test("renaming a category renames it on its products, and deleting it leaves the
 }) => {
   await page.goto("/dashboard/amasfashion/products");
   await categoryFilter(page).selectOption("Dresses");
-  await expect(shownProducts(page)).not.toHaveCount(7);
+  await expect(shownProducts(page)).not.toHaveCount(sampleVendorProducts.length);
   const count = await shownProducts(page).count();
   expect(count).toBeGreaterThan(0);
 
@@ -76,7 +77,7 @@ test("renaming a category renames it on its products, and deleting it leaves the
   // The filter was on the old name, so the list shows everything again.
   await open(page, "Products");
   await expect(categoryFilter(page)).toHaveValue("all");
-  await expect(shownProducts(page)).toHaveCount(7);
+  await expect(shownProducts(page)).toHaveCount(sampleVendorProducts.length);
   await categoryFilter(page).selectOption("Gowns");
   await expect(shownProducts(page)).toHaveCount(count);
   await shownProducts(page).first().click();

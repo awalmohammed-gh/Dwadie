@@ -9,9 +9,11 @@ import { StorePromotionBanner } from "@/components/store-website/StorePromotionB
 import { StoreStoryPreview } from "@/components/store-website/StoreStoryPreview";
 import { StoreWhatsAppHelp } from "@/components/store-website/StoreWhatsAppHelp";
 import { BeautyHome } from "@/components/store-website/beauty/BeautyHome";
-import { BoutiqueCampaignBanner } from "@/components/store-website/boutique/BoutiqueCampaignBanner";
-import { BoutiqueCollections } from "@/components/store-website/boutique/BoutiqueCollections";
-import { BoutiqueLookbook } from "@/components/store-website/boutique/BoutiqueLookbook";
+import { BoutiqueBanners } from "@/components/store-website/boutique/BoutiqueBanners";
+import { BoutiqueCategoryTiles } from "@/components/store-website/boutique/BoutiqueCategoryTiles";
+import { BoutiqueHighlights } from "@/components/store-website/boutique/BoutiqueHighlights";
+import { BoutiqueOffers } from "@/components/store-website/boutique/BoutiqueOffers";
+import { BoutiqueProductRow } from "@/components/store-website/boutique/BoutiqueProductRow";
 import { BoutiqueStorySection } from "@/components/store-website/boutique/BoutiqueStorySection";
 import { FragranceHome } from "@/components/store-website/fragrance/FragranceHome";
 import { FreshBannerAndIntro } from "@/components/store-website/fresh/FreshBannerAndIntro";
@@ -46,6 +48,7 @@ import {
   cardsInTurns,
   categoriesInTurns,
   categoryTiles,
+  filledCategoryRow,
   kindSections,
 } from "@/lib/store-kinds";
 import {
@@ -267,39 +270,64 @@ export function StoreHomeView({
         {opening}
 
         {showHighlights && (
-          <StoreHighlights
-            storeName={store.name}
-            highlights={website.highlights}
-            variant="boutique"
+          <BoutiqueHighlights storeName={store.name} highlights={website.highlights} />
+        )}
+
+        {/* The strip and the opening touch; the sections have some air. */}
+        <div className="pt-3 lg:pt-4">
+          {showCategories && (
+            <BoutiqueCategoryTiles
+              heading={headings.categories}
+              categories={filledCategoryRow(categoriesToShow, categories).slice(
+                0,
+                mostCategoryTiles.boutique,
+              )}
+              allHref={storeCollectionsHref(store)}
+            />
+          )}
+
+          {showNewArrivals && (
+            <BoutiqueProductRow
+              heading={headings.newArrivals}
+              headingId="store-new-heading"
+              cards={newArrivals}
+              storeSlug={store.slug}
+              linkLabel="View all products"
+              linkHref={shopHref}
+            />
+          )}
+
+          {isPartOn(website, "deals") && (
+            <BoutiqueOffers
+              heading={headings.deals}
+              offers={storeDeals(cards)}
+              storeSlug={store.slug}
+              offersHref={storeDealsHref(store)}
+            />
+          )}
+
+          <BoutiqueBanners
+            store={store}
+            promotions={[promotion, secondPromotion].filter((banner) => banner !== undefined)}
           />
-        )}
 
-        {/* The products come before the collections (17.32). */}
-        {showFeaturedProducts && (
-          <BoutiqueLookbook
-            heading={headings.featuredProducts}
-            cards={featuredCards}
-            storeSlug={store.slug}
-            shopHref={shopHref}
-          />
-        )}
+          {showFeaturedProducts && (
+            <BoutiqueProductRow
+              heading={headings.featuredProducts}
+              headingId="store-featured-heading"
+              cards={featuredCards}
+              storeSlug={store.slug}
+              linkLabel="Shop all"
+              linkHref={shopHref}
+              whatsAppHref={whatsAppHref}
+            />
+          )}
 
-        {showCategories && (
-          <BoutiqueCollections
-            heading={headings.categories}
-            categories={tiles.shown}
-            allCount={tiles.allCount}
-            allHref={allCategoriesHref}
-          />
-        )}
-
-        {departments}
-
-        {promotion !== undefined && promotionHref !== undefined && (
-          <BoutiqueCampaignBanner promotion={promotion} actionHref={promotionHref} />
-        )}
+          {departments}
+        </div>
 
         <BoutiqueStorySection
+          storeName={store.name}
           story={website.story}
           aboutHref={aboutHref}
           whatsAppHref={whatsAppHref}

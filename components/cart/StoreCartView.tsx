@@ -47,5 +47,11 @@ export function StoreCartView({
       />
     );
   }
-  return <CartPageAssembly store={store} products={products} />;
+  return (
+    <CartPageAssembly
+      store={store}
+      products={products}
+      place={templateId === "boutique" ? "bag" : "cart"}
+    />
+  );
 }

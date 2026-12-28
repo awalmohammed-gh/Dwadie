@@ -3,6 +3,7 @@ import { storeCategoryLinks, storeProductCards } from "@/lib/store-catalog";
 import {
   cardsInTurns,
   categoryTiles,
+  filledCategoryRow,
   footerCategoryLinks,
   kindOfCategory,
   kindSections,
@@ -74,7 +75,20 @@ test("a store with one kind is not grouped", () => {
   expect(severalKinds(ama, categories)).toEqual([]);
   expect(kindSections(ama, categories, cards, [])).toEqual([]);
   expect(cardsInTurns(ama, categories, cards)).toEqual(cards);
-  expect(names(menuBarLinks(ama, categories))).toEqual(names(categories));
+  // Only the first few of a long list.
+  expect(names(menuBarLinks(ama, categories))).toEqual(names(categories).slice(0, 5));
+  expect(names(menuBarLinks(ama, categories.slice(0, 6)))).toEqual(names(categories).slice(0, 6));
+});
+
+test("one or two chosen categories get others beside them", () => {
+  const all = storeCategoryLinks(store("amasfashion"));
+  const [first, second, third, fourth] = all;
+  if (!first || !second || !third || !fourth) {
+    throw new Error("Ama's Fashion has too few categories");
+  }
+  expect(filledCategoryRow([fourth], all)).toEqual([fourth, first, second]);
+  expect(filledCategoryRow([third, first, fourth, second], all)).toHaveLength(4);
+  expect(filledCategoryRow([], [first])).toEqual([first]);
 });
 
 test("a mixed row takes turns between the kinds", () => {

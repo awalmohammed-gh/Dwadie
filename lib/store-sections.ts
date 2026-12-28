@@ -43,10 +43,12 @@ export const templateSections: Record<StoreTemplateId, HomepageSection[]> = {
   ],
   boutique: [
     "highlights",
-    "featuredProducts",
     "categories",
-    "kinds",
+    "newArrivals",
+    "deals",
     "promotion",
+    "featuredProducts",
+    "kinds",
     "storyAndHelp",
   ],
   fresh: [
@@ -92,7 +94,12 @@ export const templateSections: Record<StoreTemplateId, HomepageSection[]> = {
 
 /** Whether a template shows a second promotion beside the first. */
 export function hasSecondPromotion(templateId: StoreTemplateId): boolean {
-  return templateId === "tech" || templateId === "fragrance";
+  return ["tech", "boutique", "fragrance"].includes(templateId);
+}
+
+/** Whether a template shows a few words above a promotion's heading. */
+export function hasPromotionEyebrow(templateId: StoreTemplateId): boolean {
+  return templateId === "boutique";
 }
 
 // ── Switched on or off ───────────────────────────────────────
@@ -135,7 +142,7 @@ export function templateHeadings(
     case "tech":
       return { ...usual, deals: "Top deals" };
     case "boutique":
-      return { ...usual, categories: "Collections", featuredProducts: "Featured picks" };
+      return { ...usual, deals: "Style offers", featuredProducts: "Boutique favourites" };
     case "fresh":
       return {
         ...usual,
@@ -174,7 +181,7 @@ export function sectionHeadings(
 /** How many category tiles each template has room for. */
 export const mostCategoryTiles: Record<StoreTemplateId, number> = {
   tech: 6,
-  boutique: 4,
+  boutique: 6,
   fresh: 6,
   beauty: 4,
   fragrance: 6,
@@ -182,19 +189,23 @@ export const mostCategoryTiles: Record<StoreTemplateId, number> = {
 };
 
 /** How many categories a vendor can choose. When the shop has more than there
-    is room for, the last tile leads to all of them (categoryTiles). */
+    is room for, the last tile leads to all of them (categoryTiles). Boutique
+    has a link beside the heading for that, so every tile is a category. */
 export function mostChosenCategories(
   templateId: StoreTemplateId,
   categoryCount: number,
 ): number {
   const mostTiles = mostCategoryTiles[templateId];
+  if (templateId === "boutique") {
+    return Math.min(categoryCount, mostTiles);
+  }
   return categoryCount > mostTiles ? mostTiles - 1 : categoryCount;
 }
 
 /** How many products stand in one row of each template. */
 export const mostInProductRow: Record<StoreTemplateId, number> = {
   tech: 5,
-  boutique: 5,
+  boutique: 6,
   fresh: 5,
   beauty: 4,
   fragrance: 6,

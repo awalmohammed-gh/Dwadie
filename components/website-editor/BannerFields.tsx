@@ -5,7 +5,7 @@ import { PictureField } from "@/components/website-editor/PictureField";
 import { websiteLimits, type PromotionValues, type WebsiteChoice } from "@/lib/website-editor";
 
 // The boxes of one banner on the homepage (17.11, 18.9): its heading, text,
-// picture and button. The promotions and the small banners beside the opening
+// picture and button. Boutique's also have a few words above the heading. The promotions and the small banners beside the opening
 // picture all use them.
 //
 // Server Component: no state. The homepage form keeps the values.
@@ -18,6 +18,8 @@ type BannerFieldsProps = {
   onChange: (values: PromotionValues) => void;
   categories: WebsiteChoice[];
   products: WebsiteChoice[];
+  /** Whether the template shows words above the heading (hasPromotionEyebrow). */
+  hasEyebrow?: boolean;
 };
 
 const fieldsStyles = "flex flex-col gap-6";
@@ -29,9 +31,19 @@ export function BannerFields({
   onChange,
   categories,
   products,
+  hasEyebrow = false,
 }: BannerFieldsProps) {
   return (
     <div className={fieldsStyles}>
+      {hasEyebrow && (
+        <Input
+          label="Words above the heading (optional)"
+          name={`${name}.eyebrow`}
+          value={values.eyebrow}
+          onChange={(event) => onChange({ ...values, eyebrow: event.target.value })}
+          maxLength={websiteLimits.eyebrow}
+        />
+      )}
       <Input
         label="Heading"
         name={`${name}.heading`}

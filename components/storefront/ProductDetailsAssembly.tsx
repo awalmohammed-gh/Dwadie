@@ -210,6 +210,7 @@ export function ProductDetailsAssembly({
             store={store}
             line={line}
             unavailableReason={unavailableReason}
+            place={isBoutique ? "bag" : "cart"}
             quantityControl={
               <QuantityControl
                 value={quantity}

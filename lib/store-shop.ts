@@ -3,9 +3,9 @@ import { scentFamilyOf } from "@/lib/fragrance";
 import { sortStoreProductCards } from "@/lib/store-listing";
 import type { PriceRange, ProductSort, StoreProductCard } from "@/lib/types";
 
-// The shop page of a Beauty (17.35) or Fragrance store: what a shopper has
-// chosen there, kept in the page's address so that Back, a refresh and a shared link all show the
-// same products:
+// The shop page of a Beauty (17.35), Fragrance or Boutique (17.57) store: what a
+// shopper has chosen there, kept in the page's address so that Back, a refresh
+// and a shared link all show the same products:
 //
 //   /abenasnaturals/shop?min=50&max=100&stock=1&offers=1&sort=price-low-high&page=2
 //
@@ -14,6 +14,10 @@ import type { PriceRange, ProductSort, StoreProductCard } from "@/lib/types";
 export type ShopChoices = {
   /** Scent families, e.g. ["Woody", "Amber"]. Empty shows them all. */
   scents: string[];
+  /** e.g. ["S", "M"]: what comes in one of them. Empty shows every size. */
+  sizes: string[];
+  /** e.g. ["Burgundy"]. Empty shows every colour. */
+  colours: string[];
   price: PriceRange;
   inStockOnly: boolean;
   offersOnly: boolean;
@@ -24,6 +28,8 @@ export type ShopChoices = {
 
 export const everyProduct: ShopChoices = {
   scents: [],
+  sizes: [],
+  colours: [],
   price: {},
   inStockOnly: false,
   offersOnly: false,
@@ -31,7 +37,8 @@ export const everyProduct: ShopChoices = {
   page: 1,
 };
 
-/** How many products one page shows: two full rows on a computer. */
+/** How many products one page shows, unless the design says otherwise: two
+    full rows on a computer. */
 export const productsPerPage = 8;
 
 const sorts: ProductSort[] = [
@@ -51,11 +58,18 @@ function readAmount(text: string | null): number | undefined {
   return Number(text);
 }
 
+/** Several choices written together, e.g. "S,M". */
+function readList(text: string | null): string[] {
+  return (text ?? "").split(",").filter((choice) => choice !== "");
+}
+
 /** The choices an address asks for. Anything that makes no sense is left out. */
 export function readShopChoices(address: URLSearchParams): ShopChoices {
   const page = Number(address.get("page"));
   return {
-    scents: (address.get("scent") ?? "").split(",").filter((scent) => scent !== ""),
+    scents: readList(address.get("scent")),
+    sizes: readList(address.get("size")),
+    colours: readList(address.get("colour")),
     price: { min: readAmount(address.get("min")), max: readAmount(address.get("max")) },
     inStockOnly: address.get("stock") === "1",
     offersOnly: address.get("offers") === "1",
@@ -69,6 +83,12 @@ export function shopChoicesHref(pageHref: string, choices: ShopChoices): string 
   const address = new URLSearchParams();
   if (choices.scents.length > 0) {
     address.set("scent", choices.scents.join(","));
+  }
+  if (choices.sizes.length > 0) {
+    address.set("size", choices.sizes.join(","));
+  }
+  if (choices.colours.length > 0) {
+    address.set("colour", choices.colours.join(","));
   }
   if (choices.price.min !== undefined) {
     address.set("min", String(choices.price.min));
@@ -102,41 +122,80 @@ export function isOnOffer(card: StoreProductCard): boolean {
 /** How many filters are on. The order and the page are not filters. */
 export function activeFilterCount({
   scents,
+  sizes,
+  colours,
   price,
   inStockOnly,
   offersOnly,
 }: ShopChoices): number {
   const hasPrice = price.min !== undefined || price.max !== undefined;
-  return scents.length + [hasPrice, inStockOnly, offersOnly].filter(Boolean).length;
+  const listed = scents.length + sizes.length + colours.length;
+  return listed + [hasPrice, inStockOnly, offersOnly].filter(Boolean).length;
+}
+
+const letterSizes = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
+
+/** The sizes that can be bought, smallest first: letters, then numbers, then
+    any other in the shop's own order. */
+export function shopSizes(cards: StoreProductCard[]): string[] {
+  function place(size: string): number {
+    const letters = letterSizes.indexOf(size.toUpperCase());
+    if (letters >= 0) {
+      return letters;
+    }
+    const number = Number.parseFloat(size);
+    return Number.isNaN(number) ? Infinity : letterSizes.length + number;
+  }
+  const sizes = [...new Set(cards.flatMap(({ sizeOptions = [] }) => sizeOptions))];
+  return sizes.sort((first, second) => {
+    const [firstPlace, secondPlace] = [place(first), place(second)];
+    return firstPlace === secondPlace ? 0 : firstPlace - secondPlace;
+  });
+}
+
+/** The colours the products come in, the most common first. */
+export function shopColours(cards: StoreProductCard[]): string[] {
+  const counts = new Map<string, number>();
+  for (const colour of cards.flatMap(({ colours = [] }) => colours)) {
+    counts.set(colour, (counts.get(colour) ?? 0) + 1);
+  }
+  return [...counts].sort(([, first], [, second]) => second - first).map(([colour]) => colour);
+}
+
+/** Whether one of a product's sizes, or colours, was chosen. */
+function hasChosen(chosen: string[], offered: string[] = []): boolean {
+  return chosen.length === 0 || offered.some((choice) => chosen.includes(choice));
 }
 
 /** The products that fit the filters, in the chosen order. */
 export function chosenShopCards(
   cards: StoreProductCard[],
-  { scents, price, inStockOnly, offersOnly, sort }: ShopChoices,
+  { scents, sizes, colours, price, inStockOnly, offersOnly, sort }: ShopChoices,
 ): StoreProductCard[] {
   const fitting = cards.filter((card) => {
     const isInScents = scents.length === 0 || scents.includes(scentFamilyOf(card) ?? "");
     const isInPrice = card.price >= (price.min ?? 0) && card.price <= (price.max ?? Infinity);
     const isInStock = !inStockOnly || !card.outOfStock;
     const isInOffers = !offersOnly || isOnOffer(card);
-    return isInScents && isInPrice && isInStock && isInOffers;
+    const comesInThem =
+      hasChosen(sizes, card.sizeOptions) && hasChosen(colours, card.colours);
+    return isInScents && comesInThem && isInPrice && isInStock && isInOffers;
   });
   return sortStoreProductCards(fitting, sort);
 }
 
 /** The products on one page. A page past the end shows the last one. */
-export function shopPage(cards: StoreProductCard[], page: number) {
-  const pageCount = Math.max(1, Math.ceil(cards.length / productsPerPage));
+export function shopPage(cards: StoreProductCard[], page: number, perPage = productsPerPage) {
+  const pageCount = Math.max(1, Math.ceil(cards.length / perPage));
   const shownPage = Math.min(page, pageCount);
-  const start = (shownPage - 1) * productsPerPage;
+  const start = (shownPage - 1) * perPage;
   return {
     page: shownPage,
     pageCount,
-    cards: cards.slice(start, start + productsPerPage),
+    cards: cards.slice(start, start + perPage),
     /** "Showing 9 to 13 of 13": counted from 1. */
     first: start + 1,
-    last: Math.min(start + productsPerPage, cards.length),
+    last: Math.min(start + perPage, cards.length),
   };
 }
 

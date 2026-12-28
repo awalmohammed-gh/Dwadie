@@ -22,6 +22,9 @@ type PriceRangeFilterProps = {
   /** Adds an "Apply" button. The range is then handed over only on Apply or
       Enter, not on leaving a box or letting go of a handle. */
   applyButton?: boolean;
+  /** Keeps "Minimum" and "Maximum" for screen readers only, when a slider
+      above already says what the boxes are. */
+  hideLabels?: boolean;
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -139,6 +142,7 @@ export function PriceRangeFilter({
   onRangeChange,
   sliderStops = [],
   applyButton = false,
+  hideLabels = false,
   className,
 }: PriceRangeFilterProps) {
   const id = useId();
@@ -242,7 +246,7 @@ export function PriceRangeFilter({
   ];
 
   let boxLabelStyles = labelStyles;
-  if (sliderStops.length > 0) {
+  if (hideLabels || sliderStops.length > 0) {
     boxLabelStyles = "sr-only";
   }
 

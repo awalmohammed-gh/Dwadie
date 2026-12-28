@@ -10,7 +10,7 @@ import { WebsiteForm } from "@/components/website-editor/WebsiteForm";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { Input } from "@/components/ui/Input";
 import { templateHeroStyle } from "@/lib/store-heroes";
-import { hasSecondPromotion, isPartOn } from "@/lib/store-sections";
+import { hasPromotionEyebrow, hasSecondPromotion, isPartOn } from "@/lib/store-sections";
 import type { StoreWebsite } from "@/lib/types";
 import {
   checkHomepage,
@@ -118,6 +118,7 @@ function HomepageFields({
         errors={shownErrors}
         onChange={updateValue}
         hasSecond={hasSecondPromotion(website.templateId)}
+        hasEyebrow={hasPromotionEyebrow(website.templateId)}
         categories={categories}
         products={products}
       />

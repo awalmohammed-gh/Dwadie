@@ -79,7 +79,7 @@ export function BoutiqueOrder({ shop }: { shop: CartShop }) {
     <div className="@container">
       <div className={boutiqueSpreadStyles}>
         <div className={wordsPageStyles}>
-          <SentOrderMessage sent={sent} shopHref={shopHref} cartName="cart" styles={messageStyles} />
+          <SentOrderMessage sent={sent} shopHref={shopHref} cartName="bag" styles={messageStyles} />
 
           <Steps steps={steps} />
 

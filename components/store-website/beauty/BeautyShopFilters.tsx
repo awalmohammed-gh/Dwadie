@@ -1,18 +1,14 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { FilterCheckbox } from "@/components/marketplace/FilterCheckbox";
 import { PriceRangeFilter } from "@/components/marketplace/PriceRangeFilter";
-import { BeautyPriceSlider } from "@/components/store-website/beauty/BeautyPriceSlider";
+import { StorePriceSlider } from "@/components/store-website/StorePriceSlider";
+import {
+  StoreShopCategoryList,
+  type StoreShopCategoryListProps,
+} from "@/components/store-website/StoreShopCategoryList";
 import { scentFamilies } from "@/lib/fragrance";
 import { highestShopPrice, isOnOffer, type ShopChoices } from "@/lib/store-shop";
-import { severalKinds } from "@/lib/store-kinds";
-import { storeShopHref } from "@/lib/store-website";
-import type {
-  StoreCategoryLink,
-  StorefrontStore,
-  StoreKind,
-  StoreProductCard,
-} from "@/lib/types";
+import type { StoreProductCard } from "@/lib/types";
 
 // The filters of a Beauty (17.35) or Fragrance shop: the scent, when the
 // products have one, then price, availability and offers, with
@@ -34,18 +30,6 @@ type BeautyShopFiltersProps = {
 
 const groupStyles = "border-t border-store-primary/15 py-6 first:border-t-0 last:pb-2";
 const headingStyles = "mb-3 font-heading text-lg leading-6 font-semibold text-foreground";
-
-const categoryStyles =
-  "group flex min-h-10 items-center gap-3 rounded-sm text-[15px] leading-5 text-foreground/85 " +
-  "hover:text-store-primary aria-[current=page]:font-semibold " +
-  "aria-[current=page]:text-foreground";
-// The dot beside a category, filled for the one being shown.
-const dotStyles =
-  "grid size-4.5 shrink-0 place-items-center rounded-full border-[1.5px] border-input bg-surface " +
-  "transition-colors duration-150 group-hover:border-store-primary " +
-  "group-aria-[current=page]:border-store-primary group-aria-[current=page]:bg-store-primary " +
-  "after:size-1.5 after:rounded-full after:bg-surface";
-const countStyles = "ml-auto text-sm font-normal text-muted-foreground tabular-nums";
 
 export function BeautyShopFilters({ cards, choices, onChange }: BeautyShopFiltersProps) {
   const inStockCount = cards.filter((card) => !card.outOfStock).length;
@@ -74,7 +58,7 @@ export function BeautyShopFilters({ cards, choices, onChange }: BeautyShopFilter
       )}
 
       <FilterGroup title="Price range">
-        <BeautyPriceSlider
+        <StorePriceSlider
           range={choices.price}
           highest={highestShopPrice(cards)}
           onRangeChange={(price) => onChange({ price })}
@@ -109,70 +93,11 @@ export function BeautyShopFilters({ cards, choices, onChange }: BeautyShopFilter
   );
 }
 
-type BeautyShopCategoriesProps = {
-  store: StorefrontStore;
-  categories: StoreCategoryLink[];
-  /** How many products the whole shop has. */
-  shopCount: number;
-  /** The kind being shown, in a store with several. */
-  currentKind?: StoreKind;
-  /** The category being shown. Left out on the shop page. */
-  currentSlug?: string;
-};
-
-type ShopLink = { name: string; href: string; productCount: number };
-
-/** Every category is a page of its own, so these are links. A store with
-    several kinds of products lists those, and the categories of the kind being
-    shown (17.38). */
-export function BeautyShopCategories({
-  store,
-  categories,
-  shopCount,
-  currentKind,
-  currentSlug,
-}: BeautyShopCategoriesProps) {
-  const kinds = severalKinds(store, categories);
-  const shopHref = storeShopHref(store);
-  const currentCategory = categories.find(({ slug }) => slug === currentSlug);
-  const currentHref = currentCategory?.href ?? currentKind?.href ?? shopHref;
-
-  function renderLink({ name, href, productCount }: ShopLink) {
-    return (
-      <Link
-        href={href}
-        aria-current={href === currentHref ? "page" : undefined}
-        className={categoryStyles}
-      >
-        <span aria-hidden="true" className={dotStyles} />
-        {name}
-        <span className={countStyles}>
-          {productCount}
-          <span className="sr-only"> products</span>
-        </span>
-      </Link>
-    );
-  }
-
+/** The categories, in a group like the filters. */
+export function BeautyShopCategories(props: StoreShopCategoryListProps) {
   return (
     <FilterGroup title="Category">
-      <ul role="list">
-        <li>{renderLink({ name: "All products", href: shopHref, productCount: shopCount })}</li>
-        {kinds.length === 0 &&
-          categories.map((category) => <li key={category.slug}>{renderLink(category)}</li>)}
-        {kinds.map((kind) => (
-          <li key={kind.slug}>
-            {renderLink(kind)}
-            {kind.slug === currentKind?.slug && (
-              <ul role="list" aria-label={kind.name} className="pl-7">
-                {kind.categories.map((category) => (
-                  <li key={category.slug}>{renderLink(category)}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
+      <StoreShopCategoryList {...props} />
     </FilterGroup>
   );
 }

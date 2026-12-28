@@ -203,10 +203,18 @@ export type CategoryTiles = {
 
 const fewestTiles = 3;
 
+/** The categories a vendor picked, with others after them when there are only
+    one or two, so a row of tiles looks full. */
+export function filledCategoryRow(
+  picked: StoreCategoryLink[],
+  allCategories: StoreCategoryLink[],
+): StoreCategoryLink[] {
+  const others = allCategories.filter((category) => !picked.includes(category));
+  return [...picked, ...others].slice(0, Math.max(picked.length, fewestTiles));
+}
+
 /** The categories a row of tiles shows. When the shop has more than that, the
-    last place is for a link to all of them, and allCount says how many. A
-    vendor who picked only one or two gets others after them, so the row looks
-    full. */
+    last place is for a link to all of them, and allCount says how many. */
 export function categoryTiles(
   picked: StoreCategoryLink[],
   allCategories: StoreCategoryLink[],
@@ -215,8 +223,7 @@ export function categoryTiles(
   if (allCategories.length <= Math.min(picked.length, mostTiles)) {
     return { shown: picked };
   }
-  const others = allCategories.filter((category) => !picked.includes(category));
-  const shown = [...picked, ...others].slice(0, Math.max(picked.length, fewestTiles));
+  const shown = filledCategoryRow(picked, allCategories);
   return { shown: shown.slice(0, mostTiles - 1), allCount: allCategories.length };
 }
 

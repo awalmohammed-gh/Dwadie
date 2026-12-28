@@ -18,6 +18,9 @@ type StoreWishlistButtonProps = {
   storeSlug: string;
   productSlug: string;
   productName: string;
+  /** "small" is a 32px circle, for a small photo. "outline" is a white heart
+      on the photo itself, with no circle. The tap area is always the same. */
+  size?: "usual" | "small" | "outline";
   /** For layout only (position, outer spacing). */
   className?: string;
 };
@@ -27,18 +30,34 @@ type StoreWishlistButtonProps = {
 // A 40px white circle with a light border, and an invisible 44px tap
 // area round it (before:). z-10 keeps it above a card's stretched link.
 const buttonStyles =
-  "relative z-10 inline-flex size-10 items-center justify-center rounded-full " +
-  "border border-border bg-surface text-foreground transition-colors duration-150 " +
-  "hover:text-store-primary before:absolute before:-inset-0.5";
+  "relative z-10 inline-flex items-center justify-center rounded-full " +
+  "transition-colors duration-150 before:absolute";
+const circleStyles = "border border-border bg-surface text-foreground hover:text-store-primary";
+const buttonSizes = {
+  usual: `${circleStyles} size-10 before:-inset-0.5`,
+  small: `${circleStyles} size-8 before:-inset-[7px]`,
+  outline: "size-8 text-surface before:-inset-[7px]",
+};
 
-// 20px heart; filled in the store's colour when saved.
-const heartStyles = "size-5";
-const savedHeartStyles = "size-5 fill-store-primary text-store-primary";
+// A 20px heart, 16px in a small circle; filled in the store's colour when saved.
+// The white heart is lightly filled and has a dark edge, so it can be seen on a
+// white photo too.
+const heartSizes = {
+  usual: "size-5",
+  small: "size-4",
+  outline:
+    "size-6 fill-foreground/15 stroke-[1.75] drop-shadow-[0_0_1.5px_rgb(0_0_0/0.75)] " +
+    "transition-transform duration-150 hover:scale-110 motion-reduce:transition-none",
+};
+const savedHeartStyles = "fill-store-primary text-store-primary";
+// On a photo, a saved heart keeps its white line.
+const savedOutlineStyles = "fill-store-action!";
 
 export function StoreWishlistButton({
   storeSlug,
   productSlug,
   productName,
+  size = "usual",
   className,
 }: StoreWishlistButtonProps) {
   const wishlist = useWishlist(storeSlug);
@@ -57,14 +76,14 @@ export function StoreWishlistButton({
     wishlist.toggle(productSlug);
   }
 
-  let buttonClasses = buttonStyles;
+  let buttonClasses = `${buttonStyles} ${buttonSizes[size]}`;
   if (className !== undefined) {
-    buttonClasses = `${buttonStyles} ${className}`;
+    buttonClasses = `${buttonClasses} ${className}`;
   }
 
-  let heartClasses = heartStyles;
+  let heartClasses = heartSizes[size];
   if (isSaved) {
-    heartClasses = savedHeartStyles;
+    heartClasses = `${heartClasses} ${size === "outline" ? savedOutlineStyles : savedHeartStyles}`;
   }
 
   return (

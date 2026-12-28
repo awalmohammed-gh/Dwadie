@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { coloursIn } from "@/lib/colour-names";
 import { scentFamilyOf } from "@/lib/fragrance";
 import {
   activeFilterCount,
@@ -7,14 +8,17 @@ import {
   highestShopPrice,
   readShopChoices,
   shopChoicesHref,
+  shopColours,
   shopPage,
+  shopSizes,
   type ShopChoices,
 } from "@/lib/store-shop";
 import { storeProductCards } from "@/lib/store-catalog";
 import { sampleStorefronts } from "@/lib/storefront";
 import type { StoreProductCard } from "@/lib/types";
 
-// The filters, order and pages of a Beauty or Fragrance shop (17.35).
+// The filters, order and pages of a Beauty (17.35), Fragrance or Boutique
+// (17.57) shop.
 
 const beautyStore = sampleStorefronts.find(({ slug }) => slug === "abenasnaturals");
 const cards = beautyStore === undefined ? [] : storeProductCards(beautyStore);
@@ -26,6 +30,8 @@ function chosenSlugs(changed: Partial<ShopChoices>): string[] {
 test("the choices come back from the address they are written in", () => {
   const choices: ShopChoices = {
     scents: ["Woody", "Amber"],
+    sizes: ["M", "42"],
+    colours: ["Burgundy"],
     price: { min: 60, max: 99.5 },
     inStockOnly: true,
     offersOnly: true,
@@ -34,11 +40,11 @@ test("the choices come back from the address they are written in", () => {
   };
   const href = shopChoicesHref("/abenasnaturals/shop", choices);
   expect(href).toBe(
-    "/abenasnaturals/shop?scent=Woody%2CAmber&min=60&max=99.5&stock=1&offers=1" +
-      "&sort=price-low-high&page=2",
+    "/abenasnaturals/shop?scent=Woody%2CAmber&size=M%2C42&colour=Burgundy&min=60&max=99.5" +
+      "&stock=1&offers=1&sort=price-low-high&page=2",
   );
   expect(readShopChoices(new URL(href, "https://example.com").searchParams)).toEqual(choices);
-  expect(activeFilterCount(choices)).toBe(5);
+  expect(activeFilterCount(choices)).toBe(8);
   expect(shopChoicesHref("/abenasnaturals/shop", everyProduct)).toBe("/abenasnaturals/shop");
 });
 
@@ -68,6 +74,29 @@ test("a perfume shop can be filtered by several scents at once", () => {
   expect(familiesShown(["Woody"])).toEqual(new Set(["Woody"]));
   expect(familiesShown(["Citrus", "Sweet"])).toEqual(new Set(["Citrus", "Sweet"]));
   expect(familiesShown([]).size).toBeGreaterThan(2);
+});
+
+test("a clothes shop can be filtered by size and colour", () => {
+  const clothesStore = sampleStorefronts.find(({ slug }) => slug === "amasfashion");
+  const clothes = clothesStore === undefined ? [] : storeProductCards(clothesStore);
+  const slugsShown = (changed: Partial<ShopChoices>) =>
+    chosenShopCards(clothes, { ...everyProduct, ...changed }).map(({ slug }) => slug);
+
+  expect(slugsShown({ sizes: ["42"] })).toEqual(["retro-sneakers", "casual-trainers"]);
+  expect(slugsShown({ sizes: ["42"], colours: ["Burgundy"] })).toEqual(["retro-sneakers"]);
+  expect(slugsShown({ sizes: ["30", "44"] })).toContain("baggy-denim-jeans");
+  expect(slugsShown({ colours: ["Turquoise"] })).toEqual([]);
+
+  // Letters from small to large, then numbers.
+  expect(shopSizes(clothes).slice(0, 6)).toEqual(["S", "M", "L", "XL", "30", "32"]);
+  expect(shopColours(clothes)).toContain("Burgundy");
+});
+
+test("colours are read however a vendor writes them", () => {
+  expect(coloursIn("White/Burgundy")).toEqual(["White", "Burgundy"]);
+  expect(coloursIn("gold and brown, BLACK")).toEqual(["Gold", "Brown", "Black"]);
+  expect(coloursIn("Sand")).toEqual(["Sand"]);
+  expect(coloursIn(" ")).toEqual([]);
 });
 
 test("the highest discount comes first when asked for", () => {

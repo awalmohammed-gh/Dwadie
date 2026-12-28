@@ -16,7 +16,7 @@ import type { StoreProductCard } from "@/lib/types";
 // What a shop page does, without how it looks: it reads the filters, the order
 // and the page from the address (lib/store-shop.ts), finds the products that
 // fit, and writes the address again when the shopper changes something.
-// BeautyShop and FragranceShop share it.
+// BeautyShop, FragranceShop and BoutiqueShop share it.
 //
 // Client Component: it reads and changes the address.
 
@@ -37,6 +37,8 @@ type StoreShopFromAddressProps = {
   cards: StoreProductCard[];
   /** The page's address without any choices. */
   pageHref: string;
+  /** How many products one page shows. Leave out for eight. */
+  perPage?: number;
   /** Draws the page. */
   children: (shop: StoreShopState) => ReactNode;
 };
@@ -68,7 +70,7 @@ function ShopWithAddress(props: StoreShopFromAddressProps) {
 }
 
 function shopState(
-  { cards, pageHref }: StoreShopFromAddressProps,
+  { cards, pageHref, perPage }: StoreShopFromAddressProps,
   choices: ShopChoices,
   onChoose: (choices: ShopChoices) => void,
 ): StoreShopState {
@@ -86,7 +88,7 @@ function shopState(
     change,
     clearFilters: () => change({ ...everyProduct, sort: choices.sort }),
     chosen,
-    shown: shopPage(chosen, choices.page),
+    shown: shopPage(chosen, choices.page, perPage),
     filterCount: activeFilterCount(choices),
   };
 }

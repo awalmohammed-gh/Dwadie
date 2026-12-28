@@ -94,7 +94,8 @@ function SectionsFields({ website, store, categories, cards }: SectionsFieldsPro
     categoriesDescription =
       "Pictures that lead to your categories, and to your perfumes by scent.";
   }
-  if (categories.length > mostCategoryTiles[templateId]) {
+  // Boutique has a link to all of them beside the heading instead.
+  if (templateId !== "boutique" && categories.length > mostCategoryTiles[templateId]) {
     categoriesDescription += " You have more than fit, so the last one leads to all of them.";
   }
 

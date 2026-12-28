@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { sampleVendorProducts } from "@/lib/products";
 import {
   choose,
   expect,
@@ -259,8 +260,8 @@ test("a long cart total fits the screen", async ({ page }) => {
   for (let clicks = 0; clicks < 5; clicks += 1) {
     await increaseButton.click();
   }
-  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByText("Added 6 x Ankara Dress (M) to your cart.")).toBeVisible();
+  await page.getByRole("button", { name: "Add to bag", exact: true }).click();
+  await expect(page.getByText("Added 6 x Ankara Dress (M) to your bag.")).toBeVisible();
 
   for (const address of ["/amasfashion/cart", "/cart"]) {
     await page.goto(address);
@@ -553,10 +554,30 @@ test("how buying works is one row to swipe on phones", async ({ page }) => {
   await expect(points.last()).toBeInViewport({ ratio: 1 });
 });
 
+test("links and buttons on a Boutique homepage are big enough to press", async ({ page }) => {
+  await page.goto("/amasfashion");
+  // A small one has a larger invisible area round it (before:). A product's
+  // name opens its page from anywhere on the card.
+  const tooSmall = await page.evaluate(() => {
+    const found: string[] = [];
+    for (const element of document.querySelectorAll("header a, header button, main a, main button, footer a")) {
+      const { width, height } = element.getBoundingClientRect();
+      const before = getComputedStyle(element, "::before");
+      const extra = before.position === "absolute" ? -2 * Number.parseFloat(before.top) : 0;
+      const isCardName = element.closest("h3") !== null;
+      if (width > 0 && !isCardName && height + extra < 44) {
+        found.push(`${element.textContent}: ${height + extra}px`);
+      }
+    }
+    return found;
+  });
+  expect(tooSmall).toEqual([]);
+});
+
 test("the product list is a list on phones, with its actions in reach", async ({ page }) => {
   await page.goto("/dashboard/amasfashion/products");
   const list = page.getByRole("list", { name: "Your products" });
-  await expect(list.getByRole("listitem")).toHaveCount(7);
+  await expect(list.getByRole("listitem")).toHaveCount(sampleVendorProducts.length);
   await expect(page.getByRole("table")).toBeHidden();
 
   await list.getByRole("checkbox", { name: "Select Ankara Dress" }).check();

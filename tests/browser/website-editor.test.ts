@@ -27,8 +27,8 @@ test("homepage changes show in an open store tab and stay after a reload", async
   await expect(store.getByRole("heading", { name: "Harmattan sale", level: 1 })).toBeVisible();
   await store.reload();
   await expect(store.getByRole("heading", { name: "Harmattan sale", level: 1 })).toBeVisible();
-  await expect(store.getByText("Free delivery in Accra on orders over GH₵300")).toHaveCount(0);
-  await expect(store.getByText("The Season Edit")).toHaveCount(0);
+  await expect(store.getByText("Clothing • Footwear • Accessories")).toHaveCount(0);
+  await expect(store.getByRole("heading", { name: "Everyday essentials" })).toHaveCount(0);
   await store.getByRole("link", { name: "Shop Collection" }).click();
   await expect(store).toHaveURL("/amasfashion/products/kente-top");
 
@@ -45,16 +45,16 @@ test("reasons to buy show on a Boutique store, and removing them all hides the s
   const store = await context.newPage();
   await store.goto("/amasfashion");
   const strip = store.getByRole("region", { name: "Why shop with Ama's Fashion" });
-  await expect(strip.getByRole("listitem")).toHaveCount(4);
+  await expect(strip.getByRole("listitem")).toHaveCount(3);
 
   await openEditor(page, "/dashboard/amasfashion/website");
   await page.locator('[name="highlights.0.title"]').fill("Free gift wrapping");
   await saveChanges(page);
   await expect(strip.getByText("Free gift wrapping")).toBeVisible();
-  await expect(strip.getByText("Delivery across Accra")).toHaveCount(0);
+  await expect(strip.getByText("Order via WhatsApp")).toHaveCount(0);
 
   // Each removal moves the next reason up to first place.
-  for (let removed = 0; removed < 4; removed += 1) {
+  for (let removed = 0; removed < 3; removed += 1) {
     await page.getByRole("button", { name: "Remove reason 1" }).click();
   }
   await saveChanges(page);

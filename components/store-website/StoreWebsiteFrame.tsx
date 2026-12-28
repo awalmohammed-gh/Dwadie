@@ -50,8 +50,8 @@ type StoreWebsiteFrameProps = {
   /** The website the page was built with (websiteFor). */
   builtWebsite: StoreWebsite;
   categories: StoreCategoryLink[];
-  /** The deals page (17.34). Only the Tech, Beauty and Fragrance designs
-      link to it. Left out when nothing is discounted. */
+  /** The deals page (17.34). Only the Tech, Boutique, Beauty and Fragrance
+      designs link to it. Left out when nothing is discounted. */
   dealsHref?: string;
   /** The serif heading font's class (StoreTheme). */
   headingFontClassName: string;
@@ -113,6 +113,8 @@ export function StoreWebsiteFrame({
         <BoutiqueHeader
           store={shownStore}
           categories={categories}
+          featuredSlugs={website.featuredCategorySlugs}
+          offersHref={dealsHref}
           announcement={announcementMessage}
           whatsAppHref={announcementWhatsApp}
         />
@@ -194,6 +196,7 @@ export function StoreWebsiteFrame({
           store={shownStore}
           website={website}
           categories={categories}
+          offersHref={dealsHref}
         />
       )}
 

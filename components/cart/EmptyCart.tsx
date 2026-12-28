@@ -15,6 +15,8 @@ type EmptyCartProps = {
   storeName: string;
   /** The store's home page, where "Continue shopping" goes. */
   storeHref: string;
+  /** What the store calls it: "bag" in a Boutique store (17.56). */
+  place?: "cart" | "bag";
   /** For layout only (outer spacing). */
   className?: string;
 };
@@ -38,7 +40,12 @@ const textStyles = "mt-2 max-w-90 text-sm text-muted-foreground";
 // 24px above the button.
 const actionStyles = "mt-6";
 
-export function EmptyCart({ storeName, storeHref, className }: EmptyCartProps) {
+export function EmptyCart({
+  storeName,
+  storeHref,
+  place = "cart",
+  className,
+}: EmptyCartProps) {
   let wrapperClasses = wrapperStyles;
   if (className !== undefined) {
     wrapperClasses = `${wrapperStyles} ${className}`;
@@ -49,7 +56,7 @@ export function EmptyCart({ storeName, storeHref, className }: EmptyCartProps) {
       <div aria-hidden="true" className={iconCircleStyles}>
         <ShoppingBag className={iconStyles} />
       </div>
-      <h2 className={headingStyles}>Your cart is empty</h2>
+      <h2 className={headingStyles}>Your {place} is empty</h2>
       <p className={textStyles}>
         Products you add from {storeName} will show here, ready to send as one
         order on WhatsApp.

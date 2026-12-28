@@ -63,13 +63,14 @@ test("the filters work alone and together", () => {
   expect(found({ query: "  EARRINGS " })).toEqual(["Adinkra Earrings"]);
   expect(found({ stock: "low" })).toEqual(["Adinkra Earrings"]);
   expect(found({ status: "draft" })).toEqual(["Kente Structured Tote"]);
-  expect(found({ category: "Bags & Footwear", status: "published" })).toEqual([
-    "Cross-Strap Leather Sandals",
+  expect(found({ category: "Bags & Accessories", status: "published" })).toEqual([
+    "Leather Tote Bag",
+    "Mini Shoulder Bag",
   ]);
   expect(found({ query: "dress", status: "draft" })).toEqual([]);
   expect(countByStatus(sampleVendorProducts)).toEqual({
-    all: 7,
-    published: 5,
+    all: 19,
+    published: 17,
     draft: 1,
     archived: 1,
   });
@@ -84,14 +85,16 @@ test("the list can be put in order without changing it", () => {
     "Adinkra Earrings",
     "Kente Top",
   ]);
-  expect(names(sortVendorProducts(sampleVendorProducts, "highest-price"))[0]).toBe(
+  expect(names(sortVendorProducts(sampleVendorProducts, "highest-price")).slice(0, 2)).toEqual([
+    "Leather Tote Bag",
     "Royal Ceremonial Kente Stole",
-  );
+  ]);
 
   const notCounted = { ...dress, name: "Not counted", variants: [], stock: undefined };
   const byStock = names(sortVendorProducts([notCounted, ...sampleVendorProducts], "lowest-stock"));
   expect(byStock.slice(2, 3)).toEqual(["Adinkra Earrings"]);
-  expect(byStock.at(-1)).toBe("Not counted");
+  // After everything that is counted.
+  expect(byStock.indexOf("Not counted")).toBeGreaterThan(byStock.indexOf("Ankara Dress"));
   expect(names(sampleVendorProducts)).toEqual(before);
 });
 

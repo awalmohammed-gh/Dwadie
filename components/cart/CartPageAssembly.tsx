@@ -45,6 +45,8 @@ type CartPageAssemblyProps = {
   /** The store's visible products, to link items to their pages and name
       their options (storefrontProducts). */
   products: VendorProduct[];
+  /** What the store calls it: "bag" in a Boutique store (17.56). */
+  place: "cart" | "bag";
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -78,7 +80,7 @@ const checkoutNote = "mt-3 text-sm leading-5.5 text-muted-foreground";
 // Under the items: "Continue shopping" and "Clear cart", side by side.
 const listActions = "mt-4 flex flex-wrap items-center justify-between gap-3";
 
-export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
+export function CartPageAssembly({ store, products, place }: CartPageAssemblyProps) {
   const cart = useCart(store.slug);
   const restored = useCartRestored();
 
@@ -98,13 +100,13 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
   // The remove button is gone with its item, so the focus moves to the
   // heading instead of being lost, and screen readers hear what happened.
   function handleRemoved(name: string) {
-    setAnnouncement(`Removed ${name} from your cart.`);
+    setAnnouncement(`Removed ${name} from your ${place}.`);
     headingRef.current?.focus();
   }
 
   function clearCart() {
     cart.clearCart();
-    setAnnouncement("Your cart is now empty.");
+    setAnnouncement(`Your ${place} is now empty.`);
     headingRef.current?.focus();
   }
 
@@ -113,11 +115,11 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
   if (!restored) {
     content = (
       <div className={waitingStyles}>
-        <Spinner label="Loading your cart" />
+        <Spinner label={`Loading your ${place}`} />
       </div>
     );
   } else if (cart.items.length === 0) {
-    content = <EmptyCart storeName={store.name} storeHref={storeHref} />;
+    content = <EmptyCart storeName={store.name} storeHref={storeHref} place={place} />;
   } else {
     content = (
       <div className={cartLayout}>
@@ -143,6 +145,7 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
                   href={href}
                   optionText={cartOptionText(product, item.variantName)}
                   onRemoved={handleRemoved}
+                  place={place}
                 />
               );
             })}
@@ -153,7 +156,7 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
               Continue shopping
             </ButtonLink>
             <Button variant="ghost" onClick={clearCart}>
-              Clear cart
+              Clear {place}
             </Button>
           </div>
         </div>
@@ -179,12 +182,12 @@ export function CartPageAssembly({ store, products }: CartPageAssemblyProps) {
     <>
       <Breadcrumbs
         items={[{ label: "Home", href: storeHref }]}
-        current="Cart"
+        current={place === "bag" ? "Bag" : "Cart"}
         className={breadcrumbSpacing}
       />
 
       <h1 ref={headingRef} tabIndex={-1} className={headingStyles}>
-        Your cart
+        Your {place}
       </h1>
 
       {content}

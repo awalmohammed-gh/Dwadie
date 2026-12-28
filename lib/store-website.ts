@@ -48,70 +48,80 @@ export const amasFashionWebsite: StoreWebsite = {
   templateId: "boutique",
   businessType: "fashion",
   tagline: "Contemporary Ghanaian fashion for everyday style",
-  announcement: "Free delivery in Accra on orders over GH₵300",
+  announcement: "Contemporary Ghanaian fashion | Clothing • Footwear • Accessories",
 
   hero: {
     eyebrow: "New season",
-    heading: "Find your everyday statement",
+    heading: "Find your everyday style.",
     text:
-      "Contemporary Ghanaian fashion, tailored Ankara, woven Kente and " +
-      "accessories made in our Accra workshop.",
+      "Contemporary pieces, everyday essentials and beautiful " +
+      "Ghanaian-inspired looks for women and men.",
     image: {
-      src: "/images/templates/boutique/hero-banner.jpg",
+      src: "/images/templates/boutique/everyday-campaign.webp",
       alt: "Two Ghanaian fashion models wearing contemporary Ankara print and minimalist streetwear",
     },
     overlayOpacity: 0.76,
-    action: { label: "Shop Collection", to: { page: "shop" } },
-    secondaryAction: { label: "Our story", to: { page: "about" } },
+    action: { label: "Shop collection", to: { page: "shop" } },
   },
 
   promotion: {
-    heading: "The Season Edit",
-    text:
-      "Fresh tailored looks and woven Kente pieces crafted for celebrations " +
-      "and everyday confidence.",
+    eyebrow: "Casual edit",
+    heading: "Everyday essentials",
+    text: "Relaxed, versatile pieces for work, campus and weekends.",
     action: {
-      label: "Shop the Edit",
-      to: { page: "shop" },
+      label: "Shop essentials",
+      to: { page: "collection", categorySlug: "streetwear" },
     },
     image: {
-      src: "/images/templates/boutique/campaign-banner.jpg",
-      alt: "Editorial portrait of a woman in burgundy evening wear with warm palm shadows",
+      src: "/images/marketplace/fashion-edit.webp",
+      alt: "Woman in sunglasses, a cream tee and blue jeans, sitting on a chair",
+    },
+  },
+
+  secondPromotion: {
+    eyebrow: "Local dressing",
+    heading: "The traditional edit",
+    text: "Modern takes on Ankara and Kente for special occasions and everyday wear.",
+    action: {
+      label: "Shop local styles",
+      to: { page: "collection", categorySlug: "dresses" },
+    },
+    image: {
+      src: "/images/templates/boutique/hero-banner.jpg",
+      alt: "Woman in a burgundy wax print dress beside a man in a black tee",
     },
   },
 
   highlights: [
-    {
-      icon: "delivery",
-      title: "Delivery across Accra",
-    },
-    {
-      icon: "handmade",
-      title: "Made in our workshop",
-    },
-    {
-      icon: "whatsapp",
-      title: "Order on WhatsApp",
-    },
-    {
-      icon: "quality",
-      title: "Real wax prints and Kente",
-    },
+    { icon: "whatsapp", title: "Order via WhatsApp" },
+    { icon: "delivery", title: "Delivery & pickup" },
+    { icon: "sizing", title: "Ask about sizing" },
   ],
 
   // Each category must be active and have products, and each product must
   // be published (see the StoreWebsite type). A check run for 16.1
   // confirmed this for the sample data.
   featuredCategorySlugs: [
-    "dresses",
-    "tops-blouses",
+    "women",
     "mens-wear",
-    "jewellery-accessories",
+    "dresses",
+    "streetwear",
+    "footwear",
+    "bags-accessories",
+  ],
+  newArrivalSlugs: [
+    "baggy-denim-jeans",
+    "oversized-tee",
+    "satin-cowl-dress",
+    "ankara-wrap-dress",
+    "retro-sneakers",
+    "leather-tote",
   ],
   featuredProductSlugs: [
     "ankara-dress",
     "kente-top",
     "kente-tunic",
+    "wide-leg-trousers",
     "adinkra-earrings",
   ],
 

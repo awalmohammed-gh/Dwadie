@@ -34,6 +34,10 @@ type ProductType = { name: string } & Partial<Questions>;
 
 const material: DetailField = { label: "Material", example: "e.g. 100% cotton" };
 const measurements: DetailField = { label: "Measurements", example: "e.g. 40 x 30 x 12 cm" };
+// For what comes in one size, so nothing is left to choose.
+const oneSize: DetailField = { label: "Size", example: "e.g. One size" };
+// For what comes in one colour. Shoppers can filter a Boutique shop by it.
+const oneColour: DetailField = { label: "Colour", example: "e.g. Burgundy" };
 const care: DetailField = { label: "Care", example: "e.g. Hand wash in cold water" };
 const amount: DetailField = { label: "Amount", example: "e.g. 250 ml" };
 const weight: DetailField = { label: "Weight or amount", example: "e.g. 5 kg" };
@@ -62,7 +66,7 @@ const handmade: DetailField = {
 
 const size: OptionSuggestion = { name: "Size", example: "S, M, L" };
 const shoeSize: OptionSuggestion = { name: "Size", example: "40, 41, 42" };
-const color: OptionSuggestion = { name: "Color", example: "Black, Gold" };
+const color: OptionSuggestion = { name: "Colour", example: "Black, Gold" };
 
 // ── Perfume and electronics ──────────────────────────────────
 
@@ -133,6 +137,7 @@ const questionsByKind: Record<string, Questions & { types: ProductType[] }> = {
   Fashion: {
     fields: [
       material,
+      oneColour,
       { label: "Fit", choices: ["Slim", "Regular", "Loose", "Made to measure"] },
       whoFor,
       care,
@@ -142,15 +147,31 @@ const questionsByKind: Record<string, Questions & { types: ProductType[] }> = {
       { name: "Dresses" },
       { name: "Tops & Shirts" },
       { name: "Trousers & Skirts" },
-      { name: "Shoes", fields: [material, whoFor, care], options: [shoeSize, color] },
-      { name: "Bags", fields: [material, measurements, whoFor, care], options: [color] },
-      { name: "Jewellery", fields: [material, whoFor, care], options: [color] },
+      {
+        name: "Shoes",
+        fields: [material, oneColour, whoFor, care],
+        options: [shoeSize, color],
+      },
+      {
+        name: "Bags",
+        fields: [material, oneColour, oneSize, measurements, whoFor, care],
+        options: [color],
+      },
+      {
+        name: "Jewellery",
+        fields: [material, oneColour, oneSize, whoFor, care],
+        options: [color],
+      },
       {
         name: "Fabric",
         fields: [material, { label: "Length", example: "e.g. 6 yards" }, care],
         options: [{ name: "Length", example: "2 yards, 6 yards" }, color],
       },
-      { name: "Accessories", fields: [material, whoFor, care], options: [color] },
+      {
+        name: "Accessories",
+        fields: [material, oneColour, oneSize, whoFor, care],
+        options: [color],
+      },
     ],
   },
   Beauty: {

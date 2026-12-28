@@ -1,270 +1,162 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
-import { NavbarSearch } from "@/components/layout/NavbarSearch";
-import { StoreAnnouncementBar } from "@/components/store-website/StoreAnnouncementBar";
-import { StoreCategoriesMenu } from "@/components/store-website/StoreCategoriesMenu";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { countLabel, countText } from "@/components/store-website/StoreHeaderIcons";
 import { StorePhoneMenu } from "@/components/store-website/StorePhoneMenu";
+import { BoutiqueMenuBar } from "@/components/store-website/boutique/BoutiqueMenuBar";
+import { BoutiqueSearch } from "@/components/store-website/boutique/BoutiqueSearch";
+import { BoutiqueTopBar } from "@/components/store-website/boutique/BoutiqueTopBar";
 import { useWishlist } from "@/components/store-website/useWishlist";
 import { Avatar } from "@/components/ui/Avatar";
-import {
-  isCurrentLink,
-  storeMenuLinks,
-  storeSearchHref,
-  storeWishlistHref,
-} from "@/lib/store-website";
+import { storeSearchHref, storeWishlistHref } from "@/lib/store-website";
 import { storefrontCartHref, storefrontHref } from "@/lib/storefront";
 import type { StoreCategoryLink, StorefrontStore } from "@/lib/types";
 
-// The top of every page of a Boutique store (17.32). It stays in place while
-// the page scrolls:
+// The top of every page of a Boutique store:
 //
-//   from 1024px  the links on the left, the store's name in the middle like a
-//                shop sign, and search, wishlist and cart on the right. The
-//                name leads to the homepage, so there is no "Home" link.
-//   smaller      the menu button and the name on the left, the icons on the
-//                right. A long name takes two lines; it is never cut short
-//                to a few letters.
+//   the vendor's message and "Order on WhatsApp"   (BoutiqueTopBar)
+//   the store's name, a wide search box, the saved products and the bag
+//   the menu                                       (BoutiqueMenuBar)
+//
+// The middle row stays in view while the page scrolls. On phones the search
+// box has a row of its own. The checkout has a shorter header
+// (BoutiqueCheckoutHeader).
+//
+// Client Component: it reads the address, the bag and the saved products.
 
 type BoutiqueHeaderProps = {
   store: StorefrontStore;
-  /** Active populated collections belonging to this fashion vendor. */
   categories: StoreCategoryLink[];
-  /** Optional announcement message shown above the navigation bar. */
+  /** The categories the vendor shows on the homepage, by slug. */
+  featuredSlugs: string[];
+  /** The offers page. Left out when nothing is discounted. */
+  offersHref?: string;
   announcement?: string;
-  /** Direct WhatsApp chat link for the optional announcement bar. */
   whatsAppHref?: string;
 };
 
 // ── Styles ───────────────────────────────────────────────────
 
-const headerWrapperStyles = "sticky top-0 z-40 bg-store-page";
-
-const barStyles = "border-b border-border/80 bg-store-page/95 backdrop-blur-xs";
-
-// 64px tall on phones, 80px from 1024px, where the two sides are equally wide
-// so the name stands exactly in the middle.
+const mainRowStyles = "sticky top-0 z-40 bg-store-page";
 const rowStyles =
   "flex h-16 items-center justify-between gap-2 " +
-  "lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:gap-6";
+  "lg:grid lg:h-19 " +
+  "lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] lg:gap-6 " +
+  "xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)_minmax(0,1fr)]";
+const brandStyles = "flex min-w-0 flex-1 items-center gap-1.5";
+const nameLinkStyles = "inline-flex min-h-11 min-w-0 items-center gap-3 rounded-sm pr-1";
 
-const brandClusterStyles =
-  "flex min-w-0 flex-1 items-center gap-1.5 lg:col-start-2 lg:row-start-1 lg:justify-center";
+// The name in the serif font and the store's colour: up to two lines, never
+// cut short to a few letters.
+const nameStyles =
+  "line-clamp-2 font-heading text-[1.375rem] leading-[1.05] font-semibold tracking-[-0.03em] " +
+  "text-store-action sm:text-[1.75rem] xl:text-[2.125rem]";
 
-const brandLinkStyles =
-  "inline-flex min-h-11 min-w-0 items-center gap-3 rounded-sm pr-1";
+const phoneSearchStyles = "bg-store-page pb-2 lg:hidden";
 
-// The name in the serif font and the store's colour: up to two lines on
-// phones, one line from 640px.
-const wordmarkStyles =
-  "font-heading font-semibold tracking-[-0.02em] text-store-action " +
-  "max-sm:line-clamp-2 max-sm:text-xl max-sm:leading-[1.05] " +
-  "sm:max-w-96 sm:truncate sm:text-[26px] lg:text-[32px]";
-
-// The links, on the left from 1024px. -ml-2 lines the first word up with the
-// page's left edge.
-const desktopNavStyles = "hidden lg:col-start-1 lg:row-start-1 lg:-ml-2 lg:flex";
-const navListStyles = "flex items-center gap-1 xl:gap-3";
-
-const navItemStyles =
-  "relative inline-flex min-h-11 items-center gap-1 px-2 text-[14.5px] " +
-  "font-normal tracking-[0.01em] text-foreground transition-colors duration-150 " +
-  "hover:text-store-action";
-
-// Slim 1.5px Burgundy underline matching the Boutique mockup.
-const currentNavItemStyles =
-  "font-medium text-store-action after:absolute after:inset-x-2 " +
-  "after:bottom-2 after:h-[1.5px] after:bg-store-action";
-
-// Thin-outline right-hand shopping icon row.
-const iconsRowStyles =
-  "-mr-2.5 flex shrink-0 items-center sm:gap-1 lg:col-start-3 lg:row-start-1 lg:justify-self-end";
-
-const iconButtonStyles =
-  "relative inline-flex size-11 items-center justify-center rounded-full " +
-  "text-foreground transition-colors duration-150 hover:bg-store-band/50 " +
-  "hover:text-store-action";
-
-const badgeStyles =
-  "absolute top-1 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center " +
-  "rounded-full bg-store-action px-1 text-[10px] leading-none font-semibold " +
-  "text-surface tabular-nums ring-2 ring-store-page";
-
-const maxBadgeCount = 99;
-
-function formatCountLabel(
-  label: string,
-  count: number,
-  singular: string,
-  plural: string,
-): string {
-  if (count < 1) {
-    return `${label}, empty`;
-  }
-  if (count === 1) {
-    return `${label}, 1 ${singular}`;
-  }
-  return `${label}, ${count} ${plural}`;
-}
+const iconsStyles = "-mr-2.5 flex shrink-0 items-center sm:gap-1.5 lg:col-start-3 lg:justify-self-end";
+const iconLinkStyles =
+  "relative inline-flex size-11 items-center justify-center rounded-full text-foreground " +
+  "transition-colors duration-150 hover:bg-store-band/60 hover:text-store-action";
+const countStyles =
+  "absolute top-0.5 right-0 flex h-4.5 min-w-4.5 items-center justify-center rounded-full " +
+  "bg-store-action px-1 text-[11px] leading-none font-semibold text-surface tabular-nums";
 
 export function BoutiqueHeader({
   store,
   categories,
+  featuredSlugs,
+  offersHref,
   announcement,
   whatsAppHref,
 }: BoutiqueHeaderProps) {
-  const pathname = usePathname();
   const cart = useCart(store.slug);
   const wishlist = useWishlist(store.slug);
-
-  // The first link is "Home", which the store's name already is.
-  const [, shopLink, ...otherLinks] = storeMenuLinks(store);
-
-  const showAnnouncementBar =
-    announcement !== undefined || whatsAppHref !== undefined;
-
-  function renderNavLink(link: { label: string; href: string }) {
-    const isCurrent = isCurrentLink(store, pathname, link.href);
-    const classes = isCurrent
-      ? `${navItemStyles} ${currentNavItemStyles}`
-      : navItemStyles;
-
-    return (
-      <li key={link.href}>
-        <Link
-          href={link.href}
-          aria-current={isCurrent ? "page" : undefined}
-          className={classes}
-        >
-          {link.label}
-        </Link>
-      </li>
-    );
-  }
-
-  const wishlistCountText =
-    wishlist.count > maxBadgeCount
-      ? `${maxBadgeCount}+`
-      : String(wishlist.count);
-  const cartCountText =
-    cart.itemCount > maxBadgeCount
-      ? `${maxBadgeCount}+`
-      : String(cart.itemCount);
+  // The search page has a search box of its own.
+  const isSearchPage = usePathname() === storeSearchHref(store);
 
   return (
-    <header className={headerWrapperStyles}>
-      {showAnnouncementBar && (
-        <StoreAnnouncementBar
-          message={announcement}
-          whatsAppHref={whatsAppHref}
-        />
-      )}
+    <header className="contents">
+      <BoutiqueTopBar message={announcement} whatsAppHref={whatsAppHref} />
 
-      <div className={barStyles}>
+      <div className={mainRowStyles}>
         <StoreContainer>
           <div className={rowStyles}>
-            {/* The phone menu, and the store's logo and name */}
-            <div className={brandClusterStyles}>
-              <StorePhoneMenu store={store} categories={categories} />
-
-              <Link href={storefrontHref(store)} className={brandLinkStyles}>
+            <div className={brandStyles}>
+              <StorePhoneMenu
+                store={store}
+                categories={categories}
+                dealsHref={offersHref}
+                dealsLabel="Offers"
+              />
+              <Link href={storefrontHref(store)} className={nameLinkStyles}>
                 {store.logoSrc !== undefined && (
-                  <Avatar
-                    name={store.name}
-                    src={store.logoSrc}
-                    size="md"
-                    decorative
-                  />
+                  <Avatar name={store.name} src={store.logoSrc} size="md" decorative />
                 )}
-                <span className={wordmarkStyles}>{store.name}</span>
+                <span className={nameStyles}>{store.name}</span>
               </Link>
             </div>
 
-            {/* The links */}
-            <nav
-              aria-label={`${store.name} main navigation`}
-              className={desktopNavStyles}
-            >
-              <ul role="list" className={navListStyles}>
-                {shopLink !== undefined && renderNavLink(shopLink)}
+            {!isSearchPage && <BoutiqueSearch store={store} className="max-lg:hidden" />}
 
-                {categories.length > 0 && (
-                  <li>
-                    <StoreCategoriesMenu
-                      store={store}
-                      categories={categories}
-                      templateId="boutique"
-                      label="Collections"
-                      buttonStyles={navItemStyles}
-                      currentStyles={currentNavItemStyles}
-                    />
-                  </li>
-                )}
-
-                {otherLinks.map((link) => renderNavLink(link))}
-              </ul>
-            </nav>
-
-            {/* Search, wishlist and cart */}
-            <div className={iconsRowStyles}>
-              <NavbarSearch
-                searchHref={storeSearchHref(store)}
-                label={`Search ${store.name}`}
-                className={iconButtonStyles}
-                strokeWidth={1.5}
-              />
-
-              <Link
+            <div className={iconsStyles}>
+              <IconLink
                 href={storeWishlistHref(store)}
-                aria-label={formatCountLabel(
-                  "Wishlist",
-                  wishlist.count,
-                  "piece",
-                  "pieces",
-                )}
-                className={iconButtonStyles}
-              >
-                <Heart
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className="size-5"
-                />
-                {wishlist.count > 0 && (
-                  <span aria-hidden="true" className={badgeStyles}>
-                    {wishlistCountText}
-                  </span>
-                )}
-              </Link>
-
-              <Link
+                label={countLabel("Wishlist", wishlist.count, "piece", "pieces")}
+                count={wishlist.count}
+                icon={<Heart aria-hidden="true" strokeWidth={1.5} className="size-6" />}
+              />
+              <IconLink
                 href={storefrontCartHref(store)}
-                aria-label={formatCountLabel(
-                  "Cart",
-                  cart.itemCount,
-                  "item",
-                  "items",
-                )}
-                className={iconButtonStyles}
-              >
-                <ShoppingBag
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className="size-5"
-                />
-                {cart.itemCount > 0 && (
-                  <span aria-hidden="true" className={badgeStyles}>
-                    {cartCountText}
-                  </span>
-                )}
-              </Link>
+                label={countLabel("Shopping bag", cart.itemCount, "item", "items")}
+                count={cart.itemCount}
+                icon={<ShoppingBag aria-hidden="true" strokeWidth={1.5} className="size-6" />}
+              />
             </div>
           </div>
         </StoreContainer>
       </div>
+
+      {!isSearchPage && (
+        <div className={phoneSearchStyles}>
+          <StoreContainer>
+            <BoutiqueSearch store={store} />
+          </StoreContainer>
+        </div>
+      )}
+
+      <BoutiqueMenuBar
+        store={store}
+        categories={categories}
+        featuredSlugs={featuredSlugs}
+        offersHref={offersHref}
+      />
     </header>
+  );
+}
+
+type IconLinkProps = {
+  href: string;
+  /** What screen readers hear, with the count. */
+  label: string;
+  count: number;
+  icon: ReactNode;
+};
+
+function IconLink({ href, label, count, icon }: IconLinkProps) {
+  return (
+    <Link href={href} aria-label={label} className={iconLinkStyles}>
+      {icon}
+      {count > 0 && (
+        <span aria-hidden="true" className={countStyles}>
+          {countText(count)}
+        </span>
+      )}
+    </Link>
   );
 }

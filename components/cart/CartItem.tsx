@@ -29,6 +29,8 @@ type CartItemProps = {
   optionText: string;
   /** Called after the item is removed, with its name (11.7). */
   onRemoved?: (name: string) => void;
+  /** What the page calls it. */
+  place?: "cart" | "bag";
 };
 
 // ── Styles ───────────────────────────────────────────────────
@@ -65,6 +67,7 @@ export function CartItem({
   href,
   optionText,
   onRemoved,
+  place,
 }: CartItemProps) {
   return (
     <li className={rowStyles}>
@@ -82,7 +85,12 @@ export function CartItem({
         <div className={actionsRow}>
           <div className={buttonsStyles}>
             <CartQuantityControl storeSlug={storeSlug} item={item} />
-            <CartRemoveButton storeSlug={storeSlug} item={item} onRemoved={onRemoved} />
+            <CartRemoveButton
+              storeSlug={storeSlug}
+              item={item}
+              onRemoved={onRemoved}
+              place={place}
+            />
           </div>
           <CartItemSubtotal amount={itemTotal(item)} className={totalStyles} />
         </div>

@@ -1,160 +1,140 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
 import {
-  boutiqueHeadingStyles,
-  boutiqueTextLinkStyles,
+  boutiqueArrowStyles,
+  boutiqueSectionHeadingStyles,
 } from "@/components/store-website/boutique/boutiqueStyles";
-import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
+import { WhatsAppIcon } from "@/app/_components/WhatsAppIcon";
 import type { StoreStory } from "@/lib/types";
 
-// The end of a Boutique homepage (17.32), before the footer:
+// The end of a Boutique homepage, before the footer, on one soft band:
 //
-//   the story      a large photo, the first paragraph set like a magazine's
-//                  opening lines, and what the store stands for underneath
-//   the questions  a band that opens a WhatsApp chat, with how soon the store
-//                  says it replies
+//   the story   the photo, the vendor's heading in small letters, the store's
+//               name and the first paragraph
+//   the help    "Need help choosing?" with a button that opens a WhatsApp chat
 //
-// Every word comes from the vendor's "Our story" and "Contact" tabs.
+// Every word about the store comes from the vendor's "Our story" and "Contact"
+// tabs.
 //
 // Server Component: no client state.
 
 type BoutiqueStorySectionProps = {
+  storeName: string;
   story: StoreStory;
   aboutHref: string;
   whatsAppHref?: string;
   /** How soon the store replies, in its own words. */
   responseTime: string;
-  showStory?: boolean;
-  showWhatsAppHelp?: boolean;
+  showStory: boolean;
+  showWhatsAppHelp: boolean;
 };
 
-// ── Styles: the story ────────────────────────────────────────
+// ── Styles ───────────────────────────────────────────────────
 
-const storyStyles = "pb-14 lg:pb-22";
+const bandStyles = "mt-5 bg-store-band/45 max-lg:pb-8 lg:mt-7";
+const layoutStyles = "lg:flex lg:items-stretch";
 
-const spreadStyles = "grid gap-7 lg:grid-cols-12 lg:items-center lg:gap-14";
-const photoFrameStyles =
-  "relative aspect-[4/3] overflow-hidden rounded-sm bg-store-band lg:col-span-7";
-const wordsStyles = "lg:col-span-5";
-const wordsAloneStyles = "lg:col-span-9";
+const photoStyles =
+  "relative aspect-5/2 overflow-hidden max-lg:-mx-4 sm:max-lg:-mx-5 " +
+  "lg:aspect-auto lg:min-h-60 lg:w-[36%] lg:shrink-0";
 
-const sinceStyles = "mb-2 text-[15px] font-medium text-store-action";
-const openingStyles =
-  "mt-4 font-heading text-[1.1875rem] leading-[1.6] font-normal text-foreground/85 " +
-  "lg:mt-6 lg:text-[1.375rem]";
+const partStyles = "pt-7 lg:flex lg:flex-col lg:items-start lg:justify-center lg:py-8";
+const storyStyles = `${partStyles} lg:min-w-0 lg:flex-1 lg:px-9 xl:px-12`;
+// Alone, a part starts at the page's edge.
+const firstPartStyles = "lg:pl-0! xl:pl-0!";
+const helpStyles = `${partStyles} lg:w-80 lg:shrink-0 xl:w-88`;
+const helpBesideStyles =
+  "max-lg:mt-7 max-lg:border-t max-lg:border-foreground/15 " +
+  "lg:my-8 lg:border-l lg:border-foreground/20 lg:py-0 lg:pl-9 xl:pl-12";
 
-// What the store stands for: three columns under a thin line each.
-const valuesStyles = "mt-10 grid gap-6 sm:grid-cols-3 lg:mt-16 lg:gap-10";
-const valueStyles = "border-t border-foreground/20 pt-4";
-const valueTitleStyles = "font-heading text-lg text-foreground";
-const valueTextStyles = "mt-1.5 text-[15px] leading-6 text-muted-foreground";
+const eyebrowStyles =
+  "mb-2 text-[11px] leading-4 font-semibold tracking-[0.12em] text-store-action uppercase";
+const storyTextStyles = "mt-2 max-w-lg text-[15px] leading-6 text-foreground/85";
+const aboutLinkStyles =
+  "group mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-store-action " +
+  "transition-colors duration-150 hover:text-store-action-hover";
+const aboutWordsStyles = "border-b border-store-action/50 pb-0.5 group-hover:border-current";
 
-// The most the row has room for. The About page lists them all.
-const mostValues = 3;
-
-// ── Styles: the questions band ───────────────────────────────
-
-const helpBandStyles = "bg-store-band py-10 lg:py-14";
-const helpRowStyles =
-  "flex flex-col items-start gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10";
 const helpHeadingStyles =
-  "font-heading text-2xl leading-tight font-normal tracking-[-0.01em] lg:text-[2rem]";
-const helpTextStyles = "mt-2 max-w-xl text-[15px] leading-6 text-foreground/80";
-const helpButtonStyles =
-  "inline-flex min-h-12 shrink-0 items-center gap-2.5 rounded-sm bg-store-action px-6 py-3 " +
-  "text-sm font-semibold text-surface transition-colors duration-150 hover:bg-store-action-hover";
+  "flex items-center gap-2.5 font-heading text-xl leading-tight font-medium tracking-[-0.01em]";
+const helpTextStyles = "mt-2 max-w-sm text-sm leading-6 text-foreground/85";
+const chatButtonStyles =
+  "group mt-4 inline-flex min-h-11 items-center gap-2.5 rounded-sm bg-store-action px-5 text-sm " +
+  "font-semibold text-surface transition-colors duration-150 hover:bg-store-action-hover";
 
 export function BoutiqueStorySection({
+  storeName,
   story,
   aboutHref,
   whatsAppHref,
   responseTime,
-  showStory = true,
-  showWhatsAppHelp = true,
+  showStory,
+  showWhatsAppHelp,
 }: BoutiqueStorySectionProps) {
-  const firstParagraph = story.paragraphs[0];
-  const hasStory =
-    showStory && (story.heading.trim() !== "" || firstParagraph !== undefined);
-  const values = story.values.slice(0, mostValues);
-
-  let wordsClasses = wordsStyles;
-  if (story.image === undefined) {
-    wordsClasses = wordsAloneStyles;
+  const showHelp = showWhatsAppHelp && whatsAppHref !== undefined;
+  if (!showStory && !showHelp) {
+    return null;
   }
 
   return (
-    <>
-      {hasStory && (
-        <section aria-labelledby="boutique-story-heading" className={storyStyles}>
-          <StoreContainer>
-            <div className={spreadStyles}>
-              {story.image !== undefined && (
-                <div className={photoFrameStyles}>
-                  <Image
-                    src={story.image.src}
-                    alt={story.image.alt}
-                    fill
-                    sizes="(min-width: 1024px) 720px, 100vw"
-                    className="object-cover object-[center_15%]"
-                  />
-                </div>
-              )}
-
-              <div className={wordsClasses}>
-                {story.foundedYear !== undefined && (
-                  <p className={sinceStyles}>Since {story.foundedYear}</p>
-                )}
-                <h2 id="boutique-story-heading" className={boutiqueHeadingStyles}>
-                  {story.heading}
-                </h2>
-                {firstParagraph !== undefined && (
-                  <p className={openingStyles}>{firstParagraph}</p>
-                )}
-                <Link href={aboutHref} className={`mt-4 ${boutiqueTextLinkStyles}`}>
-                  Read our story
-                </Link>
-              </div>
+    <section aria-label={`About ${storeName}`} className={bandStyles}>
+      <StoreContainer>
+        <div className={layoutStyles}>
+          {showStory && story.image !== undefined && (
+            <div className={photoStyles}>
+              <Image
+                src={story.image.src}
+                alt={story.image.alt}
+                fill
+                sizes="(min-width: 1024px) 36vw, 100vw"
+                className="object-cover object-[50%_35%]"
+              />
             </div>
+          )}
 
-            {values.length > 0 && (
-              <ul role="list" className={valuesStyles}>
-                {values.map((value) => (
-                  <li key={value.title} className={valueStyles}>
-                    <h3 className={valueTitleStyles}>{value.title}</h3>
-                    <p className={valueTextStyles}>{value.text}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </StoreContainer>
-        </section>
-      )}
+          {showStory && (
+            <div
+              className={
+                story.image === undefined ? `${storyStyles} ${firstPartStyles}` : storyStyles
+              }
+            >
+              <p className={eyebrowStyles}>{story.heading}</p>
+              <h2 className={boutiqueSectionHeadingStyles}>{storeName}</h2>
+              {story.paragraphs[0] !== undefined && (
+                <p className={storyTextStyles}>{story.paragraphs[0]}</p>
+              )}
+              <Link href={aboutHref} className={aboutLinkStyles}>
+                <span className={aboutWordsStyles}>About us</span>
+                <ArrowRight aria-hidden="true" strokeWidth={1.75} className={boutiqueArrowStyles} />
+              </Link>
+            </div>
+          )}
 
-      {showWhatsAppHelp && whatsAppHref !== undefined && (
-        <section aria-labelledby="boutique-help-heading" className={helpBandStyles}>
-          <StoreContainer>
-            <div className={helpRowStyles}>
-              <div>
-                <h2 id="boutique-help-heading" className={helpHeadingStyles}>
-                  Questions before you order?
-                </h2>
-                <p className={helpTextStyles}>{responseTime}</p>
-              </div>
+          {showHelp && (
+            <div className={showStory ? `${helpStyles} ${helpBesideStyles}` : helpStyles}>
+              <h2 className={helpHeadingStyles}>
+                <WhatsAppIcon className="size-6 shrink-0 text-store-action" />
+                Need help choosing?
+              </h2>
+              <p className={helpTextStyles}>
+                Ask us about products, sizes or style. {responseTime}
+              </p>
               <a
                 href={whatsAppHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={helpButtonStyles}
+                className={chatButtonStyles}
               >
-                <SocialPlatformIcon platform="whatsapp" className="size-5" />
                 Chat on WhatsApp
+                <ArrowRight aria-hidden="true" strokeWidth={1.75} className={boutiqueArrowStyles} />
                 <span className="sr-only"> (opens WhatsApp in a new tab)</span>
               </a>
             </div>
-          </StoreContainer>
-        </section>
-      )}
-    </>
+          )}
+        </div>
+      </StoreContainer>
+    </section>
   );
 }

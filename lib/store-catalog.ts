@@ -1,3 +1,4 @@
+import { coloursIn } from "@/lib/colour-names";
 import { storeCollectionHref } from "@/lib/store-website";
 import {
   productPhotos,
@@ -67,6 +68,14 @@ function extractProductSpecs(product: VendorProduct): string[] | undefined {
   return parts.slice(0, 3);
 }
 
+/** The colours a product comes in: its options, or else the vendor's answer
+    in the product form. Each on its own, e.g. ["White", "Burgundy"]. */
+function productColours(product: VendorProduct): string[] {
+  const answer = (product.details ?? []).find(({ name }) => /^colou?r$/i.test(name.trim()));
+  const answers = extractColourOptions(product) ?? [answer?.value ?? ""];
+  return [...new Set(answers.flatMap(coloursIn))];
+}
+
 /** Extracts available colour names when the vendor defined a Colour or
     Color option group on the product. */
 function extractColourOptions(product: VendorProduct): string[] | undefined {
@@ -122,6 +131,7 @@ export function toStoreProductCard(
     details: product.details,
     unitLabel: productUnit(product),
     colourOptions: extractColourOptions(product),
+    colours: productColours(product),
     sizeOptions: extractSizeOptions(product),
   };
 }

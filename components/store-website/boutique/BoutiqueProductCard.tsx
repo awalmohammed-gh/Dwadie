@@ -6,16 +6,17 @@ import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { useCart } from "@/components/cart/useCart";
 import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
-import { DiscountBadge } from "@/components/marketplace/DiscountBadge";
+import { discountPercentage } from "@/components/marketplace/DiscountBadge";
 import { ProductPrice } from "@/components/marketplace/ProductPrice";
 import { StoreWishlistButton } from "@/components/store-website/StoreWishlistButton";
+import { dotColourFor } from "@/lib/colour-names";
 import type { StoreProductCard as CardData } from "@/lib/types";
 
-// A product on a Boutique store (17.32): a tall photo with no box round it,
-// then the name, the price, and the sizes and colours the shopper can buy.
+// A product on a Boutique store: a photo with no box round it, then the name,
+// the price, and the sizes and colours the shopper can buy.
 //
-// A product with sizes or colours has a "Choose a size" button that opens
-// its page. Any other has "Add to cart", which adds it straight away.
+// A product with sizes or colours has a "Choose options" button that opens
+// its page. Any other has "Add to bag", which adds it straight away.
 //
 // Client Component: manages cart addition, wishlist heart and image fallback.
 
@@ -23,34 +24,13 @@ type BoutiqueProductCardProps = {
   card: CardData;
   storeSlug: string;
   imageSizes: string;
-  /** The photo grows to fill the card's place from 1024px: the large first
-      picture on the homepage (BoutiqueLookbook). */
-  fillsHeight?: boolean;
-  /** Below 1024px the card is as wide as the screen, so from 640px its
-      photo is wide instead of tall. */
-  isWide?: boolean;
+  /** "wide" is square until 1024px, for a row with few products and for the
+      offers. "tall" is for the shop, search and the like (17.57): the name is
+      in the serif font, and the heart has no circle. Defaults to "square". */
+  photoShape?: PhotoShape;
 };
 
-// Known colour swatch hex mapping for visual colour dots alongside labels.
-const namedColourHex: Record<string, string> = {
-  black: "#202020",
-  white: "#FAF8F5",
-  ivory: "#F6F1E7",
-  cream: "#F3EDE1",
-  beige: "#D8CFC4",
-  brown: "#6B4423",
-  tan: "#B68655",
-  gold: "#C89B3C",
-  yellow: "#E0A82E",
-  red: "#9E2A2B",
-  burgundy: "#783143",
-  wine: "#722F37",
-  green: "#1E4D3D",
-  emerald: "#17643B",
-  blue: "#1E3A8A",
-  navy: "#14253B",
-  pink: "#D8A6A1",
-};
+type PhotoShape = "square" | "wide" | "tall";
 
 // ── Styles ───────────────────────────────────────────────────
 
@@ -60,32 +40,40 @@ const cardStyles =
   "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 " +
   "has-[a:focus-visible]:outline-store-action";
 
-// The photo's frame: 4 to 5, as wide as the card.
+// The photo's frame, as wide as the card. A tall photo is cropped towards its
+// top, so nobody's head is cut off.
 const frameStyles = "relative w-full overflow-hidden rounded-sm bg-store-band";
-const frameShape = "aspect-[4/5]";
-const wideFrameShape = "aspect-[4/5] sm:max-lg:aspect-[3/2]";
-const fillingFrameShape = `${wideFrameShape} lg:aspect-auto lg:flex-1`;
+const frameShapes: Record<PhotoShape, string> = {
+  square: "aspect-square",
+  wide: "aspect-square lg:aspect-5/4",
+  tall: "aspect-4/5",
+};
 
 const photoStyles =
-  "object-cover transition-transform duration-500 group-hover:scale-[1.03] " +
+  "object-cover object-[50%_22%] transition-transform duration-500 group-hover:scale-[1.03] " +
   "motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
 const fallbackStyles =
   "absolute inset-0 flex flex-col items-center justify-center gap-1.5 " +
   "text-xs text-muted-foreground";
 
-const heartPositionStyles = "absolute top-2.5 right-2.5 z-10";
+const heartPositionStyles = "absolute top-2 right-2 z-10";
+const discountStyles =
+  "absolute top-2 left-2 rounded-xs bg-store-action font-semibold text-surface tabular-nums";
+const smallDiscountStyles = "px-1.5 text-xs leading-5";
+const largeDiscountStyles = "px-2.5 text-xs leading-7 tracking-[0.02em]";
 
 // Under the photo. It takes the space left over, so the buttons in a row
-// line up; beside a photo that fills the height, there is none to take.
-const detailsStyles = "flex flex-col pt-3.5";
-const growingDetailsStyles = `${detailsStyles} flex-1`;
+// line up.
+const detailsStyles = "flex flex-1 flex-col pt-2.5";
 
-const titleStyles =
-  "line-clamp-2 text-[15px] leading-5 font-medium text-foreground lg:text-base lg:leading-6";
+const titleStyles = "line-clamp-2 font-semibold text-foreground";
+const plainTitleStyles = "font-sans text-sm leading-5 xl:text-[15px]";
+const serifTitleStyles = "font-heading text-base leading-5.5 tracking-[-0.01em] sm:text-[17px]";
 
-// "Sizes S, M, L": only the ones that can be bought.
-const sizesStyles = "mt-1 text-[13px] leading-5 text-muted-foreground";
+// "Sizes: S, M, L": only the ones that can be bought. A product without a
+// choice of sizes shows what the vendor said, e.g. "One size".
+const sizesStyles = "text-[13px] leading-5 text-muted-foreground";
 
 const stretchedLinkStyles =
   "after:absolute after:inset-0 focus-visible:outline-none";
@@ -100,48 +88,40 @@ const colourDotStyles = "size-2.5 rounded-full border border-border";
 const outOfStockTextStyles =
   "mt-1 text-xs font-medium tracking-wide text-error uppercase";
 
-const actionRowStyles = "mt-auto pt-3.5";
+const actionRowStyles = "mt-auto pt-2.5";
 
-// The same height and shape as the outlined "Add to cart".
+// The same height and shape as "Add to bag": 40px, with a 44px tap area.
 const chooseStyles =
-  "relative z-10 inline-flex h-10 w-full items-center justify-center rounded-sm border " +
-  "border-foreground/30 px-3 text-sm font-semibold whitespace-nowrap text-foreground " +
-  "transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-[3px] " +
-  "hover:border-store-action hover:bg-store-action hover:text-surface";
+  "relative z-10 inline-flex h-10 w-full items-center justify-center rounded-control bg-store-action " +
+  "px-3 text-sm font-semibold whitespace-nowrap text-surface transition-colors duration-150 " +
+  "before:absolute before:inset-x-0 before:-inset-y-0.5 hover:bg-store-action-hover";
+
+/** The vendor's own answer about the size, e.g. "One size". */
+function sizeAnswer({ details = [] }: CardData): string | undefined {
+  return details.find(({ name }) => name.trim().toLowerCase() === "size")?.value;
+}
 
 export function BoutiqueProductCard({
   card,
   storeSlug,
   imageSizes,
-  fillsHeight = false,
-  isWide = false,
+  photoShape = "square",
 }: BoutiqueProductCardProps) {
   const cart = useCart(storeSlug);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showPhoto = card.imageSrc !== undefined && card.imageSrc !== failedSrc;
+  const isTall = photoShape === "tall";
+  const discount = discountPercentage(card.originalPrice, card.price);
+
   const sizes = card.sizeOptions ?? [];
-
-  let shape = frameShape;
-  if (isWide) {
-    shape = wideFrameShape;
-  }
-  if (fillsHeight) {
-    shape = fillingFrameShape;
-  }
-
-  let detailsClasses = growingDetailsStyles;
-  if (fillsHeight) {
-    detailsClasses = detailsStyles;
-  }
-
-  let chooseWords = "Choose options";
+  let sizesText = sizeAnswer(card);
   if (sizes.length > 0) {
-    chooseWords = "Choose a size";
+    sizesText = `${sizes.length === 1 ? "Size" : "Sizes"}: ${sizes.join(", ")}`;
   }
 
   return (
     <article className={cardStyles}>
-      <div className={`${frameStyles} ${shape}`}>
+      <div className={`${frameStyles} ${frameShapes[photoShape]}`}>
         {showPhoto ? (
           <Image
             src={card.imageSrc ?? ""}
@@ -158,24 +138,28 @@ export function BoutiqueProductCard({
           </div>
         )}
 
-        <div aria-hidden="true">
-          <DiscountBadge
-            originalPrice={card.originalPrice}
-            currentPrice={card.price}
-          />
-        </div>
+        {/* Screen readers hear both prices below. */}
+        {discount >= 1 && (
+          <span
+            aria-hidden="true"
+            className={`${discountStyles} ${isTall ? largeDiscountStyles : smallDiscountStyles}`}
+          >
+            {isTall ? `${discount}% OFF` : `-${discount}%`}
+          </span>
+        )}
 
         <div className={heartPositionStyles}>
           <StoreWishlistButton
             storeSlug={storeSlug}
             productSlug={card.slug}
             productName={card.name}
+            size={isTall ? "outline" : "small"}
           />
         </div>
       </div>
 
-      <div className={detailsClasses}>
-        <h3 className={titleStyles}>
+      <div className={detailsStyles}>
+        <h3 className={`${titleStyles} ${isTall ? serifTitleStyles : plainTitleStyles}`}>
           <Link href={card.href} className={stretchedLinkStyles}>
             {card.name}
           </Link>
@@ -184,15 +168,11 @@ export function BoutiqueProductCard({
         <ProductPrice
           currentPrice={card.price}
           originalPrice={card.originalPrice}
-          priceColour="store-accent"
+          priceColour={isTall && discount < 1 ? "foreground" : "store-accent"}
           className="mt-0.5"
         />
 
-        {sizes.length > 0 && (
-          <p className={sizesStyles}>
-            {sizes.length === 1 ? "Size" : "Sizes"} {sizes.join(", ")}
-          </p>
-        )}
+        {sizesText !== undefined && <p className={sizesStyles}>{sizesText}</p>}
 
         {card.outOfStock && (
           <p className={outOfStockTextStyles}>Out of stock</p>
@@ -204,7 +184,7 @@ export function BoutiqueProductCard({
             className={coloursRowStyles}
           >
             {card.colourOptions.slice(0, 4).map((colour) => {
-              const swatchHex = namedColourHex[colour.trim().toLowerCase()];
+              const swatchHex = dotColourFor(colour);
               return (
                 <li key={colour} className={colourChipStyles}>
                   {swatchHex !== undefined && (
@@ -225,10 +205,10 @@ export function BoutiqueProductCard({
           {card.hasOptions && !card.outOfStock ? (
             <Link
               href={card.href}
-              aria-label={`${chooseWords}, ${card.name}`}
+              aria-label={`Choose options, ${card.name}`}
               className={chooseStyles}
             >
-              {chooseWords}
+              Choose options
             </Link>
           ) : (
             <AddToCartButton
@@ -236,8 +216,8 @@ export function BoutiqueProductCard({
               onAdd={() => cart.addItem(card.cartItem)}
               disabled={card.outOfStock}
               showIcon={false}
-              look="outline"
-              className="z-10 rounded-sm"
+              place="bag"
+              className="z-10"
             />
           )}
         </div>

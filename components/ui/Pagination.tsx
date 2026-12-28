@@ -16,8 +16,13 @@ type PaginationProps = {
   /** Name of the navigation area. Change it when a page has two paginations.
       Defaults to "Pagination". */
   label?: string;
+  /** "store" has Previous and Next in a thin box and the current page in the
+      store's colour, for a store website. Defaults to "plain". */
+  look?: PaginationLook;
   className?: string;
 };
+
+type PaginationLook = "plain" | "store";
 
 // A slot is a page number or a "…" gap. The two gaps have different names
 // so React can tell them apart (each list item needs its own key).
@@ -92,7 +97,14 @@ const linkStyles =
 // Current page: #113F36 with white text (PG3).
 // The transparent border only shows in high contrast mode, where background
 // colours are removed, so the current page still stands out (PG6).
-const currentStyles = "border border-transparent bg-primary text-surface";
+const currentStyles = "border border-transparent text-surface";
+const currentColours = { plain: "bg-primary", store: "bg-store-action" };
+
+// Previous and Next: words alone, or in a thin box.
+const previousNextShapes = {
+  plain: "",
+  store: "border border-foreground/25 aria-disabled:border-foreground/15",
+};
 
 // Previous/Next with nowhere to go: #829189 (PG3).
 const unavailableStyles = "cursor-not-allowed text-input";
@@ -116,10 +128,12 @@ type PreviousNextProps = {
   direction: "previous" | "next";
   /** Where it goes, or undefined on the first/last page. */
   href: string | undefined;
+  look: PaginationLook;
 };
 
 // "‹ Previous" or "Next ›". Screen readers hear "Previous page" / "Next page".
-function PreviousNext({ direction, href }: PreviousNextProps) {
+function PreviousNext({ direction, href, look }: PreviousNextProps) {
+  const shape = `${controlBase} ${previousNextPadding} ${previousNextShapes[look]}`;
   let content: ReactNode;
   if (direction === "previous") {
     content = (
@@ -141,7 +155,7 @@ function PreviousNext({ direction, href }: PreviousNextProps) {
   // Without an href it isn't in the Tab order; role="link" and aria-disabled
   // let screen readers say "link, dimmed" (PGT4).
   if (href === undefined) {
-    const classes = [controlBase, previousNextPadding, unavailableStyles].join(" ");
+    const classes = [shape, unavailableStyles].join(" ");
     return (
       <a role="link" aria-disabled="true" className={classes}>
         {content}
@@ -149,7 +163,7 @@ function PreviousNext({ direction, href }: PreviousNextProps) {
     );
   }
 
-  const classes = [controlBase, previousNextPadding, linkStyles].join(" ");
+  const classes = [shape, linkStyles].join(" ");
   return (
     <Link href={href} className={classes}>
       {content}
@@ -161,14 +175,15 @@ type PageNumberProps = {
   page: number;
   isCurrent: boolean;
   href: string;
+  look: PaginationLook;
 };
 
 // A page number. The hidden "Page " makes screen readers say "Page 5"
 // while the visible "5" stays part of the name, so voice control still works.
-function PageNumber({ page, isCurrent, href }: PageNumberProps) {
+function PageNumber({ page, isCurrent, href, look }: PageNumberProps) {
   // The current page isn't a link: you're already on it (PG3).
   if (isCurrent) {
-    const classes = [controlBase, numberPadding, currentStyles].join(" ");
+    const classes = [controlBase, numberPadding, currentStyles, currentColours[look]].join(" ");
     return (
       <span aria-current="page" className={classes}>
         <span className="sr-only">Page </span>
@@ -193,6 +208,7 @@ export function Pagination({
   totalPages,
   getPageHref,
   label = "Pagination",
+  look = "plain",
   className,
 }: PaginationProps) {
   // Bad totals (NaN, Infinity, 0, negatives) count as no pages.
@@ -223,7 +239,7 @@ export function Pagination({
     <nav aria-label={label} className={className}>
       <ul className={listStyles}>
         <li>
-          <PreviousNext direction="previous" href={previousHref} />
+          <PreviousNext direction="previous" href={previousHref} look={look} />
         </li>
 
         <li className={phoneSummaryStyles}>
@@ -246,13 +262,14 @@ export function Pagination({
                 page={slot}
                 isCurrent={slot === current}
                 href={getPageHref(slot)}
+                look={look}
               />
             </li>
           );
         })}
 
         <li>
-          <PreviousNext direction="next" href={nextHref} />
+          <PreviousNext direction="next" href={nextHref} look={look} />
         </li>
       </ul>
     </nav>

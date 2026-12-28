@@ -4,7 +4,7 @@ import { BannerFields } from "@/components/website-editor/BannerFields";
 import type { HomepageValues, WebsiteChoice } from "@/lib/website-editor";
 
 // The homepage's promotion in the website editor (17.11): a switch, then its
-// words, picture and button while it is on. Two templates have room for a
+// words, picture and button while it is on. Some templates have room for a
 // second banner beside it (18.9). Switching either off keeps its words.
 //
 // Server Component: no state. The homepage form keeps the values.
@@ -18,6 +18,8 @@ type PromotionEditorProps = {
   ) => void;
   /** Whether the template shows a second banner (hasSecondPromotion). */
   hasSecond: boolean;
+  /** Whether it shows words above the headings (hasPromotionEyebrow). */
+  hasEyebrow: boolean;
   categories: WebsiteChoice[];
   products: WebsiteChoice[];
 };
@@ -32,6 +34,7 @@ export function PromotionEditor({
   errors,
   onChange,
   hasSecond,
+  hasEyebrow,
   categories,
   products,
 }: PromotionEditorProps) {
@@ -55,6 +58,7 @@ export function PromotionEditor({
             values={values.promotion}
             errors={errors}
             onChange={(promotion) => onChange("promotion", promotion)}
+            hasEyebrow={hasEyebrow}
             categories={categories}
             products={products}
           />
@@ -74,6 +78,7 @@ export function PromotionEditor({
                 values={values.secondPromotion}
                 errors={errors}
                 onChange={(secondPromotion) => onChange("secondPromotion", secondPromotion)}
+                hasEyebrow={hasEyebrow}
                 categories={categories}
                 products={products}
               />

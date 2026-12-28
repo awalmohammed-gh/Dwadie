@@ -9,6 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
+import { HangerIcon } from "@/components/ui/HangerIcon";
 import type { StoreHighlight, StoreHighlightIcon } from "@/lib/types";
 
 // Template 3 (Fresh) Phase 3: Configurable shopping benefits strip.
@@ -33,6 +34,7 @@ const benefitIcons: Record<StoreHighlightIcon, ReactElement> = {
   handmade: <Scissors aria-hidden="true" className="size-6" />,
   selection: <Zap aria-hidden="true" className="size-6" />,
   support: <Headphones aria-hidden="true" className="size-6" />,
+  sizing: <HangerIcon className="size-6" />,
 };
 
 // ── Styles ───────────────────────────────────────────────────

@@ -14,7 +14,8 @@ import type { StoreBrandColours, StoreTemplateId } from "@/lib/types";
 //      (Boutique, Beauty, Artisan), while keeping Inter for body text.
 //   3. Gives Boutique nearly square corners (17.32), Tech small ones (17.33)
 //      and Beauty softer ones (17.35) on every photo, card, button and field;
-//      the other templates keep Dwadie's rounded ones.
+//      the other templates keep Dwadie's rounded ones. Boutique's pages are
+//      also wider, for its rows of six (--store-width, StoreContainer).
 //   4. Applies the template's page background (`bg-store-page`) across the
 //      full viewport height so internal pages and footers align cleanly.
 //
@@ -44,6 +45,9 @@ function cornersOf(size: string) {
   };
 }
 
+// 94.75rem is 1516px: 1420px between the side padding.
+const templateWidths: Partial<Record<StoreTemplateId, string>> = { boutique: "94.75rem" };
+
 const templateCorners: Partial<Record<StoreTemplateId, ReturnType<typeof cornersOf>>> = {
   boutique: cornersOf("2px"),
   tech: cornersOf("8px"),
@@ -70,6 +74,7 @@ export function StoreTheme({
     ...storeThemeVariablesForTemplate(templateId, brandColours),
     ...templateCorners[templateId],
     "--font-heading": headingFontVariable,
+    "--store-width": templateWidths[templateId],
   };
 
   return (

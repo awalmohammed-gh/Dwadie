@@ -7,7 +7,7 @@ const store = "/amasfashion";
 
 test("the cart leads to a checkout that asks about delivery and sizes", async ({ page }) => {
   await page.goto(`${store}/products/kente-top`);
-  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await page.getByRole("button", { name: "Add to bag", exact: true }).click();
   await page.goto(`${store}/cart`);
   await page.getByRole("link", { name: "Checkout", exact: true }).click();
   await expect(page).toHaveURL(`${store}/checkout`);
@@ -16,7 +16,7 @@ test("the cart leads to a checkout that asks about delivery and sizes", async ({
   const order = page.getByRole("region", { name: "Your order" });
   await expect(order).toContainText("Kente Top");
   await expect(order).toContainText("GH₵158.00");
-  await expect(order.getByRole("link", { name: "Edit cart" })).toHaveAttribute("href", `${store}/cart`);
+  await expect(order.getByRole("link", { name: "Edit bag" })).toHaveAttribute("href", `${store}/cart`);
 
   // Mistakes are named, and the keyboard goes to the first one.
   const sendButton = page.getByRole("button", { name: "Send order via WhatsApp" });
@@ -56,7 +56,7 @@ test("the cart leads to a checkout that asks about delivery and sizes", async ({
   await expect(details).toContainText("I need it before Saturday");
   // The checkout has nothing left to order.
   await page.goto(`${store}/checkout`);
-  await expect(page.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Your bag is empty" })).toBeVisible();
 });
 
 test("collecting needs no address, and a piece without sizes no question about them", async ({ page }) => {
@@ -72,7 +72,7 @@ test("collecting needs no address, and a piece without sizes no question about t
   await page.getByRole("textbox", { name: "Full name" }).fill("Efua Boateng");
   await page.getByRole("textbox", { name: "WhatsApp number" }).fill("054 123 4567");
   // One product ordered at once has no cart to edit.
-  await expect(page.getByRole("link", { name: "Edit cart" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Edit bag" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Back to product" })).toBeVisible();
   const message = await sendCheckout(page);
   expect(message).toContain("2 x Adinkra Earrings");

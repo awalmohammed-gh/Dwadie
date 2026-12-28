@@ -20,8 +20,8 @@ import type {
 //   from 1024px  4 across (laptops)
 //   from 1280px  5 across (wide desktops)
 //
-// A Boutique store shows its photos larger (17.32): 2 across, then 3 from
-// 768px. Its one full row is 4 across from 1024px.
+// A Boutique store has the same tall photos as its shop (17.57): 2 across, then
+// 3 from 768px and 4 from 1024px.
 //
 // A Tech store shows bordered cards with their specifications (17.33): 2
 // across, then 3 from 768px and 4 from 1024px. Its one full row is as wide as
@@ -78,10 +78,9 @@ const askPlaces: Record<number, string> = {
 };
 
 const boutiqueGridStyles =
-  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12";
-const boutiqueRowStyles =
-  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6";
-const boutiquePhotoSizes = "(min-width: 1320px) 392px, (min-width: 768px) 33vw, 50vw";
+  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-10";
+const boutiquePhotoSizes =
+  "(min-width: 1516px) 320px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 
 const beautyGridStyles =
   "grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-12";
@@ -158,6 +157,7 @@ export function TemplateProductCard({
           card={card}
           storeSlug={storeSlug}
           imageSizes={imageSizes}
+          photoShape="tall"
         />
       );
     case "fresh":
@@ -227,7 +227,6 @@ export function StoreProductGrid({
     columns = boutiqueGridStyles;
     cardPhotoSizes = boutiquePhotoSizes;
     if (oneRow) {
-      columns = boutiqueRowStyles;
       mostInOneRow = 4;
     }
   }

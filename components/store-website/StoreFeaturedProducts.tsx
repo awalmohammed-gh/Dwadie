@@ -17,7 +17,7 @@ import type {
 // renders the template-matched section heading and one responsive row of
 // 4 to 5 desktop product cards (2 columns on mobile) using the active
 // template's card design. Tech and Boutique have their
-// own: TechFeaturedProducts (17.33) and BoutiqueLookbook (17.32).
+// own: TechFeaturedProducts (17.33) and BoutiqueProductRow (17.56).
 //
 // Server Component: individual cards run in the browser.
 

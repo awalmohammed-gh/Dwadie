@@ -148,7 +148,7 @@ test("a promotion switched off keeps its words, and both pages agree", async ({
 }) => {
   const shop = await context.newPage();
   await shop.goto("/amasfashion");
-  const banner = shop.getByRole("heading", { name: "The Season Edit" });
+  const banner = shop.getByRole("heading", { name: "Everyday essentials" });
   await expect(banner).toBeVisible();
 
   await openEditor(page, "/dashboard/amasfashion/website");
@@ -167,7 +167,7 @@ test("a promotion switched off keeps its words, and both pages agree", async ({
   // Next.js kept the Homepage page as it was left.
   await tabs.getByRole("link", { name: "Homepage" }).click();
   await expect(page.getByRole("switch", { name: "Show a promotion" })).toBeChecked();
-  await expect(page.locator('[name="promotion.heading"]')).toHaveValue("The Season Edit");
+  await expect(page.locator('[name="promotion.heading"]')).toHaveValue("Everyday essentials");
 });
 
 test("a Tech shop writes its small banners and its second promotion", async ({
@@ -194,6 +194,40 @@ test("a Tech shop writes its small banners and its second promotion", async ({
   await saveChanges(page);
   await expect(shop.getByRole("heading", { name: "Sound for less" })).toHaveCount(0);
   await expect(shop.getByRole("heading", { name: "Power your productivity." })).toBeVisible();
+});
+
+test("a Boutique shop writes its two banners, with words above the headings", async ({
+  context,
+  page,
+}) => {
+  const shop = await context.newPage();
+  await shop.goto("/amasfashion");
+  await openEditor(page, "/dashboard/amasfashion/website");
+
+  await page.locator('[name="promotion.eyebrow"]').fill("For work");
+  await page.locator('[name="secondPromotion.heading"]').fill("Wedding guests");
+  await saveChanges(page);
+  await expect(shop.getByText("For work", { exact: true })).toBeVisible();
+  await expect(shop.getByRole("heading", { name: "Wedding guests" })).toBeVisible();
+
+  // Without words above it, the heading stands alone.
+  await page.locator('[name="promotion.eyebrow"]').fill("");
+  await page.getByRole("switch", { name: "Show a second banner beside it" }).uncheck();
+  await saveChanges(page);
+  await expect(shop.getByRole("heading", { name: "Wedding guests" })).toHaveCount(0);
+  await expect(shop.getByText("For work", { exact: true })).toHaveCount(0);
+  await expect(shop.getByRole("heading", { name: "Everyday essentials" })).toBeVisible();
+});
+
+test("the offers band waits for a second discount", async ({ page }) => {
+  await page.goto("/amasfashion");
+  await expect(page.getByRole("region", { name: "Style offers" })).toBeVisible();
+
+  // Hood Hub has one, which its menu still leads to.
+  await page.goto("/hoodhub");
+  const menu = page.getByRole("navigation", { name: "Hood Hub main navigation" });
+  await expect(menu.getByRole("link", { name: "Offers" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Style offers" })).toHaveCount(0);
 });
 
 test("only shops with room for them are asked for more banners", async ({ page }) => {

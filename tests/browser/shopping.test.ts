@@ -7,10 +7,10 @@ test("choose a size, add it and take it to the checkout", async ({ page }) => {
   await expect(page.getByRole("radio", { name: /^XL/ })).toBeDisabled();
   await choose(page.getByRole("radio", { name: "M", exact: true }));
   await page.getByRole("button", { name: "Increase quantity" }).click();
-  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByText("Added 2 x Ankara Dress (M) to your cart.")).toBeVisible();
+  await page.getByRole("button", { name: "Add to bag", exact: true }).click();
+  await expect(page.getByText("Added 2 x Ankara Dress (M) to your bag.")).toBeVisible();
 
-  await page.getByRole("link", { name: "View cart" }).click();
+  await page.getByRole("link", { name: "View bag" }).click();
   await expect(page).toHaveURL("/amasfashion/cart");
   await page
     .getByRole("group", { name: "Quantity of Ankara Dress (M)" })
@@ -31,11 +31,11 @@ test("a product page answers questions and leads to more from the shop", async (
   await returns.locator("summary").click();
   await expect(returns).toHaveAttribute("open");
 
-  // An item with sizes opens its page; any other goes in the cart.
+  // An item with sizes opens its page; any other goes in the bag.
   const more = page.getByRole("region", { name: "More from Ama's Fashion" });
-  await more.getByRole("button", { name: /^Add to cart.*Adinkra Earrings/ }).click();
-  await expect(page.getByRole("link", { name: /cart.*1 item/i })).toBeVisible();
-  await more.getByRole("link", { name: "Choose a size, Kente Top" }).click();
+  await more.getByRole("button", { name: /^Add to bag/ }).first().click();
+  await expect(page.getByRole("link", { name: "Shopping bag, 1 item" })).toBeVisible();
+  await more.getByRole("link", { name: "Choose options, Kente Top" }).click();
   await expect(page).toHaveURL("/amasfashion/products/kente-top");
 });
 
@@ -263,17 +263,17 @@ test("removing items and clearing the cart", async ({ page }) => {
   await page.goto("/marketplace");
   await page.getByRole("button", { name: "Add Adinkra Earrings to cart" }).click();
   await page.goto("/amasfashion/products/kente-top");
-  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await page.getByRole("button", { name: "Add to bag", exact: true }).click();
   await page.goto("/amasfashion/cart");
 
-  await page.getByRole("button", { name: "Remove Kente Top (S) from your cart" }).click();
+  await page.getByRole("button", { name: "Remove Kente Top (S) from your bag" }).click();
   await expect(page.getByText("Subtotal (1 item)")).toBeVisible();
   // The button is gone, so the keyboard moves to the heading, not nowhere.
-  await expect(page.getByRole("heading", { name: "Your cart", level: 1 })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Your bag", level: 1 })).toBeFocused();
 
-  await page.getByRole("button", { name: "Clear cart" }).click();
+  await page.getByRole("button", { name: "Clear bag" }).click();
   await expect(page.getByRole("link", { name: "Checkout", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Shopping bag, empty" })).toBeVisible();
 });
 
 test("ordering from a homepage card on WhatsApp", async ({ page }) => {
@@ -434,6 +434,58 @@ test("searching a shop, and text that looks like code is only text", async ({ pa
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("searchbox")).toHaveValue(code);
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
+});
+
+test("a Boutique shop's filters, which stay after a reload", async ({ page }) => {
+  await page.goto("/amasfashion/shop");
+  const list = page.getByRole("list", { name: "Ama's Fashion products" });
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  await expect(list.getByRole("link", { name: "Leather Tote Bag", exact: true })).toBeVisible();
+  await filters.getByRole("checkbox", { name: "42", exact: true }).check();
+  await expect(list.getByRole("heading")).toHaveText(["Retro Sneakers", "Casual Trainers"]);
+
+  await filters.getByRole("checkbox", { name: "Burgundy" }).check();
+  await expect(list.getByRole("heading")).toHaveText(["Retro Sneakers"]);
+  await expect(page.getByText("Showing 1 product", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(list.getByRole("heading")).toHaveText(["Retro Sneakers"]);
+  await expect(filters.getByRole("checkbox", { name: "Burgundy" })).toBeChecked();
+
+  // A price nothing has, then everything again.
+  const highest = filters.getByRole("textbox", { name: "Maximum price in cedis" });
+  await highest.fill("20");
+  await highest.press("Enter");
+  await expect(page.getByRole("heading", { name: "Nothing fits these filters" })).toBeVisible();
+  await filters.getByRole("button", { name: "Clear all" }).click();
+  await expect(list.getByRole("heading")).toHaveCount(12);
+});
+
+test("a Boutique shop's second page, and its larger photos", async ({ page }) => {
+  await page.goto("/amasfashion/shop");
+  const list = page.getByRole("list", { name: "Ama's Fashion products" });
+  await expect(list.getByRole("heading")).toHaveCount(12);
+
+  const firstPhoto = list.getByRole("listitem").first();
+  const usualWidth = (await firstPhoto.boundingBox())?.width ?? 0;
+  await page.getByRole("button", { name: "Larger photos" }).click();
+  await expect
+    .poll(async () => (await firstPhoto.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(usualWidth * 1.2);
+
+  await page
+    .getByRole("navigation", { name: "Product pages" })
+    .getByRole("link", { name: "Next page" })
+    .click();
+  await expect(page).toHaveURL("/amasfashion/shop?page=2");
+  await expect(page.getByText(/^Showing 13 to \d+ of \d+ products$/)).toBeVisible();
+});
+
+test("a Boutique shop's name and bag stay in view", async ({ page }) => {
+  await page.goto("/amasfashion");
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Ama's Fashion", exact: true })).toBeInViewport();
+  await expect(header.getByRole("link", { name: /^Shopping bag/ })).toBeInViewport();
 });
 
 test("filtering the marketplace", async ({ page }) => {

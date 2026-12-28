@@ -1,4 +1,5 @@
 import { BeautyShop } from "@/components/store-website/beauty/BeautyShop";
+import { BoutiqueShop } from "@/components/store-website/boutique/BoutiqueShop";
 import { FragranceShop } from "@/components/store-website/fragrance/FragranceShop";
 import { StoreCategoryLinks } from "@/components/store-website/StoreCategoryLinks";
 import { StoreContainer } from "@/components/store-website/StoreContainer";
@@ -24,7 +25,8 @@ import type {
 // links and list, so they are one view.
 //
 // A Beauty store has its own, with filters, banners and pages (17.35), and so
-// has a Fragrance store, with a filter for scents.
+// has a Fragrance store, with a filter for scents, and a Boutique store, with
+// filters for sizes and colours (17.57).
 //
 // Server Component: it reads the store's products.
 
@@ -80,6 +82,17 @@ export function StoreShopView({ store, kind, category }: StoreShopViewProps) {
     <StoreDesignSwitch
       storeSlug={store.slug}
       builtTemplateId={website.templateId}
+      boutique={
+        <BoutiqueShop
+          store={store}
+          cards={cards}
+          categories={categories}
+          shopCount={shop.shopCount}
+          kind={kind}
+          category={category}
+          breadcrumbItems={breadcrumbItems}
+        />
+      }
       beauty={<BeautyShop {...shop} />}
       fragrance={<FragranceShop {...shop} />}
     >

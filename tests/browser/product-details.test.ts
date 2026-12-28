@@ -78,8 +78,8 @@ test("the stock and the quantity follow the chosen size", async ({ page }) => {
   await choose(page.getByRole("radio", { name: "L", exact: true }));
   await expect(page.getByText("Only 4 left in this size")).toBeVisible();
   await expectMost(page, "4");
-  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByText("Added 4 x Ankara Dress (L) to your cart.")).toBeVisible();
+  await page.getByRole("button", { name: "Add to bag", exact: true }).click();
+  await expect(page.getByText("Added 4 x Ankara Dress (L) to your bag.")).toBeVisible();
 });
 
 test("a perfume shows the stock of the chosen bottle", async ({ page }) => {

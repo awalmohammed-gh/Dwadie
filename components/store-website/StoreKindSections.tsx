@@ -90,7 +90,7 @@ const looks: Record<StoreTemplateId, KindLook> = {
     button: "rounded-control bg-surface text-store-action hover:bg-store-band",
   },
   boutique: {
-    spacing: "pb-14 lg:pb-22",
+    spacing: "py-5 lg:py-7",
     panel: "rounded-sm bg-store-band text-foreground",
     heading: "font-normal tracking-[-0.02em] lg:text-[2rem]",
     button: "rounded-sm bg-store-action text-surface hover:bg-store-action-hover",
